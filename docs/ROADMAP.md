@@ -10,7 +10,8 @@ Every milestone costs $0. "Free" below names the free tier used and its limit; "
 ## v0.0: plan (this change)
 
 - **Result:** `docs/VISION.md`, `RESEARCH.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `DESIGN.md`; `AGENTS.md` filled.
-- **Decisions needed:** the open decisions in the pull request (engine, spelling, licence, signing, chat history).
+- **Decisions (2026-12-09):** Tauri v2 on the system WebView; the spelling Sadim; MPL-2.0 (`LICENSE`); unsigned until
+  v1.0; Wasl panel chats temporary by default; off the website until a v0.1 demo exists.
 
 ## v0.1: a browser that opens pages
 
@@ -26,6 +27,8 @@ Every milestone costs $0. "Free" below names the free tier used and its limit; "
 - **Later:** none.
 - **Risks:** Tauri multiwebview is unstable and may break on an update (pin and wrap it); WebKitGTK gaps on Linux;
   focus and keyboard handling between the chrome and content webviews.
+- **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
+  (decided 2026-12-09).
 
 ## v0.2: Wasl beside the page
 
@@ -92,4 +95,4 @@ Every milestone costs $0. "Free" below names the free tier used and its limit; "
 - A security policy and a way to report issues (`.github/SECURITY.md`) tested end to end.
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if open source; otherwise about $150 to 300 a year).
-- Sadim is shown on the Saqr Tech website only now, with the release date and status label (`brand/SAQR_TECH.md`).
+- The website listing (from v0.1, with its status label) gains the release date.

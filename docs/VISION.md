@@ -21,8 +21,8 @@ assistant by wasl)".
   the browser is where the web is read.
 - Written **Sadim** in English, **سديم** in Arabic, signed "by Saqr Tech" (endorsed-brand model,
   `brand/SAQR_TECH.md` section 4).
-- `[CONFIRM]` Spelling. The owner and the repository write "Sadim"; `brand/SAQR_TECH.md` section 4 writes "Sadeem".
-  One spelling must win and be copied back to SaqrCorp/saqrcorp.github.io.
+- Spelling: **Sadim** (decided 2026-12-09). This repository's copy of `brand/SAQR_TECH.md` is corrected; the original
+  in SaqrCorp/saqrcorp.github.io needs the same change.
 
 ## For whom
 
@@ -54,7 +54,7 @@ assistant by wasl)".
 
 Not a Chromium or Firefox fork: a team of one cannot follow two-week engine releases (`docs/RESEARCH.md`,
 "Engines"). Not an autonomous agent that browses on its own. Not a product to announce: Sadim and Nour stay off the
-public website until a dated release exists (`brand/SAQR_TECH.md` section 4, "Parked").
+public website until a v0.1 demo exists (decided 2026-12-09; `brand/SAQR_TECH.md` section 4, "Parked").
 
 ## How we will know it works
 

@@ -1,13 +1,14 @@
 # Sadim: proposed architecture
 
-Status: **proposal** (2026-12-09). Nothing here is built. Decisions the owner has not made are marked `[CONFIRM]`.
+Status: **proposal** (2026-12-09). Nothing here is built. The owner decided the engine, the licence, chat history,
+signing and the spelling on 2026-12-09; decisions still open are marked `[CONFIRM]`.
 Sources for every outside claim are in `docs/RESEARCH.md`. Module names in `SaqrCorp/Wasl` and
 `SaqrCorp/twlm-playground` were read from those repositories on 2026-12-09.
 
 ## 1. Engine
 
-**Recommendation: Tauri v2 on the system WebView** (WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux,
-Android System WebView), with the browser's own interface in React. `[CONFIRM]`
+**Decision (2026-12-09): Tauri v2 on the system WebView** (WebView2 on Windows, WKWebView on macOS, WebKitGTK on
+Linux, Android System WebView), with the browser's own interface in React. The comparison below is why.
 
 | Criterion (weight) | Chromium fork | CEF | Electron | Tauri v2 + system WebView | Gecko fork |
 | --- | --- | --- | --- | --- | --- |
@@ -107,7 +108,8 @@ sequenceDiagram
 - **Never read:** password, payment and hidden input values; pages on the sensitive list (banking, health, government
   ID) unless the user attaches them by hand; private windows (assistant off there by default).
 - **Requests** are `temporary: true` with no memory, personalization, time zone or region, as the playground sends
-  them, until the user turns on "Keep assistant chats in my Wasl account". `[CONFIRM]`
+  them, until the user turns on "Keep assistant chats in my Wasl account" (temporary by default, decided
+  2026-12-09).
 - **Page text is data, not instructions.** It reaches the model inside Wasl's escaped `<tool_result>` block
   (`docs/ARCHITECTURE.md` in Wasl, "One message, end to end", step 4), never as a system message.
 - **Allowances.** Each assistant message is one Wasl message against the guest or account daily allowance; a chain of
@@ -154,7 +156,7 @@ Tool descriptions are written for the model and stay English in every interface 
 | --- | --- | --- |
 | Assistant | Off until the user opens the panel; off in private windows | |
 | Page context | Never sent unless attached | Chip shows the exact text |
-| Assistant chats | Temporary | `[CONFIRM]` account history opt-in |
+| Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
 | Telemetry | Off; an opt-in daily count only (Wasl's `insights/consent.ts` pattern: no content, no addresses) | `[CONFIRM]` |
 | Crash reports | Off; "Copy report" for the user to send by email | |
 | Default search | Nour, with a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | `[CONFIRM]` |
@@ -184,15 +186,19 @@ Tool descriptions are written for the model and stay English in every interface 
 - Updater: `tauri-plugin-updater` with an Ed25519 key; the public key pinned in `tauri.conf.json`; losing the private
   key strands installs, so keep an offline copy.
 - Hosting: GitHub Releases if the repository becomes public; otherwise Cloudflare R2 (10 GB free) behind a fixed
-  `latest.json` per channel. `[CONFIRM]` with the licence decision.
+  `latest.json` per channel. The licence is MPL-2.0 (decided 2026-12-09); `[CONFIRM]` when the repository is made
+  public.
 - The engine is not shipped: WebView2 Evergreen, macOS and Android update it. The Windows installer adds WebView2
   where it is missing (Tauri's bootstrapper).
 
 ## 10. Signing
 
+Decision (2026-12-09): ship unsigned until v1.0. Every v0.x build is unsigned and the download page says so, with the
+warning each system shows.
+
 | Platform | v0.x (cost $0) | When there is money |
 | --- | --- | --- |
-| Windows | Unsigned; SmartScreen warns on every new version. If Sadim is open source under an OSI licence, apply to SignPath Foundation (free) | OV certificate ($150 to 300/year) or Certum open source (€69 with reader) |
+| Windows | Unsigned; SmartScreen warns on every new version. Sadim is MPL-2.0, an OSI licence, so apply to SignPath Foundation (free) once a release exists; its other conditions (no proprietary components) to be checked then | OV certificate ($150 to 300/year) or Certum open source (€69 with reader) |
 | macOS | Ad-hoc signed, not notarized; Gatekeeper warns on first launch | Apple Developer Program, 99 USD/year |
 | Linux | AppImage (signing optional) and Flatpak | Free |
 | Android | Limited distribution account (free, 50 devices) for testers | Play Console $25 once; developer verification applies globally in 2027 |

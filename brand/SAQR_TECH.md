@@ -53,7 +53,7 @@ Internal anchor (not marketing): the **Fitra** principle: ethics that stay stabl
 | **Software** | Wasl (AI platform); Formatix (file conversion); TWLM Playground | Wasl: In development · Formatix: Live · Playground: In development `[CONFIRM]` |
 | **Systems** | OrinOS (from-scratch OS; desktop and Pocket edition) | In development `[CONFIRM]` |
 
-**Parked (do NOT show on the website yet):** Saqr Space Agency, Global Cyber Security Agency, semiconductor track, Sadeem (browser), Nour (search), ACYS, game and animation concepts.
+**Parked (do NOT show on the website yet):** Saqr Space Agency, Global Cyber Security Agency, semiconductor track, Sadim (browser), Nour (search), ACYS, game and animation concepts.
 Reason: a company earns long-term ambitions by shipping and publishing first. Showing them early is the "startup hype" pattern this brand avoids. Revisit each once it has real, publishable work. `[CONFIRM]`
 
 ---
