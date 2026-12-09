@@ -1,0 +1,88 @@
+# Sadim: interface principles
+
+Sadim follows Wasl's interface rules and writing voice: `docs/UI_PRINCIPLES.md` (twelve checkable rules: targets,
+type, Arabic reading, line length, direction, motion, one primary action, streaming, contrast, rails, errors,
+reflow) and `docs/VOICE.md` (answer first, plain words, the error pattern, the English and Arabic word list) in
+`SaqrCorp/Wasl`. This page adds only what a browser needs. Where this page and those two disagree, those two win
+and this page is corrected. The palette and contrast contract are in `SAQR_AGENT_INSTRUCTIONS.md` section 2.
+
+## The feeling
+
+Calm, quiet, out of the way. The page is the content; Sadim is the frame. A user should see the web first, then a
+thin, tidy frame, and Wasl only when they ask for it.
+
+## Not allowed ("AI slop")
+
+The owner has rejected these in Wasl (`.agents/memory/calm-chat-ui.md` and `no-glow-dots.md` there). None appears in
+Sadim:
+
+- Coloured side stripes on cards, notices or panels.
+- Pastel tinted boxes as decoration (a tint is allowed only to mark a state, and then with words).
+- An icon on every line or every menu item; icons only where they help find or recognise.
+- Gradients, gradient text, glows, halos, pulsing or glowing dots.
+- Status-pill clutter: badges and chips that repeat what the screen already says.
+- Uppercase eyebrows, emoji, sparkles as decoration, dashed borders.
+
+## Frame
+
+- **One toolbar row** on desktop: tabs above or beside the address bar `[CONFIRM]` (vertical tabs as an option later),
+  back, forward, reload, the address bar, the Wasl button, the menu. Nothing else by default.
+- **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
+  page's surface, as in Wasl's sidebar rows.
+- **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
+  Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
+  is `#8A6420`).
+- **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
+- **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
+
+## Address bar
+
+- Shows the host in full ink and the rest of the address muted; the full address on focus.
+- Always left to right and isolated, in both interface languages.
+- A connection problem is words ("Not secure", «غير آمن») beside an icon, never colour alone.
+- Suggestions: history and bookmarks on the device first, then Nour suggestions only when the user allows them
+  (they send typed text) `[CONFIRM]`.
+
+## Wasl panel
+
+- Opens at the inline end (right in English, left in Arabic), 360 to 480 px wide, resizable; a bottom sheet on a phone.
+- Uses Wasl's chat view as is: answer as plain text in one column, citations as small numbered pills, actions on
+  hover, the composer as a rounded box.
+- **The page chip** is the one new element: the page's title and host, a remove button, and a preview of the exact
+  text that will be sent. No chip, no page context.
+- **Action cards** follow the playground's `ActionCard`: one sentence that says what will happen with the real
+  values ("Close 4 tabs: …", «أغلق ٤ تبويبات: …»), then Run and Dismiss. Arabic buttons are imperative verbs
+  («شغّل», «تجاهل»). After it runs, the card says what happened and offers Undo when it can.
+- Work in progress is an icon and words ("Reading the page", «جارٍ قراءة الصفحة»), never a spinner alone.
+
+## New tab
+
+A search box (Nour, or the engine the user chose), recent tabs closed this session, and nothing else. No feed, no
+news, no sponsored tiles.
+
+## Words
+
+From Wasl's `docs/VOICE.md`, plus browser terms:
+
+| Concept | English | Arabic | Avoid |
+| --- | --- | --- | --- |
+| Tab | tab | تبويب | علامة تبويب (long), لسان |
+| Address bar | address bar | شريط العنوان | URL bar, omnibox (in UI) |
+| Bookmark | bookmark | إشارة مرجعية | مفضلة (in UI) `[CONFIRM]` |
+| History | history | السجل | التاريخ |
+| Private window | private window | نافذة خاصة | Incognito, التصفح المتخفي |
+| Download | download | تنزيل | تحميل (ambiguous with loading) |
+| Attach this page | Attach this page | أرفق هذه الصفحة | Share page context |
+| Run / Dismiss | Run, Dismiss | شغّل، تجاهل | OK, Yes, No |
+| Search engine | search engine | محرك البحث | |
+| Sadim, Nour, Wasl | Sadim, Nour, Wasl | سديم، نور، وصل | Latin names inside Arabic text |
+
+## Checklist for a screen
+
+1. Both languages, light and dark, at 320 px and 1366 px: nothing cut, no sideways scroll.
+2. Every control at least 24 px (44 px on touch), with a visible 2 px focus ring.
+3. Text contrast 4.5:1, control edges 3:1.
+4. Arabic: right to left throughout, imperative buttons, Arabic punctuation, 13 px smallest step, no italics.
+5. Motion from the token steps (100, 150 to 200, 300 ms), zero with reduced motion, transform and opacity only.
+6. Errors say what happened, what to do, and offer the way out (Wasl `docs/VOICE.md`, "Writing errors").
+7. Nothing from the "Not allowed" list.
