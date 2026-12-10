@@ -99,6 +99,25 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - **Later:** none.
 - **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Safe Browsing off
   until the owner decides.
+- **Status, product UI (2026-12-10, `iiGreenFOXYT/product-ui`, in review):** Settings without Firefox's redesign
+  card; the data collection section says Sadim sends nothing and hides the switches for reporting the build does not
+  have (`patches/0042`); the About dialog's Mozilla terms link removed and its privacy link opens Sadim's privacy
+  settings (`patches/0040`); Settings' About icon is the Sadim mark; `about:glean` and `about:third-party` name
+  Mozilla where Mozilla is meant; `scripts/check-nour.sh` says whether Nour is ready (on 2026-12-10 its host did not
+  resolve).
+- **Owner decisions for the product UI (2026-12-10), each `[CONFIRM]` once seen in a build:**
+
+  | Question | Decision | Where |
+  | --- | --- | --- |
+  | Wasl's address | `https://wasl.sqr.workers.dev` | `settings/prefs.js`, `patches/0003`, `extensions/wasl/extension/lib/address.js` |
+  | Tabs | Vertical tabs by default | `settings/prefs.js` |
+  | Side of the Wasl panel | The sidebar's side, mirrored in Arabic | `docs/DESIGN.md`, Wasl panel |
+  | New tab background | A quiet palette colour, no picture | `theme/toolkit/themes/shared/sadim/content.css` |
+  | Default search | Nour once deployed and `scripts/check-nour.sh` passes, Firefox's default as the fallback | `docs/ARCHITECTURE.md` section 8; mechanism still open |
+  | Translations | Firefox Translations, on the device | `docs/ARCHITECTURE.md` section 3 |
+  | Arabic wordmark «سديم» | Left to the owner; the Latin wordmark stays | `docs/DESIGN.md`, Concepts |
+  | Tiles | Rounded, Saqr tokens (16 px cards) | `docs/DESIGN.md`, New tab |
+
 - **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
   (decided 2026-12-09 for "a browser that opens pages"; that demo is now M2 `[CONFIRM]`).
 
@@ -129,7 +148,12 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - **Free:** Wasl's guest and account allowances; Groq free plan behind Wasl (30 RPM, 1,000 requests a day per model,
   organization-wide, shared with every Wasl user); Workers AI 10,000 neurons a day.
 - **Later:** if Sadim's users push Wasl past Groq's free plan, Groq's Developer plan or Wasl's paid plans.
-- **Risks:** Turnstile inside an extension page (UNVERIFIED); the Wasl gateway must accept a Sadim client; Sadim
+- **Status (2026-12-10, `iiGreenFOXYT/product-ui`, in review):** the built-in add-on with sign-in, attach with
+  preview, streamed answers, Stop, temporary chats and Wasl's error sentences in English and Arabic, plus its rule
+  tests (`addon-tests.yml`). The client is JavaScript, not TypeScript, so the add-on needs no build step. Not yet:
+  app tools and cards, the sensitive-site list, the injection test pages.
+- **Risks:** Wasl requires Turnstile for every sign-in and guest session (checked 2026-12-10), which an add-on page
+  cannot run, so the panel cannot sign in to Wasl until Wasl accepts a Sadim client another way; Sadim
   traffic competes with Wasl's own users for the same free model quota; indirect prompt injection (reduced by
   confirm-first and attach-only context, not removed); Wasl's proprietary modules need the owner's release under
   MPL-2.0.

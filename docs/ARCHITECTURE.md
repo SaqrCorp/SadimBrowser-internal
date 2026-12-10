@@ -179,9 +179,25 @@ sequenceDiagram
   a system message.
 - **Allowances.** Each assistant message is one Wasl message against the guest or account daily allowance; a chain
   of up to six app tools is one message.
-- **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token. Whether Turnstile renders in an
-  extension page is UNVERIFIED; the fallback is signing in on Wasl's own site in a tab and handing the session to the
-  add-on `[CONFIRM]` with the Wasl repository.
+- **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token, and Wasl requires it: on
+  2026-12-10 `POST /api/auth/login`, `/api/auth/firebase` and `/api/guest/session` with `client: "desktop"` and no
+  token all answered `turnstile_required`. An add-on page cannot run Turnstile (MV2 pages load no remote script, and
+  the widget checks the page's host), so the panel sends no token and, when Wasl asks for one, says so and offers
+  Wasl's website. Until Wasl accepts the panel another way (a sign-in on Wasl's site in a tab that hands the session
+  to the add-on, or a desktop client allowance) `[CONFIRM]` with the Wasl repository, the M1 chatbot sidebar stays
+  as the working way to use Wasl.
+- **The add-on (2026-12-10).** `extensions/wasl/` ports twlm-playground's Wasl client (`src-tauri/src/wasl/`) and
+  assistant panel (`src/features/assistant/`) to a Manifest V2 WebExtension, under Apache-2.0 with its `NOTICE`.
+  `background.js` is the only part that touches the network, reads a tab or holds the token; it answers one
+  `runtime.connect` port, and only from its own panel page in the sidebar (`lib/guard.js`: same add-on id, no tab,
+  the panel's URL). The manifest has no content scripts, `externally_connectable` or web-accessible resources, and no
+  code registers `onMessageExternal` or `onConnectExternal`, so a page has no channel to it. A tab is read in one
+  place, `attach()`, only when the panel asks after the user pressed "Attach this page", only for an http or https
+  page, with `scripting.executeScript` reading `innerText` (no form values), clipped to 24,000 characters. Requests
+  follow the playground's: no cookies, no redirects followed, 10 s to connect, 120 s idle, 32 MiB per answer,
+  `temporary: true`, `webSearch: false`, model `auto`. `incognito` is `not_allowed`, so the panel never sees a private
+  window. `extensions/wasl/tests/` checks each of these rules on every pull request (`addon-tests.yml`). Not ported
+  yet: app tools and action cards (section 6), saved chats.
 - **First step, M1 (2026-12-10):** before the add-on exists, Firefox's AI chatbot sidebar shows Wasl's web app
   (`https://wasl.sqr.workers.dev/` `[CONFIRM]` the address). `patches/0003-wasl-provider.patch` adds Wasl, with its
   mark, to Firefox's provider list and `browser.ml.chat.providers` hides the others. The sidebar loads the provider in
@@ -238,11 +254,11 @@ Tool descriptions are written for the model and stay English in every interface 
 | Setting | Default | Note |
 | --- | --- | --- |
 | Assistant | Off until the user opens the panel; off in private windows | M1: Wasl's web app in Firefox's chatbot sidebar, with the selection and page shortcuts off (section 5) |
-| Page context | Never sent unless attached | Chip shows the exact text |
+| Page context | Never sent unless attached | Chip shows the exact text (Preview); the add-on reads only http and https pages |
 | Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
 | Mozilla telemetry, studies, crash reports | Built out | Section 3 |
 | Sadim telemetry | None; later an opt-in daily count (Wasl's `insights/consent.ts` pattern) | `[CONFIRM]` |
-| Default search | Nour, with a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | `[CONFIRM]` |
+| Default search | Nour once it is deployed and `scripts/check-nour.sh` passes, with Firefox's default as the fallback; a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | Owner, 2026-12-10, `[CONFIRM]` the mechanism: a built-in add-on cannot add an engine (`SearchService.addEngineFromExtension` refuses app-provided add-ons), an add-on's `is_default` asks the user, and the engine list comes from Remote Settings. The way is a patch to Sadim's search config (or an enterprise policy, which shows "managed by your organisation") in M2 |
 | Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
 | HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
 | Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |

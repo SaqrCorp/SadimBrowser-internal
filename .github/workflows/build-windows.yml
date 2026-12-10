@@ -15,6 +15,7 @@ on:
       - branding/**
       - brand/sadim/**
       - theme/**
+      - extensions/**
       - docs/design/Branding.svg
       - settings/**
       - l10n/**
@@ -70,13 +71,14 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard -- brand/sadim branding/sadim)"
 
       - name: Saqr Icons
-        # Refetches theme/ from Saqr Icons at the pinned commit and fails if it
-        # differs from what is committed, or if a name is missing upstream.
+        # Refetches theme/ and the Wasl panel's icons from Saqr Icons at the
+        # pinned commit and fails if they differ from what is committed, or if a
+        # name is missing upstream.
         run: |
           node scripts/sync-icons.mjs
-          git status --porcelain -- theme
-          git diff --quiet --exit-code -- theme
-          test -z "$(git ls-files --others --exclude-standard -- theme)"
+          git status --porcelain -- theme extensions/wasl/extension/icons
+          git diff --quiet --exit-code -- theme extensions/wasl/extension/icons
+          test -z "$(git ls-files --others --exclude-standard -- theme extensions/wasl/extension/icons)"
 
       - name: System packages
         # msiextract unpacks the Visual Studio and Windows SDK files for get_vs.py.

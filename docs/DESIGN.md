@@ -59,7 +59,8 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 
 ## Wasl panel
 
-- Opens at the inline end (right in English, left in Arabic), 360 to 480 px wide, resizable; a bottom sheet on a phone.
+- Opens in the sidebar, on the sidebar's side: the inline start by default (left in English, right in Arabic), or
+  wherever the user moved the sidebar (owner, 2026-12-10). 360 to 480 px wide, resizable; a bottom sheet on a phone.
   It is Firefox's sidebar showing the built-in Wasl add-on (`docs/ARCHITECTURE.md` section 5).
 - Uses Wasl's chat view as is: answer as plain text in one column, citations as small numbered pills, actions on
   hover, the composer as a rounded box.
@@ -69,6 +70,16 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   values ("Close 4 tabs: …", «أغلق ٤ تبويبات: …»), then Run and Dismiss. Arabic buttons are imperative verbs
   («شغّل», «تجاهل»). After it runs, the card says what happened and offers Undo when it can.
 - Work in progress is an icon and words ("Reading the page", «جارٍ قراءة الصفحة»), never a spinner alone.
+
+What ships now (`extensions/wasl/`, 2026-12-10): sign-in (email and password, a second factor, guest), an empty
+chat that says Wasl sees only what the user writes and attaches, the page chip with a Preview of the exact text,
+"Waiting for Wasl" and "Wasl is writing" as icon and words, Stop, New chat, and notices that follow Wasl's error
+sentences: calm ones (busy, allowance spent, stopped) in the text colour, errors in the danger colour, always with
+the info icon, never an alarm icon. A failed question goes back into the box with its page, ready to send again.
+The panel's own bar names only who is signed in and "Temporary chat": Firefox's sidebar header already says
+Wasl. Action cards wait for the app tools (M4). The panel sits wherever the sidebar is (inline start by default,
+so right in Arabic) and keeps its content usable at 390 px; the browser window cannot be narrower than about
+640 px.
 
 ## Add-ons catalogue
 
@@ -88,7 +99,8 @@ A search box (Nour, or the engine the user chose), the user's shortcuts, and not
 weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
 "Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
 photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
-surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.
+surface (Wasl's sidebar tone, `#f7f7f5` light and `#111214` dark) and a user can choose their own colour or picture
+in the customize panel. The owner chose the quiet palette as the default (2026-12-10).
 
 ## Words
 
@@ -124,6 +136,17 @@ frame with a sidebar, cards, search suggestions and an assistant panel. Its "Zak
 the panel is Wasl, with the Wasl mark from `SaqrCorp/Wasl` (owner, 2026-12-10;
 `.agents/memory/assistant-is-wasl.md`), and the Zaki mark is not used in Sadim. It is a concept: the third-party
 logos in it are placeholders and never ship.
+
+### Where the product departs from the concepts
+
+| Concept | What ships | Why |
+| --- | --- | --- |
+| Nebula and road photo behind the new tab | A plain tonal surface; the customize panel offers colours and the user's own picture | The photo's licence is unknown; no gradients (Saqr rule) |
+| Nour logo and "Search in Nour or write a question" | Firefox's search box with the default engine's name | Nour is not deployed, and a built-in add-on cannot add an engine (`docs/ARCHITECTURE.md` section 8) |
+| A profile picture at the bottom of the tab sidebar | Firefox's sidebar tools (Wasl, history, bookmarks) | Sadim has no accounts or Sync yet |
+| Assistant header with a "..." menu and a history icon | One line: who is signed in and "Temporary chat", then New chat and Sign out | Chats are temporary by default; nothing to list |
+| "Creative Mode" switch, messenger icons, weather widget | Not shipped | No such Wasl feature; third-party logos never ship; the weather card calls Mozilla's servers |
+| Square tiles | Tiles on Wasl's 16 px card radius | Saqr tokens (owner, 2026-12-10) |
 
 ## Checklist for a screen
 

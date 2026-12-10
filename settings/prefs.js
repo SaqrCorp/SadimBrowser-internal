@@ -132,3 +132,10 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// Product UI (docs/DESIGN.md). Settings opens without Firefox's "Same
+// settings, new look" card: Sadim has no old settings to compare with. The
+// data collection section links to no Mozilla privacy notice; it says Sadim
+// sends nothing (patches/0042, l10n/*/browser/browser/preferences/).
+pref("browser.settings-redesign.promo.dismissed", true);
+pref("toolkit.datacollection.infoURL", "");

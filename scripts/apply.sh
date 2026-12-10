@@ -61,6 +61,30 @@ for f in kit-happy kit-concerned kit-in-circle; do
   cp "$repo/brand/sadim/sadim-tile.svg" "$target"
   echo "  $f.svg"
 done
+# Settings' About and language sections and the sidebar's promo show Firefox's
+# logo as a one-colour icon. The Sadim mark takes its place, in the icon colour.
+target="$src/browser/themes/shared/sidebar/firefox.svg"
+[ -f "$target" ] || { echo "error: Firefox no longer has browser/themes/shared/sidebar/firefox.svg" >&2; exit 1; }
+sed 's/fill="white"/fill="context-fill"/g' "$repo/brand/sadim/sadim-mark-white.svg" > "$target"
+echo "  sidebar/firefox.svg"
+
+echo "Built-in add-ons: extensions/"
+# Sadim's own add-ons (the Wasl panel), installed like Firefox's from the omni
+# jar and listed in browser/extensions/moz.build by patches/0041. The panel
+# carries the Arabic font itself: an add-on page cannot load chrome:// files.
+for dir in "$repo"/extensions/*/; do
+  name="$(basename "$dir")"
+  target="$src/browser/extensions/$name"
+  [ ! -e "$target" ] || { echo "error: extensions/$name would replace a Firefox add-on" >&2; exit 1; }
+  mkdir -p "$target"
+  cp "$dir/moz.build" "$dir/jar.mn" "$target/"
+  cp -R "$dir/extension" "$target/extension"
+  # The licence and notice ship inside the add-on, as Apache-2.0 asks.
+  for f in LICENSE NOTICE; do [ ! -f "$dir/$f" ] || cp "$dir/$f" "$target/extension/$f"; done
+  echo "  $name"
+done
+mkdir -p "$src/browser/extensions/wasl/extension/fonts"
+cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/* "$src/browser/extensions/wasl/extension/fonts/"
 
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US

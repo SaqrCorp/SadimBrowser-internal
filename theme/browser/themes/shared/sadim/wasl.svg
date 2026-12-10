@@ -2,7 +2,7 @@
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
 <!-- The Wasl mark at rest, copied from SaqrCorp/Wasl apps/web/src/components/WaslMark.tsx (BUBBLE, EYES) and
-     styles/character.css (--mark-line, --gold). Never redrawn: change it there first. -->
+     styles/character.css (its mark-line and gold colours). Never redrawn: change it there first. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 90 52" width="16" height="16">
   <style>
     .line { fill: none; stroke: #b38327; stroke-width: 6.4; }
