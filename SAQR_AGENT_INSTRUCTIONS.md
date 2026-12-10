@@ -49,6 +49,14 @@ Every agent building for Saqr Tech must understand the institution behind the co
 - **Bilingual Equality (EN / AR):** English and Arabic are equal. Neither is treated as secondary. **Never machine-translate** user-facing copy; Arabic is authored natively.
 - **Terminology Discipline:** Respect project-specific terminology rules (e.g., in TWLM Playground, user-facing copy must call downloaded artifacts **full models / model files / model bundles**, never `"checkpoints"`).
 
+### 1.6 Arabic First, Built for the International Market (Owner, 2026-12-10)
+Saqr Tech is Arabic first and competes on the international market. This applies to everything it produces: products, models, research, sites and tools.
+- **English is a first-class product language,** not a translation of the Arabic one. Both languages get the same features, the same quality and the same testing.
+- **Measure against the leader in the category.** Every product names the international products it competes with (for example: a chat assistant against ChatGPT, Claude and Gemini; a search engine against Brave and DuckDuckGo; a browser against the Firefox or Chromium it is built on; a model against open models of its size on public benchmarks). It is tested on the same tasks, and the numbers are recorded with their method and date.
+- **Run well, proven by numbers.** Every product has written budgets for speed, size and errors (for example p50 and p95 response time, page weight, Lighthouse scores, start time, memory) and checks them before it ships. A regression past the budget blocks the release.
+- **No regional discount.** "Good for an Arabic product" is never the bar. A gap to the leader is stated plainly in internal docs with the plan to close it.
+- This is an internal standard. Public copy still follows §1.5: no nationality lead, no competitor names, only claims that point to a measured result.
+
 ---
 
 ## 2. Visual, UI & Brand Identity Standards

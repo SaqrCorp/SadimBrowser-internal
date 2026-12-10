@@ -140,6 +140,9 @@ Replace this paragraph with the real flow when code lands.
   the omni jar skip Mozilla's signature.
 - Mozilla's security releases ship before feature work. Keep the patch set small and give each patch a reason in
   `patches/README.md`.
+- Sadim is measured against the Firefox ESR it is built from (`upstream.txt`), on the same machine: Speedometer 3,
+  start time and memory with the same tabs open. Budgets against the ESR base are `[CONFIRM]`; no number is recorded
+  yet. `docs/VISION.md` holds the other measures. Owner rule, 2026-12-10: `SAQR_AGENT_INSTRUCTIONS.md` §1.6.
 
 ## 6. Quick lookup
 
