@@ -110,7 +110,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 ## M5: Linux and macOS
 
 - **Demo:** the M2 and M4 demos on Linux and on an Apple silicon Mac.
-- **Scope:** Linux x64 and macOS arm64 cross-built on Linux; Linux tarball and Flatpak; macOS disk image.
+- **Scope:** macOS arm64 cross-built on Linux; Flatpak; macOS disk image. The Linux x64 build and tarball moved to M1
+  (2026-12-10).
 - **Free:** each release adds about 65 to 85 minutes on 8 vCPU (260 to 340 free-tier minutes).
 - **Later:** none before the first stable release.
 - **Risks:** whether an unsigned cross-built arm64 app runs without an ad-hoc signature made on a Mac (UNVERIFIED);
