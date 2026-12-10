@@ -129,7 +129,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Answer rendering | `features/chat/Markdown.tsx`, `citations.ts`, `CitationPreview.tsx`, `CodeBlock.tsx`, `TableBlock.tsx` | Wasl | Shared package or a copy with a sync note `[CONFIRM]`; same licence condition |
 | Locales and direction | `packages/core/src/locales.ts` | Wasl | Same licence condition |
 | Strings with compile-time parity | `en.ts`, `ar.ts`, `CATALOGUES` pattern | Wasl, playground | For the Wasl add-on and the catalogue. Browser chrome strings are Fluent (`.ftl`), with a parity check script |
-| Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme |
+| Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme. Sadim's own `scripts/sync-icons.mjs` copies Wasl's approach at the same pinned commit; since M1 it replaces the frame's toolbar icons (`theme/`, `docs/ICON-LICENSES.md`) |
 | Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Same channels on Firefox's updater (section 12) |
 | Browser, tabs, history, downloads, permissions, session restore, find in page, tracking protection, password manager | Firefox | Gecko and Firefox front end | Kept; restyled, not rebuilt |
 
@@ -385,6 +385,7 @@ Add-ons are signed by Mozilla through AMO (section 10); Sadim signs no add-on.
 upstream.txt        the pinned Firefox ESR version, for example 153.9.0esr
 scripts/            fetch and verify the source tarball, apply Sadim's files, render the branding art
 brand/sadim/        the Sadim mark as SVGs, exported from docs/design/Branding.svg
+theme/              Saqr Icons at the paths of the Firefox icons they replace (scripts/sync-icons.mjs)
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art

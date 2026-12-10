@@ -19,6 +19,8 @@ Sadim:
 - Coloured side stripes on cards, notices or panels.
 - Pastel tinted boxes as decoration (a tint is allowed only to mark a state, and then with words).
 - An icon on every line or every menu item; icons only where they help find or recognise.
+- Any icon that is not Saqr Icons (outline, 24 grid, 1.75 stroke, square caps), and emoji used as icons. Icons mirror
+  right to left only when they point a direction (`docs/ICON-LICENSES.md`).
 - Gradients, gradient text, glows, halos, pulsing or glowing dots.
 - Status-pill clutter: badges and chips that repeat what the screen already says.
 - Uppercase eyebrows, emoji, sparkles as decoration, dashed borders.

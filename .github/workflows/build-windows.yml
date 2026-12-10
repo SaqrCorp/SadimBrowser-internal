@@ -13,6 +13,7 @@ on:
       - patches/**
       - branding/**
       - brand/sadim/**
+      - theme/**
       - docs/design/Branding.svg
       - settings/**
       - l10n/**
@@ -63,6 +64,15 @@ jobs:
           git status --porcelain -- brand/sadim branding/sadim
           git diff --quiet --exit-code -- brand/sadim branding/sadim
           test -z "$(git ls-files --others --exclude-standard -- brand/sadim branding/sadim)"
+
+      - name: Saqr Icons
+        # Refetches theme/ from Saqr Icons at the pinned commit and fails if it
+        # differs from what is committed, or if a name is missing upstream.
+        run: |
+          node scripts/sync-icons.mjs
+          git status --porcelain -- theme
+          git diff --quiet --exit-code -- theme
+          test -z "$(git ls-files --others --exclude-standard -- theme)"
 
       - name: System packages
         # msiextract unpacks the Visual Studio and Windows SDK files for get_vs.py.

@@ -3,7 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-# Turn an extracted Firefox source tree into Sadim's: branding, preferences,
+# Turn an extracted Firefox source tree into Sadim's: branding, icons, preferences,
 # string overlays, patches and the mozconfig for one platform.
 #
 # Usage: scripts/apply.sh <firefox-source> <platform>
@@ -30,6 +30,15 @@ rm -rf "$branding"
 cp -R "$src/browser/branding/unofficial" "$branding"
 cp -R "$repo/branding/sadim/." "$branding/"
 cp "$repo/settings/prefs.js" "$branding/pref/firefox-branding.js"
+
+echo "Icons: theme/"
+# Saqr Icons over the Firefox files they replace (scripts/sync-icons.mjs). Each
+# target must exist, so a file Firefox renames fails here, not silently.
+(cd "$repo/theme" && find . -type f -name '*.svg' | sort) | while read -r f; do
+  [ -f "$src/$f" ] || { echo "error: theme/${f#./} replaces a file Firefox no longer has" >&2; exit 1; }
+  cp "$repo/theme/$f" "$src/$f"
+  echo "  ${f#./}"
+done
 
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
