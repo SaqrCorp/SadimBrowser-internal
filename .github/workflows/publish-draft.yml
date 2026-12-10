@@ -1,0 +1,79 @@
+name: Publish draft
+
+# Called by the build workflows. Puts one built package on a draft release
+# named after the branch, so it can be downloaded from the Releases page.
+#
+# Why not an Actions artifact: artifact storage on GitHub Free for
+# organizations is 500 MB, shared by every private repository in the org,
+# and it is full. Release files do not count against it: each must be under
+# 2 GiB, with no limit on the total (docs.github.com, "About releases").
+# A draft release is seen only by people with write access and makes no tag.
+#
+# The build job has a read-only token; it hands the package over through the
+# Actions cache, and only this job, which runs no build code, can write.
+on:
+  workflow_call:
+    inputs:
+      cache-key:
+        description: Actions cache key the build job saved the package under
+        required: true
+        type: string
+      file:
+        description: File name of the package inside out/
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 15
+    # One writer per branch at a time, so two builds never make two drafts.
+    concurrency:
+      group: publish-draft-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - name: Restore the package
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out
+          key: ${{ inputs.cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Upload to the branch's draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FILE: ${{ inputs.file }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          tag="build-${BRANCH//\//-}"
+          notes="Test build of \`$BRANCH\` at $SHA, from $RUN_URL. Not a release: unsigned, for testing only."
+          # The releases-by-tag endpoint does not return drafts, so look the draft up in the list.
+          id="$(gh api --paginate "repos/$GH_REPO/releases" \
+            --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -n1)"
+          if [ -z "$id" ]; then
+            id="$(gh api "repos/$GH_REPO/releases" -X POST \
+              -f tag_name="$tag" -f target_commitish="$SHA" -f name="Test build: $BRANCH" \
+              -f body="$notes" -F draft=true -F prerelease=true --jq .id)"
+          else
+            gh api "repos/$GH_REPO/releases/$id" -X PATCH -f target_commitish="$SHA" -f body="$notes" >/dev/null
+          fi
+          # Replace an older file of the same name.
+          old="$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name == \"$FILE\") | .id")"
+          [ -z "$old" ] || gh api "repos/$GH_REPO/releases/assets/$old" -X DELETE
+          url="$(gh api "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$FILE" \
+            -X POST -H "Content-Type: application/octet-stream" --input "out/$FILE" --jq .browser_download_url)"
+          {
+            echo "### Download"
+            echo
+            echo "\`$FILE\` is on the draft release **Test build: $BRANCH** (Releases page, visible to people with write access)."
+            echo
+            echo "$url"
+          } >> "$GITHUB_STEP_SUMMARY"
