@@ -1,2 +1,3 @@
 # Firefox source tree, extracted by scripts/fetch-source.sh
 /engine/
+__pycache__/
