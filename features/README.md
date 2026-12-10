@@ -24,7 +24,9 @@ The styles and icons live with the theme: `theme/browser/themes/shared/sadim/fea
 Two groups of actions appear only when another Sadim feature puts its hook on the browser window:
 
 - `window.SadimWasl.run(action, window)`, with `action` one of `"summarise"`, `"translate"`,
-  `"explain-selection"`, `"ask-page"`. Shows four Wasl actions.
+  `"explain-selection"`, `"ask-page"`. Shows four Wasl actions. Translate and Explain work on a selection and show
+  only when the page's top frame has selected text (`pageHasSelection`, checked when the address bar gets focus and
+  on F2); the full list (">" or F2) shows them greyed until then, as Firefox does with any action that cannot run. A whole page is translated by "Translate this page", which is Firefox Translations, never Wasl.
 - `window.SadimTor.openWindow(window)`. Shows the Tor window action.
 
 `SadimQuickActions.refresh()` runs for every new window. A feature that sets its hook later in a window's life
@@ -44,4 +46,6 @@ Firefox ESR 153's. The tests are not run in CI yet.
 
 - about:keyboard lists only the keys named in `browser/components/customkeys/CustomKeysParent.sys.mjs`, so F2 is not
   listed and cannot be changed there.
+- Text selected inside a text field counts as a selection, but Wasl reads only the page's selection, so Wasl answers
+  that nothing is selected.
 - The sidebar history and Firefox View headings format dates with Fluent's `DATETIME()` in C++ and stay Gregorian.

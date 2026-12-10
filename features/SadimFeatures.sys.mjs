@@ -15,6 +15,9 @@
  *   opens. Firefox does not use F2. about:keyboard lists only the keys
  *   Firefox names in CustomKeysParent.sys.mjs, so it does not offer F2 yet.
  *
+ * - a check, when the address bar gets focus, of whether the page has selected
+ *   text, so Wasl's selection actions show only then.
+ *
  * Nothing here listens to web pages: the key belongs to the window, and the
  * actions run only when the user picks one.
  */
@@ -38,6 +41,9 @@ export const SadimFeatures = {
       Ci.nsIDOMWindowUtils.AUTHOR_SHEET
     );
     this.addKeys(win);
+    win.gURLBar.inputField.addEventListener("focus", () =>
+      lazy.SadimQuickActions.checkSelection(win)
+    );
     // Actions offered by other features appear once their window hook exists.
     lazy.SadimQuickActions.refresh();
   },
@@ -59,7 +65,9 @@ export const SadimFeatures = {
     mainKeyset.parentNode.insertBefore(keyset, mainKeyset);
   },
 
-  openActions(win) {
+  async openActions(win) {
+    // Before the address bar takes focus, so the list knows about a selection.
+    await lazy.SadimQuickActions.checkSelection(win);
     win.gURLBar.search(ACTIONS_TOKEN, { searchModeEntry: "shortcut" });
   },
 };

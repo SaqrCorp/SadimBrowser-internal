@@ -81,7 +81,13 @@ Extend Firefox's actions instead of adding an overlay: one place to type, the ad
 Firefox's own keyboard handling and accessibility. Sadim adds 13 actions (privacy, search, language and home
 settings, Hijri date settings, search open tabs, close duplicate tabs, tabs in the sidebar or above the address bar,
 open and end split view, reader view, translate this page), one Tor action and four Wasl actions behind hooks, and
-removes help and Labs. F2 opens the full list, as in Vivaldi. The Firefox window binds no F2; the one F2 in the frame's code
+removes help and Labs. Translating a whole page is Firefox Translations (`cmd_translate`, on the device); Wasl's
+"Translate the selection" and "Explain the selection" are offered only when the page has selected text in its top
+frame, the part Wasl reads, as in Wasl's own menu (#17): typed words show them only then, and the full list (">" or
+F2) shows them greyed and unpickable, as Firefox does with every action that cannot run. Run inside stock ESR
+153.9.0 on 2026-12-10 with a stand-in Wasl hook: "transl" and "expl" offered nothing on example.com, then the two
+Wasl actions once a paragraph was selected, and nothing again once it was cleared. Sadim learns that from Firefox's Finder actor, the query the find
+bar uses to fill its field, when the address bar gets focus or F2 is pressed; only whether there is text is kept. F2 opens the full list, as in Vivaldi. The Firefox window binds no F2; the one F2 in the frame's code
 renames a search shortcut in Settings, Search (`browser/components/preferences/search.js:836`), and on that page the
 key goes to the page first. Ctrl+K is web search and Ctrl+Shift+K the web console. Every label and word list is in Fluent, in English and Arabic; the
 Arabic lists include the English words so either language finds an action. Run inside stock ESR 153.9.0 on
@@ -212,7 +218,7 @@ carry on every rebase.
 | What | Number | Method |
 | --- | --- | --- |
 | Sadim actions | 13 always, 1 Tor and 4 Wasl behind hooks; 2 of Firefox's removed | `features/SadimQuickActions.sys.mjs` |
-| Unit tests | 15 passing | `node --test 'features/tests/*.test.mjs'`, Node 24.22.1 (ICU 78.3), TZ America/Los_Angeles |
+| Unit tests | 18 passing | `node --test 'features/tests/*.test.mjs'`, Node 24.22.1 (ICU 78.3), TZ America/Los_Angeles |
 | Firefox lines patched | 34 added and 4 replaced, in 11 files | `+` and `-` lines in `patches/0090` to `0094` |
 | Arabic dictionary users | 39,533 average daily | addons.mozilla.org API v5, 2026-12-10 |
 | Strings | 40 messages, English and Arabic | `features/locales/*/features.ftl` |

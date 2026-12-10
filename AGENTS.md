@@ -248,7 +248,8 @@ Labs. F2 runs `gURLBar.search(">")`, Firefox's Actions mode. The Wasl and Tor ac
   every pref in `settings/prefs.js` exists in the patched tree finds it.
 - The Wasl and Tor actions wait on hooks those features put on the window: `SadimWasl.run(action, window)` with
   "summarise", "translate", "explain-selection" or "ask-page", and `SadimTor.openWindow(window)`. A hook set after the
-  window opens calls `SadimQuickActions.refresh()`.
+  window opens calls `SadimQuickActions.refresh()`. Wasl translates and explains only a selection, and those two
+  actions show only when the page has one; a whole page is translated by Firefox Translations (`cmd_translate`).
 - Arabic spell check is not bundled: the addons.mozilla.org dictionary is GPL-2.0-or-later with a 2012 word list
   `[CONFIRM]` (`docs/research/unique-features.md` section 6). Workspaces are not built (section 7).
 - ESR builds do not compile in `MOZ_REQUIRE_SIGNING` (release and beta only); the pref decides, so Sadim must keep

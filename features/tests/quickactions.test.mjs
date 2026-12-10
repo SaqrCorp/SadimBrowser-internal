@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubs, prefs } from './shim.mjs';
 
-const { ACTIONS, REMOVED_ACTIONS, SadimQuickActions, availableActions, commandWords, hook } = await import(
+const { ACTIONS, REMOVED_ACTIONS, SadimQuickActions, availableActions, commandWords, hook, pageHasSelection } = await import(
   '../SadimQuickActions.sys.mjs'
 );
 
@@ -62,7 +62,7 @@ test('Wasl and Tor actions appear only once a window has their hook', () => {
   const withWasl = availableActions([{}, { SadimWasl: { run() {} } }]);
   assert.deepEqual(
     withWasl.filter((key) => key.startsWith('sadim-wasl-')),
-    ['sadim-wasl-summarise', 'sadim-wasl-translate', 'sadim-wasl-explain', 'sadim-wasl-ask'],
+    ['sadim-wasl-summarise', 'sadim-wasl-translate-selection', 'sadim-wasl-explain', 'sadim-wasl-ask'],
   );
   assert.ok(availableActions([{ SadimTor: { openWindow() {} } }]).includes('sadim-tor'));
 });
@@ -70,7 +70,7 @@ test('Wasl and Tor actions appear only once a window has their hook', () => {
 test('Wasl actions pass the agreed action names to SadimWasl.run', () => {
   const calls = [];
   const win = { SadimWasl: { run: (action, w) => calls.push([action, w]) } };
-  for (const key of ['sadim-wasl-summarise', 'sadim-wasl-translate', 'sadim-wasl-explain', 'sadim-wasl-ask']) {
+  for (const key of ['sadim-wasl-summarise', 'sadim-wasl-translate-selection', 'sadim-wasl-explain', 'sadim-wasl-ask']) {
     ACTIONS[key].onPick(null, { browserWindow: win });
   }
   assert.deepEqual(
@@ -146,4 +146,66 @@ test('every action icon is a Saqr Icons file in the theme', () => {
     assert.ok(existsSync(resolve(repo, path)), path);
     if (path.includes('/icons/')) assert.match(readFileSync(resolve(repo, path), 'utf8'), /Saqr Icons/);
   }
+});
+
+/** A tab's <browser> whose page answers the Finder actor's selection query with `result`. */
+function fakeBrowser(result, scheme = 'https') {
+  return {
+    currentURI: { schemeIs: (s) => s == scheme },
+    browsingContext: {
+      currentWindowGlobal: {
+        getActor: (name) => {
+          assert.equal(name, 'Finder');
+          return {
+            sendQuery: async (message) => {
+              assert.equal(message, 'Finder:GetInitialSelection');
+              if (result instanceof Error) throw result;
+              return result;
+            },
+          };
+        },
+      },
+    },
+  };
+}
+
+test('pageHasSelection counts only text Wasl can read', async () => {
+  assert.equal(await pageHasSelection(fakeBrowser({ selectedText: 'الرياض' })), true);
+  assert.equal(await pageHasSelection(fakeBrowser({ selectedText: '' })), false);
+  // A selection in a subframe: Wasl reads only the top frame.
+  assert.equal(await pageHasSelection(fakeBrowser({ selectedText: '', focusedChildBrowserContextId: 7 })), false);
+  // Wasl reads only web pages.
+  assert.equal(await pageHasSelection(fakeBrowser({ selectedText: 'x' }, 'about')), false);
+  assert.equal(await pageHasSelection(fakeBrowser(new Error('no actor'))), false);
+  assert.equal(await pageHasSelection(undefined), false);
+});
+
+test("Wasl's selection actions show only with a selection; the page actions do not wait for one", async () => {
+  const win = { SadimWasl: { run() {} }, gBrowser: { selectedBrowser: fakeBrowser({ selectedText: '' }) } };
+  stubs.BrowserWindowTracker = { orderedWindows: [win], getTopWindow: () => win };
+  await SadimQuickActions.checkSelection(win);
+  assert.equal(ACTIONS['sadim-wasl-translate-selection'].isVisible(), false);
+  assert.equal(ACTIONS['sadim-wasl-explain'].isVisible(), false);
+  assert.equal(ACTIONS['sadim-wasl-summarise'].isVisible(), true);
+  assert.equal(ACTIONS['sadim-wasl-ask'].isVisible(), true);
+
+  win.gBrowser.selectedBrowser = fakeBrowser({ selectedText: 'مرحبا' });
+  await SadimQuickActions.checkSelection(win);
+  assert.equal(ACTIONS['sadim-wasl-translate-selection'].isVisible(), true);
+  assert.equal(ACTIONS['sadim-wasl-explain'].isVisible(), true);
+
+  // Without the Wasl hook, a selection shows nothing.
+  delete win.SadimWasl;
+  assert.equal(ACTIONS['sadim-wasl-translate-selection'].isVisible(), false);
+});
+
+test('a whole page is translated by Firefox Translations, never by Wasl', () => {
+  const calls = [];
+  const browserWindow = {
+    document: { getElementById: (id) => ({ doCommand: () => calls.push(id) }) },
+    SadimWasl: { run: () => calls.push('wasl') },
+  };
+  ACTIONS['sadim-translate-page'].onPick(null, { browserWindow });
+  assert.deepEqual(calls, ['cmd_translate']);
+  assert.equal(ACTIONS['sadim-translate-page'].hook, undefined);
 });

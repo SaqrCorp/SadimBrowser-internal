@@ -20,6 +20,10 @@
  * SadimTor.openWindow(window). Each action is added once a window has its
  * hook: refresh() runs for every new window, and a feature that sets its hook
  * later calls SadimQuickActions.refresh() itself.
+ *
+ * Wasl's selection actions (explain, translate) show only when the page has
+ * selected text, as Wasl's own menu does; a whole page is translated by the
+ * translate-page action, which is Firefox Translations.
  */
 
 const lazy = {};
@@ -81,11 +85,45 @@ const settings = pane => (_queryContext, controller) => {
   controller.browserWindow.openPreferences(pane);
 };
 
-/** Asks Wasl to do something with the current page. */
-const wasl = action => ({
+/**
+ * Whether the page in a tab has selected text Wasl can read: in the top
+ * document of an http or https page, where Wasl reads a selection
+ * (scripting.executeScript on the top frame). Asks the page's Finder actor,
+ * the question Firefox's find bar asks to fill its field; only whether there
+ * is text is kept, and the text goes nowhere.
+ *
+ * @param {object} browser A tab's <browser>.
+ * @returns {Promise<boolean>}
+ */
+export async function pageHasSelection(browser) {
+  let uri = browser?.currentURI;
+  if (!uri || !(uri.schemeIs("http") || uri.schemeIs("https"))) {
+    return false;
+  }
+  try {
+    let actor = browser.browsingContext.currentWindowGlobal.getActor("Finder");
+    let result = await actor.sendQuery("Finder:GetInitialSelection", {});
+    // A selection in a subframe has an id here and no text; Wasl cannot read it.
+    return !result?.focusedChildBrowserContextId && !!result?.selectedText;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether each window's selected tab had a selection when last checked. */
+const selections = new WeakMap();
+
+/** Asks Wasl to do something with the current page or its selection. */
+const wasl = (action, { selection = false } = {}) => ({
   hook: ["SadimWasl", "run"],
   icon: WASL_ICON,
-  isVisible: () => !!hook(topWindow(), "SadimWasl", "run"),
+  isVisible: () => {
+    let win = topWindow();
+    return (
+      !!hook(win, "SadimWasl", "run") &&
+      (!selection || selections.get(win) === true)
+    );
+  },
   onPick: (_queryContext, controller) => {
     let win = controller.browserWindow;
     hook(win, "SadimWasl", "run")?.run(action, win);
@@ -218,10 +256,13 @@ export const ACTIONS = {
     },
   },
   "sadim-wasl-summarise": { name: "wasl-summarise", ...wasl("summarise") },
-  "sadim-wasl-translate": { name: "wasl-translate", ...wasl("translate") },
+  "sadim-wasl-translate-selection": {
+    name: "wasl-translate-selection",
+    ...wasl("translate", { selection: true }),
+  },
   "sadim-wasl-explain": {
     name: "wasl-explain",
-    ...wasl("explain-selection"),
+    ...wasl("explain-selection", { selection: true }),
   },
   "sadim-wasl-ask": { name: "wasl-ask", ...wasl("ask-page") },
 };
@@ -249,6 +290,17 @@ export const SadimQuickActions = {
   added: new Set(),
   /** The words of every action, by key, read once from features.ftl. */
   words: null,
+
+  /**
+   * Checks whether a window's selected tab has selected text, for Wasl's
+   * selection actions. SadimFeatures runs it when the address bar gets focus
+   * and before F2 opens the actions.
+   *
+   * @param {object} win A browser window.
+   */
+  async checkSelection(win) {
+    selections.set(win, await pageHasSelection(win.gBrowser?.selectedBrowser));
+  },
 
   /**
    * Adds Sadim's actions to Firefox's provider and drops Mozilla's help and
