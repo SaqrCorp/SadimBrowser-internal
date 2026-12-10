@@ -174,8 +174,9 @@ class BuildInputs(unittest.TestCase):
     def test_user_agent_matches_firefox(self):
         # M8: a Sadim/<version> user agent singles out Sadim's users and
         # hides the install button on addons.mozilla.org.
-        common = (REPO / "mozconfigs/common").read_text(encoding="utf-8")
-        self.assertRegex(common, r"(?m)^export MOZ_APP_UA_NAME=Firefox$")
+        # Configure takes MOZ_APP_UA_NAME only from the project, so a patch sets it.
+        patch = (REPO / "patches/0010-ua-name.patch").read_text(encoding="utf-8")
+        self.assertIn('+imply_option("MOZ_APP_UA_NAME", "Firefox")', patch)
 
     def test_source_and_tool_pins(self):
         fetch = (REPO / "scripts/fetch-source.sh").read_text(encoding="utf-8")
