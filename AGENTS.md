@@ -62,6 +62,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
+| `docs/ENGINEERING.md` | For a new engineer: repository tour, the build step by step, measured build minutes and sccache, how to add a preference, a patch, a string in both languages and an icon, how to debug CI and run the benchmark | Update with the build or the workflows |
+| `docs/RELEASING.md` | From Mozilla's ESR point release to Sadim's: security first and within two days, the rebase, budgets with `tests/bench/bench.py`, the smoke list, staged rollout and rollback | A budget past its limit blocks the release |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
@@ -161,7 +163,9 @@ Replace this paragraph with the real flow when code lands.
 | See the plan, engine choice and reuse list | `docs/ARCHITECTURE.md` |
 | See why Gecko, and what must not regress | `.agents/memory/engine-gecko-fork.md` |
 | See the add-ons store plan | `docs/ARCHITECTURE.md` section 10 |
-| See build minutes and costs | `docs/ARCHITECTURE.md` section 11, `docs/ROADMAP.md` |
+| See build minutes and costs | `docs/ENGINEERING.md`, "Build minutes and sccache"; `docs/ARCHITECTURE.md` section 11 |
+| Move to a new Firefox ESR, or release | `docs/RELEASING.md`, `scripts/rebase.sh` |
+| Build, or add a preference, patch, string or icon | `docs/ENGINEERING.md` |
 | See what other AI browsers do, with sources | `docs/RESEARCH.md` |
 | See what ships next and what it costs | `docs/ROADMAP.md` |
 | Check a screen | `docs/DESIGN.md`, then Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` |

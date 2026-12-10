@@ -35,7 +35,8 @@ manages with seven people by staying close to stock Firefox. ESR costs one hard 
 a year late. Revisit at the ESR 175 rebase (mid 2027): if the patch set stayed small, following release becomes an
 option.
 
-Target: ship each ESR point release within 7 days of Mozilla's `[CONFIRM]`. For comparison, Waterfox (ESR) shipped
+Target: ship each ESR point release within two days of Mozilla's (`docs/RELEASING.md`; the budget in
+`docs/research/README.md`). For comparison, Waterfox (ESR) shipped
 0 to 8 days after Mozilla's ESR advisories in September and October 2026, and took 29 days to move to a new ESR
 major; LibreWolf (release) shipped 0 to 1 days after Firefox from October to December 2026.
 

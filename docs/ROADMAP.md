@@ -12,10 +12,12 @@ names the first cost.
 
 This starts at M1 and never stops. It is the largest recurring cost of a fork, and it comes before features.
 
-- **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day. A
-  scheduled workflow opens a pull request with the new version; CI builds it (Windows: about 40 to 50 minutes, 160
-  to 200 free-tier minutes); the owner installs it, runs the smoke list and merges. Target: shipped within 7 days of
-  Mozilla `[CONFIRM]`. Owner time: estimate 1 to 2 hours each, measured in M1.
+- **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day.
+  The Upstream check workflow tries it on Tuesdays and opens an issue and a pull request with the report
+  (`scripts/rebase.sh`); CI builds it (measured 2026-12-10: Windows 21 to 25 minutes, 176 to 208 billed minutes;
+  Linux 30 to 53 minutes, 248 to 424); the owner installs it, runs the budgets and the smoke list and merges
+  (`docs/RELEASING.md`). Target: shipped within two days of Mozilla (`docs/research/README.md`, "Budgets"). Owner
+  time: estimate 1 to 2 hours each, measured on the first release.
 - **Once a year:** rebase onto the next ESR. ESR 175.0 ships 2027-06-29 and ESR 153 ends 2027-09-21, so the first
   rebase must land in that window. Budget weeks, not days: Tor calls this work "several months each year" for its
   team.
@@ -70,8 +72,9 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   `docs/RESEARCH.md` section 9: Sadim misses only sync of the shared minimum.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
-  `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
-  build is measured.
+  `theme/`), preferences and English string overlays are in review. sccache (both builds) and the upstream-check
+  workflow are in review in their own pull request, with the build minutes measured from the CI logs
+  (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Free:** Blacksmith, 3,000 minutes a month; one Windows build on 8 vCPU is an estimated 160 to 200 free-tier
   minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
   25 GB per repository per week.
