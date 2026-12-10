@@ -42,6 +42,16 @@ done
 
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
+# Built-in locales other than en-US, fetched by scripts/fetch-l10n.sh.
+for dir in "$repo"/l10n/*/; do
+  locale="$(basename "$dir")"
+  [ "$locale" = en-US ] && continue
+  [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+  python3 "$repo/scripts/apply-l10n.py" "$src" --l10n-root "$src/l10n-base" --locale "$locale"
+  # Sadim's brand names in that locale, read by branding/sadim/locales/jar.mn.
+  mkdir -p "$src/l10n-base/$locale/browser/branding/sadim"
+  cp "$repo/branding/sadim/locales/$locale/"* "$src/l10n-base/$locale/browser/branding/sadim/"
+done
 
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"

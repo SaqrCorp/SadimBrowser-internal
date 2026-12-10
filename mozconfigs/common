@@ -28,6 +28,11 @@ ac_add_options --with-branding=browser/branding/sadim
 ac_add_options --with-distribution-id=io.github.saqrcorp.sadim
 ac_add_options --enable-update-channel=release
 
+# Mozilla's translations for the built-in locales, from scripts/fetch-l10n.sh.
+# The package carries en-US and Arabic (./mach package-multi-locale); the
+# interface follows the system's language (settings/prefs.js).
+ac_add_options --with-l10n-base="$topsrcdir/l10n-base"
+
 # Nothing that reports to Mozilla or updates from Mozilla. MOZILLA_OFFICIAL
 # stays unset, so MOZ_TELEMETRY_REPORTING is off. Sadim's updater is M2.
 ac_add_options --disable-crashreporter

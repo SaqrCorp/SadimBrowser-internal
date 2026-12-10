@@ -33,16 +33,25 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   add-ons store, either Saqr Tech's own or a reskinned open-source one. Proposed, `[CONFIRM]`: Firefox ESR as the
   base; a Sadim catalogue over addons.mozilla.org's API.
 
-## M1: a Windows build from CI
+## M1: Windows and Linux builds from CI
 
-- **Demo:** the owner downloads the zip from the branch's draft release (Releases page) on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
+- **Demo:** the owner downloads the zip from the branch's draft release (Releases page) on the owner's Windows
+  computer (or the tar.xz on a Linux one), unpacks it and runs Sadim in the system's language, English or Arabic, both
+  built in and switchable in Settings: Sadim's name and
   icon, no "Firefox" in the English menus, the About dialog says it is based on Mozilla Firefox source code and not
   associated with Mozilla, `about:support` shows the ESR version; ten sites open; `about:telemetry` shows nothing
   sent.
 - **Scope:** `upstream.txt`, `scripts/` (fetch and verify the ESR tarball, apply files), `mozconfigs/` (Windows
-  cross-compile on Linux), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
+  cross-compile on Linux, and Linux x64 natively, added 2026-12-10 so the demo can be seen without Windows), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
   reporter, Pocket and sponsored content off; sccache on the Actions cache; the scheduled upstream-check workflow.
-  Measure the real build minutes and cache size and correct this file.
+  Measure the real build minutes and cache size and correct this file. English and Arabic built in, following the
+  system (2026-12-10); Linux with PGO and LTO.
+- **Performance gate:** `tests/bench/bench.py` on the Linux build against stock Firefox ESR of the same version on
+  the same machine (medians, builds interleaved): cold start to first window with the page cache dropped, memory
+  (PSS) with five sites open, Speedometer 3.1. A regression over 5% blocks ready. Also no startup console error from
+  Sadim's branding, preferences or theme that stock Firefox does not have, and the ten-site smoke list opens.
+  Stock Firefox ESR 153.9.0 in the sandbox (8 vCPU, Xvfb, software rendering), trial runs: cold start 799 to 872 ms,
+  1,508 MB with five sites, Speedometer 3.1 24.0. Sadim's numbers follow its first green Linux build.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
   `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
@@ -112,7 +121,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 ## M5: Linux and macOS
 
 - **Demo:** the M2 and M4 demos on Linux and on an Apple silicon Mac.
-- **Scope:** Linux x64 and macOS arm64 cross-built on Linux; Linux tarball and Flatpak; macOS disk image.
+- **Scope:** macOS arm64 cross-built on Linux; Flatpak; macOS disk image. The Linux x64 build and tarball moved to M1
+  (2026-12-10).
 - **Free:** each release adds about 65 to 85 minutes on 8 vCPU (260 to 340 free-tier minutes).
 - **Later:** none before the first stable release.
 - **Risks:** whether an unsigned cross-built arm64 app runs without an ad-hoc signature made on a Mac (UNVERIFIED);

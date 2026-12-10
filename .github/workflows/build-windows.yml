@@ -107,6 +107,9 @@ jobs:
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
 
+      - name: Fetch Mozilla's Arabic translation
+        run: scripts/fetch-l10n.sh engine ar
+
       - name: Apply Sadim's files
         run: scripts/apply.sh engine windows-x86_64
 
@@ -133,8 +136,9 @@ jobs:
       - name: Package
         id: package
         working-directory: engine
+        # English and Arabic in one package; the interface follows the system.
         run: |
-          ./mach package
+          ./mach package-multi-locale --locales en-US ar
           zip="$(ls obj-sadim/dist/sadim-*.win64.zip)"
           mkdir -p ../out
           cp "$zip" ../out/
