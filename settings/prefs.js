@@ -132,3 +132,26 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// Performance (components/sadimperformance, docs/research/performance.md).
+// Memory saver: unload a tab not selected for this many minutes; Settings,
+// Performance offers 15, 30, 60, 120, 240, 360 and 720. Pinned tabs, tabs
+// playing sound, using the camera, microphone or screen sharing, in picture in
+// picture, in a private window, from a site allowed to notify or on the
+// "Sites that stay active" list are never unloaded by time. [CONFIRM] on by
+// default, after 2 hours (Edge's default; Chrome's shortest mode).
+pref("sadim.memorysaver.enabled", true);
+pref("sadim.memorysaver.timeoutMinutes", 120);
+// Energy saver: on battery, 30 frames a second, background timers throttled
+// sooner and harder, no window animations. "lowbattery" starts at the
+// percentage below (Chrome's and Edge's 20%); "unplugged" whenever the
+// computer runs on battery.
+pref("sadim.energysaver.enabled", true);
+pref("sadim.energysaver.mode", "lowbattery");
+pref("sadim.energysaver.lowBatteryPercent", 20);
+// Preloading that tells a server about a page the user has not chosen: no
+// connection to the address bar's autofill guess while typing, and no DNS
+// lookup of every link's host on an http page. Firefox's preloading a click
+// or a page asks for (mousedown preconnect, rel=prefetch, early hints) stays.
+pref("browser.urlbar.speculativeConnect.enabled", false);
+pref("dom.prefetch_dns_for_anchor_http_document", false);

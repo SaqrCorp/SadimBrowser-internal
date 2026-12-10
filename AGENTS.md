@@ -64,7 +64,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
-| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/apply.sh` | Applies patches, Sadim's components (`components/`), branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file or a component folder that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
@@ -75,12 +75,15 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0100` the memory saver and energy saver in the build, Settings and the exceptions dialog | Keep the set small; `0100` to `0109` are performance's |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; at the end, the memory saver, energy saver and preloading block | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
-| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
+| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR, and with other Gecko or Chromium browsers (`name=chromium:path`), on one machine: cold start, memory with five sites, Speedometer 3.1, page load on five Arabic and English sites, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
+| `components/sadimperformance/` | The memory saver (`SadimMemorySaver.sys.mjs`: unloads tabs unused for a set time), the energy saver (`SadimEnergySaver.sys.mjs`: 30 frames a second, slower background timers and no frame animations on battery), their pure rules (`SadimPerformanceRules.sys.mjs`), the Settings rows (`content/settings.mjs`), the unloaded-tab look (`content/performance.css`) and their strings in English and Arabic (`locales/`) | Copied to `browser/components/sadimperformance/` by `scripts/apply.sh`; started through the category manager (`sadimperformance.manifest`), so no Firefox file calls it; decisions in `docs/research/performance.md` |
+| `tests/performance/` | `rules.test.mjs` (the rules under Node: `node --test tests/performance/rules.test.mjs`) and `test_performance.py` (the memory saver, energy saver and Settings rows in a built Sadim, through selenium) | Run `test_performance.py` on every build that changes `components/sadimperformance/` |
+| `docs/research/performance.md` | How Chrome, Edge, Brave, Vivaldi, Opera, Zen, Floorp and Firefox unload tabs, save energy and preload, Firefox 153's own machinery, Sadim's choices, and the benchmark against ESR 153.9.0, Firefox 162.0 and Brave 1.101.63 | Cite it from every performance change; re-measure before quoting numbers |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
@@ -100,7 +103,12 @@ write access only). The interface language follows the system (`intl.locale.requ
 `settings/prefs.js`). `scripts/apply.sh` also copies Sadim's theme (`theme/**/sadim/`), which
 `patches/0002-sadim-theme.patch` imports from Firefox's token files, so Wasl's colours, radii and Arabic font apply to
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
-Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
+Wasl's web app (`patches/0003-wasl-provider.patch`). `scripts/apply.sh` copies `components/sadimperformance/` into
+`browser/components/` and its strings to `browser/sadim/performance.ftl`; `patches/0100-sadim-performance.patch` lists it
+in the build. At idle startup it starts the memory saver, which every minute unloads tabs not selected for the chosen
+time (`sadim.memorysaver.*`) through Firefox's own `TabUnloader` and `discardBrowser`, asking the page first, and the
+energy saver, which reads the battery and, on battery, sets lower defaults for the frame rate and background timers
+and turns off the frame's animations (`sadim.energysaver.*`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
@@ -192,6 +200,30 @@ Replace this paragraph with the real flow when code lands.
   160 px as a sign of open developer tools. In Sadim that is always true: 250 px with the tab sidebar, 966 px in the
   400 px Wasl panel. The guard then covers Wasl with its warning after a single main-thread stall over 150 ms instead
   of two in a row, which a slow machine can hit. The fix belongs in Wasl.
+- Memory saver defaults: on, after 2 hours `[CONFIRM]` (`settings/prefs.js`). It never unloads pinned tabs, tabs
+  playing sound, using the camera, microphone or screen sharing, in picture in picture, private, from a site allowed
+  to notify, or from "Sites that stay active". A page with a `beforeunload` handler or an open dialog refuses and is
+  asked again only after the user returns to it. Session restore brings back the scroll position and form text, but a
+  web app's own state (an unsent chat draft kept only in script) is lost, as in Chrome.
+- The memory saver marks its tabs `discarded`, as Firefox marks only tabs unloaded by hand, so both look the same: a
+  greyed icon (`browser.tabs.fadeOutExplicitlyUnloadedTabs`) and, Sadim's addition, a muted title. Tabs restored at
+  startup but not yet loaded are `pending` without `discarded` and keep their normal look.
+- The energy saver changes defaults on the default branch, so a value the user set in about:config wins, and puts
+  them back when it turns off and at quit. It changes nothing a page can detect: no `prefers-reduced-motion`, no
+  battery API for pages. It reads the battery through a hidden chrome frame (`HiddenFrame.sys.mjs`); Firefox has no
+  hidden window on Windows and Linux. A desktop reports charging and full, so the saver stays off there.
+- Preloading: Sadim turns off the address bar's connection to its autofill guess while typing and the DNS lookup of
+  every link's host on http pages; preloading a page or a click asks for stays (`docs/research/performance.md`
+  section 4). Firefox 153 has no Speculation Rules, so pages cannot ask it to prerender. Task Manager
+  (`about:processes`, Shift+Esc) is Firefox's own and stays as it is.
+- Sadim's own Fluent files live beside their component (`components/<name>/locales/`) and `scripts/apply.sh` copies
+  them; `scripts/apply-l10n.py` on main only replaces messages in Mozilla's files.
+- `theme/browser/themes/shared/sadim/wasl.svg` does not parse: its comment holds `--mark-line, --gold`, and `--` is
+  not allowed inside an XML comment (line 5, column 29), so the sidebar's Wasl icon fails to load (found 2026-12-10
+  in the browser console of the maintenance build). Fix the comment, not the mark.
+- The new tab's content security policy (`default-src 'none'`) blocks IBM Plex Sans Arabic from
+  `chrome://global/skin/sadim/fonts/`, so the Arabic new tab falls back to the system font (browser console,
+  2026-12-10).
 - The new tab's wordmark is the Latin "Sadim" image in Arabic too; an Arabic wordmark «سديم» `[CONFIRM]`.
 - A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size a
   window below that. Phones are the Android milestone.

@@ -12,6 +12,7 @@ on:
       - scripts/**
       - mozconfigs/**
       - patches/**
+      - components/**
       - branding/**
       - brand/sadim/**
       - theme/**

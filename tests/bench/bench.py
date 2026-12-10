@@ -1,21 +1,28 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Compare Sadim with the Firefox ESR it is built from, on one machine.
+"""Compare Sadim with the Firefox ESR it is built from, and with other browsers, on one machine.
 
 Setup (Linux, an X display such as Xvfb :77, sudo for dropping the page cache):
   python3 -m venv .venv && .venv/bin/pip install -r tests/bench/requirements.txt
-  geckodriver (version in docs/DEPENDENCIES.md) next to this file, xdotool installed
+  geckodriver (version in docs/DEPENDENCIES.md) next to this file or given with
+  --geckodriver; for a Chromium browser such as Brave, the chromedriver of its
+  Chromium version with --chromedriver; xdotool installed
 Run:
   .venv/bin/python tests/bench/bench.py --display :77 --out results.json \\
-      sadim=/path/to/sadim/sadim stock=/path/to/firefox/firefox
+      sadim=/path/to/sadim/sadim stock=/path/to/firefox/firefox \\
+      brave=chromium:/opt/brave.com/brave/brave --chromedriver /path/to/chromedriver
+A build is name=path for a Gecko browser and name=chromium:path for a Chromium one.
 Measures, interleaving the builds: cold start to first window (page cache
-dropped), memory (PSS) with five sites open, Speedometer 3.1, the ten-site
-smoke list, and startup console errors.
+dropped), memory (PSS) with five sites open, Speedometer 3.1, page load time
+on five Arabic and English sites, the ten-site smoke list, and startup console
+errors (Gecko only).
 """
 import argparse, json, os, re, shutil, statistics, subprocess, tempfile, time
 from pathlib import Path
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
 
@@ -25,6 +32,9 @@ FIVE = ["https://www.wikipedia.org/", "https://github.com/mozilla-firefox/firefo
 SMOKE = ["https://www.wikipedia.org/", "https://ar.wikipedia.org/", "https://github.com/", "https://www.bbc.com/",
          "https://www.aljazeera.net/", "https://developer.mozilla.org/", "https://www.youtube.com/",
          "https://news.ycombinator.com/", "https://www.gov.uk/", "https://stackoverflow.com/"]
+# Page load: Arabic and English news, reference and search pages, each loaded on a fresh profile.
+PAGES = ["https://ar.wikipedia.org/wiki/%D8%B3%D8%AF%D9%8A%D9%85", "https://en.wikipedia.org/wiki/Nebula",
+         "https://www.aljazeera.net/", "https://www.bbc.com/arabic", "https://www.bbc.com/news"]
 SPEEDOMETER = "https://browserbench.org/Speedometer3.1/?startAutomatically=true"
 PREFS = {"devtools.console.stdout.chrome": True, "browser.dom.window.dump.enabled": True,
          "browser.shell.checkDefaultBrowser": False}
@@ -36,13 +46,41 @@ def env(display):
     return e
 
 
+DRIVERS = {"gecko": HERE / "geckodriver", "chromium": HERE / "chromedriver"}
+# Chromium's first-run, default-browser and keyring prompts would stall a run.
+CHROMIUM_ARGS = ["--no-first-run", "--no-default-browser-check", "--password-store=basic"]
+
+
+def kind(binary):
+    """A build is a path (Gecko) or chromium:path."""
+    return ("chromium", binary[len("chromium:"):]) if binary.startswith("chromium:") else ("gecko", binary)
+
+
 def driver(binary, display, log):
+    k, path = kind(binary)
+    if k == "chromium":
+        o = ChromeOptions()
+        o.binary_location = path
+        for arg in CHROMIUM_ARGS:
+            o.add_argument(arg)
+        svc = ChromeService(str(DRIVERS["chromium"]), log_output=open(log, "a"), env=env(display))
+        return webdriver.Chrome(options=o, service=svc)
     o = Options()
-    o.binary_location = binary
+    o.binary_location = path
     for k, v in PREFS.items():
         o.set_preference(k, v)
-    svc = Service(str(HERE / "geckodriver"), log_output=open(log, "a"), env=env(display))
+    svc = Service(str(DRIVERS["gecko"]), log_output=open(log, "a"), env=env(display))
     return webdriver.Firefox(options=o, service=svc)
+
+
+def browser_pid(d):
+    """The browser's main process: Gecko reports it; for Chromium, chromedriver's child."""
+    if "moz:processID" in d.capabilities:
+        return d.capabilities["moz:processID"]
+    out = subprocess.run(["ps", "-e", "-o", "pid=,ppid="], capture_output=True, text=True).stdout
+    kids = [int(p) for p, pp in (line.split() for line in out.split("\n") if line.strip())
+            if int(pp) == d.service.process.pid]
+    return kids[0]
 
 
 def tree(pid):
@@ -72,10 +110,12 @@ def pss_mb(pid):
 
 
 def cold_start(binary, display, profile):
+    k, path = kind(binary)
+    args = [path, f"--user-data-dir={profile}", *CHROMIUM_ARGS, "about:blank"] if k == "chromium" else \
+        [path, "--profile", profile, "--no-remote", "about:blank"]
     subprocess.run(["sudo", "sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"], check=True)
     t0 = time.monotonic()
-    proc = subprocess.Popen([binary, "--profile", profile, "--no-remote", "about:blank"], env=env(display),
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = subprocess.Popen(args, env=env(display), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # First mapped window of the process, polled every 10 ms.
     while subprocess.run(["xdotool", "search", "--onlyvisible", "--pid", str(proc.pid)],
                          env=env(display), capture_output=True).returncode != 0:
@@ -96,7 +136,7 @@ def memory(binary, display, log):
             d.switch_to.new_window("tab")
             d.get(url)
         time.sleep(30)
-        return pss_mb(d.capabilities["moz:processID"])
+        return pss_mb(browser_pid(d))
     finally:
         d.quit()
 
@@ -119,6 +159,24 @@ def speedometer(binary, display, log):
         raise TimeoutError("Speedometer did not finish")
     finally:
         d.quit()
+
+
+def page_load(binary, display, log):
+    """Median load time in ms (navigation start to the load event) of PAGES, each on a fresh profile."""
+    times = {}
+    for url in PAGES:
+        d = driver(binary, display, log)
+        try:
+            d.set_page_load_timeout(90)
+            d.get(url)
+            nav = d.execute_script("const n = performance.getEntriesByType('navigation')[0];"
+                                   "return n ? [n.loadEventEnd, n.domContentLoadedEventEnd] : null;")
+            times[url] = round(nav[0]) if nav and nav[0] > 0 else None
+        except Exception:  # noqa: BLE001
+            times[url] = None
+        finally:
+            d.quit()
+    return times
 
 
 def smoke(binary, display, log, shots):
@@ -160,13 +218,18 @@ def main():
     ap.add_argument("--starts", type=int, default=7)
     ap.add_argument("--memory", type=int, default=3)
     ap.add_argument("--speedometer", type=int, default=3)
-    ap.add_argument("--only", default="start,memory,speedometer,smoke,console")
+    ap.add_argument("--pageload", type=int, default=3)
+    ap.add_argument("--only", default="start,memory,speedometer,pageload,smoke,console")
+    ap.add_argument("--geckodriver", default=str(DRIVERS["gecko"]))
+    ap.add_argument("--chromedriver", default=str(DRIVERS["chromium"]))
     ap.add_argument("builds", nargs="+")
     a = ap.parse_args()
+    DRIVERS.update(gecko=Path(a.geckodriver), chromium=Path(a.chromedriver))
     builds = dict(b.split("=", 1) for b in a.builds)
     only = a.only.split(",")
     work = tempfile.mkdtemp(prefix="bench-")
-    res = {n: {"version": subprocess.run([p, "--version"], capture_output=True, text=True, env=env(a.display)).stdout.strip()}
+    res = {n: {"version": subprocess.run([kind(p)[1], "--version"], capture_output=True, text=True,
+                                         env=env(a.display)).stdout.strip()}
            for n, p in builds.items()}
     if "start" in only:
         profiles = {}
@@ -187,12 +250,27 @@ def main():
                 v = fn(p, a.display, f"{work}/{n}-gecko.log")
                 res[n][key].append(round(v, 2))
                 print(n, key, v, flush=True)
+    if "pageload" in only:
+        for n in builds:
+            res[n]["pageload_ms"] = {url: [] for url in PAGES}
+        for _ in range(a.pageload):
+            for n, p in builds.items():
+                for url, ms in page_load(p, a.display, f"{work}/{n}-driver.log").items():
+                    res[n]["pageload_ms"][url].append(ms)
+                print(n, "pageload", flush=True)
+        for n in builds:
+            per_site = {url: statistics.median(v) for url, v in
+                        ((u, [x for x in xs if x is not None]) for u, xs in res[n]["pageload_ms"].items()) if v}
+            res[n]["pageload_ms_site_medians"] = per_site
+            # The sum of the per-site medians, comparable only when every build loaded every site.
+            res[n]["pageload_ms_median"] = round(sum(per_site.values())) if len(per_site) == len(PAGES) else None
     if "smoke" in only:
         for n, p in builds.items():
             res[n]["smoke"] = smoke(p, a.display, f"{work}/{n}-gecko.log", None)
     if "console" in only:
         for n, p in builds.items():
-            res[n]["console"] = console_errors(p, a.display, work)
+            if kind(p)[0] == "gecko":
+                res[n]["console"] = console_errors(p, a.display, work)
     for n in builds:
         for k in ("start_ms", "memory_mb", "speedometer"):
             if k in res[n]:
