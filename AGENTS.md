@@ -70,7 +70,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences (with `settings/firstrun.json` appended as `browser.aboutwelcome.screens`), string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
-| `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes |
+| `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
@@ -255,11 +255,14 @@ Replace this paragraph with the real flow when code lands.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).
-- The Windows installers were tested only under Wine (2026-12-10), with Sadim's `setup.exe` and `helper.exe` around
-  Mozilla's ESR files, because no Sadim Windows build existed. The CI-built installers have not run on Windows.
-  Shortcuts are untested: Wine fails to create any NSIS shortcut. Under Wine the Arabic installer shows the Sadim
-  mark mirrored (side image and header); whether Windows mirrors it too is unverified. If it does, a mirrored
-  `distribution/modern-wizard.bmp` in the Arabic package fixes it without a patch.
+- The Windows installers were tested only under Wine (2026-12-10): first with Sadim's `setup.exe` and `helper.exe`
+  around Mozilla's ESR files, then with the CI-built installers. None has run on Windows. Shortcuts are untested:
+  Wine fails to create any NSIS shortcut. The Arabic installer does not mirror the Sadim mark: its side image and
+  header match the English installer's pixel for pixel.
+- Info-ZIP's `zip` reads default options from the `ZIP` and `ZIPOPT` environment variables. The first CI build set
+  `ZIP` to the package name, so `zip` wrote the Arabic `helper.exe` and `setup.ini` to another file and the Arabic
+  installer shipped the English uninstaller and the Latin brand name. `scripts/make-installers.sh` now clears both
+  variables and fails if the Arabic package lacks either file.
 - Run as an administrator (as Wine runs), the installer still writes two `HKLM` keys: `Software\Mozilla\Sadim\TaskBarIDs`
   (`InitHashAppModelId` tries `HKLM` before `HKCU`) and the AccessibleMarshal class through `regsvr32`. A standard
   user's install writes neither there. The uninstaller leaves empty `HKCU\Software\Mozilla\Sadim` and
@@ -277,7 +280,8 @@ Replace this paragraph with the real flow when code lands.
   `browser/chrome/browser/browser.properties`, `sitePermissions.properties`, `taskbar.properties` and devtools.
 - `un.SendUninstallPing` and `PrepareTelemetryPing` stay in the NSIS source, unreferenced; makensis warns (6010,
   6001) and the build continues, as `MAKENSISU_FLAGS` has no `-WX`.
-- A Sadim Windows package ships Mozilla's `firefox.VisualElementsManifest.xml` beside `sadim.exe`. Windows looks for
+- A Sadim Windows package ships Mozilla's `firefox.VisualElementsManifest.xml` beside `sadim.exe` (seen in the CI
+  installer's install under Wine, with `private_browsing.VisualElementsManifest.xml`). Windows looks for
   `sadim.VisualElementsManifest.xml`, so the Start menu tile falls back to the default look until it is renamed.
 - Choosing a language on the first-run screen sets `intl.locale.requested`, so Sadim no longer follows the system
   language after that. Strings from Firefox's older `.properties` files switch after a restart. The first-run

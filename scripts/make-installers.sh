@@ -73,5 +73,10 @@ cp "$work/helper-ar.exe" "$work/ar/sadim/uninstall/helper.exe"
 printf '[Branding]\r\nBrandShortName=سديم\r\nBrandFullName=سديم\r\n' \
   | iconv -f UTF-8 -t UTF-16LE | { printf '\xff\xfe'; cat; } > "$work/ar/sadim/distribution/setup.ini"
 cp "$zip" "$work/ar.zip"
-(cd "$work/ar" && zip -q -X "$work/ar.zip" sadim/uninstall/helper.exe sadim/distribution/setup.ini)
+# Info-ZIP's zip reads default options from $ZIP and $ZIPOPT: a file name
+# there becomes the archive it writes, and ar.zip stays unchanged.
+(cd "$work/ar" && env -u ZIP -u ZIPOPT zip -q -X "$work/ar.zip" sadim/uninstall/helper.exe sadim/distribution/setup.ini)
+unzip -p "$work/ar.zip" sadim/uninstall/helper.exe | cmp -s - "$work/helper-ar.exe" \
+  && unzip -p "$work/ar.zip" sadim/distribution/setup.ini | cmp -s - "$work/ar/sadim/distribution/setup.ini" \
+  || { echo "error: the Arabic package lacks the Arabic helper.exe or setup.ini" >&2; exit 1; }
 installer ar "سديم" "$work/ar.zip"

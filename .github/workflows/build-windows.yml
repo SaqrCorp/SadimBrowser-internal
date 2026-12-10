@@ -162,13 +162,13 @@ jobs:
         # own ESR installer in the same language
         # (docs/research/README.md, Budgets).
         env:
-          ZIP: ${{ steps.package.outputs.file }}
+          PACKAGE: ${{ steps.package.outputs.file }}
           # Bytes: firefox-153.9.0esr win64 "Firefox Setup 153.9.0esr.exe"
           # from archive.mozilla.org, en-US and ar, plus 10%.
           BUDGET_EN_US: 99191963
           BUDGET_AR: 100395134
         run: |
-          scripts/make-installers.sh engine "out/$ZIP" out > "$RUNNER_TEMP/installers.txt"
+          scripts/make-installers.sh engine "out/$PACKAGE" out > "$RUNNER_TEMP/installers.txt"
           over=0
           {
             echo "### Installers"
@@ -185,7 +185,7 @@ jobs:
               echo "| \`$file\` | $bytes | $budget | $verdict |"
             done < "$RUNNER_TEMP/installers.txt"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "files=$ZIP $(cut -d' ' -f1 "$RUNNER_TEMP/installers.txt" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          echo "files=$PACKAGE $(cut -d' ' -f1 "$RUNNER_TEMP/installers.txt" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           if [ "$over" = 1 ]; then echo "error: an installer is over its size budget" >&2; exit 1; fi
 
       - name: Hand the zip and installers to the publish job
