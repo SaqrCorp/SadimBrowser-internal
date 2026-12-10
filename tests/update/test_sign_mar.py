@@ -106,7 +106,8 @@ class SignMarTest(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
 
     def test_respin_changes_only_the_build_id(self):
-        out = respin(self.mar, self.tmp / "respin.mar", "20261210120000")
+        out, changed = respin(self.mar, self.tmp / "respin.mar", "20261210120000")
+        self.assertEqual(sorted(changed), ["application.ini", "platform.ini"])
         before, after = mux.read_mar(self.mar), mux.read_mar(out)
         self.assertEqual(before["entries"].keys(), after["entries"].keys())
         self.assertEqual(mux.app_info(after), {"version": "153.9.0", "buildID": "20261210120000"})
@@ -114,6 +115,23 @@ class SignMarTest(unittest.TestCase):
         for name in before["entries"]:
             if not name.endswith(".ini"):
                 self.assertEqual(mux.read_member(before, name), mux.read_member(after, name), name)
+
+    def test_respin_changes_the_compiled_build_id(self):
+        """The running build ID is compiled into the binaries, so a respin that
+        only edits application.ini would be offered again after it installs
+        (found on the CI Linux build, 2026-12-10)."""
+        root = self.tmp / "compiled"
+        app = make_package(root, build_id="20261202012535")
+        (app / "libxul.so").write_bytes(b"\0lib\0" + b"20261202012535" + b"\0" + b"20261201000000" + b"\0")
+        (app / "omni.ja").write_bytes(b"PK zip 20261202012535")
+        mar = make_mar(app, self.tmp / "compiled.mar", "sadim-dev")
+        out, changed = respin(mar, self.tmp / "compiled-respin.mar", "20261210120000", ["20261201000000"])
+        self.assertIn("libxul.so", changed)
+        after = mux.read_mar(out)
+        self.assertEqual(mux.read_member(after, "libxul.so"), b"\0lib\0" + b"20261210120000" + b"\0" + b"20261210120000" + b"\0")
+        self.assertEqual(mux.read_member(after, "omni.ja"), b"PK zip 20261202012535")
+        with self.assertRaises(ValueError):
+            respin(mar, self.tmp / "bad.mar", "2026121012")
 
     def test_replace_certs(self):
         binary = self.tmp / "updater"

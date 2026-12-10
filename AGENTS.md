@@ -243,6 +243,10 @@ Replace this paragraph with the real flow when code lands.
   Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
 - The update tests in `release.yml` have not run: they need a tag and the key. The N to N+1 harness ran only in a
   sandbox on a pull request build with a throwaway key; the Windows update test has never run.
+- The running build ID is compiled into libxul and the launcher; `application.ini` and `platform.ini` only copy it.
+  Packaging used to regenerate them with a later ID (the 2026-12-10 Linux build: 20261210205152 compiled,
+  20261210211809 in the files), so a client would be offered its own build again. Both build workflows now set
+  `MOZ_BUILD_DATE` once per job, and the "Update file" step fails if the MAR's ID is not the one in libxul or xul.dll.
 - `rollout` 0 in `updates/channels.json` stops a release even for "Check for updates", unlike Mozilla's Balrog.
 - A release with only Mozilla's fixes (an ESR bump, no Sadim change) goes to 100 at once once its dev build passes;
   any Sadim change keeps 25 then 100 after 48 hours (owner's decision, 2026-12-10; `docs/RELEASING-UPDATES.md`

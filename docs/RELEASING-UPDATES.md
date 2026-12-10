@@ -238,7 +238,8 @@ ID differs (`UpdateService.sys.mjs:1956` to `1964`) and the updater refuses only
 (`archivereader.cpp:164`); profiles also refuse to go back to an older version. Never publish an older version, and
 never roll back past a Mozilla security fix: if the bad change is Mozilla's, wait for or backport Mozilla's dot
 release. `tests/update/respin.py` makes exactly such a MAR (same files, newer build ID), which is also what the
-update tests install.
+update tests install. The running build ID is compiled into the binaries, so a respin changes it there too, and every
+build sets `MOZ_BUILD_DATE` so that `application.ini`, which `update.xml` is written from, carries the same ID.
 
 ## 8. Tests
 

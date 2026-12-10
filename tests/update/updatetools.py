@@ -67,33 +67,38 @@ def make_mar(package, out, channel_id, version=None):
     return Path(out)
 
 
-BUILD_ID_LINE = re.compile(rb"^BuildID=\d+$", re.M)
-
-
-def respin(mar_in, mar_out, build_id):
-    """Copy a complete MAR with a new build ID in application.ini and platform.ini.
+def respin(mar_in, mar_out, build_id, also=()):
+    """Copy a complete MAR with a new build ID.
 
     This is how a rollback ships (docs/RELEASING-UPDATES.md): the same files,
-    the same version, a newer build ID. Every other member is copied byte for
-    byte, so the manifest and the binaries stay exactly as the build made them.
-    The result is unsigned.
+    the same version, a newer build ID. The running build ID is compiled into
+    the binaries (libxul, the launcher), not read from application.ini, so
+    every member that holds the old ID gets the new one, byte for byte (both
+    are 14 digits). `also` names more old IDs to replace, for a package whose
+    application.ini and binaries disagree. Archives (.ja, .zip) are copied
+    as they are, since an edit would break their checksums; every other
+    member without the ID is copied unchanged. The result is unsigned.
     """
+    if not re.fullmatch(r"\d{14}", build_id):
+        raise ValueError(f"build ID {build_id} is not 14 digits")
     mar = mux.read_mar(mar_in)
-    changed = 0
+    old_ids = [i.encode() for i in {mux.app_info(mar)["buildID"], *also}]
+    changed = []
     with open(mar_out, "w+b") as f, MarWriter(f, productversion=mar["version"], channel=mar["channel"]) as m:
         for name, (offset, length, flags) in mar["entries"].items():
             raw = mar["data"][offset : offset + length]
-            if name.rsplit("/", 1)[-1] in ("application.ini", "platform.ini"):
-                text = mux.read_member(mar, name)
-                text, n = BUILD_ID_LINE.subn(b"BuildID=" + build_id.encode(), text)
-                if n != 1:
-                    raise ValueError(f"{name} has {n} BuildID lines")
-                raw = xz(text)
-                changed += 1
+            if not name.endswith((".ja", ".zip")):
+                data = mux.read_member(mar, name)
+                new = data
+                for old in old_ids:
+                    new = new.replace(old, build_id.encode())
+                if new != data:
+                    raw = xz(new)
+                    changed.append(name)
             m.add_fileobj(io.BytesIO(raw), name, compress=None, flags=flags)
-    if changed < 1:
-        raise ValueError("no application.ini in the MAR")
-    return Path(mar_out)
+    if not any(n.rsplit("/", 1)[-1] == "application.ini" for n in changed):
+        raise ValueError("no application.ini with the old build ID in the MAR")
+    return Path(mar_out), changed
 
 
 def replace_certs(binary, pairs):

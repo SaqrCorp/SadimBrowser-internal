@@ -101,7 +101,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         self.assertEqual(data["channels"]["release"]["rollout"], before_rollout)
 
         # A respin: same version, newer build ID. The old one becomes previous.
-        newer = respin(self.mar, self.tmp / "respin.mar", "20261210120000")
+        newer, _ = respin(self.mar, self.tmp / "respin.mar", "20261210120000")
         self.assertEqual(self.run_script("write", "--mar", str(newer), *args).returncode, 0)
         slots = json.loads(channels.read_text())["channels"]["release"]["targets"]["Linux_x86_64-gcc3"]
         self.assertEqual(slots["current"]["buildID"], "20261210120000")

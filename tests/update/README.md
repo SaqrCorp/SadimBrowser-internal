@@ -8,7 +8,7 @@ Tests for Sadim's updater, its signing and its update server. The procedure they
 | `test_make_update_xml.py` | `scripts/make-update-xml.py`: reads a MAR, writes update.xml, moves `current` to `previous`, refuses downgrades and bad `channels.json`, and gives the same bytes as the Worker |
 | `test_sign_mar.py` | `scripts/sign-mar.sh`: signs and verifies with a throwaway key; refuses no key, a wrong key, a key under 4096 bits, a tampered or unsigned MAR and the placeholder certificates |
 | `updatetools.py` | Shared helpers: a small fake package, MARs, throwaway keys and certificates, `respin`, `replace_certs` |
-| `respin.py` | Copies a MAR with a newer build ID (unsigned), the N+1 for an update test |
+| `respin.py` | Copies a MAR with a newer build ID (unsigned), the N+1 for an update test. The ID changes in `application.ini`, `platform.ini` and the binaries that compile it in |
 | `serve.mjs` | The Worker's own code on 127.0.0.1, plus the MAR files from a folder; `--delay-ms` holds each check |
 | `apply_update.py` | A real N to N+1 update over Marionette: checks, downloads, stages, restarts, and checks the new build ID and the same profile |
 
