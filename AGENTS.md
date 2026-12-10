@@ -55,6 +55,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
+| `docs/design/` | The owner's concept drawings (`home-en.svg`, `nour-results-en.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts |
 
 ## 4. How the system actually works
 
@@ -130,7 +131,8 @@ Replace this paragraph with the real flow when code lands.
 - A click inside a sidebar does not grant `activeTab`, so the Wasl add-on holds host permissions for all sites. The
   attach-only rule is enforced in Sadim's code and tests, not by Firefox.
 - Ctrl/Cmd+Shift+J, the old plan's attach shortcut, opens Firefox's Browser Console. Pick another `[CONFIRM]`.
-- Firefox's Arabic translation calls a tab «لسان»; `docs/DESIGN.md` uses «تبويب». Override or accept `[CONFIRM]`.
+- Firefox's Arabic translation calls a tab «لسان». Sadim says «تبويب» (decided 2026-12-10), so the Arabic overlay
+  (`l10n/ar/`) replaces Mozilla's tab strings on every rebase.
 - Not verified: AMO terms for forks and for API use, AMO API rate limits, Mozilla's position on forks using Remote
   Settings and push, Turnstile inside an extension page, Blacksmith's job time limit, the terms for fetching Visual
   Studio files in CI. Each is marked UNVERIFIED where it is used.

@@ -84,7 +84,7 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 
 | Concept | English | Arabic | Avoid |
 | --- | --- | --- | --- |
-| Tab | tab | تبويب | علامة تبويب (long), لسان (Firefox's Arabic uses لسان: override or accept `[CONFIRM]`) |
+| Tab | tab | تبويب (decided 2026-12-10) | علامة تبويب (long), لسان (Firefox's Arabic term, replaced by the overlay) |
 | Address bar | address bar | شريط العنوان | URL bar, omnibox (in UI) |
 | Bookmark | bookmark | إشارة مرجعية | مفضلة (in UI) `[CONFIRM]` |
 | History | history | السجل | التاريخ |
@@ -95,6 +95,13 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 | Search engine | search engine | محرك البحث | |
 | Add-on | add-on | إضافة `[CONFIRM]` | extension (in UI) |
 | Sadim, Nour, Wasl | Sadim, Nour, Wasl | سديم، نور، وصل | Latin names inside Arabic text |
+
+## Concepts
+
+`docs/design/` holds the owner's two concept drawings (2026-12-10): `home-en.svg` (the new tab with the Wasl panel)
+and `nour-results-en.svg` (Nour search results). They are design concepts, not specifications: their text, pictures
+and products are placeholders. The summary panel in them is Wasl's, with its sources, and an Arabic concept is still
+to be drawn.
 
 ## Checklist for a screen
 
