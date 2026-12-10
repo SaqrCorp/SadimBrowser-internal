@@ -1,0 +1,152 @@
+name: Build Linux
+
+# Builds Sadim for Linux x64 natively from the Firefox ESR source in
+# upstream.txt, and uploads the tar.xz as an artifact on the run's page.
+# Every run is billed Blacksmith minutes: it starts only when a pull request
+# changes what goes into the build, or by hand. The branding art and Saqr Icons
+# checks run once, in build-windows.yml.
+on:
+  pull_request:
+    paths:
+      - upstream.txt
+      - scripts/**
+      - mozconfigs/**
+      - patches/**
+      - branding/**
+      - brand/sadim/**
+      - theme/**
+      - docs/design/Branding.svg
+      - settings/**
+      - l10n/**
+      - .github/workflows/build-linux.yml
+  # Run it by hand on any branch: Actions, Build Linux, Run workflow.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  # A newer push to a pull request makes the older build moot.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
+  RUST_VERSION: 1.94.1
+
+jobs:
+  build:
+    name: Linux x64
+    # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes: no token left in .git/config for a build script to read.
+          persist-credentials: false
+
+      - name: Runner
+        run: |
+          # Where mach keeps bootstrapped toolchains, and sccache its objects; both cached below.
+          echo "MOZBUILD_STATE_PATH=$HOME/.mozbuild" >> "$GITHUB_ENV"
+          echo "SCCACHE_DIR=$HOME/.cache/sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_CACHE_SIZE=8G" >> "$GITHUB_ENV"
+          nproc
+          free -h
+          df -h / "$HOME"
+
+      - name: Rust
+        run: |
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          rustc --version
+          cargo --version
+
+      - name: Restore toolchains
+        id: toolchains
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.MOZBUILD_STATE_PATH }}
+          key: mozbuild-linux64-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
+
+      - name: Restore sccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-linux64-${{ github.run_id }}
+          # The newest cache from any earlier run; objects are keyed by their inputs.
+          restore-keys: sccache-linux64-
+
+      - name: Fetch and verify the Firefox source
+        run: scripts/fetch-source.sh engine
+
+      - name: Apply Sadim's files
+        run: scripts/apply.sh engine linux-x86_64
+
+      - name: Configure
+        # Also bootstraps clang, the sysroot, sccache and the other toolchains
+        # into ~/.mozbuild on a cache miss.
+        working-directory: engine
+        run: |
+          mkdir -p "$MOZBUILD_STATE_PATH" "$SCCACHE_DIR"
+          ./mach configure
+
+      - name: Save toolchains
+        # Saved right after configure, so a failed compile still keeps them.
+        if: steps.toolchains.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.MOZBUILD_STATE_PATH }}
+          key: ${{ steps.toolchains.outputs.cache-primary-key }}
+
+      - name: Build
+        working-directory: engine
+        run: ./mach build
+
+      - name: Save sccache
+        if: always() && steps.toolchains.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-linux64-${{ github.run_id }}
+
+      - name: Package
+        id: package
+        working-directory: engine
+        run: |
+          ./mach package
+          archive="$(ls obj-sadim/dist/sadim-*.linux-x86_64.tar.*)"
+          echo "archive=engine/$archive" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Sadim for Linux x64"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Firefox source | $(cat ../upstream.txt) |"
+            echo "| Archive | \`$(basename "$archive")\`, $(du -h "$archive" | cut -f1) |"
+            echo "| Toolchains in ~/.mozbuild | $(du -sh "$MOZBUILD_STATE_PATH" | cut -f1) |"
+            echo "| sccache | $(du -sh "$SCCACHE_DIR" | cut -f1) |"
+            echo "| Object directory | $(du -sh obj-sadim | cut -f1) |"
+            echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
+            echo
+            echo '```'
+            "$MOZBUILD_STATE_PATH/sccache/sccache" --show-stats || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.package.outputs.archive }}
+          # The archive goes up as it is, not inside a zip.
+          archive: false
+          if-no-files-found: error
+          # Artifact storage on a private repository is limited.
+          retention-days: 7

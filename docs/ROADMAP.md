@@ -33,14 +33,15 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   add-ons store, either Saqr Tech's own or a reskinned open-source one. Proposed, `[CONFIRM]`: Firefox ESR as the
   base; a Sadim catalogue over addons.mozilla.org's API.
 
-## M1: a Windows build from CI
+## M1: Windows and Linux builds from CI
 
-- **Demo:** the owner downloads a CI artifact on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
+- **Demo:** the owner downloads a CI artifact on the owner's Windows computer (or a Linux one), unzips it and runs
+  Sadim: Sadim's name and
   icon, no "Firefox" in the English menus, the About dialog says it is based on Mozilla Firefox source code and not
   associated with Mozilla, `about:support` shows the ESR version; ten sites open; `about:telemetry` shows nothing
   sent.
 - **Scope:** `upstream.txt`, `scripts/` (fetch and verify the ESR tarball, apply files), `mozconfigs/` (Windows
-  cross-compile on Linux), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
+  cross-compile on Linux, and Linux x64 natively, added 2026-12-10 so the demo can be seen without Windows), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
   reporter, Pocket and sponsored content off; sccache on the Actions cache; the scheduled upstream-check workflow.
   Measure the real build minutes and cache size and correct this file.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
