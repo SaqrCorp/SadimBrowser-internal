@@ -12,6 +12,9 @@ These SVGs are exported by `scripts/make-branding-art.py` from the first row of 
 | `sadim-mark.svg` | The gradient mark alone, transparent, cropped to the mark | The right tile |
 | `sadim-mark-white.svg` | The white mark alone, transparent, cropped to the mark | The left tile |
 
+The assistant panel uses the Wasl mark from `SaqrCorp/Wasl`, not a mark from this folder or the board
+(`.agents/memory/assistant-is-wasl.md`).
+
 Open questions for the owner, `[CONFIRM]`: the tiles are square as drawn (no rounded corners); the private-window
 colours; there is no Sadim wordmark yet, so the About dialog sets "Sadim" in the system font.
 

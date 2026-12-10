@@ -143,6 +143,10 @@ skip signature checks (`builtinPackage()` returns `SIGNEDSTATE_NOT_REQUIRED` in 
 signing by Mozilla. During development the owner can load it into Firefox ESR on the owner's computer as a temporary
 add-on from `about:debugging` (it stays until Firefox restarts), with no browser build.
 
+The panel is named Wasl and shows the Wasl mark (owner, 2026-12-10): the Wasl character from `SaqrCorp/Wasl`,
+`apps/web/src/components/WaslMark.tsx` and `waslLayers.ts`, never a new drawing. The gradient Zaki mark in
+`docs/design/Branding.svg` is not used in Sadim (`.agents/memory/assistant-is-wasl.md`).
+
 ```mermaid
 sequenceDiagram
   participant U as User

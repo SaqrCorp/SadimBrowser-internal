@@ -108,9 +108,10 @@ to purple gradient tile and on white; `scripts/make-branding-art.py` exports it 
 icon from it. Rows 2 and 3 are the owner's marks for Zaki and Nour, in the same board: row 2, the gradient rounded
 square, is the Zaki assistant's; row 3, the black and white "N", is Nour's, exported in `SaqrCorp/NourSearch`.
 Neither goes into Sadim's application branding. `docs/design/Elements.svg` is the owner's concept of the browser
-frame with a sidebar, cards, search suggestions and an assistant panel. The panel's name and mark stay as they are
-until the owner decides between Zaki and Wasl `[CONFIRM]`. It is a concept: the third-party logos in it are
-placeholders and never ship.
+frame with a sidebar, cards, search suggestions and an assistant panel. Its "Zaki Ai" panel label is superseded:
+the panel is Wasl, with the Wasl mark from `SaqrCorp/Wasl` (owner, 2026-12-10;
+`.agents/memory/assistant-is-wasl.md`), and the Zaki mark is not used in Sadim. It is a concept: the third-party
+logos in it are placeholders and never ship.
 
 ## Checklist for a screen
 
