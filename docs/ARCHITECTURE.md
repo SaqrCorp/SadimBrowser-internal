@@ -1,95 +1,155 @@
 # Sadim: proposed architecture
 
-Status: **proposal** (2026-12-09). Nothing here is built. The owner decided the engine, the licence, chat history,
-signing and the spelling on 2026-12-09; decisions still open are marked `[CONFIRM]`.
-Sources for every outside claim are in `docs/RESEARCH.md`. Module names in `SaqrCorp/Wasl` and
-`SaqrCorp/twlm-playground` were read from those repositories on 2026-12-09.
+Status: **proposal** (2026-12-10). Nothing here is built. The owner decided the engine on 2026-12-10 (a Firefox
+fork on Gecko, with an add-ons store) and the licence, chat history, signing and the spelling on 2026-12-09;
+decisions still open are marked `[CONFIRM]`. Sources for every outside claim are in `docs/RESEARCH.md` (sections 3,
+6, 7 and 8 for the engine work); **UNVERIFIED** marks what no opened page confirmed. Module names in `SaqrCorp/Wasl`
+and `SaqrCorp/twlm-playground` were read from those repositories on 2026-12-09 and 2026-12-10.
+
+Milestones are named M0 to M9 in `docs/ROADMAP.md`.
 
 ## 1. Engine
 
-**Decision (2026-12-09): Tauri v2 on the system WebView** (WebView2 on Windows, WKWebView on macOS, WebKitGTK on
-Linux, Android System WebView), with the browser's own interface in React. The comparison below is why.
+**Decision (2026-12-10, the owner): Sadim is a fork of Firefox on Mozilla's Gecko engine.** Not Chromium and not
+Tauri. Sadim needs an add-ons store (section 10).
 
-| Criterion (weight) | Chromium fork | CEF | Electron | Tauri v2 + system WebView | Gecko fork |
-| --- | --- | --- | --- | --- | --- |
-| Security updates a team of one can keep up with (5) | 1: rebuild every two weeks plus weekly respins | 2: wait for CEF builds | 3: Electron's backports, but its Chromium trails Chrome (M156 against M159 on 2026-12-08) and the app ships every fix | **5**: the OS vendor patches the engine; Sadim ships only its own code | 2: rebase every two weeks or follow ESR |
-| Extension support (3) | 5 | 3: Chrome-style windows only | 2: a subset, unpacked only | 1: Windows (WebView2) only | 4: WebExtensions, GeckoView too |
-| Windows, macOS, Linux, Android (3) | 4 | 2: no Android | 2: no Android | **4**: all four; Linux quality follows the distro | 4: GeckoView for Android |
-| Reuse of Saqr Tech code (3) | 1 | 1 | 4: TypeScript host | **5**: same stack as Wasl desktop and twlm-playground | 1 |
-| Cost at $0 (2) | 1: build machines and CI time | 2 | 4 | **5**: small builds on Blacksmith's free minutes | 2 |
-| Consistent rendering (2) | 5 | 5 | 5 | 2: three engines | 5 |
-| **Weighted total (of 90)** | 47 | 42 | 57 | **69** | 51 |
+### Fork base: Firefox ESR `[CONFIRM]`
 
-Why Tauri wins for this team: in a browser the engine is the attack surface, and with a system WebView the engine's
-patches arrive through Windows Update, macOS updates and Google Play without a Sadim release. Electron's security
-guide says untrusted remote content is a "severe security risk that Electron is not intended to handle"; a
-Chromium or Gecko fork means owning a two-week rebase forever.
+Proposed: build from Firefox ESR, starting on ESR 153 and moving to ESR 175 while both are supported (ESR 175.0
+ships 2027-06-29; ESR 153 ends 2027-09-21, `docs/RESEARCH.md` section 3.1).
 
-What it costs, said plainly:
+| | Follow Firefox release | Follow Firefox ESR |
+| --- | --- | --- |
+| Upstream updates | A new major every two weeks since Firefox 155 (2026-09-01), plus dot releases | A point release on every Firefox release day, so every two weeks; security and stability fixes |
+| What each update changes | Front-end code Sadim patches can move every two weeks | Fixes only; Sadim's patches should apply unchanged (inference, to measure in M1) |
+| Large rebase | None, but a small one every two weeks | One a year, inside an overlap of about 10 to 12 weeks |
+| Web features | Current | Up to a year behind; Floorp left ESR in 2024 over web compatibility |
+| CI builds a month | About 2 to 3 | About 2 to 3 (the same) |
+| Who does it, and with whom | Zen (12 core people in 2025), Floorp (7 maintainers), LibreWolf (7 core contributors) | Waterfox (founder-led, headcount UNVERIFIED), Tor Browser stable |
+| What it cost them | Floorp paused new features "for the next few months" after the switch to two weeks | Tor calls the yearly rebase "several months each year" and "a major contributor to developer burnout" |
 
-- **No extension store.** Sadim v0.x has no extensions outside Windows. Content blocking is built in instead
-  (section 7). If extensions become a requirement, the exit is CEF on desktop (Chrome extension API with
-  Chrome-style windows) and GeckoView on Android, keeping the same React interface and Rust services.
-- **Three engines.** Pages render as in Edge on Windows, as in Safari on macOS, and as in GNOME Web on Linux.
-  The v0.1 site test (50 sites per engine) measures the gap.
-- **Linux depends on WebKitGTK.** Its version comes from the distro; ship Linux through Flatpak so the runtime
-  carries a current WebKitGTK (Flathub's fee and acceptance for a browser: UNVERIFIED).
-- **Multiple webviews in one window need Tauri's `unstable` feature.** Pin the exact Tauri version, wrap every
-  webview call in one module (`src-tauri/src/tabs/`), and spike it in v0.1 before anything else.
+Why ESR for a team of one: the build count is the same, but between rebases every upstream update is fixes only.
+A scheduled workflow can pick it up, build it and open a pull request; the owner installs it, runs the smoke list
+and merges. Following release means reading what changed under Sadim's patches every two weeks, which LibreWolf
+manages with seven people by staying close to stock Firefox. ESR costs one hard rebase a year and web features up to
+a year late. Revisit at the ESR 175 rebase (mid 2027): if the patch set stayed small, following release becomes an
+option.
 
-The interface layer stays engine-neutral (React talks to the host only through typed commands), so a later move to
-CEF or GeckoView replaces the host, not the product.
+Target: ship each ESR point release within 7 days of Mozilla's `[CONFIRM]`. For comparison, Waterfox (ESR) shipped
+0 to 8 days after Mozilla's ESR advisories in September and October 2026, and took 29 days to move to a new ESR
+major; LibreWolf (release) shipped 0 to 1 days after Firefox from October to December 2026.
+
+### How the fork is made
+
+LibreWolf's pattern: download Mozilla's source tarball for the pinned ESR version (for example
+`firefox-153.9.0esr.source.tar.xz` with its `.asc` signature from archive.mozilla.org), check the signature, apply
+Sadim's files, build with `./mach`. The repository holds only Sadim's changes, not Firefox's tree. Not chosen:
+Zen's surfer tool (its README calls it "a prerelease / prototype"), and a full Firefox tree in the repository
+(Waterfox), which makes every rebase a large merge. Floorp's split (an engine "runtime" built when Firefox changes,
+Floorp's own files packaged on top) is a later option to save build minutes.
+
+Where Sadim's own work goes, in order of preference. The patch set stays small because it is what the yearly rebase
+costs:
+
+1. Preferences and enterprise policies (`settings/`): no source patch.
+2. Built-in add-ons packed into the omni jar (`extensions/`), on WebExtension APIs. The Wasl panel lives here.
+3. Branding files (`branding/sadim/`).
+4. Patches to Firefox's front end (`patches/`), each with a one-line reason in `patches/README.md`.
+5. Patches to C++ or Rust only with the owner's decision: they break artifact builds (section 11) and grow every
+   rebase.
+
+### Earlier decision (2026-12-09, replaced 2026-12-10)
+
+Tauri v2 on the system WebView won a weighted comparison on 2026-12-09 (69 of 90, against 51 for a Gecko fork),
+because the operating system vendor patches the engine and Sadim would ship only its own code. It had no add-ons
+outside Windows. On 2026-12-10 the owner made an add-ons store a requirement, ruled out Chromium and chose Firefox's
+engine. Of the remaining options in that comparison, only a Gecko fork gives WebExtensions on desktop and Android.
 
 ## 2. Process model
 
+Gecko's own (Firefox process model documentation, `docs/RESEARCH.md` section 8):
+
 ```text
-Tauri v2 Rust host (src-tauri/)
-  ├─ chrome webview: the React interface (tabs, address bar, Wasl panel, settings, new tab)
-  ├─ one content webview per open tab, created by tabs/ (child webviews, `unstable` feature)
-  │    └─ no IPC, no Tauri API, no preload; navigation and permission requests go to the host
-  ├─ tabs/      tab lifecycle, session restore, history, downloads, permission prompts
-  ├─ reader/    on request, reads the attached tab's DOM as HTML and hands it to the interface
-  ├─ wasl/      HTTPS client for the Wasl gateway (from twlm-playground src-tauri/src/wasl/)
-  ├─ blocker/   content blocking rules per engine (section 7)
-  ├─ store/     profile data under the OS app-data folder, written atomically
-  └─ updater    tauri-plugin-updater, Ed25519 key, channels as in twlm-playground
+Sadim (Firefox ESR source, rebranded)
+  parent process        browser chrome: tabs, address bar, sidebar, settings, profiles, navigation.
+                        Not sandboxed. Firefox crashes on purpose if web content tries to load here.
+  web content processes sandboxed; with Fission, one pool per site (remote type webIsolated=<site>)
+  extension process     background pages and extension pages: the built-in Wasl add-on and user add-ons
+  GPU, media decoding (RDD), socket and utility processes, as in Firefox
 ```
 
-Rules carried over from twlm-playground (`docs/ARCHITECTURE.md` there, "Security boundaries"):
+Security boundaries (the Gecko form of the rules twlm-playground used for Tauri):
 
-- The interface has no file system, shell or network access of its own. Everything privileged is a typed
-  `#[tauri::command]`.
-- The Wasl session token lives only in the Rust host (`wasl.json` in the app-data folder, mode 0600 on Unix), never in the webview.
-- The chrome webview's navigation guard keeps it on the app origin; web content never loads into it.
-- Content webviews get no capabilities in `src-tauri/capabilities/`; a page can never call a Sadim command.
+- **A web page can never call a Sadim feature.** Pages run only in sandboxed content processes. Sadim adds no
+  privileged `about:` page that loads web content, no window actor or message listener that accepts calls from a
+  page, and no Experiment API reachable from content. The Wasl add-on has no content script that listens to page
+  messages and answers no message from a web page.
+- **The add-ons catalogue origin gets the add-on install permission only** (section 10). `mozAddonManager` stays
+  limited to addons.mozilla.org, as Gecko ships it.
+- **The Wasl session token lives only in the Wasl add-on** (extension storage in the profile), is sent only to the
+  Wasl gateway, and never reaches a page or a content process. Whether to encrypt it at rest `[CONFIRM]`.
+- **Page reading is attach-only, enforced in code.** A click inside a sidebar does not grant `activeTab` (MDN lists
+  toolbar button, context menu, keyboard shortcut and address bar), so the add-on needs host permissions for all
+  sites. It runs `scripting.executeScript` only on a tab the user attached; tests cover this.
+- **Privileged Experiment APIs only when a WebExtension API is missing**, each listed with its reason in
+  `extensions/wasl/README.md`.
 
-## 3. Reused modules
+## 3. Rebranding and Mozilla services
+
+Mozilla's trademark policy: a modified build may not be called Firefox or use a Mozilla mark in its name, and
+"[Something]-fox" names are out. A fork may say in words, no logos, that it is based on Mozilla's code, if it says
+equally prominently that it is not officially associated with Mozilla (`docs/RESEARCH.md` section 3.4).
+
+| Item | Firefox | Sadim |
+| --- | --- | --- |
+| Name and logo | "Firefox", the Firefox logo | Sadim and its own icon. `branding/sadim/` replaces every `brand.ftl` value: even Mozilla's `unofficial` branding sets `-brand-product-name = Firefox` and `-vendor-short-name = Mozilla` |
+| Attribution | | About dialog, in words only: "Sadim is based on Mozilla Firefox source code. Saqr Tech and Sadim are not officially associated with Mozilla or its products." Arabic written natively `[CONFIRM]` both texts |
+| Updates | Mozilla's update service (aus5.mozilla.org), update files signed by Mozilla | Sadim's own update file and signing key (section 12) |
+| Telemetry, studies | Sent only when `MOZ_TELEMETRY_REPORTING` and `MOZILLA_OFFICIAL` are defined | Built without them; `datareporting.*`, studies and Normandy prefs locked off |
+| Crash reporter | Sends to Mozilla | Built without it |
+| Mozilla accounts and Sync | Mozilla's servers | Off. Mozilla's Sync terms for other clients ask for a privacy policy, encrypted data and no implied endorsement; whether a fork may use it by default is UNVERIFIED. Zen and Floorp use it; LibreWolf turns it off by default `[CONFIRM]` later |
+| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Without it there are no phishing or malware warnings `[CONFIRM]` |
+| Region lookup | Mozilla's classify-client | A key of the form `firefox-downstream-<id>`, which Mozilla accepts from downstream builds |
+| Geolocation | Mozilla Location Service is retired (third-party keys removed 2024-06-12) | Provider without a key: UNVERIFIED; test in M2 |
+| Pocket, sponsored content | Pocket shut down 2025-07-08 | Removed; the new tab is a search box (`docs/DESIGN.md`) |
+| Remote Settings (add-on blocklist and other lists) | Synced from Mozilla's servers | Kept for the add-on blocklist; whether Mozilla allows forks to use it is UNVERIFIED, LibreWolf does |
+| Web push | Mozilla's push server | Kept, as LibreWolf does; permission UNVERIFIED |
+| Search | Mozilla's search config with partner codes, from Remote Settings | Sadim's own list (Nour first, then DuckDuckGo, Google, Bing, Brave) with no partner codes; not pulled from Mozilla's config (how to stop the Remote Settings download: UNVERIFIED, M2) |
+| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Off: Wasl is the one assistant (section 5) |
+
+## 4. Reused modules
 
 | Need | Reuse | From | How |
 | --- | --- | --- | --- |
-| Wasl client: sign-in, guest session, SSE chat stream, token store, limits (10 s connect, 120 s idle, 32 MiB stream) | `src-tauri/src/wasl/` (`client.rs`, `auth.rs`, `sse.rs`, `store.rs`, `address.rs`, `chat.rs`, `commands.rs`) | twlm-playground | `[CONFIRM]` Extract into a shared crate (proposed `saqr-wasl-client`) instead of copying, so one client serves both apps |
-| Assistant panel, action cards, context chip, confirm-first loop | `src/features/assistant/` (`AssistantPanel.tsx`, `ActionCard.tsx`, `actions.ts`, `context.ts`, `useAssistant.ts`) | twlm-playground | Same shape; Sadim's `APP_TOOLS` replace the playground's (section 5) |
-| App-tools contract and limits | `AppToolSchema`, `AppStepSchema`, `APP_TOOL_LIMITS` in `packages/core/src/contracts.ts` and `limits.ts`; `router/appTools.ts`, `router/resume.ts`; `client_tool` event | Wasl | Used as is: no gateway change |
-| Page to text | `packages/core/src/tools/url/readable.ts` and `entities.ts` (HTML to Markdown: title, headings, lists, links; no scripts, navigation or chrome) | Wasl | Run in the chrome webview on the HTML `reader/` returns |
+| Wasl client: sign-in, guest session, SSE chat stream, token store, limits (10 s connect, 120 s idle, 32 MiB stream) | `src-tauri/src/wasl/` (`client.rs`, `auth.rs`, `sse.rs`, `store.rs`, `chat.rs`) | twlm-playground (Apache-2.0) | Ported to TypeScript in the Wasl add-on's background; same endpoints (`/api/auth/login`, `/api/guest/session`, `/api/chat`). Host permission for the gateway origin lets the add-on fetch without CORS limits (MDN). The gateway must accept a Sadim client name `[CONFIRM]` (Wasl change) |
+| Assistant panel, action cards, context chip, confirm-first loop | `src/features/assistant/` (`AssistantPanel.tsx`, `ActionCard.tsx`, `actions.ts`, `context.ts`, `useAssistant.ts`) | twlm-playground | Runs in the add-on's sidebar page (React works in extension pages); Sadim's `APP_TOOLS` replace the playground's |
+| App-tools contract and limits | `AppToolSchema`, `AppStepSchema`, `APP_TOOL_LIMITS`; `router/appTools.ts`, `router/resume.ts`; `client_tool` event | Wasl | Used as is: no gateway change |
+| Page to text | `packages/core/src/tools/url/readable.ts`, `entities.ts` | Wasl (proprietary) | Runs in the add-on on the attached tab's HTML; needs the owner's release under MPL-2.0 first `[CONFIRM]` |
 | Long page condensing | `router/linkReader.ts` (`condensePage`) | Wasl | Server side, already there |
-| Answer rendering: Markdown, citations, code, tables | `features/chat/Markdown.tsx`, `citations.ts`, `CitationPreview.tsx`, `CodeBlock.tsx`, `TableBlock.tsx` | Wasl | `[CONFIRM]` Shared package for the chat view, or a copy with a sync note |
-| Locales and direction | `packages/core/src/locales.ts` (`LOCALES`, `LOCALE_INFO`, `matchLocale`) | Wasl | Import `@wasl/core` |
-| Strings with compile-time parity | `apps/web/src/i18n/` pattern (`en.ts`, `ar.ts`, `CATALOGUES`) and playground `src/lib/i18n/` | Wasl, playground | Same pattern |
-| Tokens and icons | `apps/web/src/styles/tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` and `components/icons/icons.ts` | Wasl | Copy the tokens; sync the icons at a pinned commit |
-| Model call reliability | `packages/core/src/providers/` harness (`ModelCall`, `Circuit`, `Governor`) | Wasl | Only if Sadim calls a model directly (local mode); otherwise the gateway does |
-| Local answers without the cloud | `runChat` in the page against Ollama (Wasl desktop's local transport) | Wasl | Later: a "Local only" assistant mode `[CONFIRM]` |
-| Release channels and updater | `.github/workflows/desktop-release.yml`, `scripts/stamp-version.cjs`, `src-tauri/src/models/updates.rs`, `docs/RELEASING.md` | twlm-playground | Same channels: dev, alpha, beta, release |
-| Desktop guards | `src/app/desktopGuards.ts`, `src-tauri/src/main_window.rs` (navigation guard, Turnstile frame rule) | twlm-playground | For the chrome webview only |
+| Answer rendering | `features/chat/Markdown.tsx`, `citations.ts`, `CitationPreview.tsx`, `CodeBlock.tsx`, `TableBlock.tsx` | Wasl | Shared package or a copy with a sync note `[CONFIRM]`; same licence condition |
+| Locales and direction | `packages/core/src/locales.ts` | Wasl | Same licence condition |
+| Strings with compile-time parity | `en.ts`, `ar.ts`, `CATALOGUES` pattern | Wasl, playground | For the Wasl add-on and the catalogue. Browser chrome strings are Fluent (`.ftl`), with a parity check script |
+| Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme |
+| Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Same channels on Firefox's updater (section 12) |
+| Browser, tabs, history, downloads, permissions, session restore, find in page, tracking protection, password manager | Firefox | Gecko and Firefox front end | Kept; restyled, not rebuilt |
 
-## 4. Wasl in the side panel
+The Tauri-only modules in the earlier plan (`tabs/`, `reader/`, `blocker/`, `store/`, `main_window.rs`,
+`desktopGuards.ts`, `tauri-plugin-updater`) are dropped: Firefox does that work.
+
+## 5. Wasl in the side panel
+
+The panel is a built-in WebExtension in the omni jar (`extensions/wasl/`), using `sidebarAction`. Built-in add-ons
+skip signature checks (`builtinPackage()` returns `SIGNEDSTATE_NOT_REQUIRED` in Firefox's add-on code), so it needs no
+signing by Mozilla. During development the owner can load it into Firefox ESR on the owner's computer as a temporary
+add-on from `about:debugging` (it stays until Firefox restarts), with no browser build.
 
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant S as Sadim (interface + host)
+  participant S as Sadim (Wasl add-on)
   participant W as Wasl gateway
   U->>S: Attach this page, ask "summarize in Arabic"
-  S->>S: reader/ reads the tab, readable.ts turns it into text
+  S->>S: scripting.executeScript reads the attached tab, readable.ts turns it into text
   S->>W: POST /api/chat (temporary, page text as context, appTools)
   W-->>S: delta... [1] citations, done
   U->>S: "open the source it cites"
@@ -102,124 +162,228 @@ sequenceDiagram
 ```
 
 - **Context is opt-in.** The composer shows a chip for the current page only when the user attaches it (a button in
-  the panel, or Ctrl/Cmd+Shift+J). The chip opens to show exactly the text that will be sent, like the playground's
-  context snapshot (`snapshotText`, at most 6,000 characters there; Sadim sends the page through `readable.ts`, cut
-  to Wasl's tool-result room). An "All tabs" chip adds titles and addresses only.
-- **Never read:** password, payment and hidden input values; pages on the sensitive list (banking, health, government
-  ID) unless the user attaches them by hand; private windows (assistant off there by default).
+  the panel, or a keyboard shortcut `[CONFIRM]`: not Ctrl/Cmd+Shift+J, which opens Firefox's Browser Console). The
+  chip opens to show exactly the text that will be sent. An "All tabs" chip adds titles and addresses only.
+- **Never read:** password, payment and hidden input values; pages on the sensitive list (banking, health,
+  government ID) unless the user attaches them by hand; private windows (assistant off there by default).
 - **Requests** are `temporary: true` with no memory, personalization, time zone or region, as the playground sends
   them, until the user turns on "Keep assistant chats in my Wasl account" (temporary by default, decided
   2026-12-09).
-- **Page text is data, not instructions.** It reaches the model inside Wasl's escaped `<tool_result>` block
-  (`docs/ARCHITECTURE.md` in Wasl, "One message, end to end", step 4), never as a system message.
-- **Allowances.** Each assistant message is one Wasl message against the guest or account daily allowance; a chain of
-  up to six app tools is one message (`clientTickets.ts` in Wasl, `nextRequest`).
+- **Page text is data, not instructions.** It reaches the model inside Wasl's escaped `<tool_result>` block, never as
+  a system message.
+- **Allowances.** Each assistant message is one Wasl message against the guest or account daily allowance; a chain
+  of up to six app tools is one message.
+- **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token. Whether Turnstile renders in an
+  extension page is UNVERIFIED; the fallback is signing in on Wasl's own site in a tab and handing the session to the
+  add-on `[CONFIRM]` with the Wasl repository.
+- **Not used:** Firefox's AI chatbot sidebar with Wasl's web app as a custom provider. It would need no code, but the
+  chats would follow the Wasl web app's settings rather than temporary by default, and it has no app tools.
+- **Placement.** At the inline end (right in English, left in Arabic). Firefox's sidebar opens at the start by default;
+  the setting that moves it is UNVERIFIED here.
 
-## 5. App tools
+## 6. App tools
 
-Wasl allows up to 12 app tools per request, named `app_...`, at most 12 properties each, and up to 6 chained calls per
-message (`APP_TOOL_LIMITS`). Wasl checks each proposed call against its schema, has it reviewed when a TWLM tool caller
-is configured, passes it through the leak guard, and never runs it. Sadim asks the user, runs it, and sends
+Wasl allows up to 12 app tools per request, named `app_...`, at most 12 properties each, and up to 6 chained calls
+per message (`APP_TOOL_LIMITS`). Wasl checks each proposed call against its schema, has it reviewed when a TWLM tool
+caller is configured, passes it through the leak guard, and never runs it. Sadim asks the user, runs it, and sends
 `clientResult`.
 
-| Tool | What it does | Runs without a click? | Milestone |
-| --- | --- | --- | --- |
-| `app_read_page` | The attached tab as text: `section` = text, selection, headings or links | Yes, only for a tab the user attached; the card says what was read | v0.2 |
-| `app_open_tab` | Opens an address in a new tab (http and https only) | No | v0.2 |
-| `app_find_in_page` | Highlights a phrase in the attached tab | Yes: it changes nothing | v0.2 |
-| `app_search` | Searches the default engine (Nour) in a new tab | No | v0.2 |
-| `app_list_tabs` | Titles and addresses of open tabs in this window | Only when the "All tabs" chip is on | v0.3 |
-| `app_switch_tab` | Brings a tab forward | No | v0.3 |
-| `app_close_tabs` | Closes tabs; the card lists each title | No; Undo for 30 s | v0.3 |
-| `app_group_tabs` | Puts tabs in a named group | No; Undo | v0.3 |
-| `app_fill_form` | Fills named fields; the card shows every value | No; never password, payment or file fields | v0.4 |
-| `app_click` | Clicks one element from the last `app_read_page` | No; agent profile only | v0.5 |
-| `app_navigate` | Follows a link in the agent tab | No; agent profile only, same site as the task | v0.5 |
+| Tool | What it does | Runs without a click? | Gecko API | Milestone |
+| --- | --- | --- | --- | --- |
+| `app_read_page` | The attached tab as text: `section` = text, selection, headings or links | Yes, only for a tab the user attached; the card says what was read | `scripting.executeScript` | M4 |
+| `app_open_tab` | Opens an address in a new tab (http and https only) | No | `tabs.create` | M4 |
+| `app_find_in_page` | Highlights a phrase in the attached tab | Yes: it changes nothing | `find` | M4 |
+| `app_search` | Searches the default engine (Nour) in a new tab | No | `search` | M4 |
+| `app_list_tabs` | Titles and addresses of open tabs in this window | Only when the "All tabs" chip is on | `tabs.query` | M6 |
+| `app_switch_tab` | Brings a tab forward | No | `tabs.update` | M6 |
+| `app_close_tabs` | Closes tabs; the card lists each title | No; Undo for 30 s | `tabs.remove`, `sessions.restore` | M6 |
+| `app_group_tabs` | Puts tabs in a named group | No; Undo | `tabs.group`, `tabGroups` | M6 |
+| `app_fill_form` | Fills named fields; the card shows every value | No; never password, payment or file fields | `scripting.executeScript` | M7 |
+| `app_click` | Clicks one element from the last `app_read_page` | No; agent container only | `scripting.executeScript` | M8 |
+| `app_navigate` | Follows a link in the agent tab | No; agent container only, same site as the task | `tabs.update` | M8 |
 
 Tool descriptions are written for the model and stay English in every interface language, as in the playground's
-`actions.ts`. Card text is in `en.ts` and `ar.ts`.
+`actions.ts`. Card text is in `en.ts` and `ar.ts`. Which of these APIs exist in ESR 153 is to be checked in M4
+(`tabs.group` is documented on MDN; its ESR version is UNVERIFIED).
 
-## 6. Agent mode (v0.5)
+## 7. Agent mode (M8)
 
-- Runs in a separate profile with no cookies from the main profile (Brave's pattern), in a visible tab the user can
-  watch, pause or take over.
+- Runs in a separate Firefox container (`contextualIdentities`): MDN says each identity "gets a cookie store that is
+  not shared with other tabs". Containers are on by default only in Nightly; Sadim sets
+  `privacy.userContext.enabled`. Whether a container also separates every other kind of site storage is UNVERIFIED;
+  the stronger choice is a separate profile, as Brave does `[CONFIRM]` in M8.
+- Runs in a visible tab the user can watch, pause or take over.
 - Each step is one app tool through the same confirm-first loop; "Allow the next steps on this site" lasts for one
   task and one site.
-- Wasl's review (`router/review.ts`) sees only the call and its schema; Sadim adds a local rule check: no navigation
-  off the task's site, no download, no sign-in, no purchase, no non-HTTPS page.
+- Wasl's review sees only the call and its schema; Sadim adds a local rule check: no navigation off the task's site,
+  no download, no sign-in, no purchase, no non-HTTPS page.
 - Stops on: a password or payment field, a sensitive-list site, a page asking the agent to change its task, or six
   steps.
 
-## 7. Privacy defaults
+## 8. Privacy defaults
 
 | Setting | Default | Note |
 | --- | --- | --- |
 | Assistant | Off until the user opens the panel; off in private windows | |
 | Page context | Never sent unless attached | Chip shows the exact text |
 | Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
-| Telemetry | Off; an opt-in daily count only (Wasl's `insights/consent.ts` pattern: no content, no addresses) | `[CONFIRM]` |
-| Crash reports | Off; "Copy report" for the user to send by email | |
+| Mozilla telemetry, studies, crash reports | Built out | Section 3 |
+| Sadim telemetry | None; later an opt-in daily count (Wasl's `insights/consent.ts` pattern) | `[CONFIRM]` |
 | Default search | Nour, with a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | `[CONFIRM]` |
-| Third-party cookies | Blocked (WebView2 tracking prevention, WKWebView default, `CookieManager` on Android) | Per-engine behaviour to be measured in v0.1 |
-| HTTPS | Upgrade first, warn before plain HTTP | |
-| Content blocking | On: a filter list compiled per engine (WebView2 `WebResourceRequested`, `WKContentRuleList`, Android `shouldInterceptRequest`); list licence to be checked before shipping | v0.3 |
-| History, bookmarks, passwords | On the device only; no sync in v0.x | Passwords: use the OS keychain or leave to a password manager `[CONFIRM]` |
-| Update check | Daily, sends only the channel and version | The one request to Saqr Tech without the assistant |
+| Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
+| HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
+| Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
+| Safe Browsing | Off until decided | Section 3 |
+| Sync | Off | Section 3 |
+| History, bookmarks, passwords | On the device only; Firefox's password manager | |
+| Requests to Saqr Tech without the assistant | The update check only | Sends what Firefox's update URL carries (version, build target, locale, channel, OS version); listed exactly in M2 |
+| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist (Remote Settings), web push | Listed on the privacy page in Settings |
 
-## 8. Arabic and right to left
+## 9. Arabic and right to left
 
+- Firefox lays out right to left in Arabic. Its Arabic translation comes from Mozilla's community
+  (`mozilla-l10n/firefox-l10n`, `ar`) and calls a tab «لسان» («لسان جديد» in `tabbrowser.ftl`), which
+  `docs/DESIGN.md` avoids. Decide: a Sadim Fluent overlay (`l10n/ar/`) that replaces strings that differ from Sadim's
+  word list, or Mozilla's terms `[CONFIRM]`. The overlay is work on every rebase.
+- Sadim's own strings (Wasl panel, catalogue, branding, settings it adds) are written natively in both languages.
 - The interface follows `.agents/memory/rtl-layout.md` in Wasl: Arabic right to left throughout, English left to
   right; a page renders in its own direction.
-- The tab strip, toolbar and side panel mirror in Arabic; the Wasl panel sits at the inline end (left in Arabic).
-- The address bar is always left to right and isolated (`<bdi>`), Arabic domain names shown as Unicode only when the
-  whole label is one script; mixed-script labels show as Punycode (homograph defence) `[CONFIRM]` the exact rule.
-- Back and forward arrows turn with direction; the reload icon does not.
-- Arabic interface text 17 px reading size and line height 1.8 where it is prose; the smallest step 13 px
-  (Wasl `docs/UI_PRINCIPLES.md`, rules 2 and 3).
-- Find in page folds Arabic the way Wasl's search does (`SEARCH_FOLD`, `SEARCH_DROP` in `server/src/db/searchIndex.ts`):
-  أ إ آ ٱ as ا, ى as ي, ة as ه, harakat and tatweel ignored.
-- Numbers in the interface go through `Intl` with `ar-EG` digits; addresses and code keep Western digits.
+- The Wasl panel sits at the inline end; back and forward arrows turn with direction; the reload icon does not.
+- The address bar stays left to right; Arabic domain names shown as Unicode only when the whole label is one script,
+  mixed-script labels as Punycode `[CONFIRM]`, compared with Firefox's own IDN rule in M2.
+- Arabic interface text at 17 px reading size and line height 1.8 where it is prose; the smallest step 13 px (Wasl
+  `docs/UI_PRINCIPLES.md`, rules 2 and 3), in Sadim's own pages and the panel.
+- Find in page should fold Arabic the way Wasl's search does (أ إ آ ٱ as ا, ى as ي, ة as ه, harakat and tatweel
+  ignored). How far Firefox's find already does this is UNVERIFIED; a gap means a patch `[CONFIRM]`.
+- Numbers in Sadim's own pages go through `Intl` with Arabic-Indic digits; addresses and code keep Western digits.
 
-## 9. Updates and releases
+## 10. Add-ons store
 
-- Channels: dev, alpha, beta, release, exactly as twlm-playground's `docs/RELEASING.md` section 1.
-- Updater: `tauri-plugin-updater` with an Ed25519 key; the public key pinned in `tauri.conf.json`; losing the private
-  key strands installs, so keep an offline copy.
-- Hosting: GitHub Releases if the repository becomes public; otherwise Cloudflare R2 (10 GB free) behind a fixed
-  `latest.json` per channel. The licence is MPL-2.0 (decided 2026-12-09); `[CONFIRM]` when the repository is made
-  public.
-- The engine is not shipped: WebView2 Evergreen, macOS and Android update it. The Windows installer adds WebView2
-  where it is missing (Tauri's bootstrapper).
+**Recommendation: a Sadim add-ons catalogue in Arabic and English over addons.mozilla.org (AMO)** `[CONFIRM]`.
+Sadim lists, searches and installs add-ons through AMO's public API; AMO hosts and signs every file. Sadim hosts and
+signs nothing. Comparison (sources in `docs/RESEARCH.md` section 6):
 
-## 10. Signing
+| Option | $0? | Work | Main risk |
+| --- | --- | --- | --- |
+| a. AMO directly, as Zen, Floorp and LibreWolf do | Yes | Little: Gecko already trusts AMO's signatures and pre-grants AMO the install permission | AMO's interface has no Arabic, its buttons say "Add to Firefox", and no AMO term found allows or forbids forks |
+| b. Reskin `mozilla/addons-server` (BSD-3-Clause) and `mozilla/addons-frontend` (MPL-2.0), as Thunderbird did | No | Very high: MySQL, Elasticsearch (at least 4 GB RAM), Redis, RabbitMQ, memcached and the autograph signing service; login is Mozilla accounts only; Sadim becomes a signing authority and a review team | Cannot run on Cloudflare's free tier (Containers are paid; Django on Workers lacks transactions). Starts empty |
+| **c. Sadim catalogue over AMO's API** | **Yes** | Medium: a static site plus a Gecko permission entry | AMO API terms and reuse of listing text not found (UNVERIFIED); API v5 "not frozen"; no published rate limit |
 
-Decision (2026-12-09): ship unsigned until v1.0. Every v0.x build is unsigned and the download page says so, with the
-warning each system shows.
+How option c works:
 
-| Platform | v0.x (cost $0) | When there is money |
+1. **M3, step one: AMO directly.** Keep Firefox's AMO prefs; turn off the recommendations pane in `about:addons`
+   (LibreWolf sets `extensions.getAddons.showPane` to false).
+2. **M3, step two: the catalogue.** A static site on Cloudflare (Workers static assets: free and unlimited requests)
+   in Arabic and English, right to left in Arabic. The browser calls AMO's API directly: it allows any origin
+   (`access-control-allow-origin: *`) and needs no key. A live call with `lang=ar` returned an Arabic summary where
+   the developer wrote one. A Worker proxy with a cache is optional (100,000 requests a day free).
+3. **Install** through the XPI file link, which Mozilla names as a supported install method for sites other than
+   AMO. A one-line entry in Firefox's `browser/app/permissions` pre-grants the catalogue origin the `install`
+   permission, so the user sees only the normal add-on permission prompt.
+4. **Signing stays required.** Gecko compiles in Mozilla's add-ons root, so AMO-signed files verify. ESR builds do
+   not compile in the signing requirement (`MOZ_REQUIRE_SIGNING` is set only for release and beta, not ESR), so the
+   `xpinstall.signatures.required` pref decides: Sadim keeps it true. Lock it, or let advanced users turn it off
+   `[CONFIRM]`.
+5. `extensions.getAddons.link.url` ("Find more add-ons" in `about:addons`) points to the catalogue.
+
+What it needs from the owner: accept AMO as the source of every add-on; ask Mozilla's add-ons team for written
+permission to use the API and show listing text and icons before the catalogue is public (the contact address is
+UNVERIFIED); a domain for the catalogue `[CONFIRM]`; native Arabic copy for the catalogue's own pages. If Mozilla
+says no, Sadim falls back to option a.
+
+## 11. Building
+
+The owner's computer (8 GB RAM, 8th-generation i5, no GPU) builds nothing; it runs and tests builds. Mozilla asks
+for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least 4 physical cores.
+
+- **Where:** Blacksmith Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. Proposed
+  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk), the size and image Zen's Windows builds use; 26.04 is
+  untested with Mozilla's toolchains. GitHub's hosted runners do not fit: a private repository gets 2 CPUs, 8 GB and
+  a 14 GB disk.
+- **Windows first.** Linux and macOS join in M5.
+- **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
+- **sccache** with the Actions cache backend, as in Zen's mozconfig. Blacksmith's cache is free up to 25 GB per
+  repository per week. Mozilla says a warm cache builds 2 to 3 times faster; how large Sadim's cache gets is
+  UNVERIFIED.
+- **Artifact builds** (Mozilla's prebuilt C++ with local front-end files) are for development only, never shipped:
+  they use binaries compiled by Mozilla's CI and stop working once a patch touches C++ or Rust.
+- **Visual Studio files.** Cross-compiling for Windows fetches Visual Studio and Windows SDK files with Mozilla's
+  `get_vs.py`, as Zen does. Whether those terms allow it in Sadim's CI is UNVERIFIED; check before M1.
+
+Estimates per build (nothing was run; based on Zen's measured Blacksmith jobs and Blacksmith's list prices):
+
+| Target | Runner | Minutes | Free-tier minutes used (8 vCPU counts 4x) | List price |
+| --- | --- | --- | --- | --- |
+| Windows x64, cross-built | 8 vCPU Linux | 40 to 50 | 160 to 200 | $0.64 to $0.80 |
+| Linux x64 | 8 vCPU Linux | 35 to 45 | 140 to 180 | $0.56 to $0.72 |
+| macOS arm64, cross-built | 8 vCPU Linux | 30 to 40 | 120 to 160 | $0.48 to $0.64 |
+| All three | | 105 to 135 | 420 to 540 | $1.70 to $2.20 |
+
+A month has about two ESR point releases. Windows only: about 320 to 600 of the 3,000 free minutes. All three
+platforms: about 840 to 1,620. The rest is for development builds. Blacksmith's time limit for a standard job is
+UNVERIFIED (GitHub's hosted runners stop a job at 6 hours).
+
+Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.0) once the repository is public
+`[CONFIRM]`; its startup discount.
+
+## 12. Updates and releases
+
+- Channels: dev, alpha, beta, release, as twlm-playground's `docs/RELEASING.md` section 1.
+- Updater: Firefox's own. Sadim replaces Mozilla's update-signing certificates (`release_primary.der`,
+  `release_secondary.der` in `toolkit/mozapps/update/updater/`) with its own, and signs each complete update file
+  (MAR) in CI. The private key lives in a CI secret with an offline copy: losing it strands installs.
+- Server: an `update.xml` per channel and build target. Mozilla's docs point a test build at another `update.xml`
+  with the `AppUpdateURL` policy, and Zen runs its own update host; whether a static file per target is enough in
+  production is UNVERIFIED (M2). Hosting: GitHub Releases if the repository becomes public, otherwise Cloudflare R2
+  (10 GB free, free egress). Complete update files only at first, no partial ones.
+- Every two weeks: a scheduled workflow sees Mozilla's new ESR point release, bumps `upstream.txt` and opens a pull
+  request; CI builds it; the owner installs it, runs the smoke list (10 sites, an add-on install, the Wasl panel),
+  merges, and the release workflow publishes it.
+
+## 13. Signing
+
+Decision (2026-12-09): ship unsigned until the first stable release (M9). Every earlier build is unsigned and the
+download page says so, with the warning each system shows.
+
+| Platform | Before the first stable release ($0) | When there is money |
 | --- | --- | --- |
-| Windows | Unsigned; SmartScreen warns on every new version. Sadim is MPL-2.0, an OSI licence, so apply to SignPath Foundation (free) once a release exists; its other conditions (no proprietary components) to be checked then | OV certificate ($150 to 300/year) or Certum open source (€69 with reader) |
-| macOS | Ad-hoc signed, not notarized; Gatekeeper warns on first launch | Apple Developer Program, 99 USD/year |
-| Linux | AppImage (signing optional) and Flatpak | Free |
-| Android | Limited distribution account (free, 50 devices) for testers | Play Console $25 once; developer verification applies globally in 2027 |
+| Windows | Unsigned; SmartScreen warns on every new version. Apply to SignPath Foundation (free for OSI-licensed projects) once a release exists; whether Firefox's downloaded media plugins count as "proprietary components" under its terms is UNVERIFIED | OV certificate ($150 to 300/year) or Certum open source (€69 with reader) |
+| macOS (M5) | Cross-built on Linux; whether an unsigned arm64 build runs without an ad-hoc signature made on a Mac is UNVERIFIED; Gatekeeper warns | Apple Developer Program, 99 USD/year |
+| Linux (M5) | Tarball and Flatpak | Free |
+| Android | Limited distribution account (free, 50 devices) for testers | Play Console $25 once |
 
-## 11. Android (v0.6)
+Add-ons are signed by Mozilla through AMO (section 10); Sadim signs no add-on.
 
-Tauri v2 builds for Android on the system WebView. Whether several child webviews work well on Android, and how
-tab switching performs, is UNVERIFIED: v0.6 starts with a spike and a written result. If it fails, the fallback is a
-Kotlin shell on GeckoView (WebExtensions included) sharing the React interface in a WebView and the Wasl client
-through a small Kotlin port.
+## 14. Android (after the first desktop release)
 
-## 12. Proposed repository layout
+- A fork of Firefox for Android (Fenix, MPL-2.0) on GeckoView, from the same Mozilla source tree and built on Linux
+  (GeckoView's own licence statement: UNVERIFIED). References: Fennec F-Droid's
+  build scripts and IronFox, both active; Iceraven, active and one version behind; Mull, discontinued in December
+  2024. Fennec's scripts are AGPL-3.0: read them, do not copy them into this MPL-2.0 repository.
+- Add-ons: Firefox for Android installs AMO add-ons marked for Android (450 at the end of 2023, 1,000 by May 2024).
+  Whether every add-on works there is UNVERIFIED.
+- Wasl: a built-in extension installed with GeckoView's `installBuiltIn`, talking to the app through native
+  messaging (the `geckoViewAddons` permission, for built-in extensions only); the panel is a bottom sheet.
+- Distribution: Google's developer verification applies globally in 2027; Iceraven warns its debug-signed builds
+  will stop working on certified devices.
+
+## 15. Proposed repository layout
 
 ```text
-apps/sadim/          React interface (app/, features/tabs, features/omnibox, features/assistant,
-                     features/settings, features/newtab, i18n/, styles/tokens.css)
-src-tauri/src/       host: tabs/, reader/, blocker/, store/, commands.rs, main_window.rs
-crates/wasl-client/  [CONFIRM] shared with twlm-playground
-tests/               interface tests, host tests, the 50-site list, prompt-injection pages
-docs/                this folder
+upstream.txt        the pinned Firefox ESR version, for example 153.9.0esr
+scripts/            fetch and verify the source tarball, apply Sadim's files, package
+mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
+patches/            Firefox front-end patches; patches/README.md gives each one's reason
+branding/sadim/     icons, brand.ftl in English and Arabic, installer art
+settings/           preferences (sadim.cfg) and distribution/policies.json
+l10n/ar/, l10n/en/  Sadim's Fluent string overlays
+extensions/wasl/    built-in Wasl add-on: background (Wasl client), sidebar (React panel), i18n
+catalogue/          the add-ons catalogue site, Arabic and English `[CONFIRM]` here or its own repository
+updates/            update.xml templates per channel
+tests/              the 50-site list, prompt-injection pages, smoke list, add-on tests
+docs/               this folder
+.github/workflows/  build, upstream check (scheduled), release
 ```
 
-Package manager `[CONFIRM]`: npm 11 workspaces and Node 24, as Wasl, so `@wasl/core` can be a workspace or a git
-dependency.
+Package manager for the add-on and the catalogue `[CONFIRM]`: npm 11 workspaces and Node 24, as Wasl. Firefox
+itself builds with `./mach`.
