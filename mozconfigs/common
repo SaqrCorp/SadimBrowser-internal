@@ -24,6 +24,11 @@ ac_add_options --disable-geckodriver
 ac_add_options --with-app-name=sadim
 ac_add_options --with-app-basename=Sadim
 ac_add_options --with-branding=browser/branding/sadim
+# The user agent says Firefox/<version>, as Firefox ESR's does, not Sadim/<version>
+# (docs/SECURITY.md finding M8): sites and addons.mozilla.org recognise the
+# engine, and a Sadim user's user agent matches every Firefox ESR user's
+# instead of singling them out. Nothing a person reads changes.
+export MOZ_APP_UA_NAME=Firefox
 # [CONFIRM] reverse-domain id; the owner has no domain for Sadim yet.
 ac_add_options --with-distribution-id=io.github.saqrcorp.sadim
 ac_add_options --enable-update-channel=release

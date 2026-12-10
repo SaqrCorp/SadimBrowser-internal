@@ -148,7 +148,8 @@ Replace this paragraph with the real flow when code lands.
   listener or Experiment API answers a page, and the Wasl add-on answers no message from a page
   (`docs/ARCHITECTURE.md` section 2).
 - The Wasl session token stays in the Wasl add-on and goes only to the Wasl gateway.
-- Sadim is never called Firefox and never uses Mozilla's logos; every `brand.ftl` value is Sadim's; the "not
+- Sadim is never called Firefox and never uses Mozilla's logos (the user agent's `Firefox/` token is for sites, not people:
+  `docs/SECURITY.md` M8); every `brand.ftl` value is Sadim's; the "not
   officially associated with Mozilla" statement stays (Mozilla's trademark policy).
 - Add-on signing stays on: `xpinstall.signatures.required` is locked true and Sadim signs no add-on. Only built-in add-ons in
   the omni jar skip Mozilla's signature.

@@ -171,6 +171,12 @@ class BuildInputs(unittest.TestCase):
             self.assertRegex(req, r"^[A-Za-z0-9_.-]+==[0-9][^ ]* ", req)
             self.assertIn("--hash=sha256:", req, req)
 
+    def test_user_agent_matches_firefox(self):
+        # M8: a Sadim/<version> user agent singles out Sadim's users and
+        # hides the install button on addons.mozilla.org.
+        common = (REPO / "mozconfigs/common").read_text(encoding="utf-8")
+        self.assertRegex(common, r"(?m)^export MOZ_APP_UA_NAME=Firefox$")
+
     def test_source_and_tool_pins(self):
         fetch = (REPO / "scripts/fetch-source.sh").read_text(encoding="utf-8")
         self.assertIn('mozilla_fpr="14F26682D0916CDD81E37B6D61B7B526D98F0353"', fetch)
