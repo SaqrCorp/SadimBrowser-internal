@@ -9,6 +9,10 @@ Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork
 updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
 relies on. 9. Feature matrix: the minimum every major browser ships.
 
+Deeper studies of how browsers are built, installed, updated and maintained, and how they look and behave in English
+and Arabic, with captures, are in [docs/research/](research/README.md) (2026-12-10). That folder also maps each build
+decision to the research behind it.
+
 ## 1. AI browsers
 
 ### Perplexity Comet
@@ -467,7 +471,7 @@ Sadim column is this repository's `settings/prefs.js` and `patches/` on top of i
 | Feature | Chrome | Edge | Brave | Safari (macOS 27) | Firefox ESR 153 | Sadim |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tab groups | have [C1] | have [E1] | have [B1] | have [S1] | have, on | have, on; the smart grouping that downloads Mozilla's model is off |
-| Vertical tabs | UNVERIFIED | have, off by default [E2] | have [B1] | missing [S2] | have, off (`sidebar.verticalTabs`) | have, **on** (the owner's concept) `[CONFIRM]` |
+| Vertical tabs | have, opt-in from the tab menu ([research/chromium-browsers.md](research/chromium-browsers.md) [GC8]) | have, off by default [E2] | have [B1] | missing [S2] | have, off (`sidebar.verticalTabs`) | have, **on** (the owner's concept) `[CONFIRM]` |
 | Split view | have [C2] | have [E3] | have [B2] | partial: two windows side by side [S3] | have, on (`browser.tabs.splitView.enabled`) | have, on |
 | Reader view | have [C3] | have, Immersive Reader [E4] | have, Speedreader [B3] | have [S4] | have | have |
 | Page translation | have, Google's service [C4] | have, Microsoft's service [E5] | have, a cloud service [B4] | have [S5] | have, on the device; language models download from Mozilla's Remote Settings | have, as Firefox; the model download from Mozilla stays `[CONFIRM]` |
