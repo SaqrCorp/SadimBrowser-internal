@@ -101,7 +101,9 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 `docs/design/home-en.svg` is the owner's concept drawing of the new tab with the Wasl panel (2026-12-10). It is a
 design concept, not a specification: its text, pictures and products are placeholders. The summary panel is Wasl's,
 with its sources, and an Arabic concept is still to be drawn. The results-page concept belongs to Nour, a separate
-project, and lives in `SaqrCorp/NourSearch` (`docs/design/results-en.svg`).
+project, and lives in `SaqrCorp/NourSearch` (`docs/design/results-en.svg`). Sadim's mark (س) is taken from this
+drawing with the owner's permission (2026-12-10) and kept in `brand/sadim/`; its other logos and pictures are not
+used.
 
 ## Checklist for a screen
 

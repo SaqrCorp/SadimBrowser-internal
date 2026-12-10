@@ -379,7 +379,8 @@ Add-ons are signed by Mozilla through AMO (section 10); Sadim signs no add-on.
 
 ```text
 upstream.txt        the pinned Firefox ESR version, for example 153.9.0esr
-scripts/            fetch and verify the source tarball, apply Sadim's files, draw the placeholder art
+scripts/            fetch and verify the source tarball, apply Sadim's files, draw the branding images
+brand/sadim/        the Sadim mark extracted from the owner's concept drawing
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art

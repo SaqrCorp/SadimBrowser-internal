@@ -62,10 +62,11 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
 | `scripts/apply.sh` | Applies patches, branding, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people |
 | `scripts/apply-l10n.py` | Replaces Fluent messages by id from `l10n/<locale>/`; fails if a file or id is missing | |
-| `scripts/make-branding-art.py` | Draws the placeholder mark into every branding image (Pillow) | Rerun and commit its output together; replace when the owner supplies a mark |
+| `scripts/make-branding-art.py` | Draws the Sadim icon into every branding image (Pillow) from `brand/sadim/` | Rerun and commit its output together |
+| `brand/sadim/` | The Sadim mark (س) extracted from `docs/design/home-en.svg`: the original PNG, a cleaned PNG, traced SVGs for dark and light, the application icon SVG; sources in its `README.md` | Change only from the owner's artwork |
 | `mozconfigs/` | `common` and `windows-x86_64` (clang-cl cross-compile, toolchains from `--enable-bootstrap`) | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md` | Keep the set small |
-| `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the placeholder images | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the icon in every size | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (telemetry, studies, sponsored content, Safe Browsing, Sync and the AI chatbot off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `.github/workflows/build-windows.yml` | The Windows build | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
@@ -131,8 +132,9 @@ Replace this paragraph with the real flow when code lands.
 ## 7. Known drift, gotchas and open questions
 
 - The first code is the M1 build (2026-12-10). Nothing has been released.
-- The mark in `branding/sadim/` is a placeholder drawn by `scripts/make-branding-art.py` `[CONFIRM]` until the owner
-  supplies one. macOS-only `Assets.car` and `dsstore` are still Mozilla's (copied from `unofficial`); replace them in
+- The icon in `branding/sadim/` uses the س mark from the owner's concept drawing (`brand/sadim/README.md`); that it is
+  Sadim's mark is read from the drawing `[CONFIRM]`. There is no Sadim wordmark yet: the About dialog sets "Sadim" in
+  the system font. On a dark taskbar the ink square's edge is faint; the white mark carries it. macOS-only `Assets.car` and `dsstore` are still Mozilla's (copied from `unofficial`); replace them in
   M5.
 - `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
   The spelling without a space `[CONFIRM]`.

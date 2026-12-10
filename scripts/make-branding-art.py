@@ -2,15 +2,18 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Draw Sadim's placeholder mark into every image Firefox's branding needs.
+"""Draw Sadim's mark into every image Firefox's branding needs.
 
-Sadim has no designed mark yet ([CONFIRM] with the owner). Until it does, this
-script draws a stand-in from the Saqr palette: an ink rounded square with a
-gold ring and a gold dot. It writes the same file names and pixel sizes as
-Mozilla's browser/branding/unofficial, so no Mozilla artwork ships on Windows.
+The mark is the Arabic letter seen (س) from the owner's concept drawing
+docs/design/home-en.svg, extracted to brand/sadim/ (see brand/sadim/README.md).
+The application icon puts it in white on an ink rounded square; private
+windows use a gold mark. The script writes the same file names and pixel sizes
+as Mozilla's browser/branding/unofficial, so no Mozilla artwork ships on
+Windows.
 
 Usage: python3 scripts/make-branding-art.py   (needs Pillow)
-Writes into branding/sadim/. Commit the script and its output together.
+Reads brand/sadim/sadim-mark.png and brand/sadim/sadim-icon.svg, writes into
+branding/sadim/. Commit the script and its output together.
 """
 
 from pathlib import Path
@@ -23,27 +26,30 @@ PAPER = (0xF4, 0xF1, 0xEA)
 WHITE = (0xFF, 0xFF, 0xFF)
 SS = 4  # supersampling factor
 
-OUT = Path(__file__).resolve().parent.parent / "branding" / "sadim"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "branding" / "sadim"
+BRAND = ROOT / "brand" / "sadim"
+# White mark on transparency, cropped to the glyph.
+MARK = Image.open(BRAND / "sadim-mark.png").convert("RGBA")
 
 
-def mark(size, private=False, background=True):
-    """The square mark at size x size, RGBA."""
+def glyph(height, color):
+    """The mark alone, height pixels tall, in one colour, RGBA."""
+    width = round(MARK.width * height / MARK.height)
+    alpha = MARK.getchannel("A").resize((width, height), Image.LANCZOS)
+    im = Image.new("RGBA", (width, height), color + (0,))
+    im.putalpha(alpha)
+    return im
+
+
+def mark(size, private=False):
+    """The application icon at size x size, RGBA."""
     s = size * SS
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    if background:
-        d.rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=INK)
-    c = s / 2
-    r = s * 0.29
-    w = max(int(s * 0.075), SS)
-    d.ellipse((c - r, c - r, c + r, c + r), outline=GOLD, width=w)
-    if private:
-        # The private-window mark: a smaller inner ring instead of the dot.
-        ri = s * 0.11
-        d.ellipse((c - ri, c - ri, c + ri, c + ri), outline=GOLD, width=max(w // 2, SS))
-    else:
-        rd = s * 0.085
-        d.ellipse((c - rd, c - rd, c + rd, c + rd), fill=GOLD)
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=INK)
+    # Small icons get a larger glyph so the letter still reads at 16 px.
+    g = glyph(int(s * (0.8 if size <= 32 else 0.68)), GOLD if private else WHITE)
+    im.alpha_composite(g, ((s - g.width) // 2, (s - g.height) // 2))
     return im.resize((size, size), Image.LANCZOS)
 
 
@@ -93,7 +99,7 @@ def save_icns(path, draw):
 WORDMARK = """<!-- This Source Code Form is subject to the terms of the Mozilla Public
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
-<!-- Placeholder wordmark drawn by scripts/make-branding-art.py. -->
+<!-- Wordmark set in the system font by scripts/make-branding-art.py; the concept has no Sadim wordmark yet. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 99"{root_fill}>
   <text x="0" y="78" textLength="250" lengthAdjust="spacingAndGlyphs"
         font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88"
@@ -101,27 +107,18 @@ WORDMARK = """<!-- This Source Code Form is subject to the terms of the Mozilla 
 </svg>
 """
 
-LOGO_SVG = """<!-- This Source Code Form is subject to the terms of the Mozilla Public
-   - License, v. 2.0. If a copy of the MPL was not distributed with this
-   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
-<!-- Placeholder mark drawn by scripts/make-branding-art.py. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="56" fill="#14171D"/>
-  <circle cx="128" cy="128" r="74" fill="none" stroke="#DAA842" stroke-width="19"/>
-  <circle cx="128" cy="128" r="22" fill="#DAA842"/>
-</svg>
-"""
+LOGO_SVG = (BRAND / "sadim-icon.svg").read_text()
+# The icon's drawing without its <svg> element, to place inside another SVG.
+_ICON_BODY = LOGO_SVG[LOGO_SVG.index(">", LOGO_SVG.index("<svg")) + 1 : LOGO_SVG.rindex("</svg>")]
 
-DOCUMENT_PDF_SVG = """<!-- This Source Code Form is subject to the terms of the Mozilla Public
+DOCUMENT_PDF_SVG = f"""<!-- This Source Code Form is subject to the terms of the Mozilla Public
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
-<!-- Placeholder PDF document icon drawn by scripts/make-branding-art.py. -->
+<!-- PDF document icon drawn by scripts/make-branding-art.py with the Sadim icon. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <path d="M41 10h122l51 51v185H41z" fill="#F4F1EA" stroke="#14171D" stroke-width="4"/>
   <path d="M163 10v51h51z" fill="#DAA842"/>
-  <rect x="69" y="97" width="118" height="118" rx="26" fill="#14171D"/>
-  <circle cx="128" cy="156" r="34" fill="none" stroke="#DAA842" stroke-width="9"/>
-  <circle cx="128" cy="156" r="10" fill="#DAA842"/>
+  <svg x="69" y="97" width="118" height="118" viewBox="0 0 1024 1024">{_ICON_BODY}</svg>
 </svg>
 """
 
