@@ -1,6 +1,6 @@
 name: Upstream check
 
-# Every week: is there a newer Firefox ESR point release than upstream.txt?
+# Every day: is there a newer Firefox ESR point release than upstream.txt?
 # If so, dry-run Sadim's patches and overlays on it (scripts/rebase.sh) and
 # open a tracking issue and a pull request for a person to review and merge
 # (docs/research/firefox-forks.md, "Rebase procedure"). Nothing is built
@@ -13,8 +13,11 @@ name: Upstream check
 # say the same, and every patch must have its reason in patches/README.md.
 on:
   schedule:
-    # Tuesdays 18:30 UTC. Mozilla ships on Tuesdays (docs/research/firefox-engineering.md section 5).
-    - cron: "30 18 * * 2"
+    # Daily at 18:30 UTC (owner's decision, 2026-12-10). Mozilla's planned
+    # releases come on Tuesdays (docs/research/firefox-engineering.md
+    # section 5), its unscheduled security releases on any day. A day with
+    # nothing new costs under a minute on a 2 vCPU runner.
+    - cron: "30 18 * * *"
   workflow_dispatch:
     inputs:
       version:
@@ -208,20 +211,34 @@ jobs:
           EOF
           )"
 
-          pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')"
-          if [ -n "$pr" ]; then
-            gh pr edit "$pr" --body "$pr_body" >/dev/null
-          else
+          # A pull request from the branch, open, closed or merged, is left as it
+          # is: a person may have pushed fixes, edited it or closed it on purpose.
+          pr="$(gh pr list --head "$branch" --state all --json url --jq '.[0].url // empty' || true)"
+          compare="$SERVER/$GH_REPO/compare/$BASE...$branch"
+          if [ -z "$pr" ]; then
             draft=()
             [ "$RESULT" = pass ] || draft=(--draft)
-            # Fails when the repository does not let Actions open pull requests;
-            # the issue then links the branch instead.
-            pr="$(gh pr create --base "$BASE" --head "$branch" --title "build: $title" --body "$pr_body" "${draft[@]}" || true)"
+            # GitHub refuses when the repository does not let Actions create pull
+            # requests (Settings, Actions, General, Workflow permissions; an owner
+            # step in docs/RELEASING.md), and refuses drafts where the plan has
+            # none. Neither fails the run: without a pull request the issue links
+            # the branch.
+            if ! pr="$(gh pr create --base "$BASE" --head "$branch" --title "build: $title" --body "$pr_body" "${draft[@]}" 2>"$RUNNER_TEMP/pr.err")"; then
+              pr=""
+              if [ "${#draft[@]}" -gt 0 ]; then
+                pr="$(gh pr create --base "$BASE" --head "$branch" --title "build: $title" --body "$pr_body" 2>>"$RUNNER_TEMP/pr.err" || true)"
+              fi
+            fi
+            if [ -z "$pr" ]; then
+              echo "::warning title=No pull request::GitHub refused to open one: $(tr '\n' ' ' < "$RUNNER_TEMP/pr.err" | head -c 300). The issue links the branch."
+            fi
           fi
           if [ -n "$pr" ]; then
             where="Pull request: $pr"
+            link="$pr"
           else
-            where="No pull request could be opened (Settings, Actions, \"Allow GitHub Actions to create and approve pull requests\" is off). Open one from \`$branch\`: $SERVER/$GH_REPO/compare/$BASE...$branch"
+            where="No pull request could be opened from this workflow. Usually the repository setting \"Allow GitHub Actions to create and approve pull requests\" is off (Settings, Actions, General, Workflow permissions; docs/RELEASING.md). Open one from \`$branch\`: $compare"
+            link="$compare"
           fi
 
           issue_body="$(cat <<EOF
@@ -241,7 +258,12 @@ jobs:
           issue="$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n1)"
           if [ -n "$issue" ]; then
-            gh issue edit "$issue" --body "$issue_body" >/dev/null
+            # Keep the body a person may have ticked; add the link only when it is missing.
+            body="$(gh issue view "$issue" --json body --jq .body)"
+            case "$body" in
+              *"$link"*) ;;
+              *) gh issue edit "$issue" --body "$(printf '%s\n\n%s\n' "$body" "$where")" >/dev/null ;;
+            esac
             issue="$SERVER/$GH_REPO/issues/$issue"
           else
             issue="$(gh issue create --title "$title" --body "$issue_body")"

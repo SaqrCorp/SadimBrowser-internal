@@ -63,7 +63,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `docs/ENGINEERING.md` | For a new engineer: repository tour, the build step by step, measured build minutes and sccache, how to add a preference, a patch, a string in both languages and an icon, how to debug CI and run the benchmark | Update with the build or the workflows |
-| `docs/RELEASING.md` | From Mozilla's ESR point release to Sadim's: security first and within two days, the rebase, budgets with `tests/bench/bench.py`, the smoke list, staged rollout and rollback | A budget past its limit blocks the release |
+| `docs/RELEASING.md` | From Mozilla's ESR point release to Sadim's: no public release without Sadim's own Safe Browsing key, the owner's one-time steps, security first and within two days, the rebase, budgets with `tests/bench/bench.py`, the smoke list, staged rollout (Mozilla-only fixes to everyone once dev passes) and rollback | A budget past its limit blocks the release |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
@@ -90,7 +90,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build with sccache, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` to time it | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
-| `.github/workflows/upstream-check.yml` | Tuesdays: when Mozilla's newest ESR on Sadim's line is newer than `upstream.txt`, runs `scripts/rebase.sh` on it and opens an issue and a pull request from `upstream/<version>` with the report. On pull requests that change patches, overlays or preferences: the same dry run on the pinned version, and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job can write, and it runs no downloaded code |
+| `.github/workflows/upstream-check.yml` | Daily: when Mozilla's newest ESR on Sadim's line is newer than `upstream.txt`, runs `scripts/rebase.sh` on it and opens an issue and a pull request from `upstream/<version>` with the report; when GitHub refuses the pull request, the issue links the branch and the run still passes. On pull requests that change patches, overlays or preferences: the same dry run on the pinned version, and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job can write, and it runs no downloaded code |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -224,11 +224,13 @@ Replace this paragraph with the real flow when code lands.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
-- Both builds compile through sccache, its directory kept in Blacksmith's Actions cache (`docs/ENGINEERING.md`,
-  "Build minutes and sccache"). Measured on Linux: a warm cache cut the build step from 49 to 28 minutes. Caches
-  follow GitHub's branch scope and `main` never builds, so each pull request's first build is cold; building `main`
-  after each merge would seed them for about 75 runner minutes a merge `[CONFIRM]`. The Windows gain is an estimate
-  until a second build on one pull request measures it.
+- Both builds compile through sccache, its directory kept in Blacksmith's Actions cache, not sccache's Actions
+  backend, so Mozilla's build code never holds the Actions runtime token (owner's decision, 2026-12-10;
+  `docs/ENGINEERING.md`, "Build minutes and sccache"). Measured on Linux: a warm cache cut the build step from 49 to
+  28 minutes. On Windows an empty cache made the build step slower, 29.3 minutes against 18.0 to 23.6 without it;
+  the warm gain is measured on pull request #14's second build. Caches follow GitHub's branch scope and `main` never
+  builds, so each pull request's first build is cold. `main` is not built after each merge (about 75 runner minutes
+  a merge) until the Windows gain is known (owner's decision, 2026-12-10).
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
 - The spelling is Sadim (decided 2026-12-09). This repository's copy of `brand/SAQR_TECH.md` is corrected; the
@@ -240,10 +242,10 @@ Replace this paragraph with the real flow when code lands.
 - Firefox moved to two-week releases from Firefox 155 (2026-09-01), and ESR gets a point release every two weeks.
   The first ESR rebase window is ESR 175.0 (2027-06-29) to the end of ESR 153 (2027-09-21).
 - The Upstream check opens its pull request with the workflow's token, and GitHub starts no workflow for that: run
-  Build Linux and Build Windows on `upstream/<version>` by hand. Whether the repository lets Actions open pull
-  requests is not known (the setting needs an admin to read); when it does not, the issue links the branch instead.
-  The check runs weekly, so an unscheduled Mozilla security release can be seen up to a week late; a daily run costs
-  under a minute a day when nothing is new `[CONFIRM]`.
+  Build Linux and Build Windows on `upstream/<version>` by hand. It needs "Allow GitHub Actions to create and approve
+  pull requests" on, an owner step (`docs/RELEASING.md`, "Owner steps"; owner's decision, 2026-12-10) that the
+  workflow token cannot set (403). Until then the issue links the branch and the run passes. It runs daily, so an
+  unscheduled Mozilla security release is seen within a day (owner's decision, 2026-12-10).
 - ESR builds do not compile in `MOZ_REQUIRE_SIGNING` (release and beta only); the pref decides, so Sadim must keep
   `xpinstall.signatures.required` true.
 - Even Mozilla's `unofficial` branding says Firefox and Mozilla in `brand.ftl`; replace every value.

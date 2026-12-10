@@ -20,13 +20,32 @@ adapts and leaves out": rebase procedure, patch-set discipline) and `docs/resear
   advisories line up. A Sadim-only respin keeps the version and gets a newer build ID
   (`docs/research/firefox-engineering.md` 7.4).
 
+## Before the first public release
+
+- [ ] **No public release until Sadim has its own Google Safe Browsing key and agreement** (secret
+  `SADIM_SAFEBROWSING_KEY`). Google's terms bar commercial use of Safe Browsing without a separate agreement, and
+  without the key there are no phishing or malware warnings. The reasoning is `docs/SECURITY.md`, H1 (security pull
+  request #15); the release workflow refuses to publish without the secret (updater pull request #16). Owner's
+  decision, 2026-12-10.
+
+## Owner steps
+
+Once, by a repository admin (the workflow token cannot change it):
+
+- **Let Actions open pull requests.** Settings, Actions, General, Workflow permissions: tick "Allow GitHub Actions to
+  create and approve pull requests". In an organization the same box must also be ticked under the organization's
+  Settings, Actions, General, or the repository's box stays greyed out. Owner's decision, 2026-12-10. Until it is on,
+  the Upstream check still pushes `upstream/<version>` and puts a link to open the pull request in its issue; the run
+  does not fail.
+
 ## When Mozilla ships
 
 Mozilla ships an ESR point release with every Firefox release: every two weeks since Firefox 155, on a Tuesday
-(dates: https://whattrainisitnow.com/). The Upstream check workflow (`.github/workflows/upstream-check.yml`) runs on
-Tuesdays at 18:30 UTC. Mozilla also ships unscheduled security releases ("chemspills") on any day; the weekly run can
-see one up to a week late, so when Mozilla's advisories page (https://www.mozilla.org/security/advisories/) lists a
-new ESR version, run the check by hand: Actions, Upstream check, Run workflow.
+(dates: https://whattrainisitnow.com/). Mozilla also ships unscheduled security releases ("chemspills") on any day.
+The Upstream check workflow (`.github/workflows/upstream-check.yml`) runs every day at 18:30 UTC, so either kind is
+seen within a day (owner's decision, 2026-12-10); a day with nothing new costs under a minute on a 2 vCPU runner. To
+check at once, when Mozilla's advisories page (https://www.mozilla.org/security/advisories/) lists a new ESR
+version: Actions, Upstream check, Run workflow.
 
 ## 1. Move to the new version (day 0)
 
@@ -35,7 +54,9 @@ new ESR version, run the check by hand: Actions, Upstream check, Run workflow.
    `scripts/rebase.sh` on it and opens an issue, "Rebase onto Firefox `<version>`", and a pull request from the branch
    `upstream/<version>` that changes `upstream.txt`. Both carry the report: every patch, `theme/` icon, `l10n/`
    string, preference name and `scripts/apply.sh` itself, each passed, warned or failed. A draft pull request means
-   something failed. The same run by hand, for any version: Actions, Upstream check, Run workflow, version
+   something failed. When GitHub refuses the pull request (see "Owner steps"), the issue links the branch instead:
+   open the pull request from that link. Later daily runs leave an existing issue's ticks and an existing pull
+   request alone, and add the link to the issue only if it is missing. The same run by hand, for any version: Actions, Upstream check, Run workflow, version
    `153.10.0esr`. Locally: `scripts/rebase.sh --source /tmp/ff 153.10.0esr` (about 40 seconds and 4 GB on a fast
    connection; it rewrites `upstream.txt`).
 2. **Read Mozilla's advisory** for the version. Note its highest impact in the pull request.
@@ -105,8 +126,9 @@ With a fresh profile, in Arabic and in English (`intl.locale.requested` `ar` or 
 "Check for updates" always gets it.
 
 1. **dev channel first**: the owner and testers update an installed build from N to N+1 and run the smoke list on it.
-2. **release channel, a point release with only Mozilla's fixes**: 100% once the dev channel passes. Holding a
-   security fix back for 48 hours would break the two-day rule `[CONFIRM]`.
+2. **release channel, a point release with only Mozilla's fixes**: to everyone (100%) once the dev channel passes.
+   Holding a security fix back for 48 hours would break the two-day rule. Owner's decision, 2026-12-10; the
+   updater's rollout notes record the same (updater pull request #16).
 3. **release channel, a release with Sadim's own changes**: 25%, then 100% after 48 hours with no regression report.
    At four checks a day, 25% leaves about 32% of running installs not offered after one day and about 10% after
    two. Sadim has no crash reporter (compiled out), so the signals are issue reports and the owner's own use.

@@ -323,7 +323,8 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
   Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
   Mozilla uses for Firefox 153 (1.94.1).
 - **sccache** on both builds since 2026-12-10, its local directory kept in Blacksmith's Actions cache (free up to
-  25 GB per repository per week). Measured on Linux: 2.1 to 2.6 GB, and a warm cache cut the build step from 49 to 28
+  25 GB per repository per week), not sccache's own Actions backend, so the build steps that run Mozilla's code never
+  hold the Actions runtime token (owner's decision, 2026-12-10). Measured on Linux: 2.1 to 2.6 GB, and a warm cache cut the build step from 49 to 28
   minutes; the Windows gain is an estimate until measured (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Theme files.** `scripts/apply.sh` copies `theme/**/sadim/` (Sadim's tokens and styles, IBM Plex Sans Arabic, the
   Wasl mark) into Firefox's tree as new files and fails if Firefox already has a file at that path;

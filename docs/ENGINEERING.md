@@ -72,6 +72,7 @@ Measured from the Blacksmith CI logs of the build runs on 2026-12-10 (8 vCPU run
 | Build | sccache | Build step | Whole job | Billed minutes |
 | --- | --- | --- | --- | --- |
 | Windows x64 (no PGO) | none | 18.0 to 23.6 min (5 runs) | 21.2 to 25.4 min (4 runs) | 176 to 208 |
+| Windows x64 (no PGO) | empty cache | 29.3 min (1 run, pull request #14) | 35.2 min | 288 |
 | Linux x64 (PGO, LTO) | empty cache | 49.0 to 50.5 min (2 runs) | 52.4 to 52.6 min (3 runs) | 424 |
 | Linux x64 (PGO, LTO) | warm cache, same ESR | 27.7 to 28.0 min (2 runs) | 30.5 min | 248 |
 
@@ -80,16 +81,20 @@ took 5 seconds and saving it 4. Profile-use compilations miss on every run: scca
 (sccache 0.15.0, the version Mozilla bootstraps for ESR 153), and the profile changes each run.
 
 Since 2026-12-10 both builds use sccache (`mozconfigs/common` turns it on when `SADIM_SCCACHE` is set; the workflows
-set it). Windows with a warm cache is an estimate until measured: the build step from about 19 minutes to 7 to 10,
-because Windows has no profile-use pass and all of its compilation can hit.
+set it). On Windows an empty cache costs time: its first build took 29.3 minutes against 18.0 to 23.6 without sccache
+(1.5% hits, every object written to the cache). A warm cache is expected to win it back, since Windows has no
+profile-use pass and all of its compilation can hit; the second build on pull request #14 measures it, and Windows
+keeps sccache only if the warm build beats the builds without it.
 
 - **Backend.** sccache keeps its local cache in `~/.cache/sccache` (8 GB at most), and the workflow saves that
-  directory to Blacksmith's Actions cache as one entry per run, restoring the newest. The research proposed
-  sccache's own GitHub Actions backend (`docs/research/firefox-engineering.md` 7.6); it was not taken because it
-  needs the Actions runtime token exported to every build step, where Mozilla's build code runs, and writes one cache
-  entry per object, while the directory approach was already measured above.
+  directory to Blacksmith's Actions cache with `actions/cache` as one entry per run, restoring the newest. Not
+  sccache's own GitHub Actions backend (`docs/research/firefox-engineering.md` 7.6): the build steps run Mozilla's
+  code and must not receive the Actions runtime token, which that backend needs in their environment. Owner's
+  decision, 2026-12-10.
 - **Scope.** A pull request reads caches its own runs saved and those of `main`. `main` does not build, so the first
   build of every pull request is cold (seen on 2026-12-10: a new branch found no cache).
+- **`main` is not built after each merge yet.** It would give every pull request a warm first build, for about 75
+  runner minutes a merge. Revisit once the Windows cache gain is measured. Owner's decision, 2026-12-10.
 - **Measure it.** Actions, Build Linux or Build Windows, Run workflow: sccache `off` compiles without it, `cold`
   starts empty and saves, `on` (the default) restores. Run `cold` then `on` on the same commit and compare the Build
   steps; the "sccache stats" step prints hits and misses.

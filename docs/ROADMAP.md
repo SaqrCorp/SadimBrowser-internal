@@ -13,8 +13,8 @@ names the first cost.
 This starts at M1 and never stops. It is the largest recurring cost of a fork, and it comes before features.
 
 - **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day.
-  The Upstream check workflow tries it on Tuesdays and opens an issue and a pull request with the report
-  (`scripts/rebase.sh`); CI builds it (measured 2026-12-10: Windows 21 to 25 minutes, 176 to 208 billed minutes;
+  The Upstream check workflow tries it daily (owner's decision, 2026-12-10) and opens an issue and a pull request
+  with the report (`scripts/rebase.sh`); CI builds it (measured 2026-12-10: Windows 21 to 25 minutes, 176 to 208 billed minutes;
   Linux 30 to 53 minutes, 248 to 424); the owner installs it, runs the budgets and the smoke list and merges
   (`docs/RELEASING.md`). Target: shipped within two days of Mozilla (`docs/research/README.md`, "Budgets"). Owner
   time: estimate 1 to 2 hours each, measured on the first release.
