@@ -13,6 +13,9 @@ Run:
       sadim=/path/to/sadim/sadim stock=/path/to/firefox/firefox \\
       brave=chromium:/opt/brave.com/brave/brave --chromedriver /path/to/chromedriver
 A build is name=path for a Gecko browser and name=chromium:path for a Chromium one.
+browserbench.org can stall a run (a 503 mid-run on 2026-12-10); serve Speedometer's release/3.1 branch
+(github.com/WebKit/Speedometer) locally and pass --speedometer-url http://127.0.0.1:8765/?startAutomatically=true.
+Results are written after every measure, so a failure keeps what was measured.
 Measures, interleaving the builds: cold start to first window (page cache
 dropped), memory (PSS) with five sites open, Speedometer 3.1, page load time
 on five Arabic and English sites, the ten-site smoke list, and startup console
@@ -212,6 +215,7 @@ def console_errors(binary, display, workdir):
 
 
 def main():
+    global SPEEDOMETER
     ap = argparse.ArgumentParser()
     ap.add_argument("--display", default=":77")
     ap.add_argument("--out", default="results.json")
@@ -222,8 +226,10 @@ def main():
     ap.add_argument("--only", default="start,memory,speedometer,pageload,smoke,console")
     ap.add_argument("--geckodriver", default=str(DRIVERS["gecko"]))
     ap.add_argument("--chromedriver", default=str(DRIVERS["chromium"]))
+    ap.add_argument("--speedometer-url", default=SPEEDOMETER)
     ap.add_argument("builds", nargs="+")
     a = ap.parse_args()
+    SPEEDOMETER = a.speedometer_url
     DRIVERS.update(gecko=Path(a.geckodriver), chromium=Path(a.chromedriver))
     builds = dict(b.split("=", 1) for b in a.builds)
     only = a.only.split(",")
@@ -231,6 +237,10 @@ def main():
     res = {n: {"version": subprocess.run([kind(p)[1], "--version"], capture_output=True, text=True,
                                          env=env(a.display)).stdout.strip()}
            for n, p in builds.items()}
+
+    def save():
+        Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False))
+
     if "start" in only:
         profiles = {}
         for n, p in builds.items():
@@ -240,6 +250,7 @@ def main():
         for _ in range(a.starts):
             for n, p in builds.items():
                 res[n]["start_ms"].append(round(cold_start(p, a.display, profiles[n])))
+        save()
     for key, fn, runs in (("memory_mb", memory, a.memory), ("speedometer", speedometer, a.speedometer)):
         if key.split("_")[0] not in only:
             continue
@@ -250,6 +261,7 @@ def main():
                 v = fn(p, a.display, f"{work}/{n}-gecko.log")
                 res[n][key].append(round(v, 2))
                 print(n, key, v, flush=True)
+                save()
     if "pageload" in only:
         for n in builds:
             res[n]["pageload_ms"] = {url: [] for url in PAGES}
@@ -258,6 +270,7 @@ def main():
                 for url, ms in page_load(p, a.display, f"{work}/{n}-driver.log").items():
                     res[n]["pageload_ms"][url].append(ms)
                 print(n, "pageload", flush=True)
+                save()
         for n in builds:
             per_site = {url: statistics.median(v) for url, v in
                         ((u, [x for x in xs if x is not None]) for u, xs in res[n]["pageload_ms"].items()) if v}

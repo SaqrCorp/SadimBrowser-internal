@@ -12,7 +12,7 @@ blocked the fetch are marked **UNVERIFIED**. Source links to other projects poin
 | --- | --- | --- | --- | --- | --- |
 | Chrome | Memory Saver, on | Moderate 6 h, Balanced 4 h (recommended), Maximum 2 h; a tab revisited often is not timed | Visible, audible or recently audible, picture in picture, PDF, user list, notifications allowed, camera, mirroring, screen capture, USB, pinned, DevTools open, form input, user edits | Optional dotted ring around the icon | Unplugged, or at 20% and lower; 30 Hz, aligned timer wake-ups, background tabs throttled |
 | Edge | Sleeping tabs, on | 2 hours on the support page, 15 minutes in the policy page; 30 s to 12 h | Visible, audio, capture, camera, microphone, mirroring, intranet, DevTools, WebUSB, user list | Dotted ring; fading retired | Unplugged, more at low battery; macOS from 20%, Linux off |
-| Brave | Chromium's Memory Saver, on System | As Chrome | As Chrome | As Chrome | As Chrome |
+| Brave | Chromium's Memory Saver, on System, off on a new profile (seen in 1.101.63 on Linux) | As Chrome when turned on | As Chrome, plus "Always keep these sites active" | As Chrome | As Chrome; no row on a machine without a battery |
 | Vivaldi | Memory Saver | Adapts to how often a tab is visited | (not published) | Dimmed icon option | (not studied) |
 | Opera | Tab snoozing, on | (not published) | (not published) | (not published) | Battery saver |
 | Zen | Its own unloader until 2025-05, now Firefox's | 40 minutes when it had one | Pinned, selected, busy, split view, Glance, picture in picture, sound | Firefox's fade | None |
@@ -38,7 +38,10 @@ Sources:
   average... a sleeping tab uses 37% less CPU on average", about 40,000 devices).
 - Brave: `brave-core` `app/settings_brave_strings.grdp` L311 to L315 (its own names for Chromium's features),
   `browser/resources/settings/brave_routes.ts` L155 to L157 (the Performance page is folded into System); no change
-  to how discarding works was found. Its help page returned 403 (**UNVERIFIED**).
+  to how discarding works was found. Its help page returned 403 (**UNVERIFIED**). The settings page itself was opened
+  in Brave 1.101.63 on a new profile on 2026-12-10:
+
+![Brave's Memory section on its System settings page, Memory Saver off](img/brave-settings-performance-en-2026-12-10.png)
 - Vivaldi: help.vivaldi.com/desktop/tabs/memory-saver ("Tabs that you rarely visit will be hibernated a lot
   sooner"). Opera: help.opera.com/en/latest/features ("Tab Snoozing is enabled by default").
 - Zen: github.com/zen-browser/desktop commit `ebfc885` ("Replace zen's tab unloader with firefox's one"); the old
@@ -71,6 +74,10 @@ Sadim adds as little as it can on top of this.
 | Frame rate | `layout.frame_rate`, applied without a restart (`gfxPlatform::ReInitFrameRate`) | 30 while saving; measured 60 to 31.5 frames a second in a page |
 | Background timers | `dom.timeout.throttling_delay` 30 s, `background_budget_regeneration_rate` 100, live (`StaticPrefList.yaml`) | 10 s and 200 while saving |
 | Frame animations | `gReduceMotion` with the `gReduceMotionOverride` hook (`browser.js` 655 to 666) | Set while saving; pages are not told |
+
+![Firefox's about:unloads, the order the memory saver follows](img/firefox-about-unloads-en-2026-12-10.png)
+
+![Firefox's Task Manager (about:processes), kept as it is](img/firefox-task-manager-en-2026-12-10.png)
 
 ## 3. Sadim's memory saver and energy saver
 
@@ -140,7 +147,29 @@ site on a fresh profile) on Arabic and English Wikipedia, Al Jazeera, BBC Arabic
 ESR 153.9.0 and Firefox 162.0 from archive.mozilla.org (sha256 checked against `SHA256SUMS`), Brave 1.101.63 (Chromium
 159) from its GitHub release `.deb`.
 
-The results are recorded here when the runs on this pull request's build finish.
+Speedometer ran from a local copy of its `release/3.1` branch (github.com/WebKit/Speedometer, commit `1386415`),
+because browserbench.org returned 503 in the middle of a run. Sadim is a Linux CI build from 2026-12-10 without
+this change (BuildID 20261210211532, branch `iiGreenFOXYT/maintenance`); the memory saver and energy saver cannot
+change these numbers, since no tab is idle for 2 hours and the machine has no battery.
+
+| Median | Sadim | Firefox ESR 153.9.0 | Firefox 162.0 | Brave 1.101.63 |
+| --- | --- | --- | --- | --- |
+| Cold start to first window (ms, lower is better) | 840 | 815 | 823 | 404 |
+| Memory with five sites (MB PSS) | 1,237 | 1,251 | 1,275 | 972 |
+| Speedometer 3.1 (higher is better) | 21.8 | 23.2 | 26.6 | 29.3 |
+| Speedometer 3.1, lowest to highest | 17.1 to 24.3 | 21.6 to 23.4 | 19.5 to 29.0 | 22.4 to 34.3 |
+| Page load, sum of the five sites' medians (ms) | 4,121 | 3,889 | 3,626 | 2,880 |
+| Smoke list, sites that loaded | 10 of 10 | 10 of 10 | 10 of 10 | 10 of 10 |
+
+Against ESR, Sadim's medians are 3% slower to start, 1% lower in memory, 6% lower in Speedometer and 6% slower in page
+load. Speedometer moved by 7 points between Sadim's own runs and by 12 between Brave's on this shared, software-rendered
+machine, so a 6% gap is inside the noise; the 5% budget in `docs/ROADMAP.md` needs a quieter machine to be checked, and
+a Sadim build is not called ready on these numbers. Firefox 162's lead in Speedometer is nine releases of engine work
+Sadim gets at the ESR rebase. Brave starts in half the time and uses a fifth less memory with the same five sites.
+
+The startup console of every Gecko build had the same warnings (no D-Bus accessibility bus, Nimbus recipes, the backup
+service's documents folder); Sadim's one extra line is a failed new-tab thumbnail of Wasl's address
+(`BackgroundPageThumbs`).
 
 ## 7. Later
 
