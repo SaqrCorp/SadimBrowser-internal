@@ -186,8 +186,13 @@ calendar (Umm al-Qura)", with today's Hijri date under it (`features/sadim-dates
 unless the caller asked for another calendar, and skips the OS pattern, which is Gregorian (`patches/0092`); the
 downloads list's month and day go through mozIntl too. A quick action, "Open Hijri date settings", leads to it.
 
-Deferred: Fluent `DATETIME()` headings (sidebar history, Firefox View) need a C++ change in `FluentBundle.cpp` and a
-compiled test; web pages are never changed (a page's dates are the page's).
+Checked in the CI build of this branch (Linux, 2026-12-10): with the setting on, the Library's "Most recent visit"
+column reads "6/11/1448 AH, 9:15 AM" for 21 November 2026 and «11/6/1448 هـ، 9:15 ص» in Arabic. The Library's month
+folders ("November", «نوفمبر») keep Gregorian names: `nsNavHistory::GetMonthName` and `GetMonthYear`
+(`toolkit/components/places/nsNavHistory.cpp:2653`) are C++.
+
+Deferred: Fluent `DATETIME()` headings (sidebar history, Firefox View) and the Library's month folders need C++
+changes in `FluentBundle.cpp` and `nsNavHistory.cpp` and a compiled test; web pages are never changed (a page's dates are the page's).
 
 Rebase cost: a few lines in two toolkit files. Threats: none new; the calendar changes only how dates are written.
 

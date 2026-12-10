@@ -27,9 +27,10 @@
   }
 }
 
-/* Arabic articles in the sans-serif setting (the default); a serif choice stays the user's. */
-body.sans-serif .container:lang(ar),
-body.sans-serif .container:lang(ar) .domain {
+/* Arabic articles in the sans-serif setting (the default); a serif choice stays the user's. Firefox 153 sets the
+   font type as --font-family on the root's style attribute (AboutReader._setFontTypeSelector), not as a class. */
+:root[style*="--font-family: sans-serif;"] .container:lang(ar),
+:root[style*="--font-family: sans-serif;"] .container:lang(ar) .domain {
   font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
@@ -48,6 +49,8 @@ body.sans-serif .container:lang(ar) .domain {
 .sadim-reader-date {
   display: block;
   margin-block-end: 4px;
+  /* Aligned with the article, like the reading time below it. */
+  text-align: match-parent;
 }
 
 .sadim-reader-date:lang(ar) {

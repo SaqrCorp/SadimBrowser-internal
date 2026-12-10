@@ -48,4 +48,5 @@ Firefox ESR 153's. The tests are not run in CI yet.
   listed and cannot be changed there.
 - Text selected inside a text field counts as a selection, but Wasl reads only the page's selection, so Wasl answers
   that nothing is selected.
-- The sidebar history and Firefox View headings format dates with Fluent's `DATETIME()` in C++ and stay Gregorian.
+- The sidebar history and Firefox View headings format dates with Fluent's `DATETIME()` in C++, and the Library's
+  month folders come from `nsNavHistory::GetMonthName`; both stay Gregorian.

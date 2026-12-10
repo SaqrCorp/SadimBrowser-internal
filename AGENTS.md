@@ -240,8 +240,11 @@ Labs. F2 runs `gURLBar.search(">")`, Firefox's Actions mode. The Wasl and Tor ac
 - F2 opens the address bar actions `[CONFIRM]`. about:keyboard lists only keys hardcoded in `CustomKeysParent.sys.mjs`,
   so F2 is not listed or changeable there.
 - `sadim.dates.hijri` is off by default `[CONFIRM]`. Reader view adds the Hijri date when the article is Arabic even
-  with it off `[CONFIRM]`. Sidebar history and Firefox View headings use Fluent `DATETIME()`, which is C++, and stay
-  Gregorian.
+  with it off `[CONFIRM]`. Sidebar history and Firefox View headings use Fluent `DATETIME()`, and the Library's month
+  folders `nsNavHistory::GetMonthName`, both C++; they stay Gregorian.
+- Firefox 153's reader view sets the font type as `--font-family` in the root's style attribute, not as a body class,
+  so `reader.css` matches `:root[style*="--font-family: sans-serif;"]`; a change there in Firefox drops the Arabic
+  font silently.
 - The features' Node tests (`features/tests/`) are not run in CI. The Settings group, the reader date line and the
   feature styles can be checked only in a built browser, by hand.
 - `sadim.dates.hijri` appears quoted in the patched `mozIntl.sys.mjs` and in `SadimDates.sys.mjs`, so a check that
