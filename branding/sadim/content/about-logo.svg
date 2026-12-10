@@ -1,0 +1,9 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Placeholder mark drawn by scripts/make-branding-art.py. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#14171D"/>
+  <circle cx="128" cy="128" r="74" fill="none" stroke="#DAA842" stroke-width="19"/>
+  <circle cx="128" cy="128" r="22" fill="#DAA842"/>
+</svg>

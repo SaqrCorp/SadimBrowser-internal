@@ -5,6 +5,8 @@
 *.png  binary
 *.ico  binary
 *.icns binary
+*.bmp  binary
+*.jpg  binary
 *.woff binary
 *.woff2 binary
 *.ttf  binary
