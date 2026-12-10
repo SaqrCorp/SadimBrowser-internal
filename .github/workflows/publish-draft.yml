@@ -54,13 +54,14 @@ jobs:
         run: |
           set -euo pipefail
           tag="build-${BRANCH//\//-}"
+          name="Test build: $BRANCH"
           notes="Test build of \`$BRANCH\` at $SHA, from $RUN_URL. Not a release: unsigned, for testing only."
-          # The releases-by-tag endpoint does not return drafts, so look the draft up in the list.
+          # A draft reports an "untagged-..." tag_name, so find it by its name.
           id="$(gh api --paginate "repos/$GH_REPO/releases" \
-            --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | head -n1)"
+            --jq ".[] | select(.draft and .name == \"$name\") | .id" | head -n1)"
           if [ -z "$id" ]; then
             id="$(gh api "repos/$GH_REPO/releases" -X POST \
-              -f tag_name="$tag" -f target_commitish="$SHA" -f name="Test build: $BRANCH" \
+              -f tag_name="$tag" -f target_commitish="$SHA" -f name="$name" \
               -f body="$notes" -F draft=true -F prerelease=true --jq .id)"
           else
             gh api "repos/$GH_REPO/releases/$id" -X PATCH -f target_commitish="$SHA" -f body="$notes" >/dev/null
