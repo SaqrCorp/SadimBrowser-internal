@@ -181,9 +181,17 @@ Replace this paragraph with the real flow when code lands.
 - The theme overrides Firefox's tokens, not its layout. Firefox pages that set their own colours (for example the
   settings page's selected row) may keep a Firefox detail; fix them in `content.css` when found. The new tab page
   sets tokens on `:root.nova-tokens` after the theme loads, which `tokens.css` matches with one more class.
-- In the built browser (2026-12-10) Wasl's sidebar panel stayed on Wasl's loading mark in four of five tries (it loaded
-  once, on the prototype), while the same address opens fully in a tab. Not yet diagnosed: Wasl's app may wait on
-  something the sidebar's browser does not give it. Fix before M1 is called done.
+- Wasl's sidebar panel stayed on Wasl's loading mark in four of five tries on 2026-12-10 between 04:46 and 04:51 UTC,
+  in Sadim and in the stock-ESR prototype alike, and one of those shots also shows a blank new tab. Re-tested the same
+  day on the same build: it loaded in 18 of 18 tries (light and dark, a new-tab or web-page start, under CPU load,
+  three browsers at once, under WebDriver), with no console error. The panel is a top-level content browser
+  (`webIsolated=https://sqr.workers.dev`, partition key `(https,sqr.workers.dev)`, the default cookie behaviour 5), so
+  Wasl's `frame-ancestors 'none'`, `X-Frame-Options: DENY` and third-party storage partitioning do not apply to it.
+  Wasl had no deploy then. Cause unknown; watch for it on a real machine before M1 is called done.
+- Wasl's inspector guard (Wasl `apps/web/src/features/guard/detect.ts`) treats outer minus inner window size over
+  160 px as a sign of open developer tools. In Sadim that is always true: 250 px with the tab sidebar, 966 px in the
+  400 px Wasl panel. The guard then covers Wasl with its warning after a single main-thread stall over 150 ms instead
+  of two in a row, which a slow machine can hit. The fix belongs in Wasl.
 - The new tab's wordmark is the Latin "Sadim" image in Arabic too; an Arabic wordmark «سديم» `[CONFIRM]`.
 - A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size a
   window below that. Phones are the Android milestone.
