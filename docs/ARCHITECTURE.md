@@ -242,9 +242,9 @@ Tool descriptions are written for the model and stay English in every interface 
 ## 9. Arabic and right to left
 
 - Firefox lays out right to left in Arabic. Its Arabic translation comes from Mozilla's community
-  (`mozilla-l10n/firefox-l10n`, `ar`) and calls a tab «لسان» («لسان جديد» in `tabbrowser.ftl`), which
-  `docs/DESIGN.md` avoids. Decide: a Sadim Fluent overlay (`l10n/ar/`) that replaces strings that differ from Sadim's
-  word list, or Mozilla's terms `[CONFIRM]`. The overlay is work on every rebase.
+  (`mozilla-l10n/firefox-l10n`, `ar`) and calls a tab «لسان» («لسان جديد» in `tabbrowser.ftl`). Sadim says
+  «تبويب» (owner decision, 2026-12-10), so a Sadim Fluent overlay (`l10n/ar/`) replaces the strings that differ from
+  the word list in `docs/DESIGN.md`. The overlay is work on every rebase.
 - Sadim's own strings (Wasl panel, catalogue, branding, settings it adds) are written natively in both languages.
 - The interface follows `.agents/memory/rtl-layout.md` in Wasl: Arabic right to left throughout, English left to
   right; a page renders in its own direction.
