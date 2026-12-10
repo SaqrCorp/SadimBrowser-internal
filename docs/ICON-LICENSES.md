@@ -32,7 +32,9 @@ direction (back, forward).
 1. Find the icon on https://icons.sqr.workers.dev/ and copy its name.
 2. Add the Firefox path it replaces and the name to `ICONS` in `scripts/sync-icons.mjs`, keeping the list sorted.
    Icons for Sadim's own pages (new tab, search choice, settings, the Wasl panel, the catalogue) get their own
-   output when those pages land.
+   output when those pages land. Icons for Sadim's address bar actions go in `FEATURE_ICONS` instead, by name only;
+   the script rewrites `theme/browser/themes/shared/sadim/icons/` whole from that list (served as
+   `chrome://browser/skin/sadim/icons/<name>.svg`, registered by `patches/0094-sadim-feature-styles.patch`).
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/` files together. Never edit `theme/` by hand.
 

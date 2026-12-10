@@ -1,0 +1,49 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Sadim's features in the browser window: the address bar's action buttons and split view. Loaded into each
+ * browser window by features/SadimFeatures.sys.mjs (chrome://browser/skin/sadim/features.css, registered by
+ * patches/0094-sadim-feature-styles.patch). Every value is a token from tokens.css; a user theme and high
+ * contrast mode keep Firefox's look, as in tokens.css.
+ */
+
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root:not([lwtheme]) {
+    /* Address bar actions: pills on a muted surface (docs/DESIGN.md, Radii); the selected one takes the gold focus
+       ring Firefox already draws. */
+    .urlbarView-action-btn {
+      border-radius: 999px;
+      background-color: var(--sadim-muted);
+      color: var(--sadim-text);
+
+      &:hover {
+        background-color: var(--sadim-active);
+      }
+    }
+
+    /* Split view: the splitter turns gold under the pointer and while dragged; the other panel's address strip sits
+       on a raised surface instead of the system's dialog colours. */
+    #tabbrowser-tabpanels[splitview] .split-view-splitter:is(:hover, :active) {
+      background-color: var(--sadim-gold);
+    }
+
+    split-view-footer {
+      background-color: var(--sadim-raised);
+      color: var(--sadim-text-muted);
+      border-color: var(--sadim-line);
+    }
+  }
+}
+
+/* The sidebar is at the inline start, so the "tabs in the sidebar" icon points to the right in Arabic. */
+.urlbarView-action-btn[data-action="sadim-sidebar-tabs"]:dir(rtl) > img {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tabbrowser-tabpanels[splitview] .split-view-splitter {
+    transition: none;
+  }
+}

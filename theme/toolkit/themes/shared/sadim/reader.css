@@ -1,0 +1,55 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Sadim's reader view, loaded after Firefox's aboutReader.css (chrome://global/skin/sadim/reader.css,
+ * patches/0091-sadim-reader.patch). The light and dark themes take Wasl's surfaces and gold links; sepia, gray,
+ * contrast, custom colours and high contrast mode keep Firefox's. Arabic articles are set in IBM Plex Sans Arabic
+ * (loaded by tokens.css), a step larger and with more line space, without italics (docs/DESIGN.md, Checklist).
+ */
+
+@media not ((forced-colors) or (prefers-contrast)) {
+  body:is(.light, .dark):not(.hcm) {
+    --main-background: var(--sadim-page);
+    --main-foreground: var(--sadim-text);
+    --primary-color: var(--sadim-gold-text);
+    --link-foreground: var(--sadim-gold-text);
+    --outline-focus-color: var(--sadim-gold-text);
+    --selected-background: var(--sadim-gold-dim);
+    --icon-fill: var(--sadim-text-muted);
+    --toolbar-border: var(--sadim-line);
+    --toolbar-button-background-hover: var(--sadim-hover);
+    --toolbar-button-background-active: var(--sadim-active);
+    --toolbar-button-foreground-active: var(--sadim-gold-text);
+    --popup-background: var(--sadim-raised);
+    --popup-border: var(--sadim-line);
+  }
+}
+
+/* Arabic articles in the sans-serif setting (the default); a serif choice stays the user's. */
+body.sans-serif .container:lang(ar),
+body.sans-serif .container:lang(ar) .domain {
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+/* Arabic reads better a step larger and never tighter than Latin text (Wasl's --text-read-rtl). The size and
+   spacing the user picks still apply: these scale them. */
+.container:lang(ar) {
+  font-size: calc(var(--font-size) * 1.1);
+  line-height: calc(var(--line-height) * 1.125);
+}
+
+.container:lang(ar) .credits {
+  font-style: normal;
+}
+
+/* The publication date (features/SadimDates.sys.mjs), above the reading time. */
+.sadim-reader-date {
+  display: block;
+  margin-block-end: 4px;
+}
+
+.sadim-reader-date:lang(ar) {
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}

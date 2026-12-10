@@ -132,3 +132,14 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// Sadim's features (features/, docs/research/unique-features.md).
+// Address bar actions: on, as in Firefox; ">" or F2 lists them. Translate this
+// page and Firefox's about:translations action stay available.
+pref("browser.urlbar.suggest.quickactions", true);
+pref("browser.urlbar.shortcuts.actions", true);
+pref("browser.translations.quickAction.enabled", true);
+// Hijri dates (Umm al-Qura) in history, downloads and page details: off until
+// the user turns them on in Settings, Languages, Dates. Sadim's own preference,
+// read by patches/0092 and features/SadimDates.sys.mjs. [CONFIRM] the default.
+pref("sadim.dates.hijri", false);
