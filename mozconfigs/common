@@ -8,9 +8,19 @@
 ac_add_options --enable-application=browser
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-sadim
 
-# Fetch clang, Wine, Visual Studio files, nasm, node and cbindgen into
-# ~/.mozbuild, the way `./mach bootstrap` does. Rust comes from rustup.
-ac_add_options --enable-bootstrap=-sccache
+# Fetch clang, Wine, Visual Studio files, nasm, node, cbindgen and sccache
+# into ~/.mozbuild, the way `./mach bootstrap` does. Rust comes from rustup.
+ac_add_options --enable-bootstrap
+
+# Compile C, C++ and Rust through sccache when SADIM_SCCACHE is set. The build
+# workflows set it and keep sccache's local cache in Blacksmith's Actions cache
+# between runs (docs/ENGINEERING.md, "Build minutes and sccache"). Mozilla keeps
+# sccache away from builds that use profile data; sccache hashes the profile
+# into the key, so a Linux PGO build gets no wrong hit, only misses in the
+# profile-use pass (docs/research/firefox-engineering.md sections 1.5 and 7.6).
+if [ -n "$SADIM_SCCACHE" ]; then
+  ac_add_options --with-ccache=sccache
+fi
 
 # A release build, without the parts a user never runs.
 ac_add_options --enable-release

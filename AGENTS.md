@@ -78,15 +78,15 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
-| `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
+| `mozconfigs/` | `common` (sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, PGO and LTO); toolchains and sccache from `--enable-bootstrap` | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
-| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
-| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build with sccache, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` to time it | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.github/workflows/upstream-check.yml` | Tuesdays: when Mozilla's newest ESR on Sadim's line is newer than `upstream.txt`, runs `scripts/rebase.sh` on it and opens an issue and a pull request from `upstream/<version>` with the report. On pull requests that change patches, overlays or preferences: the same dry run on the pinned version, and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job can write, and it runs no downloaded code |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
@@ -99,14 +99,15 @@ It then installs `msitools` and Rust with the Windows target, restores `~/.mozbu
 the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked), `scripts/fetch-l10n.sh engine ar` and
 `scripts/apply.sh` (English and Arabic overlays, Arabic brand names), then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
-the other toolchains on a cache miss. It saves the cache, builds, packages English and Arabic with
+the other toolchains, sccache included, on a cache miss. It saves the cache, builds through sccache (its directory
+restored before and saved after, from Blacksmith's Actions cache), packages English and Arabic with
 `./mach package-multi-locale`, and `publish-draft.yml` puts the zip on the branch's draft release (Releases page,
 write access only). The interface language follows the system (`intl.locale.requested` is empty in
 `settings/prefs.js`). `scripts/apply.sh` also copies Sadim's theme (`theme/**/sadim/`), which
 `patches/0002-sadim-theme.patch` imports from Firefox's token files, so Wasl's colours, radii and Arabic font apply to
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
-Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
-after every build, and PGO and LTO, and publishes a tar.xz.
+Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64, with
+PGO and LTO, and publishes a tar.xz.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -219,7 +220,11 @@ Replace this paragraph with the real flow when code lands.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
-- No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
+- Both builds compile through sccache, its directory kept in Blacksmith's Actions cache (`docs/ENGINEERING.md`,
+  "Build minutes and sccache"). Measured on Linux: a warm cache cut the build step from 49 to 28 minutes. Caches
+  follow GitHub's branch scope and `main` never builds, so each pull request's first build is cold; building `main`
+  after each merge would seed them for about 75 runner minutes a merge `[CONFIRM]`. The Windows gain is an estimate
+  until a second build on one pull request measures it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
 - The spelling is Sadim (decided 2026-12-09). This repository's copy of `brand/SAQR_TECH.md` is corrected; the
