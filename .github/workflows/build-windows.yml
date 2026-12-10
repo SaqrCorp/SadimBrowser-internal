@@ -12,6 +12,8 @@ on:
       - mozconfigs/**
       - patches/**
       - branding/**
+      - brand/sadim/**
+      - docs/design/Branding.svg
       - settings/**
       - l10n/**
       - .github/workflows/build-windows.yml
@@ -49,6 +51,18 @@ jobs:
           nproc
           free -h
           df -h / "$HOME"
+
+      - name: Branding art
+        # Regenerates brand/sadim/ and branding/sadim/ from docs/design/Branding.svg
+        # and fails if they differ from what is committed: rerun the script and
+        # commit its output.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -B scripts/make-branding-art.py
+          git status --porcelain -- brand/sadim branding/sadim
+          git diff --quiet --exit-code -- brand/sadim branding/sadim
+          test -z "$(git ls-files --others --exclude-standard -- brand/sadim branding/sadim)"
 
       - name: System packages
         # msiextract unpacks the Visual Studio and Windows SDK files for get_vs.py.

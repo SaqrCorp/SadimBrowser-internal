@@ -72,12 +72,13 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (telemetry, studies, sponsored content, Safe Browsing, Sync and the AI chatbot off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
-| `.github/workflows/build-windows.yml` | The Windows build | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
 
-Build (M1): `build-windows.yml` installs `msitools` and Rust with the Windows target, restores `~/.mozbuild` from
+Build (M1): `build-windows.yml` first reruns `scripts/make-branding-art.py` and fails if `brand/sadim/` or
+`branding/sadim/` differ from what is committed. It then installs `msitools` and Rust with the Windows target, restores `~/.mozbuild` from
 the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked) and `scripts/apply.sh`, then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
 the other toolchains on a cache miss. It saves the cache, builds, packages the zip and uploads it.
