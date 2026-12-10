@@ -52,6 +52,16 @@ echo "Theme: theme/**/sadim/"
   echo "  ${f#./}"
 done
 
+echo "Illustrations: the Sadim tile for Mozilla's mascot"
+# Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default
+# browser card and the PDF viewer's promo. The Sadim tile takes its place.
+for f in kit-happy kit-concerned kit-in-circle; do
+  target="$src/toolkit/themes/shared/illustrations/$f.svg"
+  [ -f "$target" ] || { echo "error: Firefox no longer has illustrations/$f.svg" >&2; exit 1; }
+  cp "$repo/brand/sadim/sadim-tile.svg" "$target"
+  echo "  $f.svg"
+done
+
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
 # Built-in locales other than en-US, fetched by scripts/fetch-l10n.sh.

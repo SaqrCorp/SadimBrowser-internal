@@ -64,7 +64,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
-| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
@@ -181,6 +181,12 @@ Replace this paragraph with the real flow when code lands.
 - The theme overrides Firefox's tokens, not its layout. Firefox pages that set their own colours (for example the
   settings page's selected row) may keep a Firefox detail; fix them in `content.css` when found. The new tab page
   sets tokens on `:root.nova-tokens` after the theme loads, which `tokens.css` matches with one more class.
+- In the built browser (2026-12-10) Wasl's sidebar panel stayed on Wasl's loading mark in four of five tries (it loaded
+  once, on the prototype), while the same address opens fully in a tab. Not yet diagnosed: Wasl's app may wait on
+  something the sidebar's browser does not give it. Fix before M1 is called done.
+- The new tab's wordmark is the Latin "Sadim" image in Arabic too; an Arabic wordmark «سديم» `[CONFIRM]`.
+- A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size a
+  window below that. Phones are the Android milestone.
 - Wasl's address in the sidebar is `https://wasl.sqr.workers.dev/` `[CONFIRM]`; it changes in `settings/prefs.js`,
   `patches/0003-wasl-provider.patch` and the default shortcuts together.
 - Translation works on the device, but its language models download from Mozilla's Remote Settings `[CONFIRM]`.

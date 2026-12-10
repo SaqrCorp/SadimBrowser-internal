@@ -51,7 +51,19 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   (PSS) with five sites open, Speedometer 3.1. A regression over 5% blocks ready. Also no startup console error from
   Sadim's branding, preferences or theme that stock Firefox does not have, and the ten-site smoke list opens.
   Stock Firefox ESR 153.9.0 in the sandbox (8 vCPU, Xvfb, software rendering), trial runs: cold start 799 to 872 ms,
-  1,508 MB with five sites, Speedometer 3.1 24.0. Sadim's numbers follow its first green Linux build.
+  1,508 MB with five sites, Speedometer 3.1 24.0.
+  First measured build (2026-12-10, `iiGreenFOXYT/sadim-m1` at `256ec39`, Linux x64 with PGO and LTO, same sandbox,
+  medians of 7 starts, 3 memory runs and 3 Speedometer runs, interleaved with stock ESR 153.9.0):
+
+  | Measure | Sadim | Stock ESR | Change |
+  | --- | --- | --- | --- |
+  | Cold start to first window | 688 ms | 753 ms | 8.6% faster |
+  | Memory (PSS) with five sites | 1,202 MB | 1,218 MB | 1.3% less |
+  | Speedometer 3.1 | 28.7 | 27.7 | 3.6% higher (runs ranged 24.3 to 30.1 on both) |
+
+  No regression over 5%, so the gate passes. The ten-site smoke list opened in both. The only startup console line
+  Sadim has that stock does not is a warning that the new tab could not take a thumbnail of the Wasl shortcut (Wasl
+  refuses framing); no error.
 - **Frame and features (2026-12-10):** Saqr tokens over Firefox's frame and pages in light and dark, Arabic in IBM
   Plex Sans Arabic and with «تبويب»; vertical tabs, tab groups and split view on; Wasl in the sidebar; Mozilla's
   remaining AI features, weather and default shortcuts off. Measured against the feature matrix in
