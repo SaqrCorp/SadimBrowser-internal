@@ -103,8 +103,14 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   card; the data collection section says Sadim sends nothing and hides the switches for reporting the build does not
   have (`patches/0042`); the About dialog's Mozilla terms link removed and its privacy link opens Sadim's privacy
   settings (`patches/0040`); Settings' About icon is the Sadim mark; `about:glean` and `about:third-party` name
-  Mozilla where Mozilla is meant; `scripts/check-nour.sh` says whether Nour is ready (on 2026-12-10 its host did not
-  resolve).
+  Mozilla where Mozilla is meant. Then, following the browser research (`docs/research/`): Nour as the default
+  engine and suggestion source (`patches/0043`, `search/`); no trending searches; the new tab's four default shortcuts
+  with bundled icons and Wasl named (`newtab/tippytop/`); Settings' first section called General, with no account
+  card or Firefox Labs (`patches/0045`); the default browser question at most twice (`patches/0044`); the crash
+  restore page in Sadim's words; the session restored on every start; the toolbar's reload and sidebar buttons kept
+  with vertical tabs; Firefox's "Ask" chatbot items hidden and the Wasl page actions in their place (Summarise and
+  Ask on a page, Explain and Translate on a selection, and the same actions for the address bar through
+  `window.SadimWasl`).
 - **Owner decisions for the product UI (2026-12-10), each `[CONFIRM]` once seen in a build:**
 
   | Question | Decision | Where |
@@ -113,10 +119,16 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   | Tabs | Vertical tabs by default | `settings/prefs.js` |
   | Side of the Wasl panel | The sidebar's side, mirrored in Arabic | `docs/DESIGN.md`, Wasl panel |
   | New tab background | A quiet palette colour, no picture | `theme/toolkit/themes/shared/sadim/content.css` |
-  | Default search | Nour once deployed and `scripts/check-nour.sh` passes, Firefox's default as the fallback | `docs/ARCHITECTURE.md` section 8; mechanism still open |
+  | Default search | Nour, decided 2026-12-10: web search and suggestions answer (`scripts/check-nour.sh`), and Nour's health address says `degraded` only because its news index has no feeds. Suggestions took 0.33 s at the median from the build machine, under Firefox's 500 ms limit. Firefox's engines stay in the list as the fallback | `search/nour.json`, `patches/0043`, `docs/ARCHITECTURE.md` section 8 |
   | Translations | Firefox Translations, on the device | `docs/ARCHITECTURE.md` section 3 |
   | Arabic wordmark «سديم» | Left to the owner; the Latin wordmark stays | `docs/DESIGN.md`, Concepts |
   | Tiles | Rounded, Saqr tokens (16 px cards) | `docs/DESIGN.md`, New tab |
+  | Default shortcuts | Wikipedia, YouTube, Wasl and one news site, Al Jazeera `[CONFIRM]`; history fills the rest; no sponsored tile in this change | `settings/prefs.js`, `newtab/tippytop/` |
+  | Start | Restore the last session on every start `[CONFIRM]` | `settings/prefs.js` |
+  | Default browser question | At most twice, nothing pre-ticked `[CONFIRM]` | `patches/0044` |
+  | Whole-page translation | Firefox Translations; Wasl translates a selection `[CONFIRM]` | `extensions/wasl/` |
+
+  Open: measure Nour's suggestion time from the region Sadim's users are in; the build machine is not there.
 
 - **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
   (decided 2026-12-09 for "a browser that opens pages"; that demo is now M2 `[CONFIRM]`).

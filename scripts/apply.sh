@@ -4,7 +4,8 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 # Turn an extracted Firefox source tree into Sadim's: branding, icons, preferences,
-# string overlays, patches and the mozconfig for one platform.
+# the search configuration, new tab site icons, built-in add-ons, string
+# overlays, patches and the mozconfig for one platform.
 #
 # Usage: scripts/apply.sh <firefox-source> <platform>
 #   platform: a file name in mozconfigs/, for example windows-x86_64
@@ -67,6 +68,33 @@ target="$src/browser/themes/shared/sidebar/firefox.svg"
 [ -f "$target" ] || { echo "error: Firefox no longer has browser/themes/shared/sidebar/firefox.svg" >&2; exit 1; }
 sed 's/fill="white"/fill="context-fill"/g' "$repo/brand/sadim/sadim-mark-white.svg" > "$target"
 echo "  sidebar/firefox.svg"
+
+echo "Search: search/"
+# Nour as the default engine and the source of suggestions, in Firefox's own
+# search configuration (patches/0043-nour-search-config.patch reads it).
+python3 "$repo/scripts/make-search-config.py" "$src"
+
+echo "New tab: newtab/tippytop/"
+# Icons for the default and Saqr Tech shortcuts, added to Firefox's list of
+# bundled site icons so no tile is a letter or a screenshot. A domain or file
+# Firefox already has fails here.
+python3 - "$repo/newtab/tippytop" "$src/browser/components/topsites/content/tippytop" <<'PY'
+import json, shutil, sys
+from pathlib import Path
+ours, theirs = Path(sys.argv[1]), Path(sys.argv[2])
+sites = json.loads((theirs / "top_sites.json").read_text())
+known = {d for site in sites for d in site["domains"]}
+for site in json.loads((ours / "sites.json").read_text()):
+    if known & set(site["domains"]):
+        sys.exit(f"error: Firefox already has an icon for {site['domains']}")
+    for key in ("image_url", "favicon_url"):
+        if (theirs / site[key]).exists():
+            sys.exit(f"error: {site[key]} would replace a Firefox file")
+        shutil.copyfile(ours / site[key], theirs / site[key])
+    sites.append(site)
+    print("  " + ", ".join(site["domains"]))
+(theirs / "top_sites.json").write_text(json.dumps(sites, indent=2) + "\n")
+PY
 
 echo "Built-in add-ons: extensions/"
 # Sadim's own add-ons (the Wasl panel), installed like Firefox's from the omni

@@ -25,3 +25,13 @@
     --panel-border-radius: 12px;
   }
 }
+
+/*
+ * No "Ask Wasl" item in the page, selection and tab context menus. Firefox builds them for the chatbot sidebar
+ * (nsContextMenu.sys.mjs, #context-ask-chat; tabbrowser, #context_askChat) without reading browser.ml.chat.menu,
+ * which settings/prefs.js turns off. Sadim's own Wasl page actions replace them (extensions/wasl/, menus API).
+ */
+#context-ask-chat,
+#context_askChat {
+  display: none !important;
+}

@@ -32,9 +32,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
-- **One toolbar row** on desktop: back, forward, reload, the address bar, extensions, the menu. Tabs are vertical, in
-  Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the owner's concept
-  (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical by default.
+- **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar, downloads (once there
+  is one), extensions, the menu (`browser.uiCustomization.state` in `settings/prefs.js`; Firefox ESR 153 drops reload
+  and the sidebar button when vertical tabs are on from the first start). Settings opens from the main menu only.
+  Tabs are vertical, in Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the
+  owner's concept (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical
+  by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
@@ -54,8 +57,9 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 - Shows the host in full ink and the rest of the address muted; the full address on focus.
 - Always left to right and isolated, in both interface languages.
 - A connection problem is words ("Not secure", «غير آمن») beside an icon, never colour alone.
-- Suggestions: history and bookmarks on the device first, then Nour suggestions only when the user allows them
-  (they send typed text) `[CONFIRM]`.
+- Suggestions: Firefox's order and rules (history and bookmarks on the device, then the engine's suggestions after
+  the second character). The engine is Nour, so typed text goes to Saqr Tech's search, as it would to any default
+  engine; the switch is in Settings, Search. No trending searches in an empty address bar.
 
 ## Wasl panel
 
@@ -70,6 +74,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   values ("Close 4 tabs: …", «أغلق ٤ تبويبات: …»), then Run and Dismiss. Arabic buttons are imperative verbs
   («شغّل», «تجاهل»). After it runs, the card says what happened and offers Undo when it can.
 - Work in progress is an icon and words ("Reading the page", «جارٍ قراءة الصفحة»), never a spinner alone.
+- **Page actions** sit in the page's context menu under one Wasl submenu: "Summarise this page" «لخّص هذه الصفحة» and
+  "Ask about this page" «اسأل عن هذه الصفحة» on a page; "Explain the selection" «اشرح النص المحدد» and "Translate the
+  selection" «ترجم النص المحدد» on selected text. Each opens the panel. Summarise, Explain and Translate send at once
+  with a short request in the user's language; Ask attaches the page and puts the cursor in the box. The message
+  says what went with it: "Page sent" «أُرسلت الصفحة» or "Selection sent" «أُرسل النص المحدد», with the page's
+  title. Firefox's "Ask Wasl" chatbot items are hidden, so Wasl appears once in the menu.
 
 What ships now (`extensions/wasl/`, 2026-12-10): sign-in (email and password, a second factor, guest), an empty
 chat that says Wasl sees only what the user writes and attaches, the page chip with a Preview of the exact text,
@@ -97,10 +107,19 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 A search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed, no news, no
 weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
-"Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
-photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
-surface (Wasl's sidebar tone, `#f7f7f5` light and `#111214` dark) and a user can choose their own colour or picture
-in the customize panel. The owner chose the quiet palette as the default (2026-12-10).
+"Add shortcut" last. The default shortcuts are Wikipedia, YouTube, Wasl and Al Jazeera `[CONFIRM]` the news site;
+the sites the user visits most fill the other places, ranked by Firefox's frecency. Every default tile has the
+site's own icon, bundled (`newtab/tippytop/`), so none is a letter, a host name or a screenshot, and Wasl's tile says
+"Wasl". The concept's nebula photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients,
+so the page is a plain tonal surface (Wasl's sidebar tone, `#f7f7f5` light and `#111214` dark). The owner chose the
+quiet palette as the default (2026-12-10). The page has no customize button and no wallpapers: shortcuts and
+sections are rows in Settings, Home and startup `[CONFIRM]`.
+
+## Settings
+
+Firefox's Settings, with Sadim's sections: the first is General (default browser, import, backup, profiles), not
+"Account and sync", because Sadim has no accounts; no Mozilla account card and no Firefox Labs. Each section's
+switches are Firefox's. The default browser question appears at most twice, with "always check" unticked.
 
 ## Words
 

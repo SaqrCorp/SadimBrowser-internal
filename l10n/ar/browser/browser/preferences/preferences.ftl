@@ -8,3 +8,9 @@ data-collection =
     .label = جمع البيانات في { -brand-short-name }
     .description = لا يرسل { -brand-short-name } أي بيانات تقنية أو بيانات تفاعل، ولا إشارات استخدام أو دراسات أو تقارير أعطال، فهذا الإصدار مبنيّ من دونها.
     .searchkeywords = قياس عن بعد
+
+account-sync-section =
+    .heading = عام
+
+pane-account-sync-title2 = عام
+    .title = عام

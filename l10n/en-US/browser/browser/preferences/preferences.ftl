@@ -9,3 +9,12 @@ data-collection =
     .label = { -brand-short-name } data collection
     .description = { -brand-short-name } sends no technical or interaction data, usage pings, studies or crash reports. This version is built without them.
     .searchkeywords = telemetry
+
+# Settings' first section holds the default browser, import, backup and profiles. Sadim has no accounts, so it is
+# General, not "Account and sync" (patches/0045-settings-general.patch).
+
+account-sync-section =
+    .heading = General
+
+pane-account-sync-title2 = General
+    .title = General

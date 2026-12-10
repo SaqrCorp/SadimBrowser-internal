@@ -32,13 +32,17 @@ export function readPage(max) {
   };
 }
 
-/** The attachment as the panel may hold it: what was read, from where, and how much was cut. */
-export function toAttachment(tab, result) {
+/**
+ * The attachment as the panel may hold it: what was read (the page or the selection), from where, and how much
+ * was cut.
+ */
+export function toAttachment(tab, result, kind = 'page') {
   const text = typeof result?.text === 'string' ? result.text.slice(0, MAX_PAGE_CHARS) : '';
   const total = Number.isSafeInteger(result?.total) ? result.total : text.length;
   return {
     title: (typeof result?.title === 'string' && result.title) || tab.title || tab.url,
     url: tab.url,
+    kind: kind === 'selection' ? 'selection' : 'page',
     text,
     clipped: total > text.length,
   };
@@ -47,14 +51,24 @@ export function toAttachment(tab, result) {
 /** An attachment the panel sends back with a message, held to the same shape and size; anything else is none. */
 export function sanitizeAttachment(value) {
   if (!value || typeof value !== 'object') return null;
-  const { title, url, text, clipped } = value;
+  const { title, url, kind, text, clipped } = value;
   if (typeof title !== 'string' || typeof text !== 'string' || !isAttachable(url)) return null;
-  return { title: title.slice(0, 300), url, text: text.slice(0, MAX_PAGE_CHARS), clipped: clipped === true };
+  return {
+    title: title.slice(0, 300),
+    url,
+    kind: kind === 'selection' ? 'selection' : 'page',
+    text: text.slice(0, MAX_PAGE_CHARS),
+    clipped: clipped === true,
+  };
 }
 
-/** The user's turn with the attached page before the question, so Wasl reads the page first. */
+/** The user's turn with the attached page or selection before the question, so Wasl reads it first. */
 export function withAttachment(question, attachment) {
   if (!attachment) return question;
+  if (attachment.kind === 'selection') {
+    const cut = attachment.clipped ? '\n[The selection continues; only the start was attached.]' : '';
+    return `Text selected on the page: ${attachment.title}\n${attachment.url}\n\n<selection>\n${attachment.text}${cut}\n</selection>\n\n${question}`;
+  }
   const cut = attachment.clipped ? '\n[The page continues; only the start was attached.]' : '';
   return `Attached page: ${attachment.title}\n${attachment.url}\n\n<page>\n${attachment.text}${cut}\n</page>\n\n${question}`;
 }

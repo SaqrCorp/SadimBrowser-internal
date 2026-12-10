@@ -26,6 +26,7 @@ for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeh
 
 // The background answers this port and nothing else answers the panel.
 const port = browser.runtime.connect({ name: 'panel' });
+const windowId = browser.windows.getCurrent().then((win) => win.id);
 const pending = new Map();
 let nextReply = 1;
 function request(type, payload = {}) {
@@ -55,6 +56,8 @@ port.onMessage.addListener((message) => {
     else waiter?.reject(message.error);
   } else if (message?.type === 'event' && run && message.id === run.id) {
     onEvent(message.event);
+  } else if (message?.type === 'action') {
+    onAction(message);
   }
 });
 
@@ -86,6 +89,7 @@ function render() {
 function renderChip() {
   $('chip').hidden = !attachment;
   if (!attachment) return;
+  $('chip-kind').textContent = attachment.kind === 'selection' ? t('attachedSelection') : t('attachedPage');
   $('chip-title').textContent = attachment.title;
   $('chip-host').textContent = new URL(attachment.url).host;
   $('chip-clipped').hidden = !attachment.clipped;
@@ -111,7 +115,7 @@ function showNotice(error) {
   }
   const code = error.code ?? 'unknown';
   $('notice').hidden = false;
-  $('notice').classList.toggle('error', !CALM_CODES.has(code) && code !== 'not_a_page');
+  $('notice').classList.toggle('error', !CALM_CODES.has(code) && code !== 'not_a_page' && code !== 'no_selection');
   $('notice-text').textContent = t(messageKey(code));
   $('notice-website').hidden = !String(code).startsWith('turnstile_') && code !== 'account_linked';
   $('notice-details').hidden = !error.message;
@@ -127,9 +131,13 @@ function messageElement(message) {
     const icon = document.createElement('span');
     icon.className = 'icon';
     icon.dataset.icon = 'file-text';
+    // Names what went with the message: the page, or only the text selected on it.
+    const kind = document.createElement('span');
+    kind.className = 'muted';
+    kind.textContent = message.attachment.kind === 'selection' ? t('sentSelection') : t('sentPage');
     const title = document.createElement('span');
     title.textContent = message.attachment.title;
-    attached.append(icon, title);
+    attached.append(icon, kind, title);
     item.append(attached);
   }
   const body = document.createElement('div');
@@ -229,8 +237,7 @@ $('attach').addEventListener('click', async () => {
   attaching = true;
   renderBusy();
   try {
-    const { id: windowId } = await browser.windows.getCurrent();
-    attachment = await request('attach', { windowId });
+    attachment = await request('attach', { windowId: await windowId });
   } catch (error) {
     showNotice(error);
   } finally {
@@ -242,6 +249,44 @@ $('chip-remove').addEventListener('click', () => {
   attachment = null;
   render();
 });
+
+/*
+ * Page actions: the user picked one in the page's menu or the address bar, and the background has read what
+ * it needs. Summarise, Explain and Translate send at once with the words below; Ask attaches the page and waits
+ * for the user's question.
+ */
+
+const PROMPTS = {
+  summarise: () => t('promptSummarise'),
+  'explain-selection': () => t('promptExplain'),
+  translate: () => t('promptTranslate'),
+};
+
+async function onAction({ windowId: target, reading }) {
+  if (target !== (await windowId)) return;
+  if (reading) {
+    attaching = true;
+    renderBusy();
+    return;
+  }
+  await takeAction();
+}
+
+async function takeAction() {
+  const entry = await request('takeAction', { windowId: await windowId }).catch(() => null);
+  if (!entry) return;
+  attaching = false;
+  showNotice(entry.error ?? null);
+  if (entry.attachment) {
+    attachment = entry.attachment;
+    const prompt = PROMPTS[entry.action];
+    if (prompt && !run) $('input').value = prompt();
+  }
+  render();
+  if (!entry.attachment) return;
+  if (PROMPTS[entry.action] && view?.connection && !run) $('composer-form').requestSubmit();
+  else $('input').focus();
+}
 
 /* Send */
 
@@ -309,6 +354,8 @@ function onEvent(event) {
   }
 }
 
-refresh().finally(() => {
-  document.body.hidden = false;
-});
+refresh()
+  .finally(() => {
+    document.body.hidden = false;
+  })
+  .then(takeAction);

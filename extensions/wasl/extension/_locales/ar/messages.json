@@ -291,5 +291,49 @@
   "preview": {
     "message": "معاينة",
     "description": "Disclosure: the attached text"
+  },
+  "menuSummarise": {
+    "message": "لخّص هذه الصفحة",
+    "description": "Context menu item, under Wasl"
+  },
+  "menuAskPage": {
+    "message": "اسأل عن هذه الصفحة",
+    "description": "Context menu item, under Wasl"
+  },
+  "menuExplain": {
+    "message": "اشرح النص المحدد",
+    "description": "Context menu item on selected text, under Wasl"
+  },
+  "menuTranslate": {
+    "message": "ترجم النص المحدد",
+    "description": "Context menu item on selected text, under Wasl"
+  },
+  "promptSummarise": {
+    "message": "لخّص هذه الصفحة.",
+    "description": "Sent with the page when the user picks Summarise"
+  },
+  "promptExplain": {
+    "message": "اشرح النص المحدد.",
+    "description": "Sent with the selection when the user picks Explain"
+  },
+  "promptTranslate": {
+    "message": "ترجم النص المحدد إلى العربية، أو إلى الإنجليزية إن كان بالعربية.",
+    "description": "Sent with the selection when the user picks Translate"
+  },
+  "attachedSelection": {
+    "message": "نص محدد",
+    "description": "Chip label"
+  },
+  "sentPage": {
+    "message": "أُرسلت الصفحة",
+    "description": "Above a message that went with the page"
+  },
+  "sentSelection": {
+    "message": "أُرسل النص المحدد",
+    "description": "Above a message that went with selected text"
+  },
+  "errNoSelection": {
+    "message": "حدّد نصًا في الصفحة أولًا. لترجمة صفحة كاملة، اختر «ترجم الصفحة» من القائمة الرئيسية.",
+    "description": "Notice"
   }
 }

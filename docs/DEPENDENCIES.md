@@ -15,6 +15,7 @@ listed here.
 | TWLM Playground's Wasl client and panel | SaqrCorp/twlm-playground at `main`, 2026-12-10 | `extensions/wasl/` (ported to JavaScript) | The Wasl client Sadim's architecture names for reuse (`docs/ARCHITECTURE.md` section 4); its `NOTICE` and the Apache licence ship inside the add-on | Apache-2.0 |
 | actions/setup-node | v7.2.0, pinned by commit (`.github/workflows/addon-tests.yml`) | the add-on tests | Node 24 for `node --test`; CI only | MIT |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
+| Site icons | Taken 2026-12-10 (`docs/ICON-LICENSES.md`, Site icons) | `newtab/tippytop/`, `search/nour.svg`, added to Firefox's bundled site icons and search icons by `scripts/apply.sh` | Every default new tab shortcut and Nour show the site's own icon, with no network request | Each site's own mark |
 
 The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.
 `scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`, and the add-on tests only Node 24's built-in test

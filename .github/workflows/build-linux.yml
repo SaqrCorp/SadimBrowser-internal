@@ -17,6 +17,8 @@ on:
       - brand/sadim/**
       - theme/**
       - extensions/**
+      - search/**
+      - newtab/**
       - docs/design/Branding.svg
       - settings/**
       - l10n/**

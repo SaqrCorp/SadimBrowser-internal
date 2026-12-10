@@ -44,6 +44,7 @@ const ICONS = {
   'toolkit/themes/shared/icons/close.svg': 'x', // Stop, and close buttons
   'toolkit/themes/shared/icons/plus.svg': 'plus', // New tab button in the tab strip
   'toolkit/themes/shared/icons/reload.svg': 'rotate-cw', // Reload; mirrored right to left
+  'toolkit/themes/shared/icons/settings.svg': 'settings', // Settings' General section, the gear everywhere else
 };
 
 /**

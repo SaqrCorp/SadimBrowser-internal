@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
@@ -11,9 +11,17 @@
     }
   },
   "incognito": "not_allowed",
-  "permissions": ["<all_urls>", "scripting", "storage", "tabs"],
+  "permissions": [
+    "<all_urls>",
+    "menus",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
   "background": {
-    "scripts": ["background.js"],
+    "scripts": [
+      "background.js"
+    ],
     "type": "module"
   },
   "sidebar_action": {
@@ -24,5 +32,24 @@
   },
   "icons": {
     "48": "icons/wasl.svg"
+  },
+  "experiment_apis": {
+    "sadimWasl": {
+      "schema": "api/schema.json",
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "script": "api/parent.js",
+        "events": [
+          "startup"
+        ],
+        "paths": [
+          [
+            "sadimWasl"
+          ]
+        ]
+      }
+    }
   }
 }

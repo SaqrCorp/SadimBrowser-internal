@@ -188,6 +188,8 @@ test('only web pages can be attached, and an attachment is clipped and sanitized
   assert.equal(sanitizeAttachment({ title: 't', url: 'https://a/', text: 'x'.repeat(MAX_PAGE_CHARS * 2) }).text.length, MAX_PAGE_CHARS);
   assert.equal(withAttachment('Q', null), 'Q');
   assert.match(withAttachment('Q', { title: 'T', url: 'https://a/', text: 'Body', clipped: false }), /^Attached page: T\nhttps:\/\/a\/\n\n<page>\nBody\n<\/page>\n\nQ$/);
+  assert.match(withAttachment('Q', { title: 'T', url: 'https://a/', kind: 'selection', text: 'Line', clipped: false }), /^Text selected on the page: T\nhttps:\/\/a\/\n\n<selection>\nLine\n<\/selection>\n\nQ$/);
+  assert.equal(sanitizeAttachment({ title: 't', url: 'https://a/', kind: 'cookies', text: 'x' }).kind, 'page');
 });
 
 test('answers are split into paragraphs and code, as text', () => {

@@ -112,7 +112,7 @@ for unless the owner signs it off in writing.
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
 | 55 | Ctrl+Alt+X | Opens Wasl in the sidebar; no provider picker | content 6 | to test in Sadim |
-| 56 | Select text and right click | No assistant item; nothing sent to Wasl | content 6 | to test in Sadim |
+| 56 | Select text and right click | One Wasl submenu (Explain, Translate), no Firefox "Ask" chatbot item; nothing is sent until an item is picked, then only the selection | content 6, ai-page-actions | to test in Sadim |
 | 57 | Open the panel on a page | Wasl receives no page content (check the requests) | content 6 | to test in Sadim |
 | 58 | Load the panel 20 times, light and dark | Loads every time (AGENTS.md section 7 has a loading report) | AGENTS.md section 7 | to test in Sadim |
 

@@ -16,4 +16,4 @@ export function isPanelSender(sender, runtimeId, panelUrl) {
 }
 
 /** The requests the panel may make; anything else is dropped unanswered. */
-export const PANEL_REQUESTS = new Set(['state', 'setServer', 'signIn', 'secondFactor', 'guest', 'signOut', 'attach', 'chat', 'stop']);
+export const PANEL_REQUESTS = new Set(['state', 'setServer', 'signIn', 'secondFactor', 'guest', 'signOut', 'attach', 'takeAction', 'chat', 'stop']);

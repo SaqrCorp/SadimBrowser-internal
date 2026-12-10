@@ -291,5 +291,49 @@
   "preview": {
     "message": "Preview",
     "description": "Disclosure: the attached text"
+  },
+  "menuSummarise": {
+    "message": "Summarise this page",
+    "description": "Context menu item, under Wasl"
+  },
+  "menuAskPage": {
+    "message": "Ask about this page",
+    "description": "Context menu item, under Wasl"
+  },
+  "menuExplain": {
+    "message": "Explain the selection",
+    "description": "Context menu item on selected text, under Wasl"
+  },
+  "menuTranslate": {
+    "message": "Translate the selection",
+    "description": "Context menu item on selected text, under Wasl"
+  },
+  "promptSummarise": {
+    "message": "Summarise this page.",
+    "description": "Sent with the page when the user picks Summarise"
+  },
+  "promptExplain": {
+    "message": "Explain the selected text.",
+    "description": "Sent with the selection when the user picks Explain"
+  },
+  "promptTranslate": {
+    "message": "Translate the selected text into English, or into Arabic if it is in English.",
+    "description": "Sent with the selection when the user picks Translate"
+  },
+  "attachedSelection": {
+    "message": "Selected text",
+    "description": "Chip label"
+  },
+  "sentPage": {
+    "message": "Page sent",
+    "description": "Above a message that went with the page"
+  },
+  "sentSelection": {
+    "message": "Selection sent",
+    "description": "Above a message that went with selected text"
+  },
+  "errNoSelection": {
+    "message": "Select text on the page first. To translate a whole page, choose Translate page in the main menu.",
+    "description": "Notice"
   }
 }

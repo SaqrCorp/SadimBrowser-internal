@@ -62,3 +62,17 @@ IBM Plex Sans Arabic, in `theme/toolkit/themes/shared/sadim/fonts/`, is a font, 
 
 The Sadim mark (`brand/sadim/`, `branding/sadim/`) and the Wasl mark are Saqr Tech brand marks and are not covered
 by these licences.
+
+## Site icons on the new tab and in search
+
+`newtab/tippytop/` and `search/nour.svg` are not interface icons: they are sites' own marks, shown where Firefox shows
+a site's icon (a new tab shortcut, the search engine). They are bundled so that no default tile is a letter, a host
+name or a screenshot, and so Firefox never loads a site in a hidden tab to picture it (`docs/research/content-and-ranking.md`
+section 3).
+
+| File | Site | Taken from (2026-12-10) | Owner |
+| --- | --- | --- | --- |
+| `newtab/tippytop/images/wasl@2x.png`, `favicons/wasl.png` | Wasl | `https://wasl.sqr.workers.dev/icon-192.png` (the 32 px favicon resized from it) | Saqr Tech |
+| `newtab/tippytop/images/nour@2x.png`, `favicons/nour.png` | Nour | `https://search.nourengine.workers.dev/apple-touch-icon.png` (resized to 192 px) and `favicon-32.png` | Saqr Tech |
+| `search/nour.svg` | Nour | `https://search.nourengine.workers.dev/favicon.svg`, Nour's mark from `docs/design/Branding.svg` row 3 | Saqr Tech |
+| `newtab/tippytop/images/aljazeera-net@2x.png`, `favicons/aljazeera-net.ico` | Al Jazeera | `https://www.aljazeera.net/apple-touch-icon.png` (resized to 192 px) and `favicon_aja-v2.ico` | Al Jazeera Media Network; a site's icon on a shortcut to that site, as Firefox ships for Wikipedia and YouTube `[CONFIRM]` |

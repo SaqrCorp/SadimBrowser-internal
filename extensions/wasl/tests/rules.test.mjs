@@ -25,12 +25,19 @@ const sources = readdirSync(root, { recursive: true })
   .map((file) => ({ file, text: code(file) }));
 
 test('the manifest opens no channel from a page', () => {
-  for (const key of ['content_scripts', 'externally_connectable', 'web_accessible_resources', 'user_scripts', 'content_security_policy', 'experiment_apis']) {
+  for (const key of ['content_scripts', 'externally_connectable', 'web_accessible_resources', 'user_scripts', 'content_security_policy']) {
     assert.equal(manifest[key], undefined, key);
   }
   assert.equal(manifest.manifest_version, 2);
   assert.equal(manifest.incognito, 'not_allowed');
-  assert.deepEqual([...manifest.permissions].sort(), ['<all_urls>', 'scripting', 'storage', 'tabs']);
+  assert.deepEqual([...manifest.permissions].sort(), ['<all_urls>', 'menus', 'scripting', 'storage', 'tabs']);
+  // One experiment, in the parent process only: the browser frame's hook for the page actions.
+  assert.deepEqual(manifest.experiment_apis, {
+    sadimWasl: {
+      schema: 'api/schema.json',
+      parent: { scopes: ['addon_parent'], script: 'api/parent.js', events: ['startup'], paths: [['sadimWasl']] },
+    },
+  });
   assert.equal(manifest.optional_permissions, undefined);
   assert.equal(manifest.browser_specific_settings.gecko.id, 'wasl@sadim');
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
@@ -57,15 +64,30 @@ test('the background answers only its own panel in the sidebar', () => {
   assert.ok(!isPanelSender(undefined, 'wasl@sadim', panel));
 });
 
-test('a page is read in one place only, and only by the attach request', () => {
+test('a page is read in one place only, and only when the user asks', () => {
   const uses = sources.filter(({ text }) => /executeScript|tabs\.query|insertCSS|captureVisibleTab|captureTab/.test(text));
   assert.deepEqual(uses.map(({ file }) => file), ['background.js']);
-  const background = read('background.js');
+  const background = code('background.js');
   assert.equal(background.match(/executeScript/g).length, 1);
   assert.equal(background.match(/tabs\.query/g).length, 1);
-  const attach = background.slice(background.indexOf('async function attach('), background.indexOf('async function chat('));
-  assert.ok(attach.includes('executeScript') && attach.includes('tabs.query'));
+  const readTab = background.slice(background.indexOf('async function readTab('), background.indexOf('async function attach('));
+  assert.ok(readTab.includes('executeScript'));
+  // readTab runs from the Attach request and from runAction; runAction from a menu click or the frame's hook.
+  assert.equal(background.match(/readTab\(/g).length, 3);
   assert.equal(background.match(/attach\(request\.windowId\)/g).length, 1);
+  assert.equal(background.match(/runAction\(/g).length, 3);
+  assert.match(background, /menus\.onClicked\.addListener\(\(info, tab\) => \{[\s\S]*?runAction\(info\.menuItemId, tab\.windowId, tab, info\.selectionText\)/);
+  assert.match(background, /sadimWasl\?\.onAction\.addListener\(\(\{ action, windowId \}\) => runAction\(action, windowId\)\)/);
+});
+
+test('the frame hook lives on browser windows only and returns nothing to its caller', () => {
+  const parent = code('api/parent.js');
+  assert.match(parent, /win\.SadimWasl = Object\.freeze\(/);
+  assert.ok(!/Services\.(obs|mm|ppmm)|MessageManager|JSWindowActor|addMessageListener|contentWindow|wrappedJSObject/.test(parent));
+  assert.match(parent, /fire\.async\(\{ action, windowId \}\)/);
+  const schema = JSON.parse(read('api/schema.json'));
+  assert.deepEqual(schema.map((ns) => ns.namespace), ['sadimWasl']);
+  assert.equal(schema[0].functions, undefined, 'the add-on calls nothing in the frame');
 });
 
 test('the panel never touches the network, the token or a page', () => {
@@ -89,6 +111,7 @@ test('every string exists in English and Arabic, in house style', () => {
   const used = new Set([
     ...[...read('panel/panel.html').matchAll(/data-i18n(?:-label|-placeholder)?="([^"]+)"/g)].map((m) => m[1]),
     ...[...read('panel/panel.js').matchAll(/\bt\('([A-Za-z]+)'/g)].map((m) => m[1]),
+    ...[...read('background.js').matchAll(/getMessage\('([A-Za-z]+)'/g)].map((m) => m[1]),
     ...[...read('manifest.json').matchAll(/__MSG_([A-Za-z]+)__/g)].map((m) => m[1]),
     ...Object.values(ERROR_KEYS),
     'errUnknown',

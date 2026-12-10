@@ -63,13 +63,6 @@
   :root body.activity-stream .top-site-outer .tile .icon-wrapper {
     border-radius: 8px;
   }
-  /* The customize button: a quiet round button, no accent ring */
-  :root body.activity-stream .open-customization-button {
-    --button-border: var(--border-width) solid transparent;
-  }
-  :root body.activity-stream .personalize-button {
-    border-radius: 999px;
-  }
 
   :root body.activity-stream .top-site-outer:is(:hover, :focus-within) .tile {
     box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
@@ -83,3 +76,12 @@
     animation-duration: 0ms !important;
   }
 }
+
+/*
+ * No customize button on the new tab: its choices (shortcuts, sections, wallpaper) are rows in Settings, Home and
+ * startup, and Settings opens only from the main menu (docs/research/README.md, Settings) [CONFIRM].
+ */
+:root body.activity-stream .personalizeButtonWrapper {
+  display: none;
+}
+

@@ -101,12 +101,28 @@ pref("browser.topsites.contile.enabled", false);
 // are Sadim's, not Mozilla's list from Remote Settings.
 pref("browser.newtabpage.activity-stream.showWeather", false);
 pref("browser.topsites.useRemoteSetting", false);
-pref("browser.newtabpage.activity-stream.default.sites", "https://www.wikipedia.org/,https://www.youtube.com/,https://wasl.sqr.workers.dev/");
+// The new tab's default shortcuts (docs/research/content-and-ranking.md
+// section 3.3): Wikipedia, YouTube and one news site [CONFIRM] which, plus
+// Wasl pinned third with its name, so its tile never shows the host "wasl.sqr".
+// History fills the other slots from frecency, as in Firefox; "Add Shortcut"
+// stays visible. Every tile has a bundled icon (newtab/tippytop/), so Firefox
+// never loads a default site in a hidden tab to take a screenshot of it.
+pref("browser.newtabpage.activity-stream.default.sites", "https://www.wikipedia.org/,https://www.youtube.com/,https://www.aljazeera.net/");
+pref("browser.newtabpage.pinned", "[null,null,{\"url\":\"https://wasl.sqr.workers.dev/\",\"label\":\"Wasl\"}]");
+// No wallpapers: the new tab is the theme's quiet palette surface, and its
+// customize button is hidden (content.css), so no setting lives on the page.
+pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", false);
 
 // Address bar: no Firefox Suggest results.
 pref("browser.urlbar.quicksuggest.enabled", false);
 pref("browser.urlbar.suggest.quicksuggest.sponsored", false);
 pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false);
+// No trending searches when the address bar is empty: they are chosen by a
+// server, not by the user (docs/research/content-and-ranking.md section 2.3).
+// Top sites and the user's recent searches stay. Search suggestions while
+// typing stay on and come from Nour, the default engine (patches/0043).
+pref("browser.urlbar.suggest.trending", false);
+pref("browser.urlbar.trending.featureGate", false);
 
 // No Mozilla product promotions.
 pref("browser.preferences.moreFromMozilla", false);
@@ -139,3 +155,22 @@ pref("browser.safebrowsing.downloads.remote.enabled", false);
 // sends nothing (patches/0042, l10n/*/browser/browser/preferences/).
 pref("browser.settings-redesign.promo.dismissed", true);
 pref("toolkit.datacollection.infoURL", "");
+
+// Start where the user left off (docs/research/behaviour.md section 10)
+// [CONFIRM]. Crash recovery stays Firefox's: tabs return silently after one
+// crash, and the restore page lists them after a second.
+pref("browser.startup.page", 3);
+
+// Settings: no Firefox Labs section (its features come from Mozilla's
+// experiment server, which is off). The account section is Settings' General
+// section in Sadim (patches/0045).
+pref("browser.preferences.experimental.hidden", true);
+
+// The toolbar on a fresh profile: sidebar, back, forward, reload, the address
+// bar, downloads (shown once there is one) and extensions; the main menu is
+// beside them. Firefox ESR 153 loses the reload and sidebar buttons when
+// vertical tabs are on from the first start (seen on stock ESR 153.9.0,
+// 2026-12-10), so the layout is given here. A user's own layout replaces it.
+// The proton version stops an old migration from removing the sidebar button.
+pref("browser.proton.toolbar.version", 3);
+pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");

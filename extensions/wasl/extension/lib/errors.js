@@ -6,8 +6,8 @@
  * The one error shape the background hands to the panel: `{ code, message, status?, resetsAt?, retryAfterMs? }`.
  * `code` is a Wasl gateway code passed through unchanged, or one of the add-on's own: `not_connected`,
  * `invalid_server`, `unreachable`, `timeout`, `bad_response`, `incomplete`, `aborted`, `http_error`,
- * `not_a_page`, `page_unreadable`. The panel turns the code into a sentence in the user's language and keeps
- * `message` as technical detail.
+ * `not_a_page`, `page_unreadable`, `no_selection`. The panel turns the code into a sentence in the user's
+ * language and keeps `message` as technical detail.
  */
 
 export function waslError(code, message, extra = {}) {
@@ -80,6 +80,7 @@ export const ERROR_KEYS = {
   incomplete: 'errIncomplete',
   not_a_page: 'errNotAPage',
   page_unreadable: 'errPageUnreadable',
+  no_selection: 'errNoSelection',
 };
 
 /**
