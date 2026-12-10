@@ -21,7 +21,7 @@
  * Usage: node scripts/sync-icons.mjs (needs network access to GitHub)
  * To move to a newer Saqr Icons release, change COMMIT and re-run.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const COMMIT = 'c51c2452f5b4608e3c944fbc9781f37bc9731cf0';
@@ -69,7 +69,11 @@ const bodies = new Map(
   await Promise.all(names.map(async (n) => [n, inner(await (await get(`icons/${outline.get(n).file}`)).text(), n)])),
 );
 
-await rm(OUTPUT, { recursive: true, force: true });
+// Start clean, except Sadim's hand-written theme files under any sadim/ folder.
+for (const entry of await readdir(OUTPUT, { recursive: true, withFileTypes: true }).catch(() => [])) {
+  const file = resolve(entry.parentPath, entry.name);
+  if (entry.isFile() && !file.split('/').includes('sadim')) await rm(file);
+}
 for (const [path, name] of Object.entries(ICONS)) {
   const size = path.endsWith('-12.svg') ? 12 : 16;
   const out = `<!-- Saqr Icons "${name}" at ${COMMIT.slice(0, 7)}, replacing Firefox's ${path}.
