@@ -35,7 +35,7 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 
 ## M1: a Windows build from CI
 
-- **Demo:** the owner downloads a CI artifact on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
+- **Demo:** the owner downloads the zip from the branch's draft release (Releases page) on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
   icon, no "Firefox" in the English menus, the About dialog says it is based on Mozilla Firefox source code and not
   associated with Mozilla, `about:support` shows the ESR version; ten sites open; `about:telemetry` shows nothing
   sent.
@@ -51,6 +51,9 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
   25 GB per repository per week.
 - **Later:** none.
+- **Delivery:** builds go on a draft release per branch, because the org's artifact storage (500 MB on GitHub Free
+  for organizations, shared by every private repository) is full; release files do not count against it
+  (docs.github.com: "GitHub Actions billing" and "About releases").
 - **Risks:** the cross-compile setup (Visual Studio files fetched by Mozilla's `get_vs.py`, terms UNVERIFIED); a
   build over the estimate; the cache outgrowing 25 GB; Blacksmith's job time limit (UNVERIFIED).
 

@@ -76,7 +76,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (telemetry, studies, sponsored content, Safe Browsing, Sync and the AI chatbot off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
-| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -86,7 +87,8 @@ Build (M1): `build-windows.yml` first reruns `scripts/make-branding-art.py` and 
 It then installs `msitools` and Rust with the Windows target, restores `~/.mozbuild` from
 the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked) and `scripts/apply.sh`, then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
-the other toolchains on a cache miss. It saves the cache, builds, packages the zip and uploads it.
+the other toolchains on a cache miss. It saves the cache, builds and packages the zip, and `publish-draft.yml` puts it on the branch's draft release
+(Releases page, write access only).
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -156,6 +158,8 @@ Replace this paragraph with the real flow when code lands.
   is the short reload and stop animation. Firefox's CSS mirrors reload and menu right to left, which Saqr Icons' rule
   does not; fix it with the Arabic work in M2. The overlay replaces whole files, so a Firefox rename fails
   `scripts/apply.sh` on rebase.
+- Builds are delivered on draft releases, not as Actions artifacts: the org's 500 MB artifact storage is full
+  (twlm-playground holds 11.3 GB until 2027-01-01). Old drafts are not cleaned up yet `[CONFIRM]`.
 - `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
   The spelling without a space `[CONFIRM]`.
 - `-vendor-short-name` is Saqr Tech, so Firefox strings that mean Mozilla would say Saqr Tech. `l10n/en-US/` fixes
