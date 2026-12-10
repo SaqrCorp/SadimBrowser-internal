@@ -33,23 +33,52 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   add-ons store, either Saqr Tech's own or a reskinned open-source one. Proposed, `[CONFIRM]`: Firefox ESR as the
   base; a Sadim catalogue over addons.mozilla.org's API.
 
-## M1: a Windows build from CI
+## M1: Windows and Linux builds from CI
 
-- **Demo:** the owner downloads a CI artifact on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
+- **Demo:** the owner downloads the zip from the branch's draft release (Releases page) on the owner's Windows
+  computer (or the tar.xz on a Linux one), unpacks it and runs Sadim in the system's language, English or Arabic, both
+  built in and switchable in Settings: Sadim's name and
   icon, no "Firefox" in the English menus, the About dialog says it is based on Mozilla Firefox source code and not
   associated with Mozilla, `about:support` shows the ESR version; ten sites open; `about:telemetry` shows nothing
   sent.
 - **Scope:** `upstream.txt`, `scripts/` (fetch and verify the ESR tarball, apply files), `mozconfigs/` (Windows
-  cross-compile on Linux), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
+  cross-compile on Linux, and Linux x64 natively, added 2026-12-10 so the demo can be seen without Windows), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
   reporter, Pocket and sponsored content off; sccache on the Actions cache; the scheduled upstream-check workflow.
-  Measure the real build minutes and cache size and correct this file.
-- **Status (2026-12-10):** the build workflow, scripts, branding (placeholder mark), preferences and English string
-  overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
+  Measure the real build minutes and cache size and correct this file. English and Arabic built in, following the
+  system (2026-12-10); Linux with PGO and LTO.
+- **Performance gate:** `tests/bench/bench.py` on the Linux build against stock Firefox ESR of the same version on
+  the same machine (medians, builds interleaved): cold start to first window with the page cache dropped, memory
+  (PSS) with five sites open, Speedometer 3.1. A regression over 5% blocks ready. Also no startup console error from
+  Sadim's branding, preferences or theme that stock Firefox does not have, and the ten-site smoke list opens.
+  Stock Firefox ESR 153.9.0 in the sandbox (8 vCPU, Xvfb, software rendering), trial runs: cold start 799 to 872 ms,
+  1,508 MB with five sites, Speedometer 3.1 24.0.
+  First measured build (2026-12-10, `iiGreenFOXYT/sadim-m1` at `256ec39`, Linux x64 with PGO and LTO, same sandbox,
+  medians of 7 starts, 3 memory runs and 3 Speedometer runs, interleaved with stock ESR 153.9.0):
+
+  | Measure | Sadim | Stock ESR | Change |
+  | --- | --- | --- | --- |
+  | Cold start to first window | 688 ms | 753 ms | 8.6% faster |
+  | Memory (PSS) with five sites | 1,202 MB | 1,218 MB | 1.3% less |
+  | Speedometer 3.1 | 28.7 | 27.7 | 3.6% higher (runs ranged 24.3 to 30.1 on both) |
+
+  No regression over 5%, so the gate passes. The ten-site smoke list opened in both. The only startup console line
+  Sadim has that stock does not is a warning that the new tab could not take a thumbnail of the Wasl shortcut (Wasl
+  refuses framing); no error.
+- **Frame and features (2026-12-10):** Saqr tokens over Firefox's frame and pages in light and dark, Arabic in IBM
+  Plex Sans Arabic and with «تبويب»; vertical tabs, tab groups and split view on; Wasl in the sidebar; Mozilla's
+  remaining AI features, weather and default shortcuts off. Measured against the feature matrix in
+  `docs/RESEARCH.md` section 9: Sadim misses only sync of the shared minimum.
+- **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
+  toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
+  `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
   build is measured.
 - **Free:** Blacksmith, 3,000 minutes a month; one Windows build on 8 vCPU is an estimated 160 to 200 free-tier
   minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
   25 GB per repository per week.
 - **Later:** none.
+- **Delivery:** builds go on a draft release per branch, because the org's artifact storage (500 MB on GitHub Free
+  for organizations, shared by every private repository) is full; release files do not count against it
+  (docs.github.com: "GitHub Actions billing" and "About releases").
 - **Risks:** the cross-compile setup (Visual Studio files fetched by Mozilla's `get_vs.py`, terms UNVERIFIED); a
   build over the estimate; the cache outgrowing 25 GB; Blacksmith's job time limit (UNVERIFIED).
 
@@ -60,7 +89,10 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   update itself from Sadim's server; a network capture with the assistant closed shows requests only to Sadim's
   update file and the Mozilla services listed on the privacy page.
 - **Scope:** the Arabic locale built in, with the Sadim overlay if the owner chooses it (`docs/ARCHITECTURE.md`
-  section 9); Saqr tokens in Sadim's chrome theme; new tab page; Sadim's search list with no partner codes; Firefox's
+  section 9); Saqr tokens in Sadim's chrome theme; Saqr Icons for the rest of the frame (site identity and padlock,
+  bookmark star, sidebar, page actions, the overflow and panel menus, context menus, the reload and stop animation)
+  and for every page Sadim adds (new tab, search choice screen, settings and privacy page), with reload and menu no
+  longer mirrored right to left; new tab page; Sadim's search list with no partner codes; Firefox's
   Windows installer rebranded; Sadim's update-signing key and `update.xml` on R2; privacy defaults
   (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
 - **Free:** Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
@@ -105,7 +137,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 ## M5: Linux and macOS
 
 - **Demo:** the M2 and M4 demos on Linux and on an Apple silicon Mac.
-- **Scope:** Linux x64 and macOS arm64 cross-built on Linux; Linux tarball and Flatpak; macOS disk image.
+- **Scope:** macOS arm64 cross-built on Linux; Flatpak; macOS disk image. The Linux x64 build and tarball moved to M1
+  (2026-12-10).
 - **Free:** each release adds about 65 to 85 minutes on 8 vCPU (260 to 340 free-tier minutes).
 - **Later:** none before the first stable release.
 - **Risks:** whether an unsigned cross-built arm64 app runs without an ad-hoc signature made on a Mac (UNVERIFIED);
@@ -117,7 +150,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   Run; Undo brings them back. Show the privacy page: trackers blocked on a news site.
 - **Scope:** `app_list_tabs` (with the "All tabs" chip), `app_switch_tab`, `app_close_tabs`, `app_group_tabs`;
   Enhanced Tracking Protection on Strict and HTTPS-Only Mode checked against Mozilla's pages; dev, alpha and beta
-  channels.
+  channels; a reading list as a small built-in add-on (save the page, read it later offline), the one row of the
+  feature matrix most other browsers have that Firefox dropped with Pocket (`docs/RESEARCH.md` section 9).
 - **Free:** as M4.
 - **Later:** none.
 - **Risks:** a tab API missing in the ESR version (fall back to the next ESR).
@@ -153,6 +187,16 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
 - The website listing (from M2, with its status label) gains the release date.
+
+## After the first stable release: sync
+
+- **Why:** sync across devices is in every major browser's minimum (`docs/RESEARCH.md` section 9) and the one row
+  Sadim misses, because Firefox's sync needs a Mozilla account.
+- **Scope:** Firefox's sync engines (bookmarks, history, passwords, open tabs) against a Saqr Tech sync service,
+  encrypted on the device before upload, signed in with the Wasl account `[CONFIRM]`; or Mozilla's sync servers if
+  Mozilla's terms allow a fork to use them by default (UNVERIFIED, section 3 of `docs/ARCHITECTURE.md`).
+- **Risks:** running a storage service for user data; the key recovery story; Mozilla's sync server is open source
+  (syncstorage-rs) but hosting costs money once users grow.
 
 ## After the first stable release: Android
 

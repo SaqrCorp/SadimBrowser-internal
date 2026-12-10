@@ -7,7 +7,7 @@ Re-check before relying on any of it: this market changed several times in 2026.
 
 Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork. 4. Signing, distribution and
 updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
-relies on.
+relies on. 9. Feature matrix: the minimum every major browser ships.
 
 ## 1. AI browsers
 
@@ -455,3 +455,88 @@ Checked on 2026-12-10.
 - Floorp's Panel Sidebar is "entirely separate from Firefox's native sidebar"
   (https://docs.floorp.app/docs/features/panel-sidebar/ ); Zen's split view is browser-chrome code in
   `src/zen/split-view/` (https://github.com/zen-browser/desktop/tree/dev/src/zen/split-view ).
+
+## 9. Feature matrix: the minimum every major browser ships
+
+Checked on 2026-12-10, desktop versions. The four columns are the browsers people would compare Sadim with; this
+table is internal research and no public copy names them. "Have" means the vendor's own page says the feature
+exists; UNVERIFIED means no page that was opened says so, not that the feature is missing. The Firefox column is
+Firefox ESR 153.9.0 as built, read from its source (`browser/app/profile/firefox.js` and the components named); the
+Sadim column is this repository's `settings/prefs.js` and `patches/` on top of it.
+
+| Feature | Chrome | Edge | Brave | Safari (macOS 27) | Firefox ESR 153 | Sadim |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tab groups | have [C1] | have [E1] | have [B1] | have [S1] | have, on | have, on; the smart grouping that downloads Mozilla's model is off |
+| Vertical tabs | UNVERIFIED | have, off by default [E2] | have [B1] | missing [S2] | have, off (`sidebar.verticalTabs`) | have, **on** (the owner's concept) `[CONFIRM]` |
+| Split view | have [C2] | have [E3] | have [B2] | partial: two windows side by side [S3] | have, on (`browser.tabs.splitView.enabled`) | have, on |
+| Reader view | have [C3] | have, Immersive Reader [E4] | have, Speedreader [B3] | have [S4] | have | have |
+| Page translation | have, Google's service [C4] | have, Microsoft's service [E5] | have, a cloud service [B4] | have [S5] | have, on the device; language models download from Mozilla's Remote Settings | have, as Firefox; the model download from Mozilla stays `[CONFIRM]` |
+| Tracker blocking by default | UNVERIFIED | have, Basic to Strict [E6] | have, Shields [B5] | have, Intelligent Tracking Prevention [S6] | have, Standard | have, Standard (Strict `[CONFIRM]`) |
+| HTTPS upgrade | have, a setting [C5] | have, on by default [E7] | have, on by default [B6] | have [S7] | have, HTTPS-First | have |
+| Encrypted DNS | have, automatic by default [C5] | have, a setting [E8] | UNVERIFIED | UNVERIFIED | have, off (`network.trr.mode` 0) | as Firefox |
+| Passwords and passkeys | have [C6] [C7] | have [E9] [E10] | have [B3] | have [S8] | have | have, on the device; Relay masks off (they need a Mozilla account) |
+| Profiles | have [C8] | have [E11] | UNVERIFIED | have [S9] | have (`browser.profiles.enabled`) | have |
+| Reading list | have [C9] | missing: Collections removed in 153 [E12] | have, in the sidebar [B3] | have [S10] | missing: Pocket removed | missing (plan below) |
+| Sync across devices | have [C10] | have [E13] | have [B3] [B7] | have [S6] | have, with a Mozilla account | missing: Mozilla accounts are off (plan below) |
+| Address bar suggestions | have [C11] | have [E14] | UNVERIFIED | have [S11] | have | have |
+| New tab with shortcuts | have [C12] | have [E15] | have, with ads [B8] | have, Start Page [S12] | have, Mozilla's default shortcuts from Remote Settings | have, Sadim's own shortcuts, no sponsored tiles, no weather |
+| Private window | have [C13] | have [E16] | have [B3] | have [S13] | have | have |
+| Import from another browser | have [C14] | have [E17] | have [B3] | have [S14] | have | have |
+| Find in page, downloads list | have [C11] [C15] | UNVERIFIED | UNVERIFIED | have [S15] | have | have |
+| Unload idle tabs to save memory | have, Memory Saver [C16] | have, sleeping tabs, on [E18] | UNVERIFIED | UNVERIFIED | have on low memory, Windows and macOS only | have on low memory, every platform |
+| Picture in picture | UNVERIFIED | have [E19] | UNVERIFIED | UNVERIFIED | have | have |
+| Assistant in a side panel | have, Gemini, needs a Google sign-in [C17] | have, Copilot [E20] | have, Leo [B9] | partial: summaries in Reader [S4] | have, chatbot sidebar with third-party providers | have, Wasl |
+| Ad blocking built in | UNVERIFIED | UNVERIFIED | have, Shields [B5] | UNVERIFIED | missing | missing (uBlock Origin from the add-ons catalogue, M3) |
+
+**The shared minimum** is every row the four vendors all document as "have": tab groups, reader view, page
+translation, HTTPS upgrade, passwords and passkeys, new tab with shortcuts, private window, import, and sync across
+devices. Reading list misses it (Edge removed Collections in 153). Sadim meets every row of that minimum except
+**sync**, and translation still downloads its models from Mozilla.
+
+- **Sync** needs an account service. Firefox's sync needs a Mozilla account, which Sadim turns off
+  (`docs/ARCHITECTURE.md` section 3). Plan in `docs/ROADMAP.md`: an end-to-end encrypted sync over Firefox's sync
+  engines to a Saqr Tech service, after the first stable release, with the Wasl account as the sign-in `[CONFIRM]`.
+- **Translation models** come from Mozilla's Remote Settings like the add-on blocklist; whether Sadim keeps that,
+  hosts the models itself or turns translation off is `[CONFIRM]`. Recommendation: keep Mozilla's models (open
+  licences, on the device, no page text leaves the computer) and list the download on the privacy page.
+- **Reading list** is not in the minimum but three of the four have one: a small built-in add-on (save the page,
+  read later offline) is planned for M6.
+
+Sources (all opened on 2026-12-10):
+
+- [C1] https://support.google.com/chrome/answer/2391819 ; [C2] https://support.google.com/chrome/answer/16971124 ;
+  [C3] https://support.google.com/chrome/answer/14218344 ; [C4] https://support.google.com/chrome/answer/173424 ;
+  [C5] https://support.google.com/chrome/answer/10468685 ("Always use secure connections"; "secure DNS in Chrome is
+  turned on in automatic mode") ; [C6] https://support.google.com/chrome/answer/95606 ;
+  [C7] https://support.google.com/chrome/answer/13168025 ; [C8] https://support.google.com/chrome/answer/2364824 ;
+  [C9] https://support.google.com/chrome/answer/7343019 ; [C10] https://support.google.com/chrome/answer/165139 ;
+  [C11] https://support.google.com/chrome/answer/95440 ; [C12] https://support.google.com/chrome/answer/11032183 ;
+  [C13] https://support.google.com/chrome/answer/95464 ; [C14] https://support.google.com/chrome/answer/96816 ;
+  [C15] https://support.google.com/chrome/answer/95759 ; [C16] https://support.google.com/chrome/answer/12929150 ;
+  [C17] https://support.google.com/chrome/answer/16283624
+- Edge policy pages, each under https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/ :
+  [E1] `tabservicesenabled` ("when a user creates a tab group") ; [E2] `verticaltabsallowed` ("the tab layout
+  remains at the top, but a user has the option to turn on vertical tabs") ; [E3] `splitscreenenabled` ;
+  [E4] `immersivereadergrammartoolsenabled` ; [E5] `translateenabled` ; [E6] `trackingprevention` ;
+  [E7] `automatichttpsdefault` ("enabled by default") ; [E8] `dnsoverhttpsmode` ; [E9] `passwordmanagerenabled` ;
+  [E10] `passwordmanagerpasskeysenabled` ; [E11] `browseraddprofileenabled` ; [E12] `edgecollectionsenabled`
+  ("Starting in Microsoft Edge version 153, this policy is obsolete because the Collections feature was removed") ;
+  [E13] `syncdisabled` ; [E14] `searchsuggestenabled` ; [E15] `newtabpagecontentenabled` ;
+  [E16] `inprivatemodeavailability` ; [E17] `importbrowsersettings` ; [E18] `sleepingtabsenabled` ("By default,
+  sleeping tabs is turned on") ; [E19] `pictureinpictureoverlayenabled` ; [E20] `copilotpagecontext`
+- [B1] https://brave.com/blog/vertical-tabs/ ; [B2] https://brave.com/compare/chrome-vs-brave/ ;
+  [B3] https://brave.com/features/ (Speedreader, the sidebar's reading list, sync, the password manager, import,
+  private windows) ; [B4] https://brave.com/blog/brave-translate-expansion/ ; [B5] https://brave.com/shields/ ;
+  [B6] https://brave.com/privacy-updates/22-https-by-default/ ; [B7] https://github.com/brave/brave-browser/wiki/Brave-Sync-v2 ;
+  [B8] https://brave.com/brave-ads/browser/ ; [B9] https://brave.com/leo/ . Brave's help site answered every request
+  with 403.
+- Safari guide pages, each under https://support.apple.com/guide/safari/ with `/mac`: [S1] `group-tabs-ibrwa2d73908` ;
+  [S2] `tabs-ibrw1045` ; [S3] `customize-the-safari-window-ibrw1012` ; [S4] `sfri32632` ;
+  [S5] `translate-a-webpage-ibrw646b2ca2` ; [S6] https://www.apple.com/safari/ ("Intelligent Tracking Prevention";
+  "syncs your passwords, bookmarks, history, tabs, and more") ; [S7] `security-ibrw1074` ; [S8] `autofill-ibrwa005`
+  and https://www.apple.com/safari/ ("Passkeys") ; [S9] `create-profiles-ibrwf3a9e7d6` ; [S10] `advanced-ibrw1075`
+  ("Keep the webpages in your Reading List available") ; [S11] `search-sfria1042d31` ; [S12]
+  `customize-your-start-page-ibrw01514823` ; [S13] `browse-privately-ibrw1069` ; [S14]
+  `import-bookmarks-and-passwords-ibrw1015` ; [S15] `keyboard-shortcuts-and-gestures-cpsh003`
+- Firefox: the ESR 153.9.0 source tarball (`upstream.txt`); support.mozilla.org returned a bot check and was not used.
+
