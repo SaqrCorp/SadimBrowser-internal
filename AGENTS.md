@@ -79,8 +79,9 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
-| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic, packaged as a tar.xz artifact | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
-| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -91,9 +92,11 @@ It then installs `msitools` and Rust with the Windows target, restores `~/.mozbu
 the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked), `scripts/fetch-l10n.sh engine ar` and
 `scripts/apply.sh` (English and Arabic overlays, Arabic brand names), then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
-the other toolchains on a cache miss. It saves the cache, builds, packages English and Arabic with `./mach package-multi-locale` and uploads the zip. The interface
-language follows the system (`intl.locale.requested` is empty in `settings/prefs.js`). `build-linux.yml`
-does the same natively for Linux x64 with sccache, whose cache is saved after every build, and uploads a tar.xz.
+the other toolchains on a cache miss. It saves the cache, builds, packages English and Arabic with
+`./mach package-multi-locale`, and `publish-draft.yml` puts the zip on the branch's draft release (Releases page,
+write access only). The interface language follows the system (`intl.locale.requested` is empty in
+`settings/prefs.js`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
+after every build, and PGO and LTO, and publishes a tar.xz.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -168,6 +171,8 @@ Replace this paragraph with the real flow when code lands.
   and sets Sadim's names `[CONFIRM]`.
 - Linux is built with PGO and LTO like Mozilla's; the Windows cross-build has neither (the training run needs
   Windows), so Windows may trail stock Firefox on speed until it does. Only Linux is benchmarked (`tests/bench/`).
+- Builds are delivered on draft releases, not as Actions artifacts: the org's 500 MB artifact storage is full
+  (twlm-playground holds 11.3 GB until 2027-01-01). Old drafts are not cleaned up yet `[CONFIRM]`.
 - `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
   The spelling without a space `[CONFIRM]`.
 - `-vendor-short-name` is Saqr Tech, so Firefox strings that mean Mozilla would say Saqr Tech. `l10n/en-US/` fixes
