@@ -17,7 +17,10 @@ with software rendering, so motion and GPU effects are not visible in them.
 | [firefox-forks.md](firefox-forks.md) | Zen, Floorp, LibreWolf, Waterfox, Tor Browser and Mullvad Browser: rebase method, patch-set size, updater and keys, locked defaults, how fast each shipped Mozilla's 2026-12-08 security release, and their UI in English and Arabic |
 | [chromium-browsers.md](chromium-browsers.md) | Chrome, Edge, Brave, Opera and Vivaldi: install and update, privacy defaults, vertical tabs, sidebars, assistant panels, new tab, settings, first run, offline state, and how each mirrors in Arabic |
 | [apple-and-sidebar-browsers.md](apple-and-sidebar-browsers.md) | Safari, Arc, Dia and Orion; Apple's design philosophy as 23 checkable rules mapped to Saqr Tech's own look; which icons flip in Arabic |
-| [img/](img/) | 40 captures, named `<product>-<view>-<en or ar>-2026-12-10.png` |
+| [behaviour.md](behaviour.md) | Firefox ESR 153, Firefox 162, Chrome, Brave, Edge and Vivaldi tested by hand, with Safari and Arc from their guides: address bar, new tab, tabs, menus, settings, prompts, sessions, first run, shortcuts; what Sadim does today and what it should do |
+| [content-and-ranking.md](content-and-ranking.md) | How Firefox and Chrome rank address bar results and new tab tiles, where tile icons come from, what a fresh profile fetches, Nour as the search engine, the Wasl panel, and a curated empty state |
+| [usable-browser-checklist.md](usable-browser-checklist.md) | 67 checks a Sadim build must pass before it is called usable, each tied to the research |
+| [img/](img/) | 149 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0 |
 
 `docs/RESEARCH.md` (AI browsers, the Firefox fork decision, stores, Android, the feature matrix) stays the overview;
 this folder goes deeper on engineering, UI and UX.
@@ -55,6 +58,44 @@ this folder goes deeper on engineering, UI and UX.
     previews; the CEO called it a "novelty tax". Apple reverted Safari 15's compact tab bar in 15.1 after testers
     lost controls that moved and resized. Sadim adds no new concept a user must learn, and controls keep their place
     and size in every state ([apple-and-sidebar-browsers.md](apple-and-sidebar-browsers.md) rule R9).
+
+## Behaviour, tested by hand
+
+The owner asked that Sadim's interface, behaviour and logic match real browsers. [behaviour.md](behaviour.md) puts
+each daily action side by side across browsers, and its rule is: keep Firefox's tested behaviour, change the look, and
+change behaviour only where the research shows a better convention. Most rows end in "keep": Firefox and Chrome
+already agree on where a new tab opens, which tab gets focus on close, what Escape does in the address bar, and what
+the menus hold. The changes it proposes are few:
+
+- No trending searches in an empty address bar; Nour as the engine `[CONFIRM]`
+  ([content-and-ranking.md](content-and-ranking.md) sections 2 and 4).
+- A curated new tab list in both languages with bundled icons, so no tile is a letter or a host name, and no hidden
+  page loads for a screenshot (same file, section 3).
+- No rows or cards for Mozilla services Sadim turns off, in menus and Settings.
+- Restore the previous session on start `[CONFIRM]`, and ask about the default browser at most twice `[CONFIRM]`.
+- Cut the region lookup and system add-on update calls `[CONFIRM]` (same file, section 5).
+
+## Settings
+
+Every preference lives in Settings, and Settings opens from one control: the main menu, as in Firefox and Chrome
+([behaviour.md](behaviour.md) sections 6 and 7). Language, theme, search engine and appearance are Settings rows,
+never controls on the new tab or the toolbar. The leaders differ here: Chrome puts mode and colour on its new tab
+("Customize Chrome") and Firefox puts a wallpaper button there; Safari takes appearance from the system and keeps
+ten panes. Sadim follows Safari's restraint with Firefox's sections:
+
+| Setting | Where it lives in Sadim | Default |
+| --- | --- | --- |
+| Interface language | Languages | The system's (`intl.locale.requested` empty) |
+| Light or dark | Appearance | The system's |
+| Browser theme and colours | Appearance | Saqr Tech's tokens (`theme/toolkit/themes/shared/sadim/tokens.css`) |
+| Fonts, size and zoom | Accessibility, linked from Appearance | Firefox's; IBM Plex Sans Arabic for Arabic |
+| Search engine and suggestions | Search | Nour `[CONFIRM]`; suggestions on |
+| Tab layout (vertical or horizontal) | Tabs and browsing | Vertical |
+| New tab tiles and wallpaper | Home and startup | The curated list; no wallpaper |
+| Startup | Home and startup | Restore the previous session `[CONFIRM]` |
+
+The new tab's pencil button, which opens Firefox's customize panel (wallpapers, shortcuts, sections), goes `[CONFIRM]`;
+its choices are rows in Home and startup. Settings keeps Firefox's search field and its Ctrl+F.
 
 ## Captures
 
