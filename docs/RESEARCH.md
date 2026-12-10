@@ -1,12 +1,13 @@
 # Sadim: research
 
 The reference teardown behind `docs/ARCHITECTURE.md`. Every claim about another product cites the page it was
-read from; sources were checked on 2026-12-08 and 2026-12-09. **UNVERIFIED** marks anything not confirmed on an
-official page. Prices are as shown on the vendor's page on that date. Re-check before relying on any of it: this
-market changed several times in 2026.
+read from; sources were checked from 2026-12-08 to 2026-12-10 (sections 3 and 6 to 8 on 2026-12-10). **UNVERIFIED**
+marks anything not confirmed on a page that was opened. Prices are as shown on the vendor's page on that date.
+Re-check before relying on any of it: this market changed several times in 2026.
 
-Contents: 1. AI browsers. 2. What they agree on. 3. Engines. 4. Signing, distribution and updates. 5. Services Sadim
-would use, with free limits.
+Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork. 4. Signing, distribution and
+updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
+relies on.
 
 ## 1. AI browsers
 
@@ -83,8 +84,8 @@ would use, with free limits.
 
 ### Gemini in Chrome and auto browse
 
-- macOS, Windows and Chromebook Plus; sign-in required; not in Incognito; 18+; available in Egypt, Saudi Arabia,
-  the UAE, Jordan, Morocco and others; the supported device languages do not include Arabic.
+- macOS, Windows and Chromebook Plus; sign-in required; not in Incognito; 18+; available in Saudi Arabia, the UAE,
+  Jordan, Morocco and other Arab countries; the supported device languages do not include Arabic.
   https://support.google.com/chrome/answer/17140089
 - Auto browse needs Google AI Plus, Pro or Ultra; US or India only; English device language; desktop only. It shows
   a plan and waits for Start Task; hands control back for payments, terms of service and account creation; asks
@@ -123,8 +124,8 @@ would use, with free limits.
 
 - The status table on https://developer.chrome.com/docs/ai/built-in-apis shows the Prompt API on the web from
   Chrome 148 and in extensions from 138; Summarizer, Translator and Language Detector stable from 138. The page's
-  prose contradicts the table on the Prompt API: treat web availability as UNVERIFIED. None of this is available
-  inside a system WebView, so Sadim cannot rely on it.
+  prose contradicts the table on the Prompt API: treat web availability as UNVERIFIED. These are Chrome features;
+  Sadim, on Gecko, cannot rely on them.
 
 ## 2. What they agree on
 
@@ -133,8 +134,8 @@ would use, with free limits.
 | Assistant in a side panel reading the current page | All of them | Yes, but only after the user attaches the page |
 | Other tabs only when asked (`@tab`, a chip) | Comet, Dia, Neon | Yes: an "All tabs" chip, titles and addresses only |
 | Write actions shown before they run | Comet, Dia, Gemini, Edge | Yes: Wasl's app tools already require it |
-| Password and payment fields hidden from the agent | Dia, Edge, Gemini | Yes, from v0.4 |
-| Agent in a separate profile without your cookies | Brave | Yes, from v0.5 |
+| Password and payment fields hidden from the agent | Dia, Edge, Gemini | Yes, from M7 |
+| Agent in a separate profile without your cookies | Brave | Yes, from M8 (a Firefox container or a separate profile) |
 | A second model checks each action | Brave | Wasl's TWLM review (`router/review.ts`) already does this |
 | Sensitive sites excluded or supervised | Edge, Gemini, Dia | Yes: banking, health, government ID sites |
 | Agent features behind a paid plan | Comet, Dia, Neon, Gemini | Wasl's free allowance applies; no Sadim plan |
@@ -142,39 +143,161 @@ would use, with free limits.
 Every vendor read here says prompt injection is not solved (Google auto browse help, Microsoft Browse with Copilot,
 Dia security page, OpenAI Atlas launch post, Brave AI browsing post). Sadim's plan assumes it is not.
 
-## 3. Engines
+## 3. Engines and the Firefox fork
 
-Chrome moved from a four-week to a two-week major release starting with Chrome 153 on 2026-09-08, with weekly
-security refreshes on stable (https://developer.chrome.com/blog/chrome-two-week-release ,
-https://chromium.googlesource.com/chromium/src/+/main/docs/process/release_cycle.md). Firefox moved to two weeks
-from Firefox 155 on 2026-09-01
-(https://blog.mozilla.org/sumo/2026/08/19/firefox-new-release-cadence-and-what-to-expect/).
+Sections 3.1 to 3.5 were checked on 2026-12-10. Fork release dates come from each project's releases page or API;
+lags are calendar days between Mozilla's release and the fork's.
 
-| Option | Security updates | Extensions | Platforms | Work for one person | Sources |
+### 3.1 Firefox release cadence and ESR
+
+- Firefox moved from four-week to two-week releases from Firefox 155 on 2026-09-01; dot releases "may still happen
+  when needed, albeit not as often" (there were up to six for Firefox 152).
+  https://blog.mozilla.org/sumo/2026/08/19/firefox-new-release-cadence-and-what-to-expect/ (2026-08-19)
+- On 2026-12-10 the current release is Firefox 162 (2026-12-08) and the current ESR is 153 (153.9.0, 2026-12-08).
+  ESR 175 starts 2027-06-29; ESR 153 ends 2027-09-21, its last listed point release 153.27 on 2027-09-07.
+  https://whattrainisitnow.com/release/?version=esr , https://whattrainisitnow.com/calendar/
+- An ESR point release ships with every Firefox release ("162.0 | 153.9" in the calendar's matching-ESR column), so
+  since September 2026 ESR gets security fixes every two weeks. https://whattrainisitnow.com/calendar/
+- ESR lifetimes from the same calendar (arithmetic, not a quoted statement): ESR 140 ran about 15 months
+  (2025-06-24 to 2026-09-29) and overlapped ESR 153 by five releases, about 10 weeks; ESR 153 and 175 are planned to
+  overlap by six releases. Mozilla's support page on ESR length did not load (UNVERIFIED: "at least 12 weeks"
+  overlap, seen in a search snippet only).
+- Mozilla publishes one advisory per product version on release day, dot releases included.
+  https://www.mozilla.org/en-US/security/advisories/
+- Source tarballs per version, with signatures: for example
+  https://archive.mozilla.org/pub/firefox/releases/153.9.0esr/source/ (`firefox-153.9.0esr.source.tar.xz` and `.asc`).
+
+### 3.2 How the Firefox forks do it
+
+| Fork | Base | How patches are applied | Lag behind Mozilla (late 2026) | People | Sources |
 | --- | --- | --- | --- | --- | --- |
-| **Chromium fork** (Brave, Vivaldi, Dia) | You rebase and rebuild on a two-week cycle plus weekly respins | Chrome Web Store in practice (Brave, Vivaldi); the store's terms say "for use in connection with Google Chrome", fork permission UNVERIFIED | All, Android from a Linux host only | Highest. 100 GB disk, 16 GB+ RAM recommended; Windows docs call 20+ cores and 64 GB "not excessive"; full build time UNVERIFIED | https://chromium.googlesource.com/chromium/src/+/main/docs/linux/build_instructions.md , https://chromium.googlesource.com/chromium/src/+/main/docs/windows_build_instructions.md , https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md , https://ssl.gstatic.com/chrome/webstore/intl/en/gallery_tos.html , https://brave.com/learn/using-chrome-extensions-in-brave/ |
-| **CEF** | CEF branches track even Chromium versions; builds arrive after Chromium's, by hand | Chrome extension API with Chrome-style windows only (Alloy extension API removed in M128) | Windows, macOS, Linux; no Android | High: C++ host, Chromium-sized binaries | https://chromiumembedded.github.io/cef/branches_and_building.html , https://github.com/chromiumembedded/cef/issues/3685 |
-| **Electron** (Min) | Latest three majors supported, a major every 8 weeks; Electron 45 uses M156 (stable 2026-10-20) while Chrome stable reached M159 on 2026-12-08 | A subset of APIs, unpacked only, "does not support arbitrary Chrome extensions from the store" | Windows, macOS, Linux; no Android | Medium; but Electron's own guide says untrusted remote content "poses a severe security risk that Electron is not intended to handle"; `<webview>` not recommended, `WebContentsView` instead | https://www.electronjs.org/docs/latest/tutorial/electron-timelines , https://releases.electronjs.org/schedule , https://www.electronjs.org/docs/latest/api/extensions , https://www.electronjs.org/docs/latest/tutorial/security , https://www.electronjs.org/docs/latest/api/webview-tag |
-| **Tauri v2, system WebView** | Patched by the OS vendor: WebView2 Evergreen updates itself; WKWebView with macOS; Android System WebView through the device; WebKitGTK by the distro | Windows only (WebView2 `browserExtensionsEnabled`, unpacked); none on macOS, Linux, Android in Tauri | Windows, macOS, Linux, Android, iOS | Lowest. Already used by Wasl desktop and twlm-playground. Multiple webviews in one window need the `unstable` feature | https://v2.tauri.app/blog/tauri-20/ , https://v2.tauri.app/reference/javascript/api/namespacewebview/ , https://v2.tauri.app/reference/webview-versions/ , https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution , https://v2.tauri.app/reference/config/ |
-| **Gecko fork** (Floorp, Zen) | You rebase on a two-week cycle or follow ESR (ESR 153 until 2027-09-21) | WebExtensions; addons.mozilla.org for forks UNVERIFIED | Desktop; Android through GeckoView, which supports built-in WebExtensions | High, lighter builds than Chromium (8 GB+ RAM, 30 to 40 GB disk); must rebrand (Mozilla trademark policy) | https://whattrainisitnow.com/calendar/ , https://source.firefox.dev/docs/setup/linux_build.html , https://source.firefox.dev/docs/mobile/android/geckoview/ , https://source.firefox.dev/docs/mobile/android/geckoview/consumer/web-extensions.html , https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/ |
+| Zen | Release (161.0.1 shipped, 162.0 staged on 2026-12-10) | surfer: `.patch` files in a Firefox-shaped `src/`; surfer is a fork of Gluon and says it is "still in a prerelease / prototype phase" | 1 to 5 days | 12 core people and about 90 contributors (LWN, 2025); 15 names on its about page now | https://github.com/zen-browser/desktop/releases , https://github.com/zen-browser/surfer , https://zen-browser.app/about/ |
+| Floorp | Release since 2024 (ESR before) | Floorp-Runtime, a full Firefox tree synced from upstream and built separately; Floorp's own files are packaged on top of the prebuilt runtime | 0 to 5 days on majors; no separate release for 160.0.1 or 161.0.1 | 7 maintainers, 39 contributors (LWN, 2025) | https://blog.floorp.app/en/release/12.21.5/ , https://docs.floorp.app/docs/building/ , https://github.com/Floorp-Projects/Floorp-Runtime |
+| LibreWolf | Release ("always built from the latest Firefox stable source") | A patch set and settings applied to Mozilla's source tarball (`make dir`), binaries built in Docker images | 0 to 1 days (about five days in LWN's 2025 check) | 7 core contributors | https://librewolf.net/ , https://codeberg.org/librewolf/source |
+| Waterfox | ESR (moved from ESR 140 to 153 on 2026-08-19) | A full Mozilla tree in one repository, built with `./mach` | 0 to 8 days after ESR advisories (September and October); 29 days to the new ESR major; November and December notes cite no advisory (UNVERIFIED) | Founder-led (BrowserWorks Ltd.); headcount UNVERIFIED | https://www.waterfox.com/releases/6.7.0/ , https://github.com/BrowserWorks/waterfox |
 
-How reference browsers are built: Brave is Chromium plus brave-core (https://github.com/brave/brave-core); Vivaldi is
-Chromium with an HTML/CSS/JS interface (https://help.vivaldi.com/desktop/privacy/is-vivaldi-open-source/); Min is
-Electron 45.3.2 (https://github.com/minbrowser/min/blob/master/package.json); Floorp and Zen are Firefox derivatives
-(https://github.com/Floorp-Projects/Floorp , https://github.com/zen-browser/desktop); Ladybird is a new engine, alpha
-on macOS and Linux since 2026-11-23 (https://ladybird.org/posts/alpha/).
+- Floorp, 2024-06-08: "We're moving away from the Firefox ESR base to a rapid release model to address long-standing
+  web compatibility issues". https://blog-archive.ablaze.one/4364/2024-06-14/
+- Floorp, 2026-11-13, after the move to two weeks: "For the next few months, we'll generally pause development and
+  rollout of new Floorp features". https://blog.floorp.app/en/release/12.21.2/
+- LWN, "A look at Firefox forks", 2025-03-04: "Zen lists 12 people in the main project team, and about 90
+  contributors"; a LibreWolf maintainer: "We would not even remotely be able to fork and maintain a browser fully";
+  and "choosing to run a fork puts the user one step removed from security and bug fixes."
+  https://lwn.net/Articles/1012453/
+- Zen sets its own update host (`"updateHostname": "updates.zen-browser.app"`) and builds update files per platform.
+  https://raw.githubusercontent.com/zen-browser/desktop/dev/surfer.json
 
-Apple's `WKWebExtension` exists from macOS 15.4 and iOS 18.4 (https://developer.apple.com/documentation/webkit/wkwebextension)
-but Tauri does not expose it; using it would need a native plugin.
+### 3.3 ESR or release: what others wrote
 
-The recommendation and its reasons are in `docs/ARCHITECTURE.md`, "Engine".
+- Tor Project, 2025-12-01: rebasing to a new ESR took "several months each year", "a major contributor to developer
+  burnout", inside "only about 16 weeks" of overlap (written under the four-week cadence); "rebasing after 4 weeks of
+  changes is significantly easier than rebasing after 52 weeks of changes". Its stable stays on ESR; its alpha moves
+  to rapid releases. https://blog.torproject.org/future-of-tor-browser-alpha/
+- Tor Browser stable on 2026-12-08: "Rebase stable onto 153.9.0esr" and "Backport Security Fixes from Firefox 162".
+  https://blog.torproject.org/new-release-tor-browser-1604/
+
+### 3.4 Trademarks and Mozilla's services
+
+- A modified build may not use Firefox's name: "you may not distribute a modified form of Firefox and continue to
+  call it Firefox"; the MPL grants no trademark rights.
+  https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/
+- Projects must "Choose branding, logos, and trademarks that denotes your own unique identity", must not use a
+  Mozilla mark in the user-facing name ("please do not name your project, [Something]-fox, Moz-[Something], or
+  [Something]-zilla"), and may say in words that they are based on Mozilla's code if they also say, equally
+  prominently, "[Brand Name] and [Product Name] are not officially associated with Mozilla or its products."
+  https://www.mozilla.org/en-US/foundation/trademarks/policy/
+- Builds default to `browser/branding/unofficial`; its `brand.ftl` still sets `-brand-product-name = Firefox` and
+  `-vendor-short-name = Mozilla`. https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html ,
+  https://raw.githubusercontent.com/mozilla-firefox/firefox/main/browser/branding/unofficial/locales/en-US/brand.ftl
+- Updates: Firefox uses Mozilla's Balrog service; "MARs are signed by Mozilla and so you cannot really build an
+  'official' MAR yourself"; the `AppUpdateURL` policy points Firefox at another `update.xml`.
+  https://firefox-source-docs.mozilla.org/update-infrastructure/index.html ,
+  https://firefox-source-docs.mozilla.org/toolkit/mozapps/update/docs/SettingUpAnUpdateServer.html . The updater's
+  certificates are `release_primary.der` and `release_secondary.der`, compiled in by
+  `toolkit/mozapps/update/updater/moz.build` (read on GitHub, 2026-12-10).
+- Telemetry is sent only when `MOZ_TELEMETRY_REPORTING` is defined; `MOZILLA_OFFICIAL` is "defined on our own
+  external builds". https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/internals/preferences.html
+- The crash reporter submits "to Mozilla (or the configured server)".
+  https://firefox-source-docs.mozilla.org/toolkit/crashreporter/crashreporter/index.html
+- Sync: other clients of Mozilla's hosted Sync must keep a privacy policy, store only encrypted data, not hide their
+  identity, and not imply Mozilla endorses them. https://mozilla-services.github.io/syncstorage-rs/terms-of-service.html .
+  Whether a fork may use it by default: UNVERIFIED. Zen and Floorp do (https://zen-browser.app/privacy-policy/ ,
+  https://floorp.app/privacy ); LibreWolf disables it unless the user enables it (https://librewolf.net/docs/features/ ).
+- Safe Browsing: self-built Firefox gets the string "no-google-api-key" instead of Mozilla's key.
+  https://wiki.mozilla.org/Security/Safe_Browsing/V4_Implementation . "Unless you have a separate agreement with
+  Google, you may not use the Safe Browsing API for commercial purposes." https://developers.google.com/safe-browsing/terms .
+  Zen's mozconfig reads a Safe Browsing key file when present.
+  https://raw.githubusercontent.com/zen-browser/desktop/dev/configs/common/mozconfig
+- Mozilla Location Service: "On June 12th, 2024 third party API keys will be removed".
+  https://github.com/mozilla/ichnaea/issues/2065 . Region lookups accept downstream keys matching
+  `firefox-downstream-<id>`. https://github.com/mozilla/classify-client/issues/151
+- Pocket shut down on 2025-07-08. https://blog.mozilla.org/en/mozilla/building-whats-next/
+- Remote Settings syncs lists from Mozilla's servers; the add-on blocklist was its first use. Forks' permission:
+  UNVERIFIED; LibreWolf fetches lists through it and keeps a connection to Mozilla's push server.
+  https://firefox-source-docs.mozilla.org/services/settings/index.html , https://librewolf.net/docs/faq/
+- Search partner codes: Mozilla told Thunderbird to use "a generic google.xml with no codes at all" because "those
+  are all partner codes that should be removed". https://bugzilla.mozilla.org/show_bug.cgi?id=1427133 . A Mozilla
+  rule for forks: UNVERIFIED.
+
+### 3.5 Building Firefox
+
+- Requirements: "4GB RAM minimum, 8GB+ recommended"; at least 30 GB free disk on Linux and macOS, 40 GB on Windows.
+  https://firefox-source-docs.mozilla.org/setup/linux_build.html ,
+  https://firefox-source-docs.mozilla.org/setup/windows_build.html ,
+  https://firefox-source-docs.mozilla.org/setup/macos_build.html
+- "No fewer than 4 physical CPU cores"; more than 16 GB RAM is "the point of diminishing returns"; "on modern hardware,
+  Firefox can be built in less than 10 minutes"; over 120 minutes of CPU-core time.
+  https://firefox-source-docs.mozilla.org/build/buildsystem/slow.html
+- Artifact builds download "pre-built C++ components" from Mozilla's CI; "You cannot modify C, C++, or Rust source
+  code anywhere in the tree." https://firefox-source-docs.mozilla.org/contributing/build/artifact_builds.html
+- sccache: a warm cache "decreases the build time by a factor of 2 to 3"; builds with profile data (PGO) cannot use
+  it. https://firefox-source-docs.mozilla.org/setup/configuring_build_options.html ,
+  https://firefox-source-docs.mozilla.org/build/buildsystem/sccache.html
+- Mozilla's CI builds the shipped Windows and macOS Firefox on Linux workers (`win64-shippable/opt` and
+  `macosx64-aarch64-shippable/opt`). https://raw.githubusercontent.com/mozilla-firefox/firefox/main/taskcluster/kinds/build/windows.yml ,
+  https://raw.githubusercontent.com/mozilla-firefox/firefox/main/taskcluster/kinds/build/macosx.yml . A Mozilla
+  engineer measured a cross-compiled Windows build at 13 minutes against 45 native on Mozilla's CI (2020).
+  https://glandium.org/blog/?p=4020
+- Zen builds on Blacksmith Linux runners and cross-compiles Windows and macOS (`ZEN_CROSS_COMPILING=1`), fetching
+  Visual Studio files with Mozilla's `get_vs.py`. Job times in three release runs (2026-11-29 to 2026-12-09): Windows
+  PGO-instrumented build on 8 vCPU, 39 to 48 minutes; Windows final build on 16 vCPU, 45 to 52; Linux x64 with PGO on
+  16 vCPU, 58 to 72; Linux arm64 without PGO on 8 vCPU, 33 to 44; macOS on 8 vCPU, 27 to 41 per step. Profiling
+  runs on GitHub's Windows and macOS runners. https://github.com/zen-browser/desktop/tree/dev/.github/workflows ,
+  https://github.com/zen-browser/desktop/actions
+- Floorp builds its runtime on `ubuntu-latest` with sccache and a 360-minute timeout, adding swap; debug builds took
+  48 to 185 minutes for Windows and about 2 hours for Linux. https://github.com/Floorp-Projects/Floorp-Runtime
+- LibreWolf builds every target from Linux Docker images on a self-hosted runner; hardware and times UNVERIFIED.
+  https://codeberg.org/librewolf/bsys6
+- GitHub-hosted runners: private repositories get 2 CPUs, 8 GB RAM and a 14 GB disk; a job may run 6 hours.
+  https://docs.github.com/en/actions/reference/runners/github-hosted-runners ,
+  https://docs.github.com/en/actions/reference/limits
+- Blacksmith: Linux 8 vCPU has 32 GB RAM and 160 GB disk, 16 vCPU 64 GB and 750 GB; 3,000 free 2-vCPU minutes a
+  month per organization, larger runners counting in proportion; 8 vCPU Linux $0.016 a minute.
+  https://docs.blacksmith.sh/blacksmith-runners/overview , https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling ,
+  https://www.blacksmith.sh/pricing . Cache: "25GB of free storage per repo per week".
+  https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions . OSS programme for an "Actively maintained
+  public repo" with a "Permissive OSS license", "Currently supporting Celery, Ladybird, Zen and Limbo"; Zen is
+  MPL-2.0. https://www.blacksmith.sh/pricing . Job time limit for standard runners: UNVERIFIED.
+
+### 3.6 The comparison of 2026-12-09 (replaced)
+
+On 2026-12-09 the plan compared a Chromium fork, CEF, Electron, Tauri v2 on the system WebView and a Gecko fork, and
+chose Tauri: the operating system patches the engine, at the cost of no add-ons outside Windows. The owner replaced
+that with a Gecko fork on 2026-12-10 (`docs/ARCHITECTURE.md` section 1). Sources kept from that comparison: Chrome's
+two-week releases (https://developer.chrome.com/blog/chrome-two-week-release ); Chromium build needs
+(https://chromium.googlesource.com/chromium/src/+/main/docs/linux/build_instructions.md ); Chrome Web Store terms
+(https://ssl.gstatic.com/chrome/webstore/intl/en/gallery_tos.html ); CEF extension limits
+(https://github.com/chromiumembedded/cef/issues/3685 ); Electron's warning on untrusted content
+(https://www.electronjs.org/docs/latest/tutorial/security ); Tauri's webview versions
+(https://v2.tauri.app/reference/webview-versions/ ). Other references: Brave is Chromium plus brave-core
+(https://github.com/brave/brave-core ); Ladybird is a new engine, alpha since 2026-11-23 (https://ladybird.org/posts/alpha/ ).
 
 ## 4. Signing, distribution and updates
 
 | Item | Free? | Free limits or condition | Cost later | Source |
 | --- | --- | --- | --- | --- |
 | Apple Developer Program (macOS signing and notarization) | No | Unsigned builds run after a Gatekeeper warning (the playground ships this way today) | 99 USD per membership year | https://developer.apple.com/programs/enroll/ |
-| Azure Artifact Signing (formerly Trusted Signing) | No, and not available in Egypt | Organizations in the USA, Canada, EU, UK; individuals in the USA and Canada only | $9.99/month Basic | https://azure.microsoft.com/en-us/pricing/details/artifact-signing/ , https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options |
+| Azure Artifact Signing (formerly Trusted Signing) | No | Organizations in the USA, Canada, EU, UK; individuals in the USA and Canada only | $9.99/month Basic | https://azure.microsoft.com/en-us/pricing/details/artifact-signing/ , https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options |
 | OV certificate | No | Key on hardware since June 2023 | "Typically $150 to 300/year"; EV "$400+/year" and no longer bypasses SmartScreen | same Microsoft page |
 | SignPath Foundation | Yes | OSI licence, no commercial dual licensing, no proprietary components, maintained and already released | Free | https://signpath.org/terms.html |
 | Certum Open Source Code Signing | No | Non-commercial condition UNVERIFIED | €69.00 with card and reader, or $29.00 activation | https://shop.certum.eu/open-source-code-signing.html , https://certum.store/open-source-code-signing-code.html |
@@ -184,7 +307,7 @@ The recommendation and its reasons are in `docs/ARCHITECTURE.md`, "Engine".
 | Google Play | No | | US$25 once | https://support.google.com/googleplay/android-developer/answer/6112435 |
 | Android developer verification | Partly | From 2026-09-30 in Brazil, Indonesia, Singapore, Thailand; global in 2027; a free limited account reaches 50 devices; ADB unchanged | $25 full account | https://developer.android.com/developer-verification , https://support.google.com/android-developer-console/answer/16561738 |
 | F-Droid | Yes | Free software only, built from public source | Free | https://f-droid.org/en/docs/Inclusion_Policy/ |
-| Tauri updater | Yes | Signature required and cannot be disabled; losing the key strands installs | Free | https://v2.tauri.app/plugin/updater/ |
+| Firefox updater with Sadim's own keys | Yes | Update files (MAR) signed with Sadim's key; the certificates are compiled in, so losing the key strands installs | Free | section 3.4 |
 | GitHub Releases | Yes | 1,000 files per release, each under 2 GiB, no bandwidth limit; a private repository's releases are not public | Free | https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases |
 | Cloudflare R2 (update files if the repository stays private) | Yes | 10 GB-month, 1M Class A and 10M Class B operations a month, free egress | $0.015/GB-month, $0.0185 from 2027-01-01 | https://developers.cloudflare.com/r2/pricing/ |
 
@@ -195,5 +318,140 @@ The recommendation and its reasons are in `docs/ARCHITECTURE.md`, "Engine".
 | Wasl gateway (`SaqrCorp/Wasl`) | Assistant answers, app tools | Wasl's guest and account daily allowances (`packages/core/src/account.ts` quotas) | Wasl's plans (`docs/BUSINESS_PLAN.md` in Wasl) | Wasl repository |
 | Groq (Wasl's first backup models) | Model calls behind Wasl | Free plan, organization-wide: `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD | Developer plan; per-token prices not re-checked here (Wasl `docs/BUSINESS_PLAN.md`) | https://console.groq.com/docs/rate-limits |
 | Workers AI | Wasl's last backup | 10,000 neurons/day | $0.011 per 1,000 neurons, Paid plan only | https://developers.cloudflare.com/workers-ai/platform/pricing/ |
-| Blacksmith runners (CI) | Build and test | 3,000 free minutes a month | Ubuntu x64 $0.004/min, Windows $0.008/min, macOS M4 $0.08/min | https://www.blacksmith.sh/pricing |
+| Blacksmith runners (CI) | Build Sadim | 3,000 free 2-vCPU minutes a month; 8 vCPU counts four times; cache 25 GB per repository per week | Linux 8 vCPU $0.016/min, Windows $0.008/min at 2 vCPU, macOS M4 $0.08/min | section 3.5 |
+| Cloudflare Workers and static assets | Add-ons catalogue | Static asset requests "free and unlimited"; Workers 100,000 requests a day, 10 ms CPU each; KV 100,000 reads a day | Workers Paid | https://developers.cloudflare.com/workers/platform/pricing/ |
+| addons.mozilla.org API | Add-ons catalogue | No key; CORS open to any origin; throttled, limits not published | None known | section 6 |
 | Nour (`SaqrCorp/NourSearch`) | Default search | Nour's own Cloudflare free plan | See Nour's `docs/ROADMAP.md` | NourSearch repository |
+
+## 6. Add-ons stores
+
+Checked on 2026-12-10.
+
+### Using addons.mozilla.org (AMO)
+
+- AMO's policies refer to Mozilla's website terms; neither mentions other browsers, forks or the API.
+  https://www.mozilla.org/en-US/about/legal/amo-policies/ , https://www.mozilla.org/en-US/about/legal/terms/mozilla/
+  (2026-09-16). The developer distribution agreement licenses Mozilla to publish add-ons "as part of AMO or related
+  Mozilla promotional efforts" and defines "Firefox" as Mozilla's browser.
+  https://extensionworkshop.com/documentation/publish/firefox-add-on-distribution-agreement/ (2026-12-01).
+  Permission for forks to use AMO, or a ban: UNVERIFIED.
+- Zen: "you can install extensions from the same source: https://addons.mozilla.org".
+  https://docs.zen-browser.app/user-manual/extensions . LibreWolf bundles uBlock Origin and lists "Add-on Updates"
+  among its connections. https://librewolf.net/docs/faq/ . Floorp users install from AMO with "Add to Firefox".
+  https://github.com/Floorp-Projects/Floorp/issues/3121
+- Firefox's defaults point `extensions.getAddons.*` at AMO and set `xpinstall.signatures.required` to true.
+  https://raw.githubusercontent.com/mozilla-firefox/firefox/main/browser/app/profile/firefox.js . LibreWolf turns
+  the recommendations pane off (`extensions.getAddons.showPane false`); that copy may be stale (UNVERIFIED).
+  https://gitlab.com/librewolf-community/settings/-/raw/master/librewolf.cfg
+- Signing: "Mozilla requires all extensions to be signed by Mozilla in order for them to be installable in Release
+  and Beta versions of Firefox"; the root certificate is "shipped with Firefox directly"; on ESR, "enforcement can be
+  disabled using the `xpinstall.signatures.required` preference". https://wiki.mozilla.org/Add-ons/Extension_Signing
+- The build sets `MOZ_REQUIRE_SIGNING` only for release and beta, not ESR
+  (`milestone.is_release_or_beta and not milestone.is_esr`).
+  https://raw.githubusercontent.com/mozilla-firefox/firefox/main/toolkit/moz.configure . LibreWolf builds with
+  `MOZ_REQUIRE_SIGNING=` empty and `--with-unsigned-addon-scopes=app,system`.
+  https://gitlab.com/librewolf-community/browser/source/-/raw/main/assets/mozconfig.new
+
+### Open-source stores
+
+- `mozilla/addons-server` (AMO's back end): BSD-3-Clause, active. Its local setup runs MySQL 8.4, Elasticsearch 8.19,
+  Redis, RabbitMQ, memcached and autograph; Elasticsearch wants "at least 4 GB" RAM.
+  https://github.com/mozilla/addons-server , https://raw.githubusercontent.com/mozilla/addons-server/master/docker-compose.yml ,
+  https://mozilla.github.io/addons-server/topics/development/setup_and_configuration.html . Its third-party page:
+  "There is currently no easy way to provide custom templates and since Firefox Accounts is used for authentication
+  there is no way to authenticate a user outside of a Mozilla property."
+  https://mozilla.github.io/addons-server/topics/third-party.html
+- `mozilla/addons-frontend`: MPL-2.0, React and Redux on Node; running it against a local API "is currently not
+  working". https://github.com/mozilla/addons-frontend
+- `mozilla-services/autograph`: MPL-2.0, signs XPIs, MAR updates and more.
+  https://github.com/mozilla-services/autograph
+- Thunderbird's addons.thunderbird.net is a fork of addons-server ("forked from addons.mozilla.org").
+  https://github.com/thunderbird/addons-server . Gecko hard-codes the store host for `mozAddonManager`
+  (`addons.mozilla.org`, or `addons.thunderbird.net` for Thunderbird) in
+  `toolkit/mozapps/extensions/AddonManagerWebAPI.cpp`.
+- Pale Moon's add-ons site software (Phoebus) is MPL-2.0 PHP for its legacy add-on format, not WebExtensions.
+  https://repo.palemoon.org/MoonchildProductions/phoebus
+- Another Firefox fork running its own WebExtension store: none found (UNVERIFIED).
+- Cloudflare's free tier cannot host addons-server: Containers are not on the free plan, and Django on Workers needs
+  D1 back ends that "do not support transactions"; Cloudflare suggests a standard Python environment for a full
+  Django app. https://developers.cloudflare.com/workers/platform/pricing/ ,
+  https://developers.cloudflare.com/workers/languages/python/packages/django/
+
+### A catalogue over AMO's API
+
+- Endpoints: `GET /api/v5/addons/search/` (`q`, `app`, `appversion`, `lang`, `page`, `page_size`) and
+  `GET /api/v5/addons/addon/<id|slug|guid>/`; `file.url` is "The (absolute) URL to download the file."
+  https://mozilla.github.io/addons-server/topics/api/addons.html . "These APIs are not frozen and can change at any
+  time without warning"; v4 is frozen; CORS on every API; at most 50 results a page.
+  https://mozilla.github.io/addons-server/topics/api/overview.html
+- Live test on 2026-12-10: a search with `lang=ar` for uBlock Origin returned 200, an Arabic summary, the add-on's
+  licence, `access-control-allow-origin: *`; the file URL returned the XPI, also with `*`.
+- AMO's site interface has no Arabic (`ar` is not in addons-frontend's `langs`, though it is in `rtlLangs`).
+  https://raw.githubusercontent.com/mozilla/addons-frontend/master/config/default.js
+- Throttling exists in the code (`GranularIPRateThrottle`); published limits: UNVERIFIED. API terms of use, and a
+  licence to show listing text, icons and screenshots elsewhere: UNVERIFIED.
+- Installing from a site other than AMO: `InstallTrigger` was removed (bug 1776426); the supported ways are "a link to
+  the xpi file or navigate a window to the xpi url". https://bugzilla.mozilla.org/show_bug.cgi?id=1754441 .
+  `mozAddonManager` is "only available to a limited list of domains".
+  https://raw.githubusercontent.com/mozilla/addons-frontend/master/docs/moz-addon-manager.md . Firefox pre-grants the
+  install permission to AMO only (`origin install 1 https://addons.mozilla.org` in `browser/app/permissions`).
+
+## 7. Android
+
+Checked on 2026-12-10.
+
+- GeckoView is a library that apps bundle; "particularly suited for building mobile browsers"; Stable, Beta and
+  Nightly channels on Mozilla's Maven. https://firefox-source-docs.mozilla.org/mobile/android/geckoview/ ,
+  https://firefox-source-docs.mozilla.org/mobile/android/geckoview/consumer/geckoview-quick-start.html
+- Built-in extensions ship in the app's assets (`installBuiltIn`) and talk to the app through native messaging with
+  the `geckoViewAddons` permission, "only available to privileged extensions such as built-in extensions."
+  https://firefox-source-docs.mozilla.org/mobile/android/geckoview/consumer/web-extensions.html
+- Firefox for Android (Fenix) lives in mozilla-central, MPL-2.0, built with `./mach gradle`.
+  https://firefox-source-docs.mozilla.org/mobile/android/fenix.html
+- Forks: Iceraven, active, 2.54.0 on Fenix 161.0 (2026-11-30), "a small team", warns its debug-signed builds will stop
+  working on certified devices under Google's developer identity rule
+  (https://github.com/fork-maintainers/iceraven-browser ); Fennec F-Droid, 161.0.0 added 2026-11-28, built and signed
+  by F-Droid, scripts AGPL-3.0 (https://f-droid.org/packages/org.mozilla.fennec_fdroid/ ,
+  https://gitlab.com/relan/fennecbuild ); IronFox, active, "a fork of Divested Computing Group's Mull Browser"
+  (https://gitlab.com/ironfox-oss/IronFox , https://ironfoxoss.org/docs/faq/ ); Mull, discontinued in December 2024
+  (secondary source, https://en.wikipedia.org/wiki/DivestOS ; the primary announcement did not load).
+- Add-ons on Firefox for Android: more than 450 on 2023-12-14, 1,000+ by 2024-05-02.
+  https://blog.mozilla.org/addons/2023/12/14/a-new-world-of-open-extensions-on-firefox-for-android-has-arrived/ .
+  Custom collections were a Nightly debug setting in 2020.
+  https://blog.mozilla.org/addons/2020/09/29/expanded-extension-support-in-firefox-for-android-nightly/
+
+## 8. Gecko pieces Sadim's plan relies on
+
+Checked on 2026-12-10.
+
+- Process model: the parent process runs the browser interface and is not sandboxed; "any attempts to load web
+  content in the parent process will lead to a browser crash"; with Fission, isolated web content processes "will
+  only load content from the named site"; a separate extension process hosts background pages and extension frames.
+  https://firefox-source-docs.mozilla.org/dom/ipc/process_model.html
+- `sidebarAction` (`open`, `close`, `toggle`, `setPanel` and others); not compatible with Chrome's `sidePanel`.
+  https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/sidebarAction
+- `activeTab` is granted on a toolbar button, context menu, keyboard shortcut or address bar action; a sidebar click is
+  not listed. https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/activeTab_permission
+- Host permissions give extension pages `fetch` "without cross-origin restrictions, but not for requests from content
+  scripts". https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions
+- Built-in and system add-ons: system add-ons live in `browser/extensions`; built-ins load from a `resource:` URL;
+  add-ons built into the omni jar skip signature checks (`SIGNEDSTATE_NOT_REQUIRED` in `XPIInstall.sys.mjs`);
+  "Out-of-tree privileged extensions cannot be signed by addons.mozilla.org."
+  https://firefox-source-docs.mozilla.org/toolkit/mozapps/extensions/addon-manager/SystemAddons.html ,
+  https://firefox-source-docs.mozilla.org/toolkit/components/extensions/webextensions/basics.html ,
+  https://raw.githubusercontent.com/mozilla-firefox/firefox/main/toolkit/mozapps/extensions/internal/XPIInstall.sys.mjs
+- Temporary add-ons load from `about:debugging` and stay "until you restart Firefox".
+  https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/
+- Firefox's AI chatbot sidebar reads `browser.ml.chat.enabled` and `browser.ml.chat.provider`; any other URL is a
+  "custom" provider. https://raw.githubusercontent.com/mozilla-firefox/firefox/main/browser/components/genai/GenAI.sys.mjs
+- Containers: each contextual identity "gets a cookie store that is not shared with other tabs"; on by default only
+  in Nightly (`privacy.userContext.enabled`).
+  https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities
+- Tab groups: `tabs.group` and the `tabGroups` API. https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabGroups
+- Ctrl+Shift+J (Cmd+Opt+J on macOS) opens the Browser Console.
+  https://firefox-source-docs.mozilla.org/devtools-user/keyboard_shortcuts/index.html
+- Firefox's Arabic translation calls a new tab «لسان جديد».
+  https://raw.githubusercontent.com/mozilla-l10n/firefox-l10n/main/ar/browser/browser/tabbrowser.ftl
+- Floorp's Panel Sidebar is "entirely separate from Firefox's native sidebar"
+  (https://docs.floorp.app/docs/features/panel-sidebar/ ); Zen's split view is browser-chrome code in
+  `src/zen/split-view/` (https://github.com/zen-browser/desktop/tree/dev/src/zen/split-view ).

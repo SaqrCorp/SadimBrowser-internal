@@ -1,98 +1,164 @@
 # Sadim: roadmap
 
-Status: **proposal** (2026-12-09). No dates are promised: each milestone ends with a demo that can be recorded and a
-dated release on the dev channel, and the next starts after it. Costs and limits are from `docs/RESEARCH.md`
-(checked 2026-12-08 and 2026-12-09). Nour's milestones are in `SaqrCorp/NourSearch` `docs/ROADMAP.md`; the two are
-linked at Sadim v0.2 and Nour v0.2.
+Status: **proposal** (2026-12-10). No dates are promised: each milestone ends with a demo that can be recorded and a
+dated build on the dev channel, and the next starts after it. Costs and limits are from `docs/RESEARCH.md` (checked
+2026-12-08 to 2026-12-10); minutes are estimates until M1 measures them. Nour's milestones are in
+`SaqrCorp/NourSearch` `docs/ROADMAP.md`; the two meet at Sadim M4.
 
-Every milestone costs $0. "Free" below names the free tier used and its limit; "Later" names the first cost.
+Every milestone before the first stable release costs $0. "Free" names the free tier used and its limit; "Later"
+names the first cost.
 
-## v0.0: plan (this change)
+## Standing work: keeping up with Firefox
+
+This starts at M1 and never stops. It is the largest recurring cost of a fork, and it comes before features.
+
+- **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day. A
+  scheduled workflow opens a pull request with the new version; CI builds it (Windows: about 40 to 50 minutes, 160
+  to 200 free-tier minutes); the owner installs it, runs the smoke list and merges. Target: shipped within 7 days of
+  Mozilla `[CONFIRM]`. Owner time: estimate 1 to 2 hours each, measured in M1.
+- **Once a year:** rebase onto the next ESR. ESR 175.0 ships 2027-06-29 and ESR 153 ends 2027-09-21, so the first
+  rebase must land in that window. Budget weeks, not days: Tor calls this work "several months each year" for its
+  team.
+- **When it slips:** the download page says the build is behind Firefox and by how many days. Sadim never claims to
+  be current when it is not.
+- **Free:** about two Windows builds a month use 320 to 600 of Blacksmith's 3,000 free minutes; with Linux and macOS
+  (from M5), about 840 to 1,620.
+
+## M0: plan (this change)
 
 - **Result:** `docs/VISION.md`, `RESEARCH.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `DESIGN.md`; `AGENTS.md` filled.
-- **Decisions (2026-12-09):** Tauri v2 on the system WebView; the spelling Sadim; MPL-2.0 (`LICENSE`); unsigned until
-  v1.0; Wasl panel chats temporary by default; off the website until a v0.1 demo exists.
+- **Decisions (2026-12-09):** the spelling Sadim; MPL-2.0 (`LICENSE`); unsigned until the first stable release; Wasl
+  panel chats temporary by default; off the website until a demo exists.
+- **Decisions (2026-12-10):** a Firefox fork on Gecko (replaces Tauri on the system WebView, decided 2026-12-09); an
+  add-ons store, either Saqr Tech's own or a reskinned open-source one. Proposed, `[CONFIRM]`: Firefox ESR as the
+  base; a Sadim catalogue over addons.mozilla.org's API.
 
-## v0.1: a browser that opens pages
+## M1: a Windows build from CI
 
-- **Demo:** on Windows, macOS and Linux, open Sadim in Arabic, open five tabs (an Arabic news site, YouTube, Gmail
-  sign-in, a government form, Wikipedia), close and reopen the app with the tabs restored, search from the address
-  bar, switch to English and see the layout flip.
-- **Scope:** Tauri v2 host with one child webview per tab (spike first, `unstable` feature pinned); tab strip,
-  address bar, back, forward, reload, find in page with Arabic folding; history and bookmarks on the device; session
-  restore; downloads to the user's folder; permission prompts (camera, microphone, location, notifications); EN and
-  AR interface with parity tests; the 50-site test run on each engine with a written result.
-- **Free:** GitHub (private repository), Blacksmith runners (3,000 minutes a month; a release builds four targets,
-  roughly 15 to 25 minutes each: estimate, to measure); unsigned builds; dev channel.
+- **Demo:** the owner downloads a CI artifact on the owner's Windows computer, unzips it and runs Sadim: Sadim's name and
+  icon, no "Firefox" in the English menus, the About dialog says it is based on Mozilla Firefox source code and not
+  associated with Mozilla, `about:support` shows the ESR version; ten sites open; `about:telemetry` shows nothing
+  sent.
+- **Scope:** `upstream.txt`, `scripts/` (fetch and verify the ESR tarball, apply files), `mozconfigs/` (Windows
+  cross-compile on Linux), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
+  reporter, Pocket and sponsored content off; sccache on the Actions cache; the scheduled upstream-check workflow.
+  Measure the real build minutes and cache size and correct this file.
+- **Free:** Blacksmith, 3,000 minutes a month; one Windows build on 8 vCPU is an estimated 160 to 200 free-tier
+  minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
+  25 GB per repository per week.
 - **Later:** none.
-- **Risks:** Tauri multiwebview is unstable and may break on an update (pin and wrap it); WebKitGTK gaps on Linux;
-  focus and keyboard handling between the chrome and content webviews.
+- **Risks:** the cross-compile setup (Visual Studio files fetched by Mozilla's `get_vs.py`, terms UNVERIFIED); a
+  build over the estimate; the cache outgrowing 25 GB; Blacksmith's job time limit (UNVERIFIED).
+
+## M2: Sadim's frame, in two languages, with its own updates
+
+- **Demo:** first run in Arabic: the whole frame right to left, Sadim's words, the search choice screen with Nour;
+  the new tab is a search box; switch to English and see it flip; install dev build N, publish N+1, and watch Sadim
+  update itself from Sadim's server; a network capture with the assistant closed shows requests only to Sadim's
+  update file and the Mozilla services listed on the privacy page.
+- **Scope:** the Arabic locale built in, with the Sadim overlay if the owner chooses it (`docs/ARCHITECTURE.md`
+  section 9); Saqr tokens in Sadim's chrome theme; new tab page; Sadim's search list with no partner codes; Firefox's
+  Windows installer rebranded; Sadim's update-signing key and `update.xml` on R2; privacy defaults
+  (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
+- **Free:** Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
+- **Later:** none.
+- **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Safe Browsing off
+  until the owner decides.
 - **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
-  (decided 2026-12-09).
+  (decided 2026-12-09 for "a browser that opens pages"; that demo is now M2 `[CONFIRM]`).
 
-## v0.2: Wasl beside the page
+## M3: add-ons
 
-- **Demo:** attach an Arabic news article, ask "لخّص الخبر في ثلاث نقاط", get an answer with `[1]` citing the page;
-  ask "open the report it mentions", see the card "Open … in a new tab", press Run; set Nour as the default search.
-- **Scope:** side panel from the playground's assistant (`AssistantPanel`, `ActionCard`, `useAssistant`); Wasl
-  sign-in or guest session through the shared Rust client; page chip with preview; app tools `app_read_page`,
-  `app_open_tab`, `app_find_in_page`, `app_search`; temporary chats; sensitive-site list; prompt-injection test pages
-  in `tests/` (hidden text, off-screen text, text in images, instructions in alt text).
+- **Demo:** in Arabic, open Sadim's add-ons catalogue, search, read uBlock Origin's Arabic summary, install it with
+  one permission prompt; it updates from AMO; an unsigned add-on file is refused. The same catalogue in English.
+- **Scope:** step one, AMO directly with the recommendations pane off; step two, the catalogue in `catalogue/`
+  (static, Arabic and English, right to left), install by file link, the catalogue origin pre-granted the install
+  permission, `xpinstall.signatures.required` kept true, "Find more add-ons" pointing to the catalogue.
+- **Free:** Cloudflare static assets (free, unlimited requests); a cache Worker only if needed (100,000 requests a
+  day); AMO's API needs no key.
+- **Later:** none.
+- **Needs from the owner:** written permission from Mozilla's add-ons team for API use and listing text before the
+  catalogue is public; a domain `[CONFIRM]`.
+- **Risks:** Mozilla says no (fall back to AMO directly); AMO's API v5 changes without warning; rate limits are not
+  published; little add-on text exists in Arabic.
+
+## M4: Wasl beside the page
+
+- **Demo:** attach an Arabic news article, ask «لخّص الخبر في ثلاث نقاط», get an answer with `[1]` citing the page;
+  ask "open the report it mentions", see the card "Open … in a new tab", press Run; Nour is the default search.
+- **Scope:** the built-in Wasl add-on (`extensions/wasl/`) with `sidebarAction`; the Wasl client ported to
+  TypeScript; the playground's panel and cards; page chip with preview; app tools `app_read_page`, `app_open_tab`,
+  `app_find_in_page`, `app_search`; temporary chats; sensitive-site list; prompt-injection test pages (hidden text,
+  off-screen text, text in images, instructions in alt text). Most of it can be built and tried as a temporary add-on
+  in Firefox ESR on the owner's computer, without a browser build.
 - **Free:** Wasl's guest and account allowances; Groq free plan behind Wasl (30 RPM, 1,000 requests a day per model,
   organization-wide, shared with every Wasl user); Workers AI 10,000 neurons a day.
-- **Later:** if Sadim's users push Wasl past Groq's free plan, Groq's Developer plan or Wasl's paid plans
-  (Wasl `docs/BUSINESS_PLAN.md`).
-- **Risks:** Sadim traffic competes with Wasl's own users for the same free model quota; indirect prompt injection
-  through page text (mitigated by confirm-first and attach-only context, not removed).
+- **Later:** if Sadim's users push Wasl past Groq's free plan, Groq's Developer plan or Wasl's paid plans.
+- **Risks:** Turnstile inside an extension page (UNVERIFIED); the Wasl gateway must accept a Sadim client; Sadim
+  traffic competes with Wasl's own users for the same free model quota; indirect prompt injection (reduced by
+  confirm-first and attach-only context, not removed); Wasl's proprietary modules need the owner's release under
+  MPL-2.0.
 
-## v0.3: tabs Wasl can organize, and a safer default
+## M5: Linux and macOS
 
-- **Demo:** with 20 tabs open, ask "close the shopping tabs and group the rest by topic"; the card lists each tab; Run;
-  Undo brings them back. Show the privacy page: blocked trackers on a news site, the one update request.
-- **Scope:** `app_list_tabs` (with the "All tabs" chip), `app_switch_tab`, `app_close_tabs`, `app_group_tabs`; tab
-  groups; built-in content blocking per engine; HTTPS upgrade; signed updater (Ed25519) on dev, alpha and beta
-  channels; first-run search choice; privacy page in Settings.
-- **Free:** filter list (licence to check before shipping); updater on GitHub Releases or R2 (10 GB free).
+- **Demo:** the M2 and M4 demos on Linux and on an Apple silicon Mac.
+- **Scope:** Linux x64 and macOS arm64 cross-built on Linux; Linux tarball and Flatpak; macOS disk image.
+- **Free:** each release adds about 65 to 85 minutes on 8 vCPU (260 to 340 free-tier minutes).
+- **Later:** none before the first stable release.
+- **Risks:** whether an unsigned cross-built arm64 app runs without an ad-hoc signature made on a Mac (UNVERIFIED);
+  Flathub's view of a browser fork (UNVERIFIED); the free minutes get tight with three platforms.
+
+## M6: tabs Wasl can organize, and a safer default
+
+- **Demo:** with 20 tabs open, ask "close the shopping tabs and group the rest by topic"; the card lists each tab;
+  Run; Undo brings them back. Show the privacy page: trackers blocked on a news site.
+- **Scope:** `app_list_tabs` (with the "All tabs" chip), `app_switch_tab`, `app_close_tabs`, `app_group_tabs`;
+  Enhanced Tracking Protection on Strict and HTTPS-Only Mode checked against Mozilla's pages; dev, alpha and beta
+  channels.
+- **Free:** as M4.
 - **Later:** none.
-- **Risks:** filter list licence; content-blocking parity across three engines; losing the updater key.
+- **Risks:** a tab API missing in the ESR version (fall back to the next ESR).
 
-## v0.4: forms with a review
+## M7: forms with a review
 
 - **Demo:** on a public test form, ask Wasl to fill a job application from a pasted CV; the card shows every value;
   Run fills them; password and payment fields stay empty and the card says why.
 - **Scope:** `app_fill_form`; field detection on the attached tab; never password, payment, file or hidden fields;
-  sensitive-site list enforced in the host, not only in the prompt.
-- **Free:** as v0.2.
+  the sensitive-site list enforced in the add-on, not only in the prompt.
+- **Free:** as M4.
 - **Risks:** forms built from custom widgets; pages that change after reading.
 
-## v0.5: an agent in its own profile
+## M8: an agent in its own container
 
-- **Demo:** "find the opening hours of the three nearest branches on this bank's site" runs in a separate agent tab
-  with no cookies from the main profile; each click is a card or a step allowed for this site and task; the user
-  pauses and takes over midway.
-- **Scope:** agent profile; `app_click`, `app_navigate`; local rule check (same site, no downloads, no sign-in, no
-  purchase, HTTPS only); stop conditions (section 6 of `docs/ARCHITECTURE.md`); a published write-up of the
-  prompt-injection test results (open research).
-- **Free:** as v0.2; each agent step is one model pass inside one Wasl message (six at most).
-- **Risks:** the hardest milestone for safety; if the injection tests do not pass, it ships as "In development" on the
-  dev channel only.
+- **Demo:** "find the opening hours of the three nearest branches on this bank's site" runs in an agent tab in its
+  own container, with no cookies from the user's tabs; each click is a card or a step allowed for this site and task;
+  the user pauses and takes over midway.
+- **Scope:** agent container or profile (`docs/ARCHITECTURE.md` section 7); `app_click`, `app_navigate`; local rule
+  check; stop conditions; a published write-up of the prompt-injection test results (open research).
+- **Free:** as M4; each agent step is one model pass inside one Wasl message (six at most).
+- **Risks:** the hardest milestone for safety; if the injection tests do not pass, it ships as "In development" on
+  the dev channel only.
 
-## v0.6: Android alpha
-
-- **Demo:** Sadim on an Android phone in Arabic: tabs, search with Nour, Wasl panel as a bottom sheet with the same
-  cards.
-- **Scope:** spike Tauri v2 mobile with several webviews (UNVERIFIED today); fallback GeckoView shell; signed APK for
-  testers.
-- **Free:** Android developer verification's limited distribution account (free, up to 50 devices); ADB installs.
-- **Later:** Play Console US$25 once, when the alpha opens beyond 50 testers.
-- **Risks:** Android developer verification goes global in 2027; tab performance on low-end phones.
-
-## v1.0: release criteria
+## M9: first stable release
 
 - Every item in `docs/DESIGN.md` passes in both languages, light and dark, at 320 px and on desktop.
-- The 50-site test passes 48 of 50 on each desktop engine, failures listed in the release notes.
+- The 50-site test passes 48 of 50 on Windows, macOS and Linux, failures listed in the release notes.
 - The prompt-injection suite: no action without a click or an allowed step.
+- Three months in a row of ESR point releases shipped within the target.
+- The add-ons catalogue's terms with Mozilla settled, or the catalogue replaced by AMO directly.
 - A security policy and a way to report issues (`.github/SECURITY.md`) tested end to end.
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
-  99 USD a year and a Windows certificate (SignPath free if open source; otherwise about $150 to 300 a year).
-- The website listing (from v0.1, with its status label) gains the release date.
+  99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
+- The website listing (from M2, with its status label) gains the release date.
+
+## After the first stable release: Android
+
+- **Demo:** Sadim on an Android phone in Arabic: tabs, search with Nour, an add-on from the catalogue, the Wasl panel
+  as a bottom sheet with the same cards.
+- **Scope:** a Fenix fork on GeckoView built on Linux CI; the Wasl built-in extension through GeckoView; testers'
+  builds.
+- **Free:** Android developer verification's limited distribution account (free, up to 50 devices); ADB installs;
+  F-Droid if the repository is public.
+- **Later:** Play Console US$25 once, when it opens beyond 50 testers.
+- **Risks:** a second fork to keep current every two weeks; Android builds use more CI minutes (UNVERIFIED how many);
+  developer verification goes global in 2027.

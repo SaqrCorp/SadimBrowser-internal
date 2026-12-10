@@ -25,6 +25,11 @@ Sadim:
 
 ## Frame
 
+Sadim's frame is Firefox's browser interface, restyled with Saqr Tech's tokens through Sadim's theme files, not
+rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layout and take the same tokens
+`[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
+(`docs/ARCHITECTURE.md` section 1).
+
 - **One toolbar row** on desktop: tabs above or beside the address bar `[CONFIRM]` (vertical tabs as an option later),
   back, forward, reload, the address bar, the Wasl button, the menu. Nothing else by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
@@ -46,6 +51,7 @@ Sadim:
 ## Wasl panel
 
 - Opens at the inline end (right in English, left in Arabic), 360 to 480 px wide, resizable; a bottom sheet on a phone.
+  It is Firefox's sidebar showing the built-in Wasl add-on (`docs/ARCHITECTURE.md` section 5).
 - Uses Wasl's chat view as is: answer as plain text in one column, citations as small numbered pills, actions on
   hover, the composer as a rounded box.
 - **The page chip** is the one new element: the page's title and host, a remove button, and a preview of the exact
@@ -54,6 +60,18 @@ Sadim:
   values ("Close 4 tabs: …", «أغلق ٤ تبويبات: …»), then Run and Dismiss. Arabic buttons are imperative verbs
   («شغّل», «تجاهل»). After it runs, the card says what happened and offers Undo when it can.
 - Work in progress is an icon and words ("Reading the page", «جارٍ قراءة الصفحة»), never a spinner alone.
+
+## Add-ons catalogue
+
+Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.md` section 10).
+
+- Search first, then a short list chosen by Saqr Tech, then categories. No ratings badges, download counters or
+  "trending" lists.
+- Each listing shows the add-on's name, its own summary (in Arabic only when the developer wrote one; otherwise the
+  English text, marked with `lang="en"` and `dir="ltr"`), its permissions in plain words, and its licence.
+- The install button says what will happen («أضِف إلى سديم», "Add to Sadim") `[CONFIRM]`; Firefox's own permission
+  prompt follows.
+- The page says, in both languages, that add-ons come from Mozilla's add-ons site and are signed by Mozilla.
 
 ## New tab
 
@@ -66,7 +84,7 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 
 | Concept | English | Arabic | Avoid |
 | --- | --- | --- | --- |
-| Tab | tab | تبويب | علامة تبويب (long), لسان |
+| Tab | tab | تبويب | علامة تبويب (long), لسان (Firefox's Arabic uses لسان: override or accept `[CONFIRM]`) |
 | Address bar | address bar | شريط العنوان | URL bar, omnibox (in UI) |
 | Bookmark | bookmark | إشارة مرجعية | مفضلة (in UI) `[CONFIRM]` |
 | History | history | السجل | التاريخ |
@@ -75,6 +93,7 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 | Attach this page | Attach this page | أرفق هذه الصفحة | Share page context |
 | Run / Dismiss | Run, Dismiss | شغّل، تجاهل | OK, Yes, No |
 | Search engine | search engine | محرك البحث | |
+| Add-on | add-on | إضافة `[CONFIRM]` | extension (in UI) |
 | Sadim, Nour, Wasl | Sadim, Nour, Wasl | سديم، نور، وصل | Latin names inside Arabic text |
 
 ## Checklist for a screen
