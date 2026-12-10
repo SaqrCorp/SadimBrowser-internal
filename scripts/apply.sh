@@ -22,6 +22,28 @@ for p in "$repo"/patches/*.patch; do
   patch --directory="$src" --strip=1 --forward --silent < "$p"
 done
 
+echo "Private window with Tor: components/tor"
+# Sadim's Tor window, built as browser/components/sadimtor (listed by
+# patches/0060), with tor itself checked and unpacked by scripts/fetch-tor.sh
+# and its strings in English and every built-in locale.
+target="$src/browser/components/sadimtor"
+[ ! -e "$target" ] || { echo "error: Firefox already has browser/components/sadimtor" >&2; exit 1; }
+mkdir -p "$target"
+for f in moz.build jar.mn components.conf SadimTor.manifest modules content profile; do
+  cp -R "$repo/components/tor/$f" "$target/"
+done
+"$repo/scripts/fetch-tor.sh" "$src" "$platform"
+cp "$repo/components/tor/locales/en-US/sadimTor.ftl" "$src/browser/locales/en-US/browser/sadimTor.ftl"
+for dir in "$repo"/components/tor/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ] || [ ! -d "$src/l10n-base/$locale" ]; then
+    continue
+  fi
+  mkdir -p "$src/l10n-base/$locale/browser/browser"
+  cp "$dir/sadimTor.ftl" "$src/l10n-base/$locale/browser/browser/sadimTor.ftl"
+  echo "  sadimTor.ftl ($locale)"
+done
+
 echo "Branding: browser/branding/sadim"
 branding="$src/browser/branding/sadim"
 rm -rf "$branding"

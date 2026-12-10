@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title data-l10n-id="sadim-tor-page-title"></title>
+    <link rel="localization" href="browser/sadimTor.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="stylesheet" href="chrome://browser/content/sadimtor/aboutSadimTor.css" />
+    <link rel="icon" href="chrome://browser/content/sadimtor/icons/tor-window.svg" />
+    <script type="module" src="chrome://browser/content/sadimtor/aboutSadimTor.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img class="mark" src="chrome://browser/content/sadimtor/icons/tor-window.svg" alt="" />
+        <h1 data-l10n-id="sadim-tor-heading"></h1>
+      </header>
+
+      <p id="intro" data-l10n-id="sadim-tor-intro"></p>
+
+      <section id="status" class="card" aria-live="polite" hidden>
+        <img id="status-icon" class="status-icon" alt="" />
+        <div class="status-body">
+          <p id="status-text" class="status-text"></p>
+          <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="progress-fill"></div>
+          </div>
+          <p id="status-detail" class="detail"></p>
+        </div>
+        <button id="retry" hidden data-l10n-id="sadim-tor-retry"></button>
+      </section>
+
+      <section id="open-section" hidden>
+        <button id="open" class="primary" data-l10n-id="sadim-tor-open-button"></button>
+      </section>
+
+      <section id="bridges" class="card">
+        <h2>
+          <img class="section-icon" src="chrome://browser/content/sadimtor/icons/bridge.svg" alt="" />
+          <span data-l10n-id="sadim-tor-bridges-heading"></span>
+        </h2>
+        <p data-l10n-id="sadim-tor-bridges-intro"></p>
+        <form id="bridge-form">
+          <div class="choices" role="radiogroup">
+            <label><input type="radio" name="type" value="none" /><span data-l10n-id="sadim-tor-bridges-none"></span></label>
+            <label><input type="radio" name="type" value="obfs4" /><span data-l10n-id="sadim-tor-bridges-obfs4"></span></label>
+            <label><input type="radio" name="type" value="snowflake" /><span data-l10n-id="sadim-tor-bridges-snowflake"></span></label>
+            <label><input type="radio" name="type" value="meek" /><span data-l10n-id="sadim-tor-bridges-meek"></span></label>
+            <label><input type="radio" name="type" value="custom" /><span data-l10n-id="sadim-tor-bridges-custom"></span></label>
+          </div>
+          <label id="custom-label" for="custom" data-l10n-id="sadim-tor-bridges-custom-label" hidden></label>
+          <textarea id="custom" rows="4" dir="ltr" spellcheck="false" hidden></textarea>
+          <div class="actions">
+            <button id="save" type="submit" data-l10n-id="sadim-tor-bridges-save"></button>
+            <p id="bridges-result" class="detail" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <section id="limits">
+        <h2 data-l10n-id="sadim-tor-limits-heading"></h2>
+        <ul>
+          <li data-l10n-id="sadim-tor-limits-network"></li>
+          <li data-l10n-id="sadim-tor-limits-signin"></li>
+          <li data-l10n-id="sadim-tor-limits-fingerprint"></li>
+          <li data-l10n-id="sadim-tor-limits-addons"></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

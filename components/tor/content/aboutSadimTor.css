@@ -1,0 +1,184 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* about:sadim-tor. Colours come from common.css, which carries Sadim's
+ * tokens (theme/toolkit/themes/shared/sadim/tokens.css); the --sadim-*
+ * fallbacks are Wasl's values for a build without them. Logical properties
+ * only, so the page mirrors in Arabic. */
+
+body {
+  display: flex;
+  justify-content: center;
+  padding-block: 48px;
+  padding-inline: 24px;
+}
+
+main {
+  inline-size: min(640px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mark,
+.status-icon,
+.section-icon {
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+}
+
+.mark {
+  inline-size: 32px;
+  block-size: 32px;
+  color: var(--sadim-gold-text, #8a6420);
+}
+
+.section-icon {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.card {
+  padding: 20px;
+  border-radius: 16px;
+  background-color: var(--sadim-raised, var(--background-color-box));
+  box-shadow: var(--sadim-elevation-1, none);
+}
+
+#status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#status[hidden],
+.card[hidden],
+section[hidden] {
+  display: none;
+}
+
+.status-icon {
+  inline-size: 28px;
+  block-size: 28px;
+  flex: none;
+  color: var(--sadim-gold-text, #8a6420);
+}
+
+#status[data-state="connected"] .status-icon {
+  color: var(--sadim-success, #2e7d4f);
+}
+
+#status[data-state="error"] .status-icon {
+  color: var(--sadim-danger, #b3261e);
+}
+
+.status-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-text {
+  font-weight: 600;
+}
+
+.progress {
+  block-size: 6px;
+  border-radius: 3px;
+  background-color: var(--sadim-line, rgba(83, 91, 104, 0.2));
+  overflow: hidden;
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+#progress-fill {
+  block-size: 100%;
+  inline-size: 0;
+  background-color: var(--sadim-gold, #daa842);
+  transition: inline-size var(--sadim-duration, 150ms) ease-out;
+}
+
+@media (prefers-reduced-motion) {
+  #progress-fill {
+    transition: none;
+  }
+}
+
+.detail {
+  color: var(--sadim-text-muted, #535b68);
+  font-size: 0.9rem;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#custom-label {
+  display: block;
+  margin-block-end: 4px;
+}
+
+#custom-label[hidden],
+#custom[hidden] {
+  display: none;
+}
+
+#custom {
+  box-sizing: border-box;
+  inline-size: 100%;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 12px;
+}
+
+#limits ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  line-height: 1.6;
+  color: var(--sadim-text-muted, #535b68);
+}
