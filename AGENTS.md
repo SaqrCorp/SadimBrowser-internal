@@ -64,7 +64,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
-| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it. The VPN block (between the patches and Branding) copies `vpn/` and downloads the sha256-pinned wireproxy |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
@@ -75,11 +75,19 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0070` to `0072` the VPN component, its error page and its Settings section | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; at the end, the VPN block (exit check, WebRTC through the proxy only, three locked proxy prefs) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source, or `sadim.*` names that Sadim's own code reads |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
+| `vpn/` | The VPN handler, copied to `browser/components/sadimvpn` by `scripts/apply.sh`: `SadimVPN.sys.mjs` (service, channel filter, kill switch), `SadimVPNConfig.sys.mjs` (pure parsing and checks), `SadimVPNStore.sys.mjs` (`sadim-vpn.json`, secrets in OSKeyStore), `SadimVPNBridge.sys.mjs` (starts wireproxy), `SadimVPNUI.sys.mjs` (toolbar button and panel), `content/` (Settings section and connection dialog), `skin/`, `moz.build`, `jar.mn` | Never answers `direct` for a channel in a VPN scope; never logs a key, password or the bridge's output |
+| `vpn/locales/` | `sadim-vpn.ftl` in `en-US` and `ar`, put in the source and l10n trees by `scripts/apply.sh` | Same ids in both; native Arabic |
+| `vpn/icons/` | Saqr Icons for the VPN button, panel and Settings | Generated by `scripts/sync-vpn-icons.mjs`; never edit by hand |
+| `vpn/wireproxy.json`, `vpn/LICENSE-wireproxy` | The pinned wireproxy release (URL, sha256, archive member per platform) and its ISC licence | Bump the version and both sha256 values together |
+| `scripts/sync-vpn-icons.mjs` | Fetches the VPN icons into `vpn/icons/` at the pinned Saqr Icons commit | Rerun and commit `vpn/icons/` together |
+| `tests/vpn/` | Node tests of `vpn/SadimVPNConfig.sys.mjs`: WireGuard parsing, refusals (no DNS, partial routes), proxy checks, rule precedence | `node --test tests/vpn/*.test.mjs` |
+| `docs/research/vpn-handler.md`, `docs/research/img/` | Research behind the VPN handler: other browsers' VPNs with sources, Firefox's proxy code, leak classes, costs, hands-on captures and bridge tests, upkeep | Re-check vendor pages before relying on it; images are dated captures |
+| `l10n/*/toolkit/toolkit/neterror/netError.ftl` | The VPN error page's title and text, naming no product | Same ids in both languages |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
@@ -109,6 +117,14 @@ tab, the add-on reads it with `scripting.executeScript` and sends the text to th
 with Sadim's app tools; Wasl hands a proposed action back as a `client_tool` event, Sadim shows a card, and runs it
 through WebExtension APIs only after the user presses Run. Add-ons come from addons.mozilla.org, signed by Mozilla.
 Replace this paragraph with the real flow when code lands.
+
+VPN (`vpn/`, `docs/research/vpn-handler.md` section 12): the user adds their own WireGuard file or SOCKS5, HTTP or
+HTTPS proxy in Settings, VPN, and picks a rule per profile, private windows, container, or (from the toolbar panel)
+window. `SadimVPN` registers a channel filter at position 0xffff at `browser-before-ui-startup`. For each request it
+picks the rule (window, then container, then private, then profile), skips local addresses and DNS over HTTPS, and
+answers with the connection's proxy. A WireGuard connection starts a wireproxy bridge on a loopback port with random
+credentials. A connection that is down answers with a closed loopback port (the kill switch), and pages show the VPN
+error page (`patches/0071`); a reload reconnects. An exit check through the connection shows the exit's country.
 
 ## 5. Invariants
 
@@ -212,7 +228,20 @@ Replace this paragraph with the real flow when code lands.
   compiled out), `about:glean` and `about:third-party`.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
-- Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
+- Preferences in `settings/prefs.js` are defaults, not locks, except the VPN's three proxy prefs
+  (`retry_failed_proxies`, `failover_direct`, `allow_bypass`), locked with the default-prefs `locked` attribute.
+  Locking the rest (autoconfig or policies) is M2.
+- VPN gaps: under window or container rules, requests with no window or container (service workers in a window
+  scope, favicons fetched by the parent process, OCSP) follow the next rule down, often direct. DNS over HTTPS skips
+  the VPN, as in IP Protection; the captive portal check does not, unlike IP Protection, so a portal login needs the
+  rule set to Off (`docs/research/vpn-handler.md` section 9). Bridges outlive a crash of Sadim. HTTP proxies take no user name and password (Firefox sends
+  `Proxy-Authorization` only to HTTPS proxies).
+- VPN `[CONFIRM]`: the exit check endpoint (Cloudflare's trace page, named in Settings), the button placing itself on
+  the toolbar when the first connection is added, and window rules lasting only for the session.
+- `vpn/icons/` is not checked in CI the way `theme/` is; rerun `scripts/sync-vpn-icons.mjs` by hand. wireproxy's
+  compiled-in Go modules have no notices file in the package yet `[CONFIRM]`.
+- The VPN error page reuses Firefox's IP Protection page and ids; when a manual system proxy fails while a Sadim VPN
+  is on elsewhere, that page shows the VPN wording too.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).

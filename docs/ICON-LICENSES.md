@@ -5,6 +5,11 @@ https://github.com/SaqrCorp/icons.saqrtech.github.io), pulled by `node scripts/s
 icons used are listed in `scripts/sync-icons.mjs`. This follows Wasl's `docs/ICON-LICENSES.md` and its
 `scripts/sync-icons.mjs`.
 
+The VPN button, its panel and its Settings section use a second set, pulled by `node scripts/sync-vpn-icons.mjs`
+into `vpn/icons/` at the same commit with the same checks. They are new files in Sadim's VPN component rather than
+replacements for Firefox files, so they live beside it. CI does not rerun this script yet; rerun it and commit
+`vpn/icons/` together.
+
 ## Source and version
 
 - The script reads Saqr Icons at one pinned commit, `c51c2452f5b4608e3c944fbc9781f37bc9731cf0` (the `COMMIT`

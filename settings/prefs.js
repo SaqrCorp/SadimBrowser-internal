@@ -132,3 +132,23 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// VPN handler (vpn/, docs/research/vpn-handler.md).
+// Read the exit's country through a new connection; off shows no country.
+pref("sadim.vpn.exitCheck", true);
+pref("sadim.vpn.exitCheck.url", "https://www.cloudflare.com/cdn-cgi/trace");
+// Kill switch: no request in a VPN scope may go direct. With this false the
+// proxy service drops a failed proxy and connects directly
+// (nsProtocolProxyService::PruneProxyInfo).
+pref("network.proxy.retry_failed_proxies", true, locked);
+// Stock builds compile direct failover in (MOZ_PROXY_DIRECT_FAILOVER is on
+// unless --disable-proxy-direct-failover): when a proxy fails, Firefox's own
+// requests ("be conservative", such as updates and Remote Settings) retry
+// direct while this is true (nsHttpChannel::ProxyFailover).
+pref("network.proxy.failover_direct", false, locked);
+// Firefox code may ask for a request to skip the proxy (Remote Settings retries
+// a failed download that way). Locked off, so nothing leaves a VPN scope.
+pref("network.proxy.allow_bypass", false, locked);
+// WebRTC in a page loaded through a VPN uses only the proxy, never a direct UDP
+// path that would show the real address.
+pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);

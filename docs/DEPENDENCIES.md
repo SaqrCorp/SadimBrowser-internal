@@ -12,6 +12,7 @@ listed here.
 | selenium | 4.54.0 (`tests/bench/requirements.txt`) | `tests/bench/bench.py` | Drives Sadim and stock Firefox for the benchmark; test-only | Apache-2.0 |
 | geckodriver | 0.37.1 (downloaded beside `tests/bench/bench.py`) | `tests/bench/bench.py` | Mozilla's WebDriver bridge for selenium; test-only | MPL-2.0 |
 | IBM Plex Sans Arabic | Regular and Bold, from SaqrCorp/Wasl `apps/web/public/fonts` | `theme/toolkit/themes/shared/sadim/fonts/`, packaged with the theme | Saqr Tech's Arabic typeface (Wasl's `docs/UI_PRINCIPLES.md`); Linux has no Arabic interface font of this quality by default | OFL-1.1, © 2017 IBM, licence beside the files |
+| wireproxy | v1.1.3, Linux and Windows x64 archives pinned by sha256 in `vpn/wireproxy.json` | `scripts/apply.sh` downloads it; shipped next to the browser as `sadim-wireproxy` | Runs the user's WireGuard file in user space as a loopback SOCKS5 proxy, with no administrator rights or system driver (`docs/research/vpn-handler.md` section 12). Source https://github.com/windtf/wireproxy (formerly whyvl/wireproxy). Its Go modules (wireguard-go, gVisor, golang.org/x, go-socks5) are compiled in; their notices are not shipped yet `[CONFIRM]` | ISC (`vpn/LICENSE-wireproxy`) |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
 
 The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.

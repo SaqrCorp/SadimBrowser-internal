@@ -22,6 +22,57 @@ for p in "$repo"/patches/*.patch; do
   patch --directory="$src" --strip=1 --forward --silent < "$p"
 done
 
+# --- VPN handler (docs/research/vpn-handler.md) ------------------------------
+# Sadim's VPN component, new in Firefox's tree as browser/components/sadimvpn
+# and added to the build by patches/0070. It runs before the branding step, so
+# scripts/check-prefs.py finds the sadim.vpn.* names it reads. The WireGuard
+# bridge (wireproxy) is downloaded for this platform and must match the sha256
+# pinned in vpn/wireproxy.json.
+echo "VPN handler: vpn/"
+vpn="$src/browser/components/sadimvpn"
+[ ! -e "$vpn" ] || { echo "error: Firefox already has browser/components/sadimvpn" >&2; exit 1; }
+mkdir -p "$vpn"
+cp -R "$repo/vpn/." "$vpn/"
+rm -rf "$vpn/locales" "$vpn/wireproxy.json"
+python3 - "$repo/vpn/wireproxy.json" "$platform" "$vpn/bin" <<'PY'
+import hashlib, io, json, os, sys, tarfile, time, urllib.request
+pin = json.load(open(sys.argv[1], encoding="utf-8"))
+p = pin["platforms"].get(sys.argv[2])
+if not p:
+    sys.exit(f"error: vpn/wireproxy.json has no wireproxy build for {sys.argv[2]}")
+for attempt in range(3):
+    try:
+        data = urllib.request.urlopen(p["url"], timeout=120).read()
+        break
+    except OSError as e:
+        if attempt == 2:
+            sys.exit(f"error: cannot download {p['url']}: {e}")
+        time.sleep(5)
+got = hashlib.sha256(data).hexdigest()
+if got != p["sha256"]:
+    sys.exit(f"error: {p['url']} has sha256 {got}, vpn/wireproxy.json pins {p['sha256']}")
+with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+    member = tar.getmember(p["member"])
+    if not member.isfile():
+        sys.exit(f"error: {p['member']} in the wireproxy archive is not a file")
+    body = tar.extractfile(member).read()
+os.makedirs(sys.argv[3], exist_ok=True)
+out = os.path.join(sys.argv[3], p["target"])
+with open(out, "wb") as f:
+    f.write(body)
+os.chmod(out, 0o755)
+print(f"  wireproxy {pin['version']}, {len(body)} bytes, as {p['target']}")
+PY
+# Strings: en-US in the source tree, other locales in their l10n checkout.
+cp "$repo/vpn/locales/en-US/sadim-vpn.ftl" "$src/browser/locales/en-US/browser/sadim-vpn.ftl"
+for dir in "$repo"/vpn/locales/*/; do
+  locale="$(basename "$dir")"
+  [ "$locale" = en-US ] && continue
+  [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+  cp "$dir/sadim-vpn.ftl" "$src/l10n-base/$locale/browser/browser/sadim-vpn.ftl"
+done
+# --- end of VPN handler ------------------------------------------------------
+
 echo "Branding: browser/branding/sadim"
 branding="$src/browser/branding/sadim"
 rm -rf "$branding"
