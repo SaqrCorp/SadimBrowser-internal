@@ -34,8 +34,20 @@ cp "$repo/settings/prefs.js" "$branding/pref/firefox-branding.js"
 echo "Icons: theme/"
 # Saqr Icons over the Firefox files they replace (scripts/sync-icons.mjs). Each
 # target must exist, so a file Firefox renames fails here, not silently.
-(cd "$repo/theme" && find . -type f -name '*.svg' | sort) | while read -r f; do
+(cd "$repo/theme" && find . -type f -name '*.svg' -not -path '*/sadim/*' | sort) | while read -r f; do
   [ -f "$src/$f" ] || { echo "error: theme/${f#./} replaces a file Firefox no longer has" >&2; exit 1; }
+  cp "$repo/theme/$f" "$src/$f"
+  echo "  ${f#./}"
+done
+
+echo "Theme: theme/**/sadim/"
+# Sadim's own theme files (tokens, styles, the Arabic font, the Wasl mark), new
+# in Firefox's tree and registered by patches/0002-sadim-theme.patch. Each
+# target must not exist yet, so a file Firefox adds under the same name fails
+# here.
+(cd "$repo/theme" && find . -type f -path '*/sadim/*' | sort) | while read -r f; do
+  [ ! -e "$src/$f" ] || { echo "error: theme/${f#./} would replace a Firefox file" >&2; exit 1; }
+  mkdir -p "$(dirname "$src/$f")"
   cp "$repo/theme/$f" "$src/$f"
   echo "  ${f#./}"
 done

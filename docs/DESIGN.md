@@ -32,8 +32,9 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
-- **One toolbar row** on desktop: tabs above or beside the address bar `[CONFIRM]` (vertical tabs as an option later),
-  back, forward, reload, the address bar, the Wasl button, the menu. Nothing else by default.
+- **One toolbar row** on desktop: back, forward, reload, the address bar, extensions, the menu. Tabs are vertical, in
+  Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the owner's concept
+  (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
@@ -41,6 +42,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   is `#8A6420`).
 - **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
+- **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
+  (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
+  tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
+  contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
+  frame rules tokens cannot reach (separators, the focused address bar's halo, menu radii). Arabic text uses IBM Plex
+  Sans Arabic (OFL-1.1), packaged with the theme.
 
 ## Address bar
 
@@ -77,8 +84,11 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-A search box (Nour, or the engine the user chose), recent tabs closed this session, and nothing else. No feed, no
-news, no sponsored tiles.
+A search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed, no news, no
+weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
+"Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
+photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
+surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.
 
 ## Words
 

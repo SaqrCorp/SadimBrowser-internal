@@ -52,6 +52,10 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   Sadim's branding, preferences or theme that stock Firefox does not have, and the ten-site smoke list opens.
   Stock Firefox ESR 153.9.0 in the sandbox (8 vCPU, Xvfb, software rendering), trial runs: cold start 799 to 872 ms,
   1,508 MB with five sites, Speedometer 3.1 24.0. Sadim's numbers follow its first green Linux build.
+- **Frame and features (2026-12-10):** Saqr tokens over Firefox's frame and pages in light and dark, Arabic in IBM
+  Plex Sans Arabic and with «تبويب»; vertical tabs, tab groups and split view on; Wasl in the sidebar; Mozilla's
+  remaining AI features, weather and default shortcuts off. Measured against the feature matrix in
+  `docs/RESEARCH.md` section 9: Sadim misses only sync of the shared minimum.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
   `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
@@ -134,7 +138,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   Run; Undo brings them back. Show the privacy page: trackers blocked on a news site.
 - **Scope:** `app_list_tabs` (with the "All tabs" chip), `app_switch_tab`, `app_close_tabs`, `app_group_tabs`;
   Enhanced Tracking Protection on Strict and HTTPS-Only Mode checked against Mozilla's pages; dev, alpha and beta
-  channels.
+  channels; a reading list as a small built-in add-on (save the page, read it later offline), the one row of the
+  feature matrix most other browsers have that Firefox dropped with Pocket (`docs/RESEARCH.md` section 9).
 - **Free:** as M4.
 - **Later:** none.
 - **Risks:** a tab API missing in the ESR version (fall back to the next ESR).
@@ -170,6 +175,16 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
 - The website listing (from M2, with its status label) gains the release date.
+
+## After the first stable release: sync
+
+- **Why:** sync across devices is in every major browser's minimum (`docs/RESEARCH.md` section 9) and the one row
+  Sadim misses, because Firefox's sync needs a Mozilla account.
+- **Scope:** Firefox's sync engines (bookmarks, history, passwords, open tabs) against a Saqr Tech sync service,
+  encrypted on the device before upload, signed in with the Wasl account `[CONFIRM]`; or Mozilla's sync servers if
+  Mozilla's terms allow a fork to use them by default (UNVERIFIED, section 3 of `docs/ARCHITECTURE.md`).
+- **Risks:** running a storage service for user data; the key recovery story; Mozilla's sync server is open source
+  (syncstorage-rs) but hosting costs money once users grow.
 
 ## After the first stable release: Android
 

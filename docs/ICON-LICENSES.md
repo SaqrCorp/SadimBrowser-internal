@@ -54,5 +54,8 @@ Attribution, as Saqr Icons asks for it:
 The same attribution is in the header of every generated file. It is to appear in Sadim's About dialog or
 `about:license` when Sadim's own pages land `[CONFIRM]`.
 
+IBM Plex Sans Arabic, in `theme/toolkit/themes/shared/sadim/fonts/`, is a font, not an icon: SIL Open Font License
+1.1, © 2017 IBM Corp. Its licence text (`IBMPlexSansArabic-OFL.txt`) is packaged next to the font files in Sadim.
+
 The Sadim mark (`brand/sadim/`, `branding/sadim/`) and the Wasl mark are Saqr Tech brand marks and are not covered
 by these licences.

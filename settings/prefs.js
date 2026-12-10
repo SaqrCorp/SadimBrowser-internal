@@ -18,6 +18,47 @@ pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_welcome_url.additional", "");
 pref("browser.aboutwelcome.enabled", false);
+// No first-run dialog asking to accept Mozilla's terms of use. Sadim's own
+// builds already skip it (it shows only in Mozilla's official builds); the
+// value is set here so it never depends on that.
+pref("termsofuse.bypassNotification", true);
+pref("browser.preonboarding.enabled", false);
+
+// Tabs (docs/RESEARCH.md section 9, the feature matrix). Tabs in a sidebar at
+// the inline start, as in the owner's concept (docs/design/home-en.svg); a
+// user can move them back above the address bar in the sidebar's settings.
+// Tab groups and split view are on in Firefox already and stay on. Smart tab
+// groups are off: their model downloads from Mozilla's model hub.
+pref("sidebar.revamp", true);
+pref("sidebar.verticalTabs", true);
+pref("sidebar.main.tools", "aichat,history,bookmarks");
+// No Mozilla card with its fox mascot over the pinned tabs.
+pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
+pref("browser.tabs.groups.enabled", true);
+pref("browser.tabs.groups.smart.userEnabled", false);
+pref("browser.ai.control.smartTabGroups", "blocked");
+pref("browser.tabs.splitView.enabled", true);
+// Unload unused tabs when memory runs low on every platform (Firefox does it
+// on Windows and macOS only).
+pref("browser.tabs.unloadOnLowMemory", true);
+
+// Wasl in the sidebar (docs/ARCHITECTURE.md section 5). Firefox's chatbot
+// sidebar shows the Wasl web app, the one assistant: patches/0003 adds Wasl to
+// Firefox's provider list and only Wasl is listed. The shortcuts that send
+// selected text or the page are off, so Wasl sees only what the user types or
+// attaches in Wasl itself.
+pref("browser.ml.chat.enabled", true);
+pref("browser.ml.chat.provider", "https://wasl.sqr.workers.dev/");
+pref("browser.ml.chat.providers", "wasl");
+pref("browser.ml.chat.hideLocalhost", true);
+pref("browser.ml.chat.shortcuts", false);
+pref("browser.ml.chat.page", false);
+pref("browser.ml.chat.menu", false);
+// Firefox's other AI features call Mozilla's servers or download Mozilla's
+// models: off.
+pref("browser.smartwindow.enabled", false);
+pref("browser.ai.control.smartWindow", "blocked");
+pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
 
 // Updates: Sadim's own updater arrives in M2 and the updater is not built
 // (mozconfigs/common). Nothing points at Mozilla's update pages.
@@ -56,16 +97,25 @@ pref("browser.newtabpage.activity-stream.system.showSponsored", false);
 pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
 pref("browser.newtabpage.activity-stream.telemetry", false);
 pref("browser.topsites.contile.enabled", false);
+// No weather card (it calls Mozilla's Merino service). The default shortcuts
+// are Sadim's, not Mozilla's list from Remote Settings.
+pref("browser.newtabpage.activity-stream.showWeather", false);
+pref("browser.topsites.useRemoteSetting", false);
+pref("browser.newtabpage.activity-stream.default.sites", "https://www.wikipedia.org/,https://www.youtube.com/,https://wasl.sqr.workers.dev/");
 
 // Address bar: no Firefox Suggest results.
 pref("browser.urlbar.quicksuggest.enabled", false);
 pref("browser.urlbar.suggest.quicksuggest.sponsored", false);
 pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false);
 
-// Mozilla product promotions, and Firefox's AI chatbot sidebar: Wasl is the
-// one assistant (docs/ARCHITECTURE.md section 5).
+// No Mozilla product promotions.
 pref("browser.preferences.moreFromMozilla", false);
-pref("browser.ml.chat.enabled", false);
+
+// Passwords stay on the device. Relay masks need a Mozilla account.
+pref("signon.firefoxRelay.feature", "disabled");
+
+// English and Arabic are built in; no language packs from Mozilla's add-ons site.
+pref("intl.multilingual.downloadEnabled", false);
 
 // Add-ons come from addons.mozilla.org and must carry Mozilla's signature.
 pref("xpinstall.signatures.required", true);

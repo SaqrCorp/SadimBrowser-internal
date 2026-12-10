@@ -14,6 +14,11 @@ en-US lives in the source tree: firefox-l10n's browser/browser/x.ftl is
 browser/locales/en-US/browser/x.ftl. Other locales live in an l10n checkout
 given with --l10n-root, laid out as <root>/<locale>/<path>.
 
+For Arabic, every Mozilla string first gets Sadim's word for a tab, «تبويب»,
+in place of Mozilla's «لسان» (docs/ARCHITECTURE.md section 9; docs/DESIGN.md,
+Words). An unknown form of the word is an error, so a new string is not
+shipped half converted.
+
 Usage: apply-l10n.py <firefox-source> [--l10n-root DIR] [--locale LOCALE ...]
 """
 
@@ -44,6 +49,62 @@ def entries(lines):
         found[m.group(1)] = (i, end)
         i = end
     return found
+
+
+# Arabic: «لسان» (tab) and its plural «ألسنة» become «تبويب» and «تبويبات». Both
+# nouns are masculine in the singular and take feminine agreement in the
+# plural, so the words around them stay right. A word is split into an
+# optional conjunction, an optional preposition or article, the noun and an
+# ending; only the endings listed here are converted.
+TAB_WORD = re.compile(r"[\u0621-\u065F\u0670]*(?:لسان|ألسن)[\u0621-\u065F\u0670]*")
+TAB_PARTS = re.compile(r"([وف]?)(بال|كال|لل|ال|[بكل])?(لسان|ألسن[ةت])([\u0621-\u065F\u0670]*)")
+SINGULAR_ENDINGS = {"", "ًا", "ا", "ٍ", "ٌ", "ك", "ها", "ان", "ين"}
+PLURAL_ENDINGS = {"", "ك", "ها", "ي", "كم", "هم"}
+NOT_TAB = {"السانغو"}  # Sango, the language
+
+
+def tab_word(word):
+    if word in NOT_TAB:
+        return word
+    m = TAB_PARTS.fullmatch(word)
+    if not m:
+        return None
+    conj, pre, noun, end = m.group(1), m.group(2) or "", m.group(3), m.group(4)
+    if noun == "لسان":
+        if end not in SINGULAR_ENDINGS:
+            return None
+        # «للسان» is ل with the article (one lam drops before a lam): «للتبويب».
+        if pre == "ل":
+            pre = "لل"
+        return f"{conj}{pre}تبويب{end}"
+    if noun == "ألسنة" and end in {"", "ً", "ٍ", "ٌ"}:
+        return f"{conj}{pre}تبويبات{end}"
+    if noun == "ألسنت" and end in PLURAL_ENDINGS - {""}:
+        return f"{conj}{pre}تبويبات{end}"
+    return None
+
+
+def arabic_tabs(root):
+    """Rewrite Mozilla's Arabic word for a tab in every file; return the count."""
+    count, unknown = 0, set()
+    for path in sorted(root.rglob("*.ftl")):
+        text = path.read_text(encoding="utf-8")
+
+        def swap(m):
+            nonlocal count
+            new = tab_word(m.group(0))
+            if new is None:
+                unknown.add(m.group(0))
+                return m.group(0)
+            count += new != m.group(0)
+            return new
+
+        new_text = TAB_WORD.sub(swap, text)
+        if new_text != text:
+            path.write_text(new_text, encoding="utf-8")
+    if unknown:
+        sys.exit("error: unknown Arabic forms of «لسان»: " + " ".join(sorted(unknown)))
+    return count
 
 
 def target_for(src, l10n_root, locale, rel):
@@ -83,6 +144,8 @@ def main():
     base = REPO / "l10n"
     locales = args.locale or sorted(p.name for p in base.iterdir() if p.is_dir())
     for locale in locales:
+        if locale == "ar" and args.l10n_root:
+            print(f"ar: «تبويب» for «لسان» in {arabic_tabs(args.l10n_root / locale)} words")
         for overlay in sorted((base / locale).rglob("*.ftl")):
             rel = overlay.relative_to(base / locale)
             target = target_for(args.src, args.l10n_root, locale, rel)
