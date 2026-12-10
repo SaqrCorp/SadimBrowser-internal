@@ -93,7 +93,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; makes an unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml` with a channel | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; makes an unsigned MAR; hands the zip to `publish-draft.yml`; callable by `release.yml` with a channel | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/updates.yml` | On changes to the update files: no private key committed, the certificates' fingerprints, the scripts parse, Worker and Python tests | `blacksmith-2vcpu-ubuntu-2404`; actions pinned by commit |
-| `.github/workflows/release.yml` | On a `v*` tag on `main`: both builds on the `release` channel, signing in the `release` environment, update files, a draft release, N to N+1 update tests (Windows on release candidates only) | Refuses placeholder certificates; skips signing without the secret |
+| `.github/workflows/release.yml` | On a `v*` tag on `main`: both builds on the `release` channel, signing in the `release` environment, update files, a draft release, N to N+1 update tests (Windows on release candidates only) | Fails first without the `SADIM_SAFEBROWSING_KEY` secret (owner's decision, 2026-12-10); refuses placeholder certificates; skips signing without the MAR key secret |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, `.venv/`, and the Worker's `node_modules/` and `.wrangler/` | |
 
@@ -244,6 +244,9 @@ Replace this paragraph with the real flow when code lands.
 - The update tests in `release.yml` have not run: they need a tag and the key. The N to N+1 harness ran only in a
   sandbox on a pull request build with a throwaway key; the Windows update test has never run.
 - `rollout` 0 in `updates/channels.json` stops a release even for "Check for updates", unlike Mozilla's Balrog.
+- A release with only Mozilla's fixes (an ESR bump, no Sadim change) goes to 100 at once once its dev build passes;
+  any Sadim change keeps 25 then 100 after 48 hours (owner's decision, 2026-12-10; `docs/RELEASING-UPDATES.md`
+  section 7). `make-update-xml.py` never changes `rollout`; the `channels.json` pull request sets it.
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
@@ -269,8 +272,10 @@ Replace this paragraph with the real flow when code lands.
   individuals and open-source projects
   (https://visualstudio.microsoft.com/wp-content/uploads/2025/04/Visual-Studio-Licensing-Whitepaper-April2025.pdf).
   Whether that covers building Sadim itself `[CONFIRM]` with the owner.
-- Safe Browsing is off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use
-  without a separate agreement.
+- Safe Browsing is off in test builds: it needs Sadim's own Google key, and Google's terms bar commercial use without
+  a separate agreement. Owner's decision, 2026-12-10: no release ships without it; `release.yml` fails before building
+  when the `SADIM_SAFEBROWSING_KEY` repository secret is missing. Getting the key and compiling it in is
+  `docs/SECURITY.md` H1 (pull request #15); until that lands, the check only proves the secret exists.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).

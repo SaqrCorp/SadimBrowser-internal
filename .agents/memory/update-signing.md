@@ -20,3 +20,7 @@ An older version is refused by the updater and breaks profiles.
 - `release.yml` refuses the placeholder certificates; replace them only with the owner's offline-made ones.
 - A key change goes through the secondary slot (`docs/RELEASING-UPDATES.md` section 9).
 - `rollout` 0 in `updates/channels.json` stops a release even for "Check for updates".
+- A release with only Mozilla's fixes goes to rollout 100 once its dev build passes; any Sadim change starts at 25
+  (owner's decision, 2026-12-10).
+- No release without Safe Browsing: `release.yml` fails first when `SADIM_SAFEBROWSING_KEY` is missing (owner's
+  decision, 2026-12-10; `docs/SECURITY.md` H1).

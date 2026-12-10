@@ -102,7 +102,21 @@ The primary private key lives only in an environment secret, so only a job in th
 4. Delete the key file from the computer you used for this step.
 5. The secondary private key never goes to GitHub. It stays offline for rotation and recovery (section 9).
 
-Until the secret exists, `release.yml` builds, then its signing job prints "Signing skipped: the
+### The Safe Browsing key (required)
+
+Owner's decision, 2026-12-10: no release ships without Safe Browsing (phishing, malware and download warnings).
+`release.yml`'s first job checks for the repository secret `SADIM_SAFEBROWSING_KEY` and fails with "Safe Browsing
+key missing" when it is not set, before anything is built, signed or published. It is a repository secret, not a
+`release` environment secret, because the build jobs compile it in, and they run outside the environment. How to get
+the key and add it: `docs/SECURITY.md`, finding H1 (pull request #15).
+
+```sh
+gh secret set SADIM_SAFEBROWSING_KEY --repo SaqrCorp/SadimBrowser < sb-gapi.data
+```
+
+### Until the MAR key exists
+
+Until the MAR key secret exists, `release.yml` builds, then its signing job prints "Signing skipped: the
 SADIM_MAR_KEY_PRIMARY secret is not set" and stops. Nothing is signed or staged, and no other key is used. Pull
 request builds never get the key: they make an unsigned MAR, check it, and say "Signing skipped" in their summary.
 
@@ -114,7 +128,7 @@ number; the version Firefox sees stays the ESR's, so add-ons and security adviso
 7.4).
 
 1. Tag the commit on `main` and push the tag: `git tag v153.9.0-1-rc1 <commit> && git push origin v153.9.0-1-rc1`.
-2. `release.yml` checks the tag is on `main`, builds Windows and Linux on the `release` channel, and waits for your
+2. `release.yml` checks the Safe Browsing key is set and the tag is on `main`, builds Windows and Linux on the `release` channel, and waits for your
    approval of the `release` environment.
 3. Approve it. The signing job writes the key to a file only it can read, signs each MAR (`scripts/sign-mar.sh sign`),
    verifies each against the committed `release_primary.der` (`scripts/sign-mar.sh verify`), writes
@@ -188,7 +202,32 @@ daily installs (firefox-engineering.md 7.3). The Worker keeps no logs and no sta
 
 Rollout 0 is stricter than Balrog, where `force=1` still gets the release: Sadim's 0 is the stop switch.
 
-**Schedule**: 25 at publication, 100 after 48 hours if nothing is wrong. With four checks a day, 25% leaves about 32%
+**Schedule**: 25 at publication, 100 after 48 hours if nothing is wrong. The exception is below.
+
+**Mozilla's fixes only: 100 at once** (owner's decision, 2026-12-10). A release that changes nothing but the ESR
+version (`upstream.txt` moved to Mozilla's next point release, no Sadim change since the last release) goes to
+everyone as soon as the `dev` build of that bump passes: its pull request's builds and checks are green, it installs
+and updates from the previous release, and the smoke list passes on it. Holding back Mozilla's security fixes helps
+no one. The `channels.json` pull request for such a release sets `rollout` to 100:
+
+```json
+{
+  "product": "Sadim",
+  "channels": {
+    "release": {
+      "rollout": 100,
+      "targets": {
+        "WINNT_x86_64-msvc-x64": {
+          "current": { "appVersion": "153.10.0", "displayVersion": "153.10.0-1", "buildID": "20261216090000", "...": "..." },
+          "previous": { "appVersion": "153.9.0", "displayVersion": "153.9.0-1", "buildID": "20261202012535", "...": "..." }
+        }
+      }
+    }
+  }
+}
+```
+
+A release with any Sadim change of its own, even alongside Mozilla's fixes, keeps the 25 then 100 schedule. With four checks a day, 25% leaves about 32%
 of running installs not yet offered after one day ((0.75)^4) and about 10% after two ((0.75)^8).
 
 **Stop a bad release**: set `rollout` to 0 in a pull request, merge, deploy. New offers stop at once.

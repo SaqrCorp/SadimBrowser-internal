@@ -12,6 +12,10 @@ name: Release
 #
 # Until the SADIM_MAR_KEY_PRIMARY secret exists, the signing job says so and
 # stops: nothing is signed or staged, and no other key is ever used.
+#
+# The SADIM_SAFEBROWSING_KEY repository secret is required: without it the
+# first job fails before anything is built, signed or published (owner's
+# decision, 2026-12-10; docs/SECURITY.md H1).
 on:
   push:
     tags:
@@ -37,6 +41,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      # Owner's decision, 2026-12-10: no release ships without Safe Browsing
+      # (docs/SECURITY.md H1). This runs before any build, signing or
+      # publishing, so a missing key stops the release at once.
+      - name: Safe Browsing key
+        env:
+          SAFEBROWSING_KEY: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
+        run: |
+          if [ -z "$SAFEBROWSING_KEY" ]; then
+            echo "::error title=Safe Browsing key missing::The SADIM_SAFEBROWSING_KEY repository secret is not set, so this release would ship without phishing, malware and download warnings. Nothing was built, signed or published. Add the key as docs/SECURITY.md H1 describes (docs/RELEASING-UPDATES.md section 4) and push the tag again."
+            exit 1
+          fi
+          echo "SADIM_SAFEBROWSING_KEY is set."
 
       - name: Tag
         id: tag

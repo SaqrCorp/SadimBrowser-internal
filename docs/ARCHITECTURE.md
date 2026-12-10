@@ -108,7 +108,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Telemetry, studies | Sent only when `MOZ_TELEMETRY_REPORTING` and `MOZILLA_OFFICIAL` are defined | Built without them; `datareporting.*`, studies and Normandy prefs locked off |
 | Crash reporter | Sends to Mozilla | Built without it |
 | Mozilla accounts and Sync | Mozilla's servers | Off. Mozilla's Sync terms for other clients ask for a privacy policy, encrypted data and no implied endorsement; whether a fork may use it by default is UNVERIFIED. Zen and Floorp use it; LibreWolf turns it off by default `[CONFIRM]` later |
-| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Without it there are no phishing or malware warnings `[CONFIRM]` |
+| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off in test builds: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Required for every release (owner's decision, 2026-12-10): `release.yml` fails without the `SADIM_SAFEBROWSING_KEY` secret; the owner's steps are `docs/SECURITY.md` H1 |
 | Region lookup | Mozilla's classify-client | A key of the form `firefox-downstream-<id>`, which Mozilla accepts from downstream builds |
 | Geolocation | Mozilla Location Service is retired (third-party keys removed 2024-06-12) | Provider without a key: UNVERIFIED; test in M2 |
 | Pocket, sponsored content | Pocket shut down 2025-07-08 | Removed; the new tab is a search box (`docs/DESIGN.md`) |
@@ -246,7 +246,7 @@ Tool descriptions are written for the model and stay English in every interface 
 | Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
 | HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
 | Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
-| Safe Browsing | Off until decided | Section 3 |
+| Safe Browsing | Off in test builds; required for every release (owner's decision, 2026-12-10) | Section 3, `docs/SECURITY.md` H1 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
 | Requests to Saqr Tech without the assistant | The update check only | Sends what Firefox's update URL carries (version, build target, locale, channel, OS version); listed exactly in M2 |
@@ -372,6 +372,10 @@ Built on 2026-12-10; nothing released yet. The procedure is `docs/RELEASING-UPDA
 - Release: `release.yml` on a `v<ESR>-<n>` tag builds both platforms on the `release` channel, signs and verifies
   each MAR after the owner approves the `release` environment, writes the update files, stages a draft release and
   runs the N to N+1 update test (Linux every tag, Windows on release candidates).
+- Rollout: 25 then 100 after 48 hours; a release with only Mozilla's fixes goes to 100 once its dev build passes
+  (owner's decision, 2026-12-10).
+- No release without Safe Browsing: `release.yml` fails first when the `SADIM_SAFEBROWSING_KEY` secret is missing
+  (owner's decision, 2026-12-10; `docs/SECURITY.md` H1).
 - Every two weeks: a scheduled workflow sees Mozilla's new ESR point release, bumps `upstream.txt` and opens a pull
   request; CI builds it; the owner installs it, runs the smoke list (10 sites, an add-on install, the Wasl panel),
   merges, and tags it.
