@@ -11,10 +11,12 @@ other origin alone; "forget this site" saves the session cookie rule; reset
 removes every rule. Then the same panel in Arabic. Prints one line per check
 and exits 1 if any fails.
 
-Setup: as tests/privacy/blocking.py. A display is needed for the panel (Xvfb).
+Setup: as tests/privacy/blocking.py. A display is needed for the panel (Xvfb),
+       and xdotool to park the pointer: on Xvfb without a window manager, a
+       panel that opens under the pointer closes at once, stock Firefox's too.
 Run:   DISPLAY=:73 .venv/bin/python tests/privacy/site_panel.py --binary /path/to/sadim/sadim
 """
-import argparse, http.server, sys, threading
+import argparse, http.server, shutil, subprocess, sys, threading
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
@@ -57,6 +59,8 @@ def wait(d, cond, cap=15):
 
 
 def open_panel(d):
+    if shutil.which("xdotool"):
+        subprocess.run(["xdotool", "mousemove", "0", "0"], check=False)
     chrome(d, "gTrustPanelHandler.showPopup({});")
     return wait(d, "return document.getElementById('trustpanel-popup')?.state == 'open' && "
                    "!!document.getElementById('sadim-site-section');")
