@@ -1,7 +1,8 @@
 name: Build Windows
 
 # Cross-compiles Sadim for Windows x64 on Linux from the Firefox ESR source in
-# upstream.txt, and uploads the zip as an artifact on the run's page.
+# upstream.txt, and puts the zip on the branch's draft release
+# (publish-draft.yml).
 # Every run is billed Blacksmith minutes: it starts only when a pull request
 # changes what goes into the build, or by hand.
 on:
@@ -17,6 +18,7 @@ on:
       - settings/**
       - l10n/**
       - .github/workflows/build-windows.yml
+      - .github/workflows/publish-draft.yml
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
 
@@ -38,6 +40,8 @@ jobs:
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 300
+    outputs:
+      file: ${{ steps.package.outputs.file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -122,7 +126,9 @@ jobs:
         run: |
           ./mach package
           zip="$(ls obj-sadim/dist/sadim-*.win64.zip)"
-          echo "zip=engine/$zip" >> "$GITHUB_OUTPUT"
+          mkdir -p ../out
+          cp "$zip" ../out/
+          echo "file=$(basename "$zip")" >> "$GITHUB_OUTPUT"
           {
             echo "### Sadim for Windows x64"
             echo
@@ -135,12 +141,17 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Hand the zip to the publish job
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ steps.package.outputs.zip }}
-          # The zip goes up as it is, so the download is one zip, not a zip in a zip.
-          archive: false
-          if-no-files-found: error
-          # Artifact storage on a private repository is limited.
-          retention-days: 7
+          path: out
+          key: sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish:
+    needs: build
+    uses: ./.github/workflows/publish-draft.yml
+    permissions:
+      contents: write
+    with:
+      cache-key: sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}
+      file: ${{ needs.build.outputs.file }}
