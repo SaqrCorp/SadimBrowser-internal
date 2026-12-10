@@ -1,0 +1,87 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * The site panel (Firefox's trust panel) in Sadim: a Saqr Icons shield in place of Mozilla's fox mascot, a
+ * neutral card instead of the violet one, and the "This site" section that privacy/chrome/sitePanel.js adds.
+ * Loaded into each browser window by that script; packaged by patches/0080-sadim-privacy-panel.patch.
+ * Logical properties only, so the panel mirrors in Arabic.
+ */
+
+/* The mascot is a Mozilla mark: replaced in every theme, high contrast included. */
+:root #trustpanel-popup[tracking-protection] {
+  --trustpanel-image-legacy: url(chrome://browser/skin/sadim/privacy/shield-check.svg);
+  --sadim-shield-color: var(--sadim-gold-text, AccentColor);
+}
+
+:root #trustpanel-popup[tracking-protection="disabled"] {
+  --trustpanel-image-legacy: url(chrome://browser/skin/sadim/privacy/shield-off.svg);
+  --sadim-shield-color: var(--sadim-text-muted, CanvasText);
+}
+
+:root #trustpanel-popup[tracking-protection="warning"] {
+  --trustpanel-image-legacy: url(chrome://browser/skin/sadim/privacy/triangle-exclamation-point.svg);
+  --sadim-shield-color: var(--sadim-danger, CanvasText);
+}
+
+:root #trustpanel-graphic-image-legacy {
+  width: 40px;
+  height: 40px;
+  margin-inline-end: var(--space-large);
+  -moz-context-properties: fill, fill-opacity;
+  fill: var(--sadim-shield-color);
+}
+
+@media not ((forced-colors) or (prefers-contrast)) {
+  /* One neutral surface for every state: the shield and the words carry it, not a tint. */
+  :root:not([lwtheme]) #trustpanel-popup {
+    --trustpanel-highlight-bg: var(--sadim-muted);
+    --trustpanel-graphic-bg: var(--sadim-muted);
+    --trustpanel-warning-bg: var(--sadim-muted);
+    --trustpanel-inner-border: 1px solid var(--sadim-line);
+    --trustpanel-inner-warning-border: 1px solid var(--sadim-line);
+  }
+
+  :root:not([lwtheme]) #trustpanel-graphic-section {
+    border-radius: 12px;
+  }
+}
+
+#sadim-site-section {
+  gap: var(--space-medium);
+  margin-block: var(--space-large);
+  margin-inline: var(--panel-menuitem-margin-inline);
+  padding-inline: var(--panel-menuitem-padding-inline);
+
+  &[hidden] {
+    display: none;
+  }
+
+  > .trustpanel-header {
+    margin: 0;
+  }
+}
+
+#sadim-site-separator[hidden] {
+  display: none;
+}
+
+#sadim-site-permissions,
+#sadim-site-reset-row {
+  gap: var(--space-medium);
+  min-height: 32px;
+
+  > label {
+    margin: 0;
+  }
+}
+
+#sadim-site-permissions-label,
+#sadim-site-status {
+  color: var(--text-color-deemphasized);
+}
+
+#sadim-site-status:empty {
+  display: none;
+}

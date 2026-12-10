@@ -243,14 +243,20 @@ Tool descriptions are written for the model and stay English in every interface 
 | Mozilla telemetry, studies, crash reports | Built out | Section 3 |
 | Sadim telemetry | None; later an opt-in daily count (Wasl's `insights/consent.ts` pattern) | `[CONFIRM]` |
 | Default search | Nour, with a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | `[CONFIRM]` |
-| Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
-| HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
-| Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
+| Tracking protection | Firefox's Enhanced Tracking Protection on Strict, set once per profile by `privacy/chrome/SadimPrivacy.sys.mjs` | Measured against Standard and an ad blocker add-on in `docs/research/privacy-security.md` section 2 |
+| HTTPS | HTTPS-Only Mode in every window (`dom.security.https_only_mode`) | Per-site exception in the site panel |
+| Cookie banners | Rejected where Firefox has a rule (`cookiebanners.service.mode` 1) | Mozilla may stop updating the rules |
+| Global Privacy Control | On | |
+| DNS | DNS over HTTPS first, system resolver as fallback (`network.trr.mode` 2), Quad9 | `[CONFIRM]` the resolver; `docs/research/privacy-security.md` section 5 |
+| Per-site controls | "This site" in the site panel: scripts, secure connection only, forget on close, permissions, reset | `docs/research/privacy-security.md` section 6 |
+| Clear on exit | Off; per site through "Forget this site" | `[CONFIRM]` |
+| Content blocking beyond tracking protection | uBlock Origin from addons.mozilla.org, linked from the site panel, not bundled | Decided against bundling on the measurement, `docs/research/privacy-security.md` section 2; the link `[CONFIRM]` |
 | Safe Browsing | Off until decided | Section 3 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
+| Requests to the DNS resolver | Every site name, over HTTPS, to Quad9 unless the user picks another | `[CONFIRM]` |
 | Requests to Saqr Tech without the assistant | The update check only | Sends what Firefox's update URL carries (version, build target, locale, channel, OS version); listed exactly in M2 |
-| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist (Remote Settings), web push | Listed on the privacy page in Settings |
+| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist and cookie banner rules (Remote Settings), tracking protection lists, web push | Listed on the privacy page in Settings |
 
 ## 9. Arabic and right to left
 

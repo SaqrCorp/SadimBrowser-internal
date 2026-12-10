@@ -132,3 +132,32 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// --- Privacy (docs/research/privacy-security.md) -----------------------------
+// Tracking protection is Strict: privacy/chrome/SadimPrivacy.sys.mjs sets it
+// once per profile, because Firefox resets a category that is only a default
+// back to "standard" (ContentBlockingPrefs.matchCBCategory). Strict brings
+// Total Cookie Protection, query parameter stripping, fingerprinting
+// protection and bounce tracking protection; Sadim sets none of them here.
+// HTTPS-Only: every page over HTTPS. A site without HTTPS shows a warning page
+// first, with a button to continue; the site panel turns it off per site.
+pref("dom.security.https_only_mode", true);
+// Cookie banners: reject them where Firefox has a rule for the site (mode 1
+// only rejects; a banner it cannot reject stays). Mozilla took the switch out
+// of Firefox's settings, but ESR 153 still ships the code and 558 rules
+// (services/settings/dumps/main/cookie-banner-rules-list.json), updated from
+// Remote Settings.
+pref("cookiebanners.service.mode", 1);
+pref("cookiebanners.service.mode.privateBrowsing", 1);
+// Ask sites not to sell or share the user's data (Global Privacy Control).
+pref("privacy.globalprivacycontrol.enabled", true);
+// DNS over HTTPS, with the system's resolver as the fallback (mode 2), so
+// captive portals and company networks keep working. [CONFIRM] The resolver:
+// Quad9 keeps no IP addresses and blocks known malware domains, which partly
+// covers Safe Browsing being off. Settings lists these three to choose from;
+// Cloudflare and NextDNS are in Mozilla's resolver program, Quad9 is not.
+pref("network.trr.mode", 2);
+pref("network.trr.uri", "https://dns.quad9.net/dns-query");
+pref("network.trr.default_provider_uri", "https://dns.quad9.net/dns-query");
+pref("doh-rollout.provider-list", "[{\"uri\":\"https://dns.quad9.net/dns-query\",\"UIName\":\"Quad9\"},{\"uri\":\"https://mozilla.cloudflare-dns.com/dns-query\",\"UIName\":\"Cloudflare\"},{\"uri\":\"https://dns.nextdns.io/dns-query\",\"UIName\":\"NextDNS\"}]");
+// --- end of privacy ------------------------------------------------------------

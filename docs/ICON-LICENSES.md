@@ -5,6 +5,11 @@ https://github.com/SaqrCorp/icons.saqrtech.github.io), pulled by `node scripts/s
 icons used are listed in `scripts/sync-icons.mjs`. This follows Wasl's `docs/ICON-LICENSES.md` and its
 `scripts/sync-icons.mjs`.
 
+The site panel's shields (`shield-check`, `shield-off`, `triangle-exclamation-point`) are a second set, pulled by
+`node scripts/sync-privacy-icons.mjs` into `theme/browser/themes/shared/sadim/privacy/` at the same commit with the
+same checks. They are new files, not replacements for Firefox files, so they live in a `sadim/` folder that
+`scripts/sync-icons.mjs` leaves alone. CI does not rerun this script yet; rerun it and commit the folder together.
+
 ## Source and version
 
 - The script reads Saqr Icons at one pinned commit, `c51c2452f5b4608e3c944fbc9781f37bc9731cf0` (the `COMMIT`
