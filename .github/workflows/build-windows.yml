@@ -155,7 +155,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out
-          key: sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}
+          key: sadim-win64-${{ github.run_id }}
 
   publish:
     needs: build
@@ -163,5 +163,5 @@ jobs:
     permissions:
       contents: write
     with:
-      cache-key: sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}
+      cache-key: sadim-win64-${{ github.run_id }}
       file: ${{ needs.build.outputs.file }}
