@@ -65,6 +65,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people |
+| `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | Replaces Fluent messages by id from `l10n/<locale>/`; fails if a file or id is missing | |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand |
@@ -73,10 +74,12 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md` | Keep the set small |
-| `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (telemetry, studies, sponsored content, Safe Browsing, Sync and the AI chatbot off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
-| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache), packaged as a tar.xz artifact | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic, packaged as a tar.xz artifact | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
@@ -85,9 +88,11 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 Build (M1): `build-windows.yml` first reruns `scripts/make-branding-art.py` and fails if `brand/sadim/` or
 `branding/sadim/` differ from what is committed, and reruns `scripts/sync-icons.mjs` and fails if `theme/` differs.
 It then installs `msitools` and Rust with the Windows target, restores `~/.mozbuild` from
-the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked) and `scripts/apply.sh`, then
+the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked), `scripts/fetch-l10n.sh engine ar` and
+`scripts/apply.sh` (English and Arabic overlays, Arabic brand names), then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
-the other toolchains on a cache miss. It saves the cache, builds, packages the zip and uploads it. `build-linux.yml`
+the other toolchains on a cache miss. It saves the cache, builds, packages English and Arabic with `./mach package-multi-locale` and uploads the zip. The interface
+language follows the system (`intl.locale.requested` is empty in `settings/prefs.js`). `build-linux.yml`
 does the same natively for Linux x64 with sccache, whose cache is saved after every build, and uploads a tar.xz.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
@@ -158,6 +163,11 @@ Replace this paragraph with the real flow when code lands.
   is the short reload and stop animation. Firefox's CSS mirrors reload and menu right to left, which Saqr Icons' rule
   does not; fix it with the Arabic work in M2. The overlay replaces whole files, so a Firefox rename fails
   `scripts/apply.sh` on rebase.
+- Arabic is built in, but Mozilla's Arabic still calls a tab «لسان» (676 places in 59 files of firefox-l10n `ar`);
+  the «تبويب» overlay is M2 and needs a native review, not a word swap. `l10n/ar/` only names Mozilla where it acts
+  and sets Sadim's names `[CONFIRM]`.
+- Linux is built with PGO and LTO like Mozilla's; the Windows cross-build has neither (the training run needs
+  Windows), so Windows may trail stock Firefox on speed until it does. Only Linux is benchmarked (`tests/bench/`).
 - `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
   The spelling without a space `[CONFIRM]`.
 - `-vendor-short-name` is Saqr Tech, so Firefox strings that mean Mozilla would say Saqr Tech. `l10n/en-US/` fixes

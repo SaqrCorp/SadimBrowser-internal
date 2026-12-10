@@ -1,0 +1,2 @@
+# Test-only: drives the browsers in tests/bench/bench.py; reasons in docs/DEPENDENCIES.md
+selenium==4.54.0
