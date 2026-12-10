@@ -5,16 +5,19 @@ name: Security checks
 # Firefox names left in Sadim's branding. About a minute; no build.
 on:
   pull_request:
+    # Every path except documentation, so a new code folder (vpn/, privacy/,
+    # ...) builds without editing this list. Later patterns win: the branding
+    # art's source in docs/design/ and brand/sadim/ goes back in, since the
+    # build checks it.
     paths:
-      - branding/**
-      - l10n/**
-      - settings/**
-      - scripts/**
-      - patches/**
-      - mozconfigs/**
-      - tests/security/**
-      - .github/workflows/**
-      - .github/actionlint.yaml
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!brand/**'
+      - '!.agents/**'
+      - '!LICENSE'
+      - docs/design/Branding.svg
+      - brand/sadim/**
   workflow_dispatch:
 
 # Nothing by default; the job reads the repository only.

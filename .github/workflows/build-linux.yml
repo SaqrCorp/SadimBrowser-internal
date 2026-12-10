@@ -3,24 +3,24 @@ name: Build Linux
 # Builds Sadim for Linux x64 natively from the Firefox ESR source in
 # upstream.txt, and puts the tar.xz on the branch's draft release
 # (publish-draft.yml).
-# Every run is billed Blacksmith minutes: it starts only when a pull request
-# changes what goes into the build, or by hand. The branding art and Saqr Icons
+# Every run is billed Blacksmith minutes: it starts when a pull request
+# changes anything but documentation, or by hand. The branding art and Saqr Icons
 # checks run once, in build-windows.yml.
 on:
   pull_request:
+    # Every path except documentation, so a new code folder (vpn/, privacy/,
+    # ...) builds without editing this list. Later patterns win: the branding
+    # art's source in docs/design/ and brand/sadim/ goes back in, since the
+    # build checks it.
     paths:
-      - upstream.txt
-      - scripts/**
-      - mozconfigs/**
-      - patches/**
-      - branding/**
-      - brand/sadim/**
-      - theme/**
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!brand/**'
+      - '!.agents/**'
+      - '!LICENSE'
       - docs/design/Branding.svg
-      - settings/**
-      - l10n/**
-      - .github/workflows/build-linux.yml
-      - .github/workflows/publish-draft.yml
+      - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Linux, Run workflow.
   workflow_dispatch:
 

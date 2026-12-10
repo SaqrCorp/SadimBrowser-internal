@@ -33,7 +33,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Security checks: `python3 -m unittest discover -s tests/security`, `scripts/check-names.sh`, shellcheck and actionlint (`security.yml`); benchmarks in `tests/bench/` |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
-| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `security.yml` runs the static security checks (`docs/SECURITY.md`) in about a minute. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
+| CI | `build-windows.yml`: on a pull request that changes anything but documentation, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `security.yml` runs the static security checks (`docs/SECURITY.md`) in about a minute. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
@@ -238,6 +238,10 @@ Replace this paragraph with the real flow when code lands.
   `settings/locked-prefs.js` (2026-12-10), not with `policies.json`, because any active policy makes Settings say the
   browser is managed by an organisation. Enterprise policies still apply from `distribution/policies.json`,
   `/etc/sadim/policies/` and `Software\Policies\Mozilla\Sadim` (Firefox's registry key is `Mozilla\<app name>`).
+- The build and security workflows run on every pull request path except documentation (`docs/**` but
+  `docs/design/Branding.svg`, `**/*.md`, `brand/**` but `brand/sadim/**`, `.agents/**`, `LICENSE`), not on a list of
+  build inputs (2026-12-10), so a new top-level code folder such as `vpn/` or `privacy/` builds without editing the
+  workflows. A documentation-only pull request still starts no build.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).

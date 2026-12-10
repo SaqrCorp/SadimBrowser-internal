@@ -239,6 +239,17 @@ class Workflows(unittest.TestCase):
         self.assertIn("select(.draft and .name == env.RELEASE_NAME)", text)
         self.assertIn('RELEASE_NAME="Test build: $BRANCH"', text)
 
+    def test_builds_trigger_on_every_code_folder(self):
+        # A list of included paths misses every new top-level folder; builds
+        # and security checks exclude documentation instead.
+        for name in ("build-linux.yml", "build-windows.yml", "security.yml"):
+            text = (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
+            block = text.split("  pull_request:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+            self.assertIn("      - '**'\n", block, name)
+            for line in re.findall(r"(?m)^      - (.+)$", block):
+                ok = line in ("'**'", "docs/design/Branding.svg", "brand/sadim/**") or line.startswith("'!")
+                self.assertTrue(ok, f"{name}: {line} narrows the trigger")
+
     def test_publish_stops_for_closed_pull_requests(self):
         text = (REPO / ".github/workflows/publish-draft.yml").read_text(encoding="utf-8")
         self.assertIn('pulls/$PR_NUMBER" --jq .state)" != "open"', text)
