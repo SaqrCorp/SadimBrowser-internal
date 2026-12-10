@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Turn an extracted Firefox source tree into Sadim's: branding, preferences,
+# string overlays, patches and the mozconfig for one platform.
+#
+# Usage: scripts/apply.sh <firefox-source> <platform>
+#   platform: a file name in mozconfigs/, for example windows-x86_64
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+src="$(cd "${1:?usage: scripts/apply.sh <firefox-source> <platform>}" && pwd)"
+platform="${2:?usage: scripts/apply.sh <firefox-source> <platform>}"
+[ -f "$repo/mozconfigs/$platform" ] || { echo "error: no mozconfigs/$platform" >&2; exit 1; }
+
+echo "Patches"
+for p in "$repo"/patches/*.patch; do
+  [ -e "$p" ] || continue
+  echo "  $(basename "$p")"
+  patch --directory="$src" --strip=1 --forward --silent < "$p"
+done
+
+echo "Branding: browser/branding/sadim"
+branding="$src/browser/branding/sadim"
+rm -rf "$branding"
+# Start from Mozilla's unofficial branding for its build files (moz.build,
+# jar.mn), then replace every text and image with Sadim's.
+cp -R "$src/browser/branding/unofficial" "$branding"
+cp -R "$repo/branding/sadim/." "$branding/"
+cp "$repo/settings/prefs.js" "$branding/pref/firefox-branding.js"
+
+echo "Strings"
+python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
+
+echo "mozconfig: $platform"
+cp "$repo/mozconfigs/common" "$src/mozconfig-common"
+cp "$repo/mozconfigs/$platform" "$src/mozconfig"

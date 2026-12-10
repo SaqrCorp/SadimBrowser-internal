@@ -1,0 +1,34 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Options every Sadim build shares. A platform mozconfig sources this file;
+# scripts/apply.sh copies both into the source tree.
+
+ac_add_options --enable-application=browser
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-sadim
+
+# Fetch clang, Wine, Visual Studio files, nasm, node and cbindgen into
+# ~/.mozbuild, the way `./mach bootstrap` does. Rust comes from rustup.
+ac_add_options --enable-bootstrap=-sccache
+
+# A release build, without the parts a user never runs.
+ac_add_options --enable-release
+ac_add_options --enable-optimize
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+ac_add_options --disable-geckodriver
+
+# Sadim's name, branding and identity.
+ac_add_options --with-app-name=sadim
+ac_add_options --with-app-basename=Sadim
+ac_add_options --with-branding=browser/branding/sadim
+# [CONFIRM] reverse-domain id; the owner has no domain for Sadim yet.
+ac_add_options --with-distribution-id=io.github.saqrcorp.sadim
+ac_add_options --enable-update-channel=release
+
+# Nothing that reports to Mozilla or updates from Mozilla. MOZILLA_OFFICIAL
+# stays unset, so MOZ_TELEMETRY_REPORTING is off. Sadim's updater is M2.
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater

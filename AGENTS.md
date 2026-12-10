@@ -17,7 +17,8 @@ Sadim (سديم, "nebula") is Saqr Tech's planned web browser, with Wasl (وصل
 (نور, "light", `SaqrCorp/NourSearch`) as its search engine. The owner's words (2026-12-08): "the other projects is
 Sadim Browser and its search engine Nour (with ai powered assistant by wasl)".
 
-Status: **Planning.** Nothing is built; the repository holds the plan only. Sadim is a Firefox fork on Mozilla's
+Status: **M1 in progress.** CI cross-compiles a rebranded Firefox ESR for Windows (`.github/workflows/build-windows.yml`);
+there is no release yet. Sadim is a Firefox fork on Mozilla's
 Gecko engine with an add-ons store (decided 2026-12-10, replacing Tauri on the system WebView decided 2026-12-09;
 `.agents/memory/engine-gecko-fork.md`). Proposed, `[CONFIRM]`: Firefox ESR as the base, built on Blacksmith Linux
 runners with Windows first; a Sadim add-ons catalogue in Arabic and English over addons.mozilla.org's API; the Wasl
@@ -30,9 +31,9 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | | |
 | --- | --- |
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
-| Dev / build / lint / test | `[CONFIRM]` None yet (no code). Nothing builds on the owner's computer (8 GB RAM, no GPU); builds run in CI. The Wasl add-on can be tried as a temporary add-on in Firefox ESR |
+| Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. No tests or lint yet |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
-| CI | None yet. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
+| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
@@ -56,12 +57,28 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`) | A concept, not a specification; described in `docs/DESIGN.md`, Concepts. Nour's concepts live in `SaqrCorp/NourSearch` |
+| `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
+| `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
+| `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
+| `scripts/apply.sh` | Applies patches, branding, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people |
+| `scripts/apply-l10n.py` | Replaces Fluent messages by id from `l10n/<locale>/`; fails if a file or id is missing | |
+| `scripts/make-branding-art.py` | Draws the placeholder mark into every branding image (Pillow) | Rerun and commit its output together; replace when the owner supplies a mark |
+| `mozconfigs/` | `common` and `windows-x86_64` (clang-cl cross-compile, toolchains from `--enable-bootstrap`) | Each option has a reason in a comment |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md` | Keep the set small |
+| `branding/sadim/` | Sadim's branding: `brand.ftl`, `brand.properties`, `configure.sh`, `branding.nsi`, the placeholder images | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `settings/prefs.js` | Sadim's default preferences (telemetry, studies, sponsored content, Safe Browsing, Sync and the AI chatbot off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
+| `.github/workflows/build-windows.yml` | The Windows build | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.gitignore` | Ignores `engine/`, the extracted Firefox tree | |
 
 ## 4. How the system actually works
 
-Nothing is built yet. The planned flow (`docs/ARCHITECTURE.md`): CI downloads Mozilla's Firefox ESR source
-tarball, applies Sadim's preferences, branding, patches and built-in add-ons, and cross-compiles Windows on Linux.
-In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
+Build (M1): `build-windows.yml` installs `msitools` and Rust with the Windows target, restores `~/.mozbuild` from
+the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked) and `scripts/apply.sh`, then
+`./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
+the other toolchains on a cache miss. It saves the cache, builds, packages the zip and uploads it.
+
+The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
 tab, the add-on reads it with `scripting.executeScript` and sends the text to the Wasl gateway's `POST /api/chat`
 with Sadim's app tools; Wasl hands a proposed action back as a `client_tool` event, Sadim shows a card, and runs it
@@ -113,8 +130,20 @@ Replace this paragraph with the real flow when code lands.
 
 ## 7. Known drift, gotchas and open questions
 
-- The repository holds docs only (seeded 2026-12-08, planned 2026-12-09). Sections 2 and 4 stay `[CONFIRM]` until
-  the first code lands.
+- The first code is the M1 build (2026-12-10). Nothing has been released.
+- The mark in `branding/sadim/` is a placeholder drawn by `scripts/make-branding-art.py` `[CONFIRM]` until the owner
+  supplies one. macOS-only `Assets.car` and `dsstore` are still Mozilla's (copied from `unofficial`); replace them in
+  M5.
+- `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
+  The spelling without a space `[CONFIRM]`.
+- `-vendor-short-name` is Saqr Tech, so Firefox strings that mean Mozilla would say Saqr Tech. `l10n/en-US/` fixes
+  the quarantined-sites, abuse-report and Mozilla-sites strings. Still wrong, for M2's privacy page: the data
+  collection section of Settings ("Send technical and interaction data to Saqr Tech"; nothing is sent, telemetry is
+  compiled out), `about:glean` and `about:third-party`.
+- The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
+  changing them needs a patch (M2).
+- Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
+- No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
 - The spelling is Sadim (decided 2026-12-09). This repository's copy of `brand/SAQR_TECH.md` is corrected; the
@@ -134,8 +163,12 @@ Replace this paragraph with the real flow when code lands.
 - Firefox's Arabic translation calls a tab «لسان». Sadim says «تبويب» (decided 2026-12-10), so the Arabic overlay
   (`l10n/ar/`) replaces Mozilla's tab strings on every rebase.
 - Not verified: AMO terms for forks and for API use, AMO API rate limits, Mozilla's position on forks using Remote
-  Settings and push, Turnstile inside an extension page, Blacksmith's job time limit, the terms for fetching Visual
-  Studio files in CI. Each is marked UNVERIFIED where it is used.
+  Settings and push, Turnstile inside an extension page, Blacksmith's job time limit. Each is marked UNVERIFIED where it is used.
+- Visual Studio files in CI: Microsoft's licensing guide says a user without a Visual Studio licence may use the Build
+  Tools to build open-source C++ components their software depends on, and Visual Studio Community is free for
+  individuals and open-source projects
+  (https://visualstudio.microsoft.com/wp-content/uploads/2025/04/Visual-Studio-Licensing-Whitepaper-April2025.pdf).
+  Whether that covers building Sadim itself `[CONFIRM]` with the owner.
 - Safe Browsing is off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use
   without a separate agreement.
 - Firefox's own AI chatbot sidebar (`browser.ml.chat.*`) is turned off so Wasl is the one assistant.

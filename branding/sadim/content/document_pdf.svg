@@ -1,0 +1,11 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!-- Placeholder PDF document icon drawn by scripts/make-branding-art.py. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <path d="M41 10h122l51 51v185H41z" fill="#F4F1EA" stroke="#14171D" stroke-width="4"/>
+  <path d="M163 10v51h51z" fill="#DAA842"/>
+  <rect x="69" y="97" width="118" height="118" rx="26" fill="#14171D"/>
+  <circle cx="128" cy="156" r="34" fill="none" stroke="#DAA842" stroke-width="9"/>
+  <circle cx="128" cy="156" r="10" fill="#DAA842"/>
+</svg>

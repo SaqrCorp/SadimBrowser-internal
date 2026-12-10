@@ -302,13 +302,21 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
   a 14 GB disk.
 - **Windows first.** Linux and macOS join in M5.
 - **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
-- **sccache** with the Actions cache backend, as in Zen's mozconfig. Blacksmith's cache is free up to 25 GB per
+- **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
+  Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
+  Mozilla uses for Firefox 153 (1.94.1).
+- **sccache** with the Actions cache backend, as in Zen's mozconfig, after the first cold build is measured (not in
+  the first M1 workflow). Blacksmith's cache is free up to 25 GB per
   repository per week. Mozilla says a warm cache builds 2 to 3 times faster; how large Sadim's cache gets is
   UNVERIFIED.
 - **Artifact builds** (Mozilla's prebuilt C++ with local front-end files) are for development only, never shipped:
   they use binaries compiled by Mozilla's CI and stop working once a patch touches C++ or Rust.
 - **Visual Studio files.** Cross-compiling for Windows fetches Visual Studio and Windows SDK files with Mozilla's
-  `get_vs.py`, as Zen does. Whether those terms allow it in Sadim's CI is UNVERIFIED; check before M1.
+  `get_vs.py`, as Zen does. Microsoft's licensing guide lets a user without a Visual Studio licence use the Build
+  Tools to build the open-source C++ components their software depends on, and Visual Studio Community is free for
+  individuals and open-source projects (Visual Studio Licensing Guidance, April 2025,
+  https://visualstudio.microsoft.com/wp-content/uploads/2025/04/Visual-Studio-Licensing-Whitepaper-April2025.pdf).
+  Whether that covers Sadim's CI `[CONFIRM]` with the owner.
 
 Estimates per build (nothing was run; based on Zen's measured Blacksmith jobs and Blacksmith's list prices):
 
@@ -371,12 +379,12 @@ Add-ons are signed by Mozilla through AMO (section 10); Sadim signs no add-on.
 
 ```text
 upstream.txt        the pinned Firefox ESR version, for example 153.9.0esr
-scripts/            fetch and verify the source tarball, apply Sadim's files, package
+scripts/            fetch and verify the source tarball, apply Sadim's files, draw the placeholder art
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art
-settings/           preferences (sadim.cfg) and distribution/policies.json
-l10n/ar/, l10n/en/  Sadim's Fluent string overlays
+settings/           prefs.js (defaults, M1); later sadim.cfg locks and distribution/policies.json
+l10n/en-US/, l10n/ar/  Sadim's Fluent string overlays, at their firefox-l10n paths
 extensions/wasl/    built-in Wasl add-on: background (Wasl client), sidebar (React panel), i18n
 catalogue/          the add-ons catalogue site, Arabic and English `[CONFIRM]` here or its own repository
 updates/            update.xml templates per channel

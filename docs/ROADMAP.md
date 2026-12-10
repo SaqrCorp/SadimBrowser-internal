@@ -43,6 +43,9 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   cross-compile on Linux), `branding/sadim/` with every `brand.ftl` value replaced; telemetry, studies, crash
   reporter, Pocket and sponsored content off; sccache on the Actions cache; the scheduled upstream-check workflow.
   Measure the real build minutes and cache size and correct this file.
+- **Status (2026-12-10):** the build workflow, scripts, branding (placeholder mark), preferences and English string
+  overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
+  build is measured.
 - **Free:** Blacksmith, 3,000 minutes a month; one Windows build on 8 vCPU is an estimated 160 to 200 free-tier
   minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
   25 GB per repository per week.
