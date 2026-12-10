@@ -15,11 +15,5 @@ MOZ_SRC_FILES += [
     "SadimVPNUI.sys.mjs",
 ]
 
-# The WireGuard bridge (wireproxy), downloaded and checked against
-# vpn/wireproxy.json by scripts/apply.sh, next to the browser's own programs,
-# with its ISC licence, which asks that the notice travel with every copy.
-FINAL_TARGET_FILES += ["LICENSE-wireproxy"]
-if CONFIG["OS_ARCH"] == "WINNT":
-    FINAL_TARGET_FILES += ["bin/sadim-wireproxy.exe"]
-else:
-    FINAL_TARGET_FILES += ["bin/sadim-wireproxy"]
+# The WireGuard bridge and its licence (bin/moz.build).
+DIRS += ["bin"]

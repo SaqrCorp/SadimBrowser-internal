@@ -19,6 +19,7 @@ on:
       - docs/design/Branding.svg
       - settings/**
       - l10n/**
+      - vpn/**
       - .github/workflows/build-linux.yml
       - .github/workflows/publish-draft.yml
   # Run it by hand on any branch: Actions, Build Linux, Run workflow.
