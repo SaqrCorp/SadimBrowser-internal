@@ -103,6 +103,15 @@ design concept, not a specification: its text, pictures and products are placeho
 with its sources, and an Arabic concept is still to be drawn. The results-page concept belongs to Nour, a separate
 project, and lives in `SaqrCorp/NourSearch` (`docs/design/results-en.svg`).
 
+`docs/design/Branding.svg` is the owner's brand board (2026-12-10). Its first row is the Sadim mark, on the indigo
+to purple gradient tile and on white; `scripts/make-branding-art.py` exports it to `brand/sadim/` and renders every
+icon from it. Rows 2 and 3 are the owner's marks for Zaki and Nour, in the same board: row 2, the gradient rounded
+square, is the Zaki assistant's; row 3, the black and white "N", is Nour's, exported in `SaqrCorp/NourSearch`.
+Neither goes into Sadim's application branding. `docs/design/Elements.svg` is the owner's concept of the browser
+frame with a sidebar, cards, search suggestions and an assistant panel. The panel's name and mark stay as they are
+until the owner decides between Zaki and Wasl `[CONFIRM]`. It is a concept: the third-party logos in it are
+placeholders and never ship.
+
 ## Checklist for a screen
 
 1. Both languages, light and dark, at 320 px and 1366 px: nothing cut, no sideways scroll.

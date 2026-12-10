@@ -1,0 +1,20 @@
+# The Sadim mark
+
+These SVGs are exported by `scripts/make-branding-art.py` from the first row of the owner's brand board,
+`docs/design/Branding.svg`. Do not edit them by hand: change the board, rerun the script and commit both.
+
+| File | What | From |
+| --- | --- | --- |
+| `sadim-tile.svg` | The app tile: white mark with its drop shadow on the indigo (`#3A5A7A`) to purple (`#6C4F98`) gradient | The left tile, as drawn |
+| `sadim-tile-light.svg` | The gradient mark on white | The right tile, as drawn |
+| `sadim-tile-small.svg` | The app tile without the thin second underline and the shadow, for 16 to 24 px, where both blur | Derived from the left tile |
+| `sadim-tile-private.svg` | Private windows: the mark in gold (`#DAA842`) on ink (`#14171D`), no shadow `[CONFIRM]` | Derived from the left tile |
+| `sadim-mark.svg` | The gradient mark alone, transparent, cropped to the mark | The right tile |
+| `sadim-mark-white.svg` | The white mark alone, transparent, cropped to the mark | The left tile |
+
+Open questions for the owner, `[CONFIRM]`: the tiles are square as drawn (no rounded corners); the private-window
+colours; there is no Sadim wordmark yet, so the About dialog sets "Sadim" in the system font.
+
+Rows 2 and 3 of the board are the owner's marks for Zaki (the gradient rounded square) and Nour (the black and
+white "N", exported in `SaqrCorp/NourSearch`). Neither is part of Sadim's application branding, so neither is
+exported here.
