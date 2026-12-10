@@ -4,7 +4,7 @@
 
 @media not ((prefers-contrast) and (prefers-color-scheme: light)) {
   #aboutDialogContainer {
-    background-color: #14171D;
+    background-color: #3A5A7A;
     color: #fff;
     color-scheme: dark;
   }

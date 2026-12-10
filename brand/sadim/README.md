@@ -1,20 +1,23 @@
-# Sadim mark
+# The Sadim mark
 
-Source: the owner's concept drawing `docs/design/home-en.svg` (a Figma export), where the mark is an embedded PNG
-(`image15_104_2`, 601 x 780) drawn in white in the toolbar. Extracted 2026-12-10 with the owner's permission to use
-the logos and marks in that drawing. The mark is the Arabic letter seen (س), the first letter of سديم. That it is
-Sadim's mark, and not another product's, is read from the drawing `[CONFIRM]`.
+These SVGs are exported by `scripts/make-branding-art.py` from the first row of the owner's brand board,
+`docs/design/Branding.svg`. Do not edit them by hand: change the board, rerun the script and commit both.
 
-| File | What it is |
-| --- | --- |
-| `sadim-mark-concept.png` | The PNG exactly as embedded in the drawing, with its soft glow |
-| `sadim-mark.png` | The same, glow removed (alpha below 64 cleared), cropped to the glyph, white |
-| `sadim-mark-white.svg`, `sadim-mark-ink.svg` | The mark traced to vector with potrace 1.16 at 4x, for dark and light backgrounds |
-| `sadim-icon.svg` | The application icon: the white mark on an ink (`#14171D`) rounded square |
+| File | What | From |
+| --- | --- | --- |
+| `sadim-tile.svg` | The app tile: white mark with its drop shadow on the indigo (`#3A5A7A`) to purple (`#6C4F98`) gradient | The left tile, as drawn |
+| `sadim-tile-light.svg` | The gradient mark on white | The right tile, as drawn |
+| `sadim-tile-small.svg` | The app tile without the thin second underline and the shadow, for 16 to 24 px, where both blur | Derived from the left tile |
+| `sadim-tile-private.svg` | Private windows: the mark in gold (`#DAA842`) on ink (`#14171D`), no shadow `[CONFIRM]` | Derived from the left tile |
+| `sadim-mark.svg` | The gradient mark alone, transparent, cropped to the mark | The right tile |
+| `sadim-mark-white.svg` | The white mark alone, transparent, cropped to the mark | The left tile |
 
-`scripts/make-branding-art.py` draws every image in `branding/sadim/` from `sadim-mark.png` and `sadim-icon.svg`.
-The concept has no Sadim wordmark, so the About dialog sets "Sadim" in the system font.
+The assistant panel uses the Wasl mark from `SaqrCorp/Wasl`, not a mark from this folder or the board
+(`.agents/memory/assistant-is-wasl.md`).
 
-Not taken from the drawing: its text, the photo, the Saqr Tech wings (Saqr Tech's mark), the Nour logo (Nour is a
-separate project, `SaqrCorp/NourSearch`), the gradient loop mark the drawing uses for quick answers, the profile
-picture and the interface icons.
+Open questions for the owner, `[CONFIRM]`: the tiles are square as drawn (no rounded corners); the private-window
+colours; there is no Sadim wordmark yet, so the About dialog sets "Sadim" in the system font.
+
+Rows 2 and 3 of the board are the owner's marks for Zaki (the gradient rounded square) and Nour (the black and
+white "N", exported in `SaqrCorp/NourSearch`). Neither is part of Sadim's application branding, so neither is
+exported here.

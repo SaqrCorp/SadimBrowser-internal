@@ -19,6 +19,8 @@ Sadim:
 - Coloured side stripes on cards, notices or panels.
 - Pastel tinted boxes as decoration (a tint is allowed only to mark a state, and then with words).
 - An icon on every line or every menu item; icons only where they help find or recognise.
+- Any icon that is not Saqr Icons (outline, 24 grid, 1.75 stroke, square caps), and emoji used as icons. Icons mirror
+  right to left only when they point a direction (`docs/ICON-LICENSES.md`).
 - Gradients, gradient text, glows, halos, pulsing or glowing dots.
 - Status-pill clutter: badges and chips that repeat what the screen already says.
 - Uppercase eyebrows, emoji, sparkles as decoration, dashed borders.
@@ -30,8 +32,9 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
-- **One toolbar row** on desktop: tabs above or beside the address bar `[CONFIRM]` (vertical tabs as an option later),
-  back, forward, reload, the address bar, the Wasl button, the menu. Nothing else by default.
+- **One toolbar row** on desktop: back, forward, reload, the address bar, extensions, the menu. Tabs are vertical, in
+  Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the owner's concept
+  (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
@@ -39,6 +42,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   is `#8A6420`).
 - **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
+- **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
+  (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
+  tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
+  contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
+  frame rules tokens cannot reach (separators, the focused address bar's halo, menu radii). Arabic text uses IBM Plex
+  Sans Arabic (OFL-1.1), packaged with the theme.
 
 ## Address bar
 
@@ -75,8 +84,11 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-A search box (Nour, or the engine the user chose), recent tabs closed this session, and nothing else. No feed, no
-news, no sponsored tiles.
+A search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed, no news, no
+weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
+"Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
+photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
+surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.
 
 ## Words
 
@@ -101,9 +113,17 @@ From Wasl's `docs/VOICE.md`, plus browser terms:
 `docs/design/home-en.svg` is the owner's concept drawing of the new tab with the Wasl panel (2026-12-10). It is a
 design concept, not a specification: its text, pictures and products are placeholders. The summary panel is Wasl's,
 with its sources, and an Arabic concept is still to be drawn. The results-page concept belongs to Nour, a separate
-project, and lives in `SaqrCorp/NourSearch` (`docs/design/results-en.svg`). Sadim's mark (س) is taken from this
-drawing with the owner's permission (2026-12-10) and kept in `brand/sadim/`; its other logos and pictures are not
-used.
+project, and lives in `SaqrCorp/NourSearch` (`docs/design/results-en.svg`).
+
+`docs/design/Branding.svg` is the owner's brand board (2026-12-10). Its first row is the Sadim mark, on the indigo
+to purple gradient tile and on white; `scripts/make-branding-art.py` exports it to `brand/sadim/` and renders every
+icon from it. Rows 2 and 3 are the owner's marks for Zaki and Nour, in the same board: row 2, the gradient rounded
+square, is the Zaki assistant's; row 3, the black and white "N", is Nour's, exported in `SaqrCorp/NourSearch`.
+Neither goes into Sadim's application branding. `docs/design/Elements.svg` is the owner's concept of the browser
+frame with a sidebar, cards, search suggestions and an assistant panel. Its "Zaki Ai" panel label is superseded:
+the panel is Wasl, with the Wasl mark from `SaqrCorp/Wasl` (owner, 2026-12-10;
+`.agents/memory/assistant-is-wasl.md`), and the Zaki mark is not used in Sadim. It is a concept: the third-party
+logos in it are placeholders and never ship.
 
 ## Checklist for a screen
 

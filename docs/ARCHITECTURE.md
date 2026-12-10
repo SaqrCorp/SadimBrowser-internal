@@ -115,7 +115,9 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Remote Settings (add-on blocklist and other lists) | Synced from Mozilla's servers | Kept for the add-on blocklist; whether Mozilla allows forks to use it is UNVERIFIED, LibreWolf does |
 | Web push | Mozilla's push server | Kept, as LibreWolf does; permission UNVERIFIED |
 | Search | Mozilla's search config with partner codes, from Remote Settings | Sadim's own list (Nour first, then DuckDuckGo, Google, Bing, Brave) with no partner codes; not pulled from Mozilla's config (how to stop the Remote Settings download: UNVERIFIED, M2) |
-| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Off: Wasl is the one assistant (section 5) |
+| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Shows Wasl only: `patches/0003-wasl-provider.patch` adds Wasl to the provider list and `browser.ml.chat.providers` lists nothing else (section 5) |
+| Other AI features (smart tab groups, link preview key points, smart window) | Mozilla's model hub and LLM proxy | Blocked with `browser.ai.control.*`; the new tab's weather card (Mozilla's Merino) off |
+| New tab shortcuts | Mozilla's list from Remote Settings, including "Add-ons for Firefox" | Sadim's own list (`browser.newtabpage.activity-stream.default.sites`), Remote Settings off for it |
 
 ## 4. Reused modules
 
@@ -129,7 +131,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Answer rendering | `features/chat/Markdown.tsx`, `citations.ts`, `CitationPreview.tsx`, `CodeBlock.tsx`, `TableBlock.tsx` | Wasl | Shared package or a copy with a sync note `[CONFIRM]`; same licence condition |
 | Locales and direction | `packages/core/src/locales.ts` | Wasl | Same licence condition |
 | Strings with compile-time parity | `en.ts`, `ar.ts`, `CATALOGUES` pattern | Wasl, playground | For the Wasl add-on and the catalogue. Browser chrome strings are Fluent (`.ftl`), with a parity check script |
-| Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme |
+| Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme. Sadim's own `scripts/sync-icons.mjs` copies Wasl's approach at the same pinned commit; since M1 it replaces the frame's toolbar icons (`theme/`, `docs/ICON-LICENSES.md`) |
 | Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Same channels on Firefox's updater (section 12) |
 | Browser, tabs, history, downloads, permissions, session restore, find in page, tracking protection, password manager | Firefox | Gecko and Firefox front end | Kept; restyled, not rebuilt |
 
@@ -142,6 +144,10 @@ The panel is a built-in WebExtension in the omni jar (`extensions/wasl/`), using
 skip signature checks (`builtinPackage()` returns `SIGNEDSTATE_NOT_REQUIRED` in Firefox's add-on code), so it needs no
 signing by Mozilla. During development the owner can load it into Firefox ESR on the owner's computer as a temporary
 add-on from `about:debugging` (it stays until Firefox restarts), with no browser build.
+
+The panel is named Wasl and shows the Wasl mark (owner, 2026-12-10): the Wasl character from `SaqrCorp/Wasl`,
+`apps/web/src/components/WaslMark.tsx` and `waslLayers.ts`, never a new drawing. The gradient Zaki mark in
+`docs/design/Branding.svg` is not used in Sadim (`.agents/memory/assistant-is-wasl.md`).
 
 ```mermaid
 sequenceDiagram
@@ -176,10 +182,17 @@ sequenceDiagram
 - **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token. Whether Turnstile renders in an
   extension page is UNVERIFIED; the fallback is signing in on Wasl's own site in a tab and handing the session to the
   add-on `[CONFIRM]` with the Wasl repository.
-- **Not used:** Firefox's AI chatbot sidebar with Wasl's web app as a custom provider. It would need no code, but the
-  chats would follow the Wasl web app's settings rather than temporary by default, and it has no app tools.
-- **Placement.** At the inline end (right in English, left in Arabic). Firefox's sidebar opens at the start by default;
-  the setting that moves it is UNVERIFIED here.
+- **First step, M1 (2026-12-10):** before the add-on exists, Firefox's AI chatbot sidebar shows Wasl's web app
+  (`https://wasl.sqr.workers.dev/` `[CONFIRM]` the address). `patches/0003-wasl-provider.patch` adds Wasl, with its
+  mark, to Firefox's provider list and `browser.ml.chat.providers` hides the others. The sidebar loads the provider in
+  a separate content process as a top-level page, so Wasl's `x-frame-options: DENY` does not block it (checked on a
+  stock ESR 153.9.0 with the patch: Wasl's home opened in the panel). The shortcuts that send selected text or the
+  page are off, so Wasl sees only what the user types. Chats follow the Wasl web app's own settings, not temporary by
+  default, and there are no app tools: both come with the built-in add-on in M4, which replaces this step.
+- **Placement.** Firefox's sidebar holds the vertical tabs and the panels together, at the inline start
+  (`sidebar.position_start`: left in English, right in Arabic), and a user can move it to the end in its settings.
+  The owner's concept shows the assistant at the end and the tabs at the start; two sidebars need a patch to Firefox's
+  sidebar code `[CONFIRM]` for M4.
 
 ## 6. App tools
 
@@ -224,7 +237,7 @@ Tool descriptions are written for the model and stay English in every interface 
 
 | Setting | Default | Note |
 | --- | --- | --- |
-| Assistant | Off until the user opens the panel; off in private windows | |
+| Assistant | Off until the user opens the panel; off in private windows | M1: Wasl's web app in Firefox's chatbot sidebar, with the selection and page shortcuts off (section 5) |
 | Page context | Never sent unless attached | Chip shows the exact text |
 | Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
 | Mozilla telemetry, studies, crash reports | Built out | Section 3 |
@@ -243,8 +256,11 @@ Tool descriptions are written for the model and stay English in every interface 
 
 - Firefox lays out right to left in Arabic. Its Arabic translation comes from Mozilla's community
   (`mozilla-l10n/firefox-l10n`, `ar`) and calls a tab «لسان» («لسان جديد» in `tabbrowser.ftl`). Sadim says
-  «تبويب» (owner decision, 2026-12-10), so a Sadim Fluent overlay (`l10n/ar/`) replaces the strings that differ from
-  the word list in `docs/DESIGN.md`. The overlay is work on every rebase.
+  «تبويب» (owner decision, 2026-12-10). `scripts/apply-l10n.py` rewrites every form of «لسان» and «ألسنة» in
+  Mozilla's Arabic files to «تبويب» and «تبويبات» (about 750 words in 60 files at ESR 153.9.0); both nouns are
+  masculine and their plurals take feminine agreement, so the words around them stay right. A form it does not know
+  stops the build, so a rebase cannot ship a half-converted string. Other words that differ from `docs/DESIGN.md` go
+  in Fluent overlays in `l10n/ar/`. Native review of the result `[CONFIRM]`.
 - Sadim's own strings (Wasl panel, catalogue, branding, settings it adds) are written natively in both languages.
 - The interface follows `.agents/memory/rtl-layout.md` in Wasl: Arabic right to left throughout, English left to
   right; a page renders in its own direction.
@@ -309,6 +325,9 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
   the first M1 workflow). Blacksmith's cache is free up to 25 GB per
   repository per week. Mozilla says a warm cache builds 2 to 3 times faster; how large Sadim's cache gets is
   UNVERIFIED.
+- **Theme files.** `scripts/apply.sh` copies `theme/**/sadim/` (Sadim's tokens and styles, IBM Plex Sans Arabic, the
+  Wasl mark) into Firefox's tree as new files and fails if Firefox already has a file at that path;
+  `patches/0002-sadim-theme.patch` registers them in the jar manifests and imports them from Firefox's token files.
 - **Artifact builds** (Mozilla's prebuilt C++ with local front-end files) are for development only, never shipped:
   they use binaries compiled by Mozilla's CI and stop working once a patch touches C++ or Rust.
 - **Visual Studio files.** Cross-compiling for Windows fetches Visual Studio and Windows SDK files with Mozilla's
@@ -379,8 +398,9 @@ Add-ons are signed by Mozilla through AMO (section 10); Sadim signs no add-on.
 
 ```text
 upstream.txt        the pinned Firefox ESR version, for example 153.9.0esr
-scripts/            fetch and verify the source tarball, apply Sadim's files, draw the branding images
-brand/sadim/        the Sadim mark extracted from the owner's concept drawing
+scripts/            fetch and verify the source tarball, apply Sadim's files, render the branding art
+brand/sadim/        the Sadim mark as SVGs, exported from docs/design/Branding.svg
+theme/              Saqr Icons at the paths of the Firefox icons they replace (scripts/sync-icons.mjs)
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art

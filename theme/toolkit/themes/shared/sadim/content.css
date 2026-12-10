@@ -1,0 +1,85 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Sadim's look for Firefox's own pages (settings, add-ons, about: pages) and the new tab. Loaded as
+ * chrome://global/skin/sadim/content.css by tokens-brand.css (patches/0002-sadim-theme.patch), after the
+ * tokens in tokens.css. Every value is a token from tokens.css; layouts use logical properties only.
+ */
+
+/* Arabic pages: IBM Plex Sans Arabic, a step larger, never tighter than 1.6 */
+:root:dir(rtl) body,
+:root:dir(rtl) :is(input, textarea, button, select) {
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+:root:dir(rtl) body {
+  line-height: 1.6;
+}
+
+/*
+ * The new tab (docs/DESIGN.md, "New tab"): the search box first, the shortcuts under it, on a quiet surface.
+ * The page's dark mode is the lwt-newtab-brighttext attribute, which sets color-scheme, so light-dark() follows it.
+ */
+@media not (forced-colors) {
+  :root body.activity-stream {
+    --newtab-background-color: light-dark(#f7f7f5, #111214);
+    --newtab-background-color-secondary: light-dark(#ffffff, #222328);
+    --newtab-background-card: light-dark(#ffffff, #222328);
+    --newtab-text-primary-color: light-dark(#14171d, #ececee);
+    --newtab-text-secondary-text: light-dark(#535b68, #a8adb6);
+    --newtab-contextual-text-primary-color: light-dark(#14171d, #ececee);
+    --newtab-primary-action-background: light-dark(#8a6420, #daa842);
+    --newtab-primary-element-text-color: light-dark(#ffffff, #14171d);
+    --newtab-element-hover-color: light-dark(rgb(20 23 29 / 0.05), rgb(255 255 255 / 0.06));
+    --newtab-element-active-color: light-dark(rgb(20 23 29 / 0.09), rgb(255 255 255 / 0.1));
+    --newtab-button-focus-border: light-dark(#8a6420, #daa842);
+    --newtab-wordmark-color: light-dark(#14171d, #ececee);
+    --newtab-section-card-box-shadow-color: light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.5));
+    background-color: var(--newtab-background-color);
+  }
+
+  /* The search box: a raised pill, gold only when focused */
+  :root body.activity-stream .search-wrapper content-search-handoff-ui {
+    --content-search-handoff-ui-border-radius: 999px;
+    --content-search-handoff-ui-border-width: 1px;
+    --content-search-handoff-ui-unfocused-border-color: light-dark(rgb(20 23 29 / 0.06), rgb(255 255 255 / 0.06));
+    --content-search-handoff-ui-fakefocus-border-color: light-dark(#8a6420, #daa842);
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: light-dark(rgb(218 168 66 / 0.18), rgb(218 168 66 / 0.22));
+  }
+  :root body.activity-stream .search-wrapper .search-inner-wrapper {
+    border-radius: 999px;
+    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
+      0 8px 24px -6px light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.4));
+  }
+
+  /* Shortcuts: raised tiles on Wasl's 16 px card radius, no heavy shadow */
+  :root body.activity-stream .top-site-outer .tile {
+    background: var(--newtab-background-card);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.06), rgb(0 0 0 / 0.3));
+  }
+  :root body.activity-stream .top-site-outer .tile .icon-wrapper {
+    border-radius: 8px;
+  }
+  /* The customize button: a quiet round button, no accent ring */
+  :root body.activity-stream .open-customization-button {
+    --button-border: var(--border-width) solid transparent;
+  }
+  :root body.activity-stream .personalize-button {
+    border-radius: 999px;
+  }
+
+  :root body.activity-stream .top-site-outer:is(:hover, :focus-within) .tile {
+    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
+      0 8px 24px -6px light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root body.activity-stream * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
