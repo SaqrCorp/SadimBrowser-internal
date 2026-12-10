@@ -56,7 +56,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
-| `docs/design/` | The owner's concept drawings (`home-en.svg`, `nour-results-en.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts |
+| `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`) | A concept, not a specification; described in `docs/DESIGN.md`, Concepts. Nour's concepts live in `SaqrCorp/NourSearch` |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
