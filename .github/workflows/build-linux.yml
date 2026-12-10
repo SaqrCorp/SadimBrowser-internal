@@ -86,20 +86,29 @@ jobs:
           rustc --version
           cargo --version
 
+      - name: Cache scope
+        # Every cache key below starts with a hash of the branch name, so a
+        # branch restores only caches its own builds saved, never main's or
+        # another pull request's (owner's decision, 2026-12-10; docs/SECURITY.md
+        # R6.6). A fixed-length hash, so no branch name is a prefix of another.
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: echo "CACHE_SCOPE=$(printf '%s' "$BRANCH" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
+
       - name: Restore toolchains
         id: toolchains
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MOZBUILD_STATE_PATH }}
-          key: mozbuild-linux64-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
+          key: mozbuild-linux64-${{ env.CACHE_SCOPE }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
 
       - name: Restore sccache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-linux64-${{ github.run_id }}
-          # The newest cache from any earlier run; objects are keyed by their inputs.
-          restore-keys: sccache-linux64-
+          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
+          # The newest cache from this branch's earlier runs; objects are keyed by their inputs.
+          restore-keys: sccache-linux64-${{ env.CACHE_SCOPE }}-
 
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
@@ -138,7 +147,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-linux64-${{ github.run_id }}
+          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
 
       - name: Package
         id: package
@@ -185,6 +194,7 @@ jobs:
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write
+      pull-requests: read
     with:
       cache-key: ${{ needs.build.outputs.cache-key }}
       file: ${{ needs.build.outputs.file }}

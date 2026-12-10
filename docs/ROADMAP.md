@@ -97,8 +97,14 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
 - **Free:** Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
 - **Later:** none.
-- **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Safe Browsing off
-  until the owner decides.
+- **Gate:** no public release, the dev channel included, until Sadim has its own Google Safe Browsing key and Google's
+  agreement for commercial use (owner's decision, 2026-12-10). `release.yml` fails without the `SADIM_SAFEBROWSING_KEY`
+  secret. The owner's steps (Google Cloud project, the Safe Browsing API, the commercial-use agreement or Web Risk
+  terms, a key restricted to that API, the secret in the protected `release` environment) are in `docs/SECURITY.md`
+  section 6. Google's terms decide the cost; Web Risk is billed through Google Cloud and needs a patch to Firefox's
+  client.
+- **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Google's answer on
+  Safe Browsing, which blocks the first public build until it comes.
 - **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
   (decided 2026-12-09 for "a browser that opens pages"; that demo is now M2 `[CONFIRM]`).
 
@@ -184,6 +190,8 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - Three months in a row of ESR point releases shipped within the target.
 - The add-ons catalogue's terms with Mozilla settled, or the catalogue replaced by AMO directly.
 - A security policy and a way to report issues (`.github/SECURITY.md`) tested end to end.
+- Safe Browsing on with Sadim's own key and Google's commercial-use agreement (from M2; owner's decision,
+  2026-12-10).
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
 - The website listing (from M2, with its status label) gains the release date.

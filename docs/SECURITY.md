@@ -58,7 +58,8 @@ flowchart LR
   locks) loads after Firefox's own defaults. A locked value ignores user values from `prefs.js`, `user.js` and
   experiments.
 - **CI.** The build job has a read-only token and no secrets; only the publish job, which runs no build code, can write,
-  and only to a draft release.
+  and only to a draft release. `delete-draft.yml` deletes that draft when the pull request closes and runs no code
+  from it. Each branch's caches are its own (R6.6).
 
 ## 4. Requirements
 
@@ -113,12 +114,12 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 
 | ID | Requirement | Check |
 | --- | --- | --- |
-| R6.1 | Workflows start from `permissions: {}`; each job asks for what it needs; only the publish job writes, and only `contents` | `Workflows.test_top_level_permissions_are_empty`, `test_write_access_only_in_publish` |
+| R6.1 | Workflows start from `permissions: {}`; each job asks for what it needs; only the publish and delete-draft jobs write, and only `contents` | `Workflows.test_top_level_permissions_are_empty`, `test_write_access_only_in_publish` |
 | R6.2 | Third-party actions are pinned by commit; checkout keeps no token | `Workflows.test_actions_pinned_by_commit`, `test_checkout_keeps_no_token` |
-| R6.3 | No `pull_request_target` or `workflow_run`; no secrets in pull request builds; a pull request from a fork never publishes | `Workflows.test_no_privileged_triggers`, `test_publish_skips_forks` |
+| R6.3 | No `workflow_run`; `pull_request_target` only in `delete-draft.yml`, which checks out nothing, uses no action, runs for this repository's branches only and deletes only that branch's draft; no secrets in pull request builds; a pull request from a fork never publishes | `Workflows.test_no_privileged_triggers`, `test_delete_draft_runs_no_pull_request_code`, `test_publish_skips_forks` |
 | R6.4 | No pull request text (`github.event.*`, `github.head_ref`, inputs) is pasted into a `run:` script; it goes through `env:` | `Workflows.test_no_untrusted_expressions_in_scripts`; actionlint |
 | R6.5 | Every job has a timeout; builds have a concurrency group | `Workflows.test_jobs_have_timeouts` |
-| R6.6 | Caches stay scoped to their branch (Blacksmith's default, "each cache entry will be scoped to its branch or tag", docs.blacksmith.sh). A release build (M2) restores no cache saved by a pull request | Blacksmith dashboard setting `[CONFIRM]`; the release workflow when it exists |
+| R6.6 | Each build cache is scoped to its own branch (owner's decision, 2026-12-10). Blacksmith's branch scoping stays on ("each cache entry will be scoped to its branch or tag", docs.blacksmith.sh), and every cache key and restore-key starts with a hash of the branch name (`CACHE_SCOPE`), so no build falls back to a cache saved by `main` or another branch, even if the dashboard setting changed. A release build (M2) restores no cache saved by a pull request | `Workflows.test_caches_are_scoped_to_their_branch`; the release workflow when it exists |
 
 ### R7. Names
 
@@ -165,6 +166,32 @@ check downloads. Still on: Mozilla's blocked-URI list (`browser.safebrowsing.blo
 Enhanced Tracking Protection's lists from Mozilla, the add-on blocklist, and CRLite and OCSP certificate revocation.
 This is finding H1.
 
+**Owner's decision, 2026-12-10:** no public release until Sadim has its own Google Safe Browsing key and Google's
+agreement for commercial use. A public release is any build published outside the draft test builds, starting with
+the dev channel. The release workflow (`release.yml`, pull request #16) fails when the `SADIM_SAFEBROWSING_KEY`
+secret is missing. The owner's steps:
+
+1. Create a Google Cloud project for Saqr Tech that holds only this key.
+2. In that project, enable the Safe Browsing API (APIs and Services, Library).
+3. Ask Google for commercial use. Google's Safe Browsing API is for non-commercial use; a browser that Saqr Tech
+   ships needs Google's agreement for Safe Browsing, or the paid Web Risk API under Google Cloud's terms. Web Risk
+   has its own endpoint (`webrisk.googleapis.com`) and request format, so choosing it also needs a patch to Firefox's
+   Safe Browsing client; the Safe Browsing agreement needs none.
+4. Create an API key (APIs and Services, Credentials) and restrict it to the Safe Browsing API only. The key ships
+   inside the browser, as every browser's does, so it is not a secret from users; keeping it out of the repository
+   stops other builds from spending Sadim's quota.
+5. Add it as the secret `SADIM_SAFEBROWSING_KEY` in the repository's protected `release` environment (Settings,
+   Environments, `release`: required reviewers, `main` only), never as a repository-wide secret that pull request
+   builds could reach.
+6. The release build writes the secret to a file and passes it with `--with-google-safebrowsing-api-keyfile`
+   (`toolkit/moz.configure`, `simple_keyfile("Google Safebrowsing API")`). Firefox puts it in place of
+   `%GOOGLE_SAFEBROWSING_API_KEY%` in `browser.safebrowsing.provider.google4.updateURL`, `.gethashURL` and
+   `.dataSharingURL`, `browser.safebrowsing.provider.google5.updateURL` and `.gethashURL`, and
+   `browser.safebrowsing.downloads.remote.url`. The release build then sets `browser.safebrowsing.malware.enabled`,
+   `browser.safebrowsing.phishing.enabled`, `browser.safebrowsing.downloads.enabled` and
+   `browser.safebrowsing.downloads.remote.enabled` to true; `browser.safebrowsing.provider.google4.dataSharing.enabled`
+   stays false. Draft test builds keep all of them off and have no key.
+
 ## 7. Findings
 
 Severity: **Critical** lets a page or remote party run code or read data across a boundary without the user;
@@ -178,7 +205,7 @@ No Critical finding.
 
 | ID | Finding | Status and fix |
 | --- | --- | --- |
-| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open** `[CONFIRM]`. Recommended: before the first public release, get a Google agreement (or the paid Web Risk API) and ship Sadim's own key; until then, say so on the privacy page in Settings (M2) |
+| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open**, release blocker. Owner's decision, 2026-12-10: no public release until Sadim has its own key and Google's agreement for commercial use; `release.yml` (#16) fails without `SADIM_SAFEBROWSING_KEY`. The owner's steps are in section 6 |
 | H2 | Add-on signing was only a default. Sadim's ESR build does not compile in `MOZ_REQUIRE_SIGNING`, so a `user.js` line, an about:config change or an experiment could turn off `xpinstall.signatures.required`; and without `MOZ_REQUIRE_SIGNING`, `extensions.experiments.enabled` lets an add-on use Experiment APIs, which run with the browser's full rights (`AddonSettings.sys.mjs`) | **Fixed**: both locked, with language-pack signing and the blocklist (`settings/locked-prefs.js`, R3.1) |
 
 ### Medium
@@ -190,7 +217,7 @@ No Critical finding.
 | M3 | System add-on updates were on: Sadim asked Mozilla's update service (`aus5.mozilla.org`, `extensions.systemAddon.update.url` in `firefox.js`) with its version, build, locale and OS, and would install what came back. Not listed in the privacy defaults (`docs/ARCHITECTURE.md` section 8) | **Fixed**: `extensions.systemAddon.update.enabled` locked false (R4.3). Webcompat fixes now arrive with Sadim's releases |
 | M4 | Telemetry, studies and the chatbot sidebar's page and shortcut prefs were defaults. A Nimbus enrolment can set `browser.ml.chat.*` prefs (`GenAI.sys.mjs`), which could turn page sending back on, breaking attach-only | **Fixed**: locked (R1.1, R4.1, R4.2) |
 | M5 | A pull request from a fork could reach the publish job; if the organisation ever sends write tokens to fork pull requests, its build would land on a draft release. `publish-draft.yml` also asked for `contents: write` for the whole workflow | **Fixed**: the publish call is skipped for forks; every workflow starts from `permissions: {}` and grants per job (R6.1, R6.3) |
-| M6 | Caches restored into builds (`~/.mozbuild` toolchains, sccache objects) are trusted as they are. A branch's own builds can poison that branch's caches; Blacksmith scopes cache entries to their branch by default, and builds never run on `main` pushes, so a pull request cannot poison another branch's build | **Accepted** for test builds. **Open** for releases: the release workflow (M2) must build without restoring pull request caches (R6.6), and the Blacksmith dashboard's branch scoping must stay on `[CONFIRM]` |
+| M6 | Caches restored into builds (`~/.mozbuild` toolchains, sccache objects) are trusted as they are. A branch's own builds can poison that branch's caches; Blacksmith scopes cache entries to their branch by default, and builds never run on `main` pushes, so a pull request cannot poison another branch's build | **Accepted** for test builds. Owner's decision, 2026-12-10: each build cache stays scoped to its own branch; Blacksmith's branch scoping stays on and every key and restore-key carries the branch's hash, so no build restores another branch's cache (R6.6). A new branch's first build starts cold. **Open** for releases: the release workflow (M2) must build without restoring pull request caches |
 | M7 | Draft test builds are unsigned (no Authenticode, no GPG, no MAR signature) | **Accepted** while nothing is released; the drafts say "Not a release: unsigned". Signing is the updater and installer work (`docs/ARCHITECTURE.md` section 13) |
 
 ### Low
@@ -206,7 +233,7 @@ No Critical finding.
 | L7 | Firefox's `GenAI` window actor runs in every web frame while a provider is set, and sends the current selection to the parent process on mouseup; the parent drops it because shortcuts are locked off. Its events are trusted-only (actor default), so a page cannot trigger it | **Accepted**: the data stays in the browser. Gone when the add-on replaces the chatbot sidebar (M4) |
 | L8 | A page can tell Sadim from Firefox by loading `chrome://branding/content/about-logo.png`, which is web-accessible in every Firefox build (`contentaccessible=yes` in the branding `jar.mn`) | **Accepted**: the same signal every Firefox fork gives |
 | L9 | In a per-user install the install folder is writable by the user's own programs, which could add `distribution/policies.json` (root certificates, proxy, force-installed signed add-ons) | **Accepted**: such a program can already rewrite the browser's files (section 2). A per-machine install removes it |
-| L10 | Old draft releases from merged or closed branches stay on the Releases page; publishing one by mistake would make a public release and tag of an unsigned build | **Open** `[CONFIRM]`: delete a branch's draft when its pull request closes (a small workflow with `contents: write`) |
+| L10 | Old draft releases from merged or closed branches stay on the Releases page; publishing one by mistake would make a public release and tag of an unsigned build | **Fixed**, owner's decision, 2026-12-10: `delete-draft.yml` deletes the draft named "Test build: <branch>" and its tag, if no release uses the tag, when the branch's pull request closes, merged or not; `publish-draft.yml` publishes nothing for a closed pull request. It runs once it is on `main` (`pull_request_target` reads the workflow from the base branch). Drafts made before it, or by a hand-run build of a branch with no pull request, are deleted by hand |
 | L11 | Settings still says "Send technical and interaction data to Saqr Tech" though nothing is sent (`-vendor-short-name`); the checkboxes are now locked off and greyed | **Open**: the privacy page rewrite in M2 (AGENTS.md section 7) |
 | L12 | Toolchains that `./mach configure` bootstraps come from Mozilla's Taskcluster over HTTPS; `mach` checks each against the digest in the task's `chain-of-trust.json`, fetched from the same server, and does not verify that file's signature (`python/mozbuild/mozbuild/artifact_commands.py`) | **Accepted**: Mozilla's own developer tooling does the same; the index is keyed by the verified source |
 | L13 | Wasl's inspector guard (Wasl `apps/web/src/features/guard/detect.ts`) treats an outer minus inner window size over 160 px as open developer tools, which is always true in Sadim (250 px with the tab sidebar, 966 px in the 400 px panel), so one main-thread stall over 150 ms covers Wasl with its warning | **Open**: the fix belongs in Wasl (AGENTS.md section 7) |

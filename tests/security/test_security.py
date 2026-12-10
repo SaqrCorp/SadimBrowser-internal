@@ -205,8 +205,8 @@ class Workflows(unittest.TestCase):
             text = wf.read_text(encoding="utf-8")
             self.assertNotIn("write-all", text, wf.name)
             writes = re.findall(r"(?m)^\s+([a-z-]+): write$", text)
-            if wf.name == "publish-draft.yml":
-                self.assertEqual(writes, ["contents"])
+            if wf.name in ("publish-draft.yml", "delete-draft.yml"):
+                self.assertEqual(writes, ["contents"], wf.name)
             elif wf.name.startswith("build-"):
                 # The call to publish-draft.yml grants what that job needs.
                 self.assertEqual(writes, ["contents"], wf.name)
@@ -216,8 +216,40 @@ class Workflows(unittest.TestCase):
     def test_no_privileged_triggers(self):
         for wf in self.files:
             text = wf.read_text(encoding="utf-8")
-            for trigger in ("pull_request_target", "workflow_run"):
-                self.assertNotIn(trigger, text, f"{wf.name} uses {trigger}")
+            self.assertNotIn("workflow_run", text, f"{wf.name} uses workflow_run")
+            if wf.name != "delete-draft.yml":
+                self.assertNotIn("pull_request_target", text, f"{wf.name} uses pull_request_target")
+
+    def test_delete_draft_runs_no_pull_request_code(self):
+        # The one pull_request_target workflow (R6.3): closed events only,
+        # this repository's branches only, no checkout, no action at all, and
+        # it deletes only drafts with the branch's exact name.
+        text = (REPO / ".github/workflows/delete-draft.yml").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^  pull_request_target:\n    types: \[closed\]$")
+        self.assertIn("if: github.event.pull_request.head.repo.full_name == github.repository", text)
+        self.assertNotRegex(text, r"(?m)^\s*(-\s+)?uses:", "delete-draft.yml must use no action")
+        self.assertNotIn("checkout", text.replace("checks out nothing", ""))
+        self.assertIn("select(.draft and .name == env.RELEASE_NAME)", text)
+        self.assertIn('RELEASE_NAME="Test build: $BRANCH"', text)
+
+    def test_publish_stops_for_closed_pull_requests(self):
+        text = (REPO / ".github/workflows/publish-draft.yml").read_text(encoding="utf-8")
+        self.assertIn('pulls/$PR_NUMBER" --jq .state)" != "open"', text)
+
+    def test_caches_are_scoped_to_their_branch(self):
+        # Owner's decision, 2026-12-10 (R6.6): every cache key and restore-key
+        # starts with the branch's hash, so no build falls back to a cache
+        # another branch saved. The package handoff key is unique to its run.
+        run_unique = ("steps.handoff.outputs.key", "steps.toolchains.outputs.cache-primary-key", "inputs.cache-key")
+        for wf in self.files:
+            text = wf.read_text(encoding="utf-8")
+            for field, value in re.findall(r"(?m)^\s+(key|restore-keys):\s*(.+)$", text):
+                if field == "key" and any(k in value for k in run_unique):
+                    continue
+                self.assertRegex(value, r"^[a-z0-9-]+-\$\{\{ env\.CACHE_SCOPE \}\}-", f"{wf.name}: {field}: {value}")
+            if "CACHE_SCOPE" in text:
+                self.assertIn("BRANCH: ${{ github.head_ref || github.ref_name }}", text, wf.name)
+                self.assertIn("sha256sum | cut -c1-16", text, wf.name)
 
     def test_checkout_keeps_no_token(self):
         for wf in self.files:

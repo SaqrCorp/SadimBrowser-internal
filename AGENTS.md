@@ -91,8 +91,9 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/security.yml` | Security checks on pull requests: `tests/security`, `scripts/check-names.sh`, shellcheck, actionlint (pinned by sha256) | `permissions: {}` plus read; `blacksmith-4vcpu-ubuntu-2604`; no build |
+| `.github/workflows/delete-draft.yml` | When a pull request from this repository closes, deletes the draft "Test build: <branch>" and its tag if no release uses it (owner's decision, 2026-12-10) | `pull_request_target`, so it runs as on `main`; checks out nothing, uses no action; `contents: write` in its one job only |
 | `.github/actionlint.yaml` | Tells actionlint the `blacksmith-*` runner labels | |
-| `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access; skipped for pull requests from forks | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
+| `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), with `delete-draft.yml` the only jobs with write access; skipped for pull requests from forks and for closed pull requests | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -111,7 +112,9 @@ write access only). The interface language follows the system (`intl.locale.requ
 name exists in the source (`docs/SECURITY.md` section 5). `scripts/apply.sh` also copies Sadim's theme (`theme/**/sadim/`), which
 `patches/0002-sadim-theme.patch` imports from Firefox's token files, so Wasl's colours, radii and Arabic font apply to
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
-Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
+Wasl's web app (`patches/0003-wasl-provider.patch`). Every cache key and restore-key starts with a hash of the
+branch name, so each branch restores only its own caches (owner's decision, 2026-12-10). When the pull request closes,
+`delete-draft.yml` deletes its draft. `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
@@ -216,8 +219,12 @@ Replace this paragraph with the real flow when code lands.
 - Linux is built with PGO and LTO like Mozilla's; the Windows cross-build has neither (the training run needs
   Windows), so Windows may trail stock Firefox on speed until it does. Only Linux is benchmarked (`tests/bench/`).
 - Builds are delivered on draft releases, not as Actions artifacts: the org's 500 MB artifact storage is full
-  (twlm-playground holds 11.3 GB until 2027-01-01). Old drafts are not cleaned up yet `[CONFIRM]` (`docs/SECURITY.md`
-  L10). Pull requests from forks build but never publish.
+  (twlm-playground holds 11.3 GB until 2027-01-01). A branch's draft is deleted when its pull request closes
+  (`delete-draft.yml`, owner's decision, 2026-12-10); it runs once it is on `main`, and drafts from before it, or from
+  a hand-run build with no pull request, are deleted by hand. Pull requests from forks build but never publish.
+- Each build cache is scoped to its own branch (owner's decision, 2026-12-10): Blacksmith's branch scoping stays on, and
+  the keys carry the branch's hash (`CACHE_SCOPE`), so a new branch's first build compiles cold even when `main` has a
+  warm cache.
 - `MOZ_APP_VENDOR` is `SaqrTech` (`patches/0001-app-vendor.patch`), so profiles live in `%APPDATA%\SaqrTech\Sadim`.
   The spelling without a space `[CONFIRM]`.
 - `-vendor-short-name` is Saqr Tech, so Firefox strings that mean Mozilla would say Saqr Tech. `l10n/en-US/` fixes
@@ -254,9 +261,10 @@ Replace this paragraph with the real flow when code lands.
   individuals and open-source projects
   (https://visualstudio.microsoft.com/wp-content/uploads/2025/04/Visual-Studio-Licensing-Whitepaper-April2025.pdf).
   Whether that covers building Sadim itself `[CONFIRM]` with the owner.
-- Safe Browsing is off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use
-  without a separate agreement. Without it Sadim shows no phishing or malware warning (`docs/SECURITY.md` finding H1,
-  High, `[CONFIRM]`); Mozilla's blocked-URI list is locked on.
+- Safe Browsing is off in test builds: it needs Sadim's own Google key, and Google's terms bar commercial use without
+  a separate agreement. Owner's decision, 2026-12-10: no public release until Sadim has its own key and that
+  agreement; `release.yml` (#16) fails without the `SADIM_SAFEBROWSING_KEY` secret. The owner's steps are in
+  `docs/SECURITY.md` section 6 (finding H1). Mozilla's blocked-URI list is locked on.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are locked off. The context menu's "Ask Wasl" on a selection still
   sends the selected text in the address (`?q=`) when the user picks it (`docs/SECURITY.md` L6); no pref hides it. Mozilla's other AI features are blocked
