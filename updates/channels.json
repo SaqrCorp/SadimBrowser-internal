@@ -1,0 +1,13 @@
+{
+  "product": "Sadim",
+  "channels": {
+    "dev": {
+      "rollout": 100,
+      "targets": {}
+    },
+    "release": {
+      "rollout": 25,
+      "targets": {}
+    }
+  }
+}

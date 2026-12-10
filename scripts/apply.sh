@@ -75,6 +75,16 @@ for dir in "$repo"/l10n/*/; do
   cp "$repo/branding/sadim/locales/$locale/"* "$src/l10n-base/$locale/browser/branding/sadim/"
 done
 
+echo "Update certificates: updates/certs/"
+# Sadim's public MAR certificates over Mozilla's; patches/0031 makes every
+# channel compile these two (docs/RELEASING-UPDATES.md).
+for f in release_primary.der release_secondary.der; do
+  target="$src/toolkit/mozapps/update/updater/$f"
+  [ -f "$target" ] || { echo "error: Firefox no longer has toolkit/mozapps/update/updater/$f" >&2; exit 1; }
+  cp "$repo/updates/certs/$f" "$target"
+  echo "  $f"
+done
+
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"
 cp "$repo/mozconfigs/$platform" "$src/mozconfig"

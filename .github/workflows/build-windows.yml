@@ -22,6 +22,20 @@ on:
       - .github/workflows/publish-draft.yml
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
+  # release.yml builds the release channel with it on a tag from main.
+  workflow_call:
+    inputs:
+      channel:
+        description: Update channel to build (dev or release)
+        type: string
+        default: dev
+    outputs:
+      file:
+        description: Package file name in the handed-over out/ folder
+        value: ${{ jobs.build.outputs.file }}
+      mar:
+        description: Unsigned complete MAR file name in out/
+        value: ${{ jobs.build.outputs.mar }}
 
 permissions:
   contents: read
@@ -34,6 +48,9 @@ concurrency:
 env:
   # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
   RUST_VERSION: 1.94.1
+  # Read by mozconfigs/common: the update channel and MAR channel ID
+  # (sadim-dev or sadim-release). Pull request builds are dev.
+  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'dev' }}
 
 jobs:
   build:
@@ -43,6 +60,7 @@ jobs:
     timeout-minutes: 300
     outputs:
       file: ${{ steps.package.outputs.file }}
+      mar: ${{ steps.mar.outputs.file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -155,6 +173,31 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Update file
+        # A complete MAR of the package for Firefox's updater, stamped with this
+        # build's MAR channel ID. Builds never hold the signing key: release.yml
+        # signs it on a tag from main (docs/RELEASING-UPDATES.md).
+        id: mar
+        working-directory: engine
+        env:
+          FILE: ${{ steps.package.outputs.file }}
+        run: |
+          base="${FILE%.zip}"
+          base="${base%.tar.*}"
+          mar="$base.complete.mar"
+          ./mach repackage mar --input "$GITHUB_WORKSPACE/out/$FILE" --mar obj-sadim/dist/host/bin/mar \
+            --output "$GITHUB_WORKSPACE/out/$mar" --arch x86_64 --mar-channel-id "sadim-$SADIM_UPDATE_CHANNEL"
+          obj-sadim/dist/host/bin/mar -T "$GITHUB_WORKSPACE/out/$mar" | sed -n 1,12p
+          python3 ../scripts/make-update-xml.py info --mar "$GITHUB_WORKSPACE/out/$mar" --channel-id "sadim-$SADIM_UPDATE_CHANNEL"
+          echo "file=$mar" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Update file not signed::Signing skipped: $mar is unsigned because builds never get the MAR signing key. release.yml signs on a tag from main once the SADIM_MAR_KEY_PRIMARY secret exists."
+          {
+            echo
+            echo "### Update file"
+            echo
+            echo "\`$mar\`, $(du -h "$GITHUB_WORKSPACE/out/$mar" | cut -f1), MAR channel sadim-$SADIM_UPDATE_CHANNEL, unsigned."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Hand the zip to the publish job
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -163,6 +206,8 @@ jobs:
 
   publish:
     needs: build
+    # Release builds go to release.yml's signing job instead of a test draft.
+    if: inputs.channel != 'release'
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write

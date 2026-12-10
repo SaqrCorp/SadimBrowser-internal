@@ -132,7 +132,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Locales and direction | `packages/core/src/locales.ts` | Wasl | Same licence condition |
 | Strings with compile-time parity | `en.ts`, `ar.ts`, `CATALOGUES` pattern | Wasl, playground | For the Wasl add-on and the catalogue. Browser chrome strings are Fluent (`.ftl`), with a parity check script |
 | Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme. Sadim's own `scripts/sync-icons.mjs` copies Wasl's approach at the same pinned commit; since M1 it replaces the frame's toolbar icons (`theme/`, `docs/ICON-LICENSES.md`) |
-| Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Same channels on Firefox's updater (section 12) |
+| Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Dev and release so far on Firefox's updater; alpha and beta when there are testers (section 12) |
 | Browser, tabs, history, downloads, permissions, session restore, find in page, tracking protection, password manager | Firefox | Gecko and Firefox front end | Kept; restyled, not rebuilt |
 
 The Tauri-only modules in the earlier plan (`tabs/`, `reader/`, `blocker/`, `store/`, `main_window.rs`,
@@ -355,17 +355,26 @@ Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.
 
 ## 12. Updates and releases
 
-- Channels: dev, alpha, beta, release, as twlm-playground's `docs/RELEASING.md` section 1.
-- Updater: Firefox's own. Sadim replaces Mozilla's update-signing certificates (`release_primary.der`,
-  `release_secondary.der` in `toolkit/mozapps/update/updater/`) with its own, and signs each complete update file
-  (MAR) in CI. The private key lives in a CI secret with an offline copy: losing it strands installs.
-- Server: an `update.xml` per channel and build target. Mozilla's docs point a test build at another `update.xml`
-  with the `AppUpdateURL` policy, and Zen runs its own update host; whether a static file per target is enough in
-  production is UNVERIFIED (M2). Hosting: GitHub Releases if the repository becomes public, otherwise Cloudflare R2
-  (10 GB free, free egress). Complete update files only at first, no partial ones.
+Built on 2026-12-10; nothing released yet. The procedure is `docs/RELEASING-UPDATES.md`.
+
+- Channels: `dev` (every pull request build, MAR channel ID `sadim-dev`) and `release` (tags from `main`,
+  `sadim-release`), set by `SADIM_UPDATE_CHANNEL` in `mozconfigs/common`. Alpha and beta channels wait until there
+  are testers to put on them.
+- Updater: Firefox's own, on in every build. `patches/0031-sadim-mar-certificates.patch` makes every channel trust
+  `release_primary.der` and `release_secondary.der`, which `scripts/apply.sh` copies from `updates/certs/`. Those are
+  placeholders until the owner makes the real keys offline (`docs/RELEASING-UPDATES.md` section 3). The primary
+  private key lives only in the `release` environment's secret, the secondary only offline; losing both strands every
+  install.
+- Server: `patches/0030-sadim-update-host.patch` points the compiled update URL at `sadim-updates.sqr.workers.dev`
+  `[CONFIRM]`, a Cloudflare Worker (`updates/worker/`) that answers `update.xml` from `updates/channels.json`, with a
+  staged-rollout share and a stop switch. Not deployed. Complete update files only, no partial ones, served from the
+  release's GitHub Releases page, which needs the repository public, or Cloudflare R2 `[CONFIRM]`.
+- Release: `release.yml` on a `v<ESR>-<n>` tag builds both platforms on the `release` channel, signs and verifies
+  each MAR after the owner approves the `release` environment, writes the update files, stages a draft release and
+  runs the N to N+1 update test (Linux every tag, Windows on release candidates).
 - Every two weeks: a scheduled workflow sees Mozilla's new ESR point release, bumps `upstream.txt` and opens a pull
   request; CI builds it; the owner installs it, runs the smoke list (10 sites, an add-on install, the Wasl panel),
-  merges, and the release workflow publishes it.
+  merges, and tags it.
 
 ## 13. Signing
 

@@ -13,6 +13,16 @@ listed here.
 | geckodriver | 0.37.1 (downloaded beside `tests/bench/bench.py`) | `tests/bench/bench.py` | Mozilla's WebDriver bridge for selenium; test-only | MPL-2.0 |
 | IBM Plex Sans Arabic | Regular and Bold, from SaqrCorp/Wasl `apps/web/public/fonts` | `theme/toolkit/themes/shared/sadim/fonts/`, packaged with the theme | Saqr Tech's Arabic typeface (Wasl's `docs/UI_PRINCIPLES.md`); Linux has no Arabic interface font of this quality by default | OFL-1.1, © 2017 IBM, licence beside the files |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
+| mar | 3.2.1 (`scripts/requirements-updates.txt`) | `scripts/sign-mar.sh`, `tests/update/` | Mozilla's MAR library (mardor): extracts the bytes to sign, adds and checks signatures with the same code Mozilla's signing service uses. CI and the release's signing job only; never in Sadim | MPL-2.0 |
+| construct | 2.10.70 (`scripts/requirements-updates.txt`) | mar | Parses the MAR format for mar | MIT |
+| cryptography | 51.0.1 (`scripts/requirements-updates.txt`) | mar | RSA and SHA-384 for mar | Apache-2.0 OR BSD-3-Clause |
+| click | 8.5.1 (`scripts/requirements-updates.txt`) | mar | mar's command line | BSD-3-Clause |
+| six | 1.17.0 (`scripts/requirements-updates.txt`) | mar | Required by mar | MIT |
+| cffi | 2.1.1 (`scripts/requirements-updates.txt`) | cryptography | Required by cryptography | MIT-0 |
+| pycparser | 3.12 (`scripts/requirements-updates.txt`) | cffi | Required by cffi | BSD-3-Clause |
+| wrangler | 4 (`npx wrangler@4`, run by the owner, not installed) | `updates/worker/` | Cloudflare's tool to deploy the update Worker; the Worker itself has no dependencies and its tests use Node 24's `node --test` | MIT OR Apache-2.0 |
 
-The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.
+The two Python packages in `scripts/requirements.txt` run only when the branding art is regenerated, and the ones in
+`scripts/requirements-updates.txt` only in update tests and the release's signing job; none is in the build or in
+Sadim.
 `scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`.

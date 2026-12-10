@@ -32,8 +32,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | --- | --- |
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. No tests or lint yet |
-| Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
-| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
+| Deploy | Firefox's updater on the `dev` (pull request builds) and `release` (tags) channels, from Sadim's update Worker, with MARs signed by Sadim's key in `release.yml` (`docs/RELEASING-UPDATES.md`). Nothing released: the keys, the Worker deploy and public MAR hosting wait on the owner `[CONFIRM]` |
+| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `build-linux.yml` likewise, with a tar.xz. Both also make an unsigned complete MAR. `updates.yml` tests the update scripts and Worker; `release.yml` builds, signs and stages a release on a `v*` tag. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
@@ -75,17 +75,27 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
-| `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
+| `scripts/requirements-updates.txt` | Pinned Python packages (mar and its dependencies) for `sign-mar.sh` and `tests/update/` | Each has a row in `docs/DEPENDENCIES.md` |
+| `scripts/make-mar-keys.sh` | Makes the two 4096-bit MAR signing key pairs and their certificates, offline, for the owner | Never run in CI; never commit its private keys |
+| `scripts/sign-mar.sh` | `sign` a MAR with the key in `SADIM_MAR_KEY_PRIMARY` or `SADIM_MAR_KEY_FILE`, `verify` it against a certificate; refuses a key that matches no committed certificate | No fallback key; used by `release.yml` and `tests/update/` |
+| `scripts/make-update-xml.py` | `info` prints a MAR's product, version, channel and build ID; `write` makes `update.xml` and updates `channels.json` (current moves to previous, no downgrade) | Output byte for byte the same as the Worker's; standard library only |
+| `docs/RELEASING-UPDATES.md` | How updates reach users, channels, making and storing the keys, releasing, the update server, staged rollout, rollback, tests, key rotation | Update with every change to the updater, `release.yml` or `updates/` |
+| `updates/` | `certs/` (the certificates the updater trusts, placeholders today), `channels.json` (rollout and releases per channel and target), `worker/` (the Cloudflare Worker that answers update checks, not deployed); `README.md` | `channels.json` changes only by reviewed pull request; never a private key |
+| `.agents/memory/update-signing.md` | Updates come only from Sadim's host, signed with Sadim's keys; keys never in the repository; rollbacks are newer build IDs (2026-12-10) | Change only with a new owner decision |
+| `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap`; `common` sets the update channel from `SADIM_UPDATE_CHANNEL` (default `dev`) | Each option has a reason in a comment |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0030` Sadim's update host, `0031` Sadim's MAR certificates on every channel | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather, default shortcuts and system add-on updates off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; update check every 6 hours | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
+| `tests/update/` | Unit tests for `make-update-xml.py` and `sign-mar.sh`, `respin.py`, `serve.mjs` (a local Worker), `apply_update.py` (a real N to N+1 update over Marionette); `README.md` | Throwaway keys only in temporary folders |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
-| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
-| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; makes an unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml` with a channel | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; makes an unsigned MAR; hands the zip to `publish-draft.yml`; callable by `release.yml` with a channel | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/updates.yml` | On changes to the update files: no private key committed, the certificates' fingerprints, the scripts parse, Worker and Python tests | `blacksmith-2vcpu-ubuntu-2404`; actions pinned by commit |
+| `.github/workflows/release.yml` | On a `v*` tag on `main`: both builds on the `release` channel, signing in the `release` environment, update files, a draft release, N to N+1 update tests (Windows on release candidates only) | Refuses placeholder certificates; skips signing without the secret |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
-| `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
+| `.gitignore` | Ignores `engine/`, the extracted Firefox tree, `.venv/`, and the Worker's `node_modules/` and `.wrangler/` | |
 
 ## 4. How the system actually works
 
@@ -103,6 +113,15 @@ write access only). The interface language follows the system (`intl.locale.requ
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
 Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
+
+Updates: every build has Firefox's updater on, pointed at `sadim-updates.sqr.workers.dev` (`patches/0030`) and
+trusting only `updates/certs/` (`patches/0031`, copied by `scripts/apply.sh`). Pull request builds are on the `dev`
+channel; after packaging they run `./mach repackage mar` and `scripts/make-update-xml.py info` on the result, unsigned.
+A `v*` tag runs `release.yml`: the same two builds on the `release` channel, then, after the owner approves the
+`release` environment, `scripts/sign-mar.sh` signs and verifies each MAR, `scripts/make-update-xml.py write` makes
+`update.xml` and the next `channels.json`, a draft release holds the files, and `tests/update/apply_update.py` updates
+an unpacked build to a respin of itself. The owner publishes the draft, merges `channels.json` and deploys
+`updates/worker/` (`docs/RELEASING-UPDATES.md`).
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -213,6 +232,18 @@ Replace this paragraph with the real flow when code lands.
   compiled out), `about:glean` and `about:third-party`.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
+- `updates/certs/` holds placeholder certificates whose keys were destroyed: no build can be updated until the owner
+  makes Sadim's keys offline and commits the certificates (`docs/RELEASING-UPDATES.md` section 3), and `release.yml`
+  refuses to sign until then. The `release` environment and its `SADIM_MAR_KEY_PRIMARY` secret do not exist yet.
+- The update host `sadim-updates.sqr.workers.dev` `[CONFIRM]` is inferred from Wasl's `wasl.sqr.workers.dev`; the
+  Worker is written but not deployed, so dev builds' update checks fail quietly today.
+- MARs are served from GitHub Releases, which a private repository serves only to signed-in members: the repository
+  goes public before the first release, or the MARs move to Cloudflare R2 `[CONFIRM]`.
+- A `dev` build's internal name is `sadim-dev` (Firefox's `MOZ_APP_REMOTINGNAME` adds non-release channels), so the
+  Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
+- The update tests in `release.yml` have not run: they need a tag and the key. The N to N+1 harness ran only in a
+  sandbox on a pull request build with a throwaway key; the Windows update test has never run.
+- `rollout` 0 in `updates/channels.json` stops a release even for "Check for updates", unlike Mozilla's Balrog.
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public

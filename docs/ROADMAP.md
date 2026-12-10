@@ -93,9 +93,11 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   bookmark star, sidebar, page actions, the overflow and panel menus, context menus, the reload and stop animation)
   and for every page Sadim adds (new tab, search choice screen, settings and privacy page), with reload and menu no
   longer mirrored right to left; new tab page; Sadim's search list with no partner codes; Firefox's
-  Windows installer rebranded; Sadim's update-signing key and `update.xml` on R2; privacy defaults
+  Windows installer rebranded; Sadim's update-signing keys made offline and the update Worker deployed (the updater,
+  Worker, signing and release workflow are built, `docs/RELEASING-UPDATES.md`); privacy defaults
   (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
-- **Free:** Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
+- **Free:** a Cloudflare Worker, 100,000 requests a day (about 25,000 daily installs); update files on GitHub
+  Releases once the repository is public, or Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
 - **Later:** none.
 - **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Safe Browsing off
   until the owner decides.

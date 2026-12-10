@@ -26,14 +26,24 @@ ac_add_options --with-app-basename=Sadim
 ac_add_options --with-branding=browser/branding/sadim
 # [CONFIRM] reverse-domain id; the owner has no domain for Sadim yet.
 ac_add_options --with-distribution-id=io.github.saqrcorp.sadim
-ac_add_options --enable-update-channel=release
 
 # Mozilla's translations for the built-in locales, from scripts/fetch-l10n.sh.
 # The package carries en-US and Arabic (./mach package-multi-locale); the
 # interface follows the system's language (settings/prefs.js).
 ac_add_options --with-l10n-base="$topsrcdir/l10n-base"
 
-# Nothing that reports to Mozilla or updates from Mozilla. MOZILLA_OFFICIAL
-# stays unset, so MOZ_TELEMETRY_REPORTING is off. Sadim's updater is M2.
+# Nothing that reports to Mozilla. MOZILLA_OFFICIAL stays unset, so
+# MOZ_TELEMETRY_REPORTING is off.
 ac_add_options --disable-crashreporter
-ac_add_options --disable-updater
+
+# Updates: Firefox's updater, from Sadim's server, trusting only Sadim's keys
+# (docs/RELEASING-UPDATES.md; docs/research/firefox-engineering.md 7.2, 7.3).
+# The channel is dev unless the build sets SADIM_UPDATE_CHANNEL; release.yml
+# sets release. patches/0030 points the update URL at Sadim's host,
+# patches/0031 makes every channel compile updates/certs/, which
+# scripts/apply.sh copies in. A build accepts only MARs stamped with its own
+# channel ID, so a release build never takes a dev MAR.
+ac_add_options --enable-updater
+ac_add_options --enable-update-channel="${SADIM_UPDATE_CHANNEL:-dev}"
+ac_add_options MAR_CHANNEL_ID="sadim-${SADIM_UPDATE_CHANNEL:-dev}"
+ac_add_options ACCEPTED_MAR_CHANNEL_IDS="sadim-${SADIM_UPDATE_CHANNEL:-dev}"
