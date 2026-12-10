@@ -2,13 +2,20 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Apply Sadim's Fluent overlays from l10n/<locale>/ onto Firefox's strings.
+"""Apply Sadim's string overlays from l10n/<locale>/ onto Firefox's strings.
 
 An overlay file has the path its original has in Mozilla's l10n repository
 (firefox-l10n), for example l10n/en-US/browser/browser/aboutDialog.ftl. Each
 message or term in it replaces the one with the same id in the original; the
 rest of the original stays. A missing original file or id is an error, so a
 rebase that renames a string fails here instead of shipping Firefox's words.
+
+Overlays are Fluent (.ftl) or, for the Windows installer, .properties files.
+A .properties overlay may also add keys that start with SADIM_, Sadim's own
+installer strings; any other new key is an error.
+
+A file in a folder named sadim/ is Sadim's own, new in Firefox's tree, and is
+copied whole. Firefox having a file there already is an error.
 
 en-US lives in the source tree: firefox-l10n's browser/browser/x.ftl is
 browser/locales/en-US/browser/x.ftl. Other locales live in an l10n checkout
@@ -29,6 +36,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 ENTRY = re.compile(r"^(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=")
+PROPERTY = re.compile(r"^([A-Za-z0-9_.-]+)[ \t]*=")
 
 
 def entries(lines):
@@ -116,9 +124,40 @@ def target_for(src, l10n_root, locale, rel):
     return l10n_root / locale / rel
 
 
+def properties(lines):
+    """Map each key of a .properties file to its line number."""
+    return {m.group(1): i for i, line in enumerate(lines) if (m := PROPERTY.match(line))}
+
+
+def apply_properties(overlay, target):
+    over = overlay.read_text(encoding="utf-8").splitlines()
+    lines = target.read_text(encoding="utf-8").splitlines()
+    have = properties(lines)
+    added = []
+    for key, i in properties(over).items():
+        if key in have:
+            lines[have[key]] = over[i]
+        elif key.startswith("SADIM_"):
+            added.append(over[i])
+        else:
+            sys.exit(f"error: {overlay.relative_to(REPO)}: '{key}' not in {target}")
+    if added:
+        lines += ["", "# Sadim's own strings (scripts/apply-l10n.py)."] + added
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return list(properties(over))
+
+
 def apply_file(overlay, target):
+    if "sadim" in overlay.relative_to(REPO).parts:
+        if target.exists():
+            sys.exit(f"error: {overlay.relative_to(REPO)} would replace Firefox's {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(overlay.read_text(encoding="utf-8"), encoding="utf-8")
+        return ["new file"]
     if not target.is_file():
         sys.exit(f"error: {overlay.relative_to(REPO)}: no original at {target}")
+    if overlay.suffix == ".properties":
+        return apply_properties(overlay, target)
     over = overlay.read_text(encoding="utf-8").splitlines()
     lines = target.read_text(encoding="utf-8").splitlines()
     have = entries(lines)
@@ -146,7 +185,8 @@ def main():
     for locale in locales:
         if locale == "ar" and args.l10n_root:
             print(f"ar: «تبويب» for «لسان» in {arabic_tabs(args.l10n_root / locale)} words")
-        for overlay in sorted((base / locale).rglob("*.ftl")):
+        overlays = [p for p in (base / locale).rglob("*") if p.suffix in (".ftl", ".properties")]
+        for overlay in sorted(overlays):
             rel = overlay.relative_to(base / locale)
             target = target_for(args.src, args.l10n_root, locale, rel)
             ids = apply_file(overlay, target)

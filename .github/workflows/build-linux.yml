@@ -19,6 +19,7 @@ on:
       - docs/design/Branding.svg
       - settings/**
       - l10n/**
+      - packaging/**
       - .github/workflows/build-linux.yml
       - .github/workflows/publish-draft.yml
   # Run it by hand on any branch: Actions, Build Linux, Run workflow.
@@ -43,7 +44,7 @@ jobs:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 300
     outputs:
-      file: ${{ steps.package.outputs.file }}
+      files: ${{ steps.package.outputs.files }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -140,10 +141,21 @@ jobs:
         # English and Arabic in one package; the interface follows the system.
         run: |
           ./mach package-multi-locale --locales en-US ar
-          archive="$(ls obj-sadim/dist/sadim-*.linux-x86_64.tar.*)"
+          archive="$(ls obj-sadim/dist/sadim-*.linux-x86_64.tar.xz)"
           mkdir -p ../out
-          cp "$archive" ../out/
-          echo "file=$(basename "$archive")" >> "$GITHUB_OUTPUT"
+          # Add the desktop entry and the icons in the hicolor theme's layout,
+          # so the menu entry needs two copies (docs/INSTALL.md).
+          repack="$(mktemp -d)"
+          tar -xJf "$archive" -C "$repack"
+          cp ../packaging/linux/sadim.desktop "$repack/sadim/"
+          for n in 16 22 24 32 48 64 128 256; do
+            mkdir -p "$repack/sadim/icons/hicolor/${n}x${n}/apps"
+            cp "../branding/sadim/default$n.png" "$repack/sadim/icons/hicolor/${n}x${n}/apps/sadim.png"
+          done
+          XZ_OPT='-T0 -9' tar -cJf "../out/$(basename "$archive")" -C "$repack" sadim
+          rm -rf "$repack"
+          archive="../out/$(basename "$archive")"
+          echo "files=$(basename "$archive")" >> "$GITHUB_OUTPUT"
           {
             echo "### Sadim for Linux x64"
             echo
@@ -174,4 +186,4 @@ jobs:
       contents: write
     with:
       cache-key: sadim-linux64-${{ github.run_id }}
-      file: ${{ needs.build.outputs.file }}
+      files: ${{ needs.build.outputs.files }}

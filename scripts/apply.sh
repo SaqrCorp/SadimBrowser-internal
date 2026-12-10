@@ -31,6 +31,18 @@ cp -R "$src/browser/branding/unofficial" "$branding"
 cp -R "$repo/branding/sadim/." "$branding/"
 cp "$repo/settings/prefs.js" "$branding/pref/firefox-branding.js"
 
+echo "First run: settings/firstrun.json"
+# The first-run screens (about:welcome) as one preference string, appended to
+# the branding prefs. JSON that does not parse fails here.
+python3 - "$repo/settings/firstrun.json" >> "$branding/pref/firefox-branding.js" <<'EOF'
+import json, sys
+screens = json.load(open(sys.argv[1], encoding="utf-8"))
+value = json.dumps(screens, ensure_ascii=True, separators=(",", ":"))
+print()
+print("// Sadim's first-run screens, from settings/firstrun.json (scripts/apply.sh).")
+print(f"pref(\"browser.aboutwelcome.screens\", {json.dumps(value)});")
+EOF
+
 echo "Icons: theme/"
 # Saqr Icons over the Firefox files they replace (scripts/sync-icons.mjs). Each
 # target must exist, so a file Firefox renames fails here, not silently.

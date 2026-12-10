@@ -13,11 +13,14 @@
 // (intl/locale/LocaleService.cpp). Both are built in; Settings switches.
 pref("intl.locale.requested", "");
 
-// Start pages: no Mozilla welcome or "what's new" pages.
+// Start pages: no Mozilla "what's new" pages. The first start opens Sadim's
+// own first-run screens (language, tab position, default browser), which
+// scripts/apply.sh adds from settings/firstrun.json as
+// browser.aboutwelcome.screens; none of Mozilla's onboarding screens show.
 pref("startup.homepage_override_url", "");
-pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url", "about:welcome");
 pref("startup.homepage_welcome_url.additional", "");
-pref("browser.aboutwelcome.enabled", false);
+pref("browser.aboutwelcome.enabled", true);
 // No first-run dialog asking to accept Mozilla's terms of use. Sadim's own
 // builds already skip it (it shows only in Mozilla's official builds); the
 // value is set here so it never depends on that.
