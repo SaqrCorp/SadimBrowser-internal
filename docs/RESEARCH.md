@@ -479,7 +479,7 @@ Sadim column is this repository's `settings/prefs.js` and `patches/` on top of i
 | Reading list | have [C9] | missing: Collections removed in 153 [E12] | have, in the sidebar [B3] | have [S10] | missing: Pocket removed | missing (plan below) |
 | Sync across devices | have [C10] | have [E13] | have [B3] [B7] | have [S6] | have, with a Mozilla account | missing: Mozilla accounts are off (plan below) |
 | Address bar suggestions | have [C11] | have [E14] | UNVERIFIED | have [S11] | have | have |
-| New tab with shortcuts | have [C12] | have [E15] | have, with ads [B8] | have, Start Page [S12] | have, Mozilla's default shortcuts from Remote Settings | have, Sadim's own shortcuts, no sponsored tiles, no weather |
+| New tab with shortcuts | have [C12] | have [E15] | have, with ads [B8] | have, Start Page [S12] | have, Mozilla's default shortcuts from Remote Settings | have, Sadim's own shortcuts, no weather; one signed sponsored shortcut built and off (`docs/MONETIZATION.md`) |
 | Private window | have [C13] | have [E16] | have [B3] | have [S13] | have | have |
 | Import from another browser | have [C14] | have [E17] | have [B3] | have [S14] | have | have |
 | Find in page, downloads list | have [C11] [C15] | UNVERIFIED | UNVERIFIED | have [S15] | have | have |

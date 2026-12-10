@@ -89,9 +89,9 @@ pref("browser.discovery.enabled", false);
 // Crash reports. The crash reporter is not built (mozconfigs/common).
 pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false);
 
-// New tab: no sponsored tiles, sponsored stories or Pocket stories.
+// New tab: none of Mozilla's sponsored tiles, sponsored stories or Pocket
+// stories. Sadim's own sponsored shortcut is set at the end of this file.
 pref("browser.newtabpage.activity-stream.showSponsored", false);
-pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
 pref("browser.newtabpage.activity-stream.showSponsoredCheckboxes", false);
 pref("browser.newtabpage.activity-stream.system.showSponsored", false);
 pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
@@ -132,3 +132,18 @@ pref("browser.safebrowsing.malware.enabled", false);
 pref("browser.safebrowsing.phishing.enabled", false);
 pref("browser.safebrowsing.downloads.enabled", false);
 pref("browser.safebrowsing.downloads.remote.enabled", false);
+
+// Sadim's sponsored shortcut (docs/MONETIZATION.md, sponsored/). Built and
+// off: with no list address nothing is downloaded and nothing shows, and
+// Settings hides the switch. The owner turns it on by publishing a signed list
+// and setting its address here, with its key in PINNED_KEYS
+// (sponsored/SadimSponsoredRules.mjs). The switch is on by default [CONFIRM],
+// so a reader sees ads once a list exists and can turn them off in Settings
+// or from the ad's menu. Mozilla's sponsored shortcuts stay off: Contile and
+// Remote Settings are off above, and patches/0110 replaces their tiles with
+// Sadim's. Test profiles set browser.sadim.sponsored.testFile to a list
+// signed with the public TEST key (sponsored/test/campaigns.json).
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", true);
+pref("browser.sadim.sponsored.listURL", "");
+// Reserved for a child's profile: no ads when true.
+pref("browser.sadim.kids.enabled", false);

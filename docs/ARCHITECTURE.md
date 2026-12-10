@@ -111,7 +111,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Without it there are no phishing or malware warnings `[CONFIRM]` |
 | Region lookup | Mozilla's classify-client | A key of the form `firefox-downstream-<id>`, which Mozilla accepts from downstream builds |
 | Geolocation | Mozilla Location Service is retired (third-party keys removed 2024-06-12) | Provider without a key: UNVERIFIED; test in M2 |
-| Pocket, sponsored content | Pocket shut down 2025-07-08 | Removed; the new tab is a search box (`docs/DESIGN.md`) |
+| Pocket, sponsored content | Pocket shut down 2025-07-08; sponsored shortcuts and stories from Mozilla's ad proxy (MARS) | Removed, with Mozilla's frecency-boosted sponsors (`patches/0110`). Sadim's own sponsored shortcut takes the place of Mozilla's: one list signed by Saqr Tech, matched on the device by country and language, built and off (`docs/MONETIZATION.md`) |
 | Remote Settings (add-on blocklist and other lists) | Synced from Mozilla's servers | Kept for the add-on blocklist; whether Mozilla allows forks to use it is UNVERIFIED, LibreWolf does |
 | Web push | Mozilla's push server | Kept, as LibreWolf does; permission UNVERIFIED |
 | Search | Mozilla's search config with partner codes, from Remote Settings | Sadim's own list (Nour first, then DuckDuckGo, Google, Bing, Brave) with no partner codes; not pulled from Mozilla's config (how to stop the Remote Settings download: UNVERIFIED, M2) |

@@ -33,7 +33,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. No tests or lint yet |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
-| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
+| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). `sponsored-tests.yml` runs `node --test sponsored/tests/*.test.mjs` in about half a minute. |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
@@ -51,10 +51,13 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.agents/memory/engine-gecko-fork.md` | The engine decision: a Firefox fork on Gecko with an add-ons store (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/saqr-icons.md` | Every interface icon is a Saqr Icons icon (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10) | Change only with a new owner decision |
+| `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `LICENSE` | The full Mozilla Public License 2.0 text | Unchanged from mozilla.org; new source files may carry the MPL-2.0 header from its Exhibit A |
 | `.editorconfig`, `.gitattributes` | Editor settings and line endings | |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
+| `docs/MONETIZATION.md` | The sponsored shortcut: what the reader sees, what is sent, the list and keys, the counting design, how to turn it on, owner decisions | Built and off; update with every change to `sponsored/` |
+| `docs/research/sponsored.md`, `docs/research/img/` | How Firefox, Brave, DuckDuckGo, Startpage and Kagi handle ads, with sources and dated screenshots | Research may name products; Sadim's interface never does |
 | `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
@@ -68,21 +71,24 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
+| `scripts/sponsored-sign.mjs` | Makes the list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
+| `sponsored/` | The sponsored shortcut: `SadimSponsoredRules.mjs` (rules, no browser API), `SadimSponsored.sys.mjs` (preferences, download, cache, menu actions), `locales/` (strings appended to `newtab.ftl`), `tests/` (Node), `test/` (a list signed with the public TEST key) | Copied in by `scripts/apply.sh`; `docs/MONETIZATION.md` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
-| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `sponsored.css` (the sponsored shortcut's label, `patches/0113`), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0110` to `0113` the sponsored shortcut | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, Mozilla's sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; Sadim's sponsored shortcut with no list address | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/sponsored-tests.yml` | The sponsored shortcut's Node tests and the test list's signature, on pull requests that touch them | `blacksmith-4vcpu-ubuntu-2604`; actions pinned by commit |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
@@ -102,6 +108,11 @@ write access only). The interface language follows the system (`intl.locale.requ
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
 Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
+
+The new tab can show one sponsored shortcut (`docs/MONETIZATION.md`): `patches/0110` asks `SadimSponsored.sys.mjs`,
+which reads a list signed with a key in `PINNED_KEYS`, downloaded at most daily from `browser.sadim.sponsored.listURL`
+or read from a test file, and picks one campaign for the reader's country and language on the device. The list address
+is empty and no key is pinned, so nothing is fetched or shown.
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -127,6 +138,9 @@ Replace this paragraph with the real flow when code lands.
 - The code is MPL-2.0 (`LICENSE`). Wasl is proprietary (`UNLICENSED`): copying its code here needs the owner's
   release under MPL-2.0 first. twlm-playground is Apache-2.0: its code may be reused with its licence and notices
   kept.
+- Ads are contextual only: one sponsored shortcut from one signed list for every reader, matched on the device by
+  country and language; labelled «إعلان» / "Sponsored"; never on sensitive topics; no impression or click address, no
+  identifier, no cookie; images inside the list (`.agents/memory/sponsored-content.md`).
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).
@@ -239,6 +253,16 @@ Replace this paragraph with the real flow when code lands.
   Whether that covers building Sadim itself `[CONFIRM]` with the owner.
 - Safe Browsing is off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use
   without a separate agreement.
+- The sponsored shortcut is built and off: `browser.sadim.sponsored.listURL` is empty, `PINNED_KEYS` is empty and
+  Settings hides its switch. `showSponsoredTopSites` is true by default `[CONFIRM]`, so ads show once a list exists.
+  Counting is off; a design waits in `docs/MONETIZATION.md`. `sponsored/test/campaigns.json` expires on 2027-12-31:
+  re-sign it before then.
+- Firefox still records a shown or clicked sponsored shortcut in its local Glean metrics, as for any shortcut; nothing
+  uploads (telemetry is off and compiled out).
+- A Nimbus "train-hop" of the new tab would replace the patched bundle with Mozilla's. Studies and rollouts are off
+  (`settings/prefs.js`), so it does not happen today; `browser.newtabpage.trainhopAddon.*` is not locked.
+- `patches/0111` edits Mozilla's built bundle, not `content-src/`; a rebase must redo it by hand. The menu items have
+  no icons because the new tab draws none.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).

@@ -187,6 +187,9 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
 - The website listing (from M2, with its status label) gains the release date.
+- Sponsored shortcut, if the owner turns it on (`docs/MONETIZATION.md`, built and off since 2026-12-10): the signing
+  key made on the owner's computer, its public half in `PINNED_KEYS`, a signed list on a static host, the list address
+  in `settings/prefs.js`. Free on Cloudflare's static assets; the counting design waits for a sponsor who needs it.
 
 ## After the first stable release: sync
 
