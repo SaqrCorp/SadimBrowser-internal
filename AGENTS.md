@@ -31,7 +31,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | | |
 | --- | --- |
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
-| Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. No tests or lint yet |
+| Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Checks without a build: `scripts/check-patches.py`, and `scripts/rebase.sh "$(cat upstream.txt)"` (dry-runs every patch and overlay on the pinned source). No unit tests yet |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
 | CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
@@ -68,6 +68,9 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
+| `scripts/rebase.sh` | Moves `upstream.txt` to a given ESR version, fetches and verifies its source and Arabic, then runs `rebase-check.py` on it; nothing is built | The rebase procedure in `docs/RELEASING.md`; exit 1 when anything failed |
+| `scripts/rebase-check.py` | Lists everything that no longer fits a Firefox tree, instead of stopping at the first: each patch (fuzz is a warning), `theme/` targets, `l10n/` files and ids, Arabic word forms, preference names, the branding base, then `scripts/apply.sh` itself; writes a Markdown report | Keep its checks in step with `scripts/apply.sh` |
+| `scripts/check-patches.py` | Fails when a patch has no reason in `patches/README.md`, a row names a missing patch, two patches share a number or a patch is not `-p1` | Run by the Upstream check workflow on pull requests |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
@@ -85,6 +88,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
+| `.github/workflows/upstream-check.yml` | Tuesdays: when Mozilla's newest ESR on Sadim's line is newer than `upstream.txt`, runs `scripts/rebase.sh` on it and opens an issue and a pull request from `upstream/<version>` with the report. On pull requests that change patches, overlays or preferences: the same dry run on the pinned version, and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job can write, and it runs no downloaded code |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -139,7 +143,8 @@ Replace this paragraph with the real flow when code lands.
   officially associated with Mozilla" statement stays (Mozilla's trademark policy).
 - Add-on signing stays on: `xpinstall.signatures.required` is true and Sadim signs no add-on. Only built-in add-ons in
   the omni jar skip Mozilla's signature.
-- Mozilla's security releases ship before feature work. Keep the patch set small and give each patch a reason in
+- Mozilla's security releases ship before feature work, within two days of Mozilla (`docs/RELEASING.md`). Keep the
+  patch set small and give each patch a reason in
   `patches/README.md`.
 - Sadim is measured against the Firefox ESR it is built from (`upstream.txt`), on the same machine: Speedometer 3,
   start time and memory with the same tabs open. Budgets against the ESR base are `[CONFIRM]`; no number is recorded
@@ -174,7 +179,7 @@ Replace this paragraph with the real flow when code lands.
   close tab, menu, downloads, extensions. Every other Firefox icon is still Mozilla's (`docs/ROADMAP.md` M2), and so
   is the short reload and stop animation. Firefox's CSS mirrors reload and menu right to left, which Saqr Icons' rule
   does not; fix it with the Arabic work in M2. The overlay replaces whole files, so a Firefox rename fails
-  `scripts/apply.sh` on rebase.
+  `scripts/apply.sh` on rebase; `scripts/rebase.sh` lists every such rename at once.
 - Arabic is built in. Mozilla's Arabic calls a tab «لسان»; `scripts/apply-l10n.py` turns every form into «تبويب»
   (about 750 words in 60 files at ESR 153.9.0). Both nouns are masculine and the plurals take feminine agreement, so
   the swap keeps the grammar, but a native review of the result is still `[CONFIRM]`. «السانغو» (Sango) is the one
@@ -225,6 +230,11 @@ Replace this paragraph with the real flow when code lands.
   port.
 - Firefox moved to two-week releases from Firefox 155 (2026-09-01), and ESR gets a point release every two weeks.
   The first ESR rebase window is ESR 175.0 (2027-06-29) to the end of ESR 153 (2027-09-21).
+- The Upstream check opens its pull request with the workflow's token, and GitHub starts no workflow for that: run
+  Build Linux and Build Windows on `upstream/<version>` by hand. Whether the repository lets Actions open pull
+  requests is not known (the setting needs an admin to read); when it does not, the issue links the branch instead.
+  The check runs weekly, so an unscheduled Mozilla security release can be seen up to a week late; a daily run costs
+  under a minute a day when nothing is new `[CONFIRM]`.
 - ESR builds do not compile in `MOZ_REQUIRE_SIGNING` (release and beta only); the pref decides, so Sadim must keep
   `xpinstall.signatures.required` true.
 - Even Mozilla's `unofficial` branding says Firefox and Mozilla in `brand.ftl`; replace every value.
