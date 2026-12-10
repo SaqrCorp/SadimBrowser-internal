@@ -38,6 +38,11 @@ amount of time to publish a fix before you disclose the issue publicly. The
 default is 90 days after the report or the release of the fix, whichever comes
 first.
 
+## Security model
+
+How Sadim is protected, its requirements and the latest audit's findings are in
+[docs/SECURITY.md](../docs/SECURITY.md). This file stays the reporting policy.
+
 ## Supported versions
 
 Security fixes are made on `main`. Only the newest release is supported.

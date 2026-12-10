@@ -23,14 +23,16 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
+# Nothing by default; only the publish job may write (docs/SECURITY.md, CI).
+permissions: {}
 
 jobs:
   publish:
     name: Publish
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
+    permissions:
+      contents: write
     # One writer per branch at a time, so two builds never make two drafts.
     concurrency:
       group: publish-draft-${{ github.head_ref || github.ref_name }}
@@ -53,12 +55,19 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          # The file name comes from the build job; accept only a package name.
+          [[ "$FILE" =~ ^sadim-[A-Za-z0-9._-]+\.(zip|tar\.xz|tar\.bz2)$ ]] \
+            || { echo "error: unexpected package name '$FILE'" >&2; exit 1; }
           tag="build-${BRANCH//\//-}"
           name="Test build: $BRANCH"
           notes="Test build of \`$BRANCH\` at $SHA, from $RUN_URL. Not a release: unsigned, for testing only."
           # A draft reports an "untagged-..." tag_name, so find it by its name.
-          id="$(gh api --paginate "repos/$GH_REPO/releases" \
-            --jq ".[] | select(.draft and .name == \"$name\") | .id" | head -n1)"
+          # The filter reads the name from the environment, never from its own
+          # text, so a branch name cannot change the query.
+          export RELEASE_NAME="$name"
+          ids="$(gh api --paginate "repos/$GH_REPO/releases" \
+            --jq '.[] | select(.draft and .name == env.RELEASE_NAME) | .id')"
+          id="${ids%%$'\n'*}"
           if [ -z "$id" ]; then
             id="$(gh api "repos/$GH_REPO/releases" -X POST \
               -f tag_name="$tag" -f target_commitish="$SHA" -f name="$name" \
@@ -67,7 +76,7 @@ jobs:
             gh api "repos/$GH_REPO/releases/$id" -X PATCH -f target_commitish="$SHA" -f body="$notes" >/dev/null
           fi
           # Replace an older file of the same name.
-          old="$(gh api "repos/$GH_REPO/releases/$id/assets" --jq ".[] | select(.name == \"$FILE\") | .id")"
+          old="$(gh api "repos/$GH_REPO/releases/$id/assets" --jq '.[] | select(.name == env.FILE) | .id')"
           [ -z "$old" ] || gh api "repos/$GH_REPO/releases/assets/$old" -X DELETE
           url="$(gh api "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$FILE" \
             -X POST -H "Content-Type: application/octet-stream" --input "out/$FILE" --jq .browser_download_url)"

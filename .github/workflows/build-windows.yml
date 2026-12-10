@@ -23,8 +23,8 @@ on:
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs (docs/SECURITY.md, CI).
+permissions: {}
 
 concurrency:
   group: build-windows-${{ github.ref }}
@@ -41,8 +41,13 @@ jobs:
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 300
+    permissions:
+      contents: read
     outputs:
       file: ${{ steps.package.outputs.file }}
+      # The run attempt is in the key, so a full rerun hands over its own
+      # package, while rerunning only a failed publish reuses this output.
+      cache-key: ${{ steps.handoff.outputs.key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,13 +90,12 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y msitools
 
       - name: Rust
+        # rustup from a pinned, sha256-checked rustup-init when the runner has
+        # none; never a script piped into a shell.
         run: |
-          if ! command -v rustup >/dev/null; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain none
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            export PATH="$HOME/.cargo/bin:$PATH"
-          fi
+          scripts/install-rustup.sh
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-pc-windows-msvc
           rustup default "$RUST_VERSION"
           rustc --version
@@ -155,17 +159,24 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Key for the handoff
+        id: handoff
+        run: echo "key=sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - name: Hand the zip to the publish job
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out
-          key: sadim-win64-${{ github.run_id }}
+          key: ${{ steps.handoff.outputs.key }}
 
   publish:
     needs: build
+    # Only this repository's branches get a draft release: a pull request from
+    # a fork never receives a token that can write.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write
     with:
-      cache-key: sadim-win64-${{ github.run_id }}
+      cache-key: ${{ needs.build.outputs.cache-key }}
       file: ${{ needs.build.outputs.file }}

@@ -298,8 +298,8 @@ How option c works:
    permission, so the user sees only the normal add-on permission prompt.
 4. **Signing stays required.** Gecko compiles in Mozilla's add-ons root, so AMO-signed files verify. ESR builds do
    not compile in the signing requirement (`MOZ_REQUIRE_SIGNING` is set only for release and beta, not ESR), so the
-   `xpinstall.signatures.required` pref decides: Sadim keeps it true. Lock it, or let advanced users turn it off
-   `[CONFIRM]`.
+   `xpinstall.signatures.required` pref decides: Sadim keeps it true and locks it (`settings/locked-prefs.js`,
+   `docs/SECURITY.md` R3).
 5. `extensions.getAddons.link.url` ("Find more add-ons" in `about:addons`) points to the catalogue.
 
 What it needs from the owner: accept AMO as the source of every add-on; ask Mozilla's add-ons team for written
@@ -404,7 +404,7 @@ theme/              Saqr Icons at the paths of the Firefox icons they replace (s
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art
-settings/           prefs.js (defaults, M1); later sadim.cfg locks and distribution/policies.json
+settings/           prefs.js (defaults) and locked-prefs.js (locks); no policies.json (docs/SECURITY.md section 5)
 l10n/en-US/, l10n/ar/  Sadim's Fluent string overlays, at their firefox-l10n paths
 extensions/wasl/    built-in Wasl add-on: background (Wasl client), sidebar (React panel), i18n
 catalogue/          the add-ons catalogue site, Arabic and English `[CONFIRM]` here or its own repository
