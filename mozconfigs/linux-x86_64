@@ -12,3 +12,9 @@ ac_add_options --enable-bootstrap
 # Compile through sccache; its local cache in SCCACHE_DIR is kept between runs
 # by the workflow's cache step.
 ac_add_options --with-ccache=sccache
+
+# Profile-guided and link-time optimisation, as Mozilla's Linux release builds
+# (build/mozconfig.common, taskcluster use-pgo), so Sadim is not slower than the
+# Firefox ESR it is built from. The workflow runs the build under Xvfb.
+ac_add_options MOZ_PGO=1
+ac_add_options --enable-lto=cross

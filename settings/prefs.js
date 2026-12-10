@@ -8,6 +8,11 @@
 // Firefox's default. These are defaults, not locks: a user can still change
 // them in about:config. Every name here exists in the pinned ESR source.
 
+// Language: follow the system's (English on an English system, Arabic on an
+// Arabic one). An empty value means the system's locales
+// (intl/locale/LocaleService.cpp). Both are built in; Settings switches.
+pref("intl.locale.requested", "");
+
 // Start pages: no Mozilla welcome or "what's new" pages.
 pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");

@@ -56,6 +56,12 @@ jobs:
           free -h
           df -h / "$HOME"
 
+      - name: System packages
+        # Xvfb gives the profile-guided build's training run a display.
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y xvfb
+
       - name: Rust
         run: |
           if ! command -v rustup >/dev/null; then
@@ -87,6 +93,9 @@ jobs:
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
 
+      - name: Fetch Mozilla's Arabic translation
+        run: scripts/fetch-l10n.sh engine ar
+
       - name: Apply Sadim's files
         run: scripts/apply.sh engine linux-x86_64
 
@@ -107,8 +116,11 @@ jobs:
           key: ${{ steps.toolchains.outputs.cache-primary-key }}
 
       - name: Build
+        # MOZ_PGO=1 (mozconfigs/linux-x86_64): mach builds an instrumented
+        # Sadim, runs it on Mozilla's profile pages under Xvfb, then builds
+        # again with the profile, as Mozilla's own Linux builds are made.
         working-directory: engine
-        run: ./mach build
+        run: xvfb-run --auto-servernum ./mach build
 
       - name: Save sccache
         if: always() && steps.toolchains.outcome == 'success'
@@ -120,8 +132,9 @@ jobs:
       - name: Package
         id: package
         working-directory: engine
+        # English and Arabic in one package; the interface follows the system.
         run: |
-          ./mach package
+          ./mach package-multi-locale --locales en-US ar
           archive="$(ls obj-sadim/dist/sadim-*.linux-x86_64.tar.*)"
           echo "archive=engine/$archive" >> "$GITHUB_OUTPUT"
           {
