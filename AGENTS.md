@@ -226,8 +226,8 @@ Replace this paragraph with the real flow when code lands.
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
 - Both builds compile through sccache, its directory kept in Blacksmith's Actions cache, not sccache's Actions
   backend, so Mozilla's build code never holds the Actions runtime token (owner's decision, 2026-12-10;
-  `docs/ENGINEERING.md`, "Build minutes and sccache"). Measured on Linux: a warm cache cut the build step from 49 to
-  28 minutes. On Windows an empty cache made the build step slower, 29.3 minutes against 18.0 to 23.6 without it;
+  `docs/ENGINEERING.md`, "Build minutes and sccache"). Measured on Linux: an empty cache took 49 to 65 minutes for the
+  build step, a warm one 28. On Windows an empty cache made the build step slower, 29.3 minutes against 18.0 to 23.6 without it;
   the warm gain is measured on pull request #14's second build. Caches follow GitHub's branch scope and `main` never
   builds, so each pull request's first build is cold. `main` is not built after each merge (about 75 runner minutes
   a merge) until the Windows gain is known (owner's decision, 2026-12-10).

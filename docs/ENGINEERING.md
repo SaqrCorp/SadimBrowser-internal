@@ -73,10 +73,11 @@ Measured from the Blacksmith CI logs of the build runs on 2026-12-10 (8 vCPU run
 | --- | --- | --- | --- | --- |
 | Windows x64 (no PGO) | none | 18.0 to 23.6 min (5 runs) | 21.2 to 25.4 min (4 runs) | 176 to 208 |
 | Windows x64 (no PGO) | empty cache | 29.3 min (1 run, pull request #14) | 35.2 min | 288 |
-| Linux x64 (PGO, LTO) | empty cache | 49.0 to 50.5 min (2 runs) | 52.4 to 52.6 min (3 runs) | 424 |
+| Linux x64 (PGO, LTO) | empty cache | 49.0 to 64.9 min (3 runs) | 52.4 to 69.7 min (4 runs) | 424 to 560 |
 | Linux x64 (PGO, LTO) | warm cache, same ESR | 27.7 to 28.0 min (2 runs) | 30.5 min | 248 |
 
-A warm cache saved 21 minutes, 43%, of the Linux build step. The sccache directory was 2.1 to 2.6 GB; restoring it
+A warm cache saved 21 minutes, 43%, of the Linux build step. The slowest empty-cache run, 64.9 minutes on pull
+request #14 with the same mozconfig options as before (0.35% hits), shows how much one runner can vary. The sccache directory was 2.1 to 2.6 GB; restoring it
 took 5 seconds and saving it 4. Profile-use compilations miss on every run: sccache hashes the profile into the key
 (sccache 0.15.0, the version Mozilla bootstraps for ESR 153), and the profile changes each run.
 
