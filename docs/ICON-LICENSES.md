@@ -37,7 +37,8 @@ direction (back, forward).
    pages (search choice, the catalogue) get their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/` and `extensions/wasl/extension/icons/` files together. Never edit
-   them by hand (the Wasl mark, `wasl.svg`, is the one hand-kept file there, a copy of the theme's).
+   them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and `wasl-16.svg`, a copy of the theme's one-colour
+   16 px mark).
 
 To move to a newer Saqr Icons release, change `COMMIT` in the script, re-run it, and check that every name still
 exists.

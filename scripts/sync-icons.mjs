@@ -98,9 +98,9 @@ for (const [path, name] of Object.entries(ICONS)) {
 for (const notice of ['LICENSE-CC-BY-4.0', 'LICENSE-LUCIDE', 'NOTICE']) {
   await writeFile(resolve(OUTPUT, notice), await (await get(notice)).text());
 }
-// The Wasl panel's icons, with the same notices. Its own files there (wasl.svg) stay.
+// The Wasl panel's icons, with the same notices. Its own files there (the Wasl mark, wasl.svg and wasl-16.svg) stay.
 for (const entry of await readdir(ADDON_OUTPUT, { withFileTypes: true }).catch(() => [])) {
-  if (entry.isFile() && entry.name !== 'wasl.svg') await rm(resolve(ADDON_OUTPUT, entry.name));
+  if (entry.isFile() && !['wasl.svg', 'wasl-16.svg'].includes(entry.name)) await rm(resolve(ADDON_OUTPUT, entry.name));
 }
 await mkdir(ADDON_OUTPUT, { recursive: true });
 for (const name of ADDON_ICONS) {

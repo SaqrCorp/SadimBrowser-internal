@@ -132,8 +132,17 @@ pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false);
 pref("browser.urlbar.suggest.trending", false);
 pref("browser.urlbar.trending.featureGate", false);
 
-// No Mozilla product promotions.
+// No Mozilla product promotions. The private window's card ("Download Firefox
+// Focus", Mozilla VPN, pin the private window) is chosen by
+// ASRouter.sendPBNewTabMessage from these switches (firefox.js at ESR 153.9.0:
+// pref("browser.promo.focus.enabled", true); pref("browser.vpn_promo.enabled",
+// true); pref("browser.promo.pin.enabled", true)).
 pref("browser.preferences.moreFromMozilla", false);
+pref("browser.promo.focus.enabled", false);
+pref("browser.vpn_promo.enabled", false);
+pref("browser.promo.pin.enabled", false);
+pref("browser.promo.cookiebanners.enabled", false);
+pref("browser.contentblocking.report.hide_vpn_banner", true);
 
 // Passwords stay on the device. Relay masks need a Mozilla account.
 pref("signon.firefoxRelay.feature", "disabled");
@@ -181,8 +190,9 @@ pref("browser.preferences.experimental.hidden", true);
 pref("sadim.labs.enabled", false);
 
 // The toolbar on a fresh profile: sidebar, back, forward, reload, the address
-// bar, downloads (shown once there is one) and extensions; the main menu is
-// beside them. With vertical tabs on from the first start, Firefox ESR 153
+// bar between Firefox's two springs, downloads (shown once there is one) and
+// extensions; the main menu is beside them. The springs keep the address bar
+// and its list over the page, clear of the tab column (checklist row 70). With vertical tabs on from the first start, Firefox ESR 153
 // builds its own toolbar wrongly: start 1 saves the address bar, then forward
 // and back after it, with no reload button, and start 2 adds the sidebar button
 // at the end (seen on stock ESR 153.9.0, 2026-12-10 and 2026-12-11). The
@@ -190,7 +200,7 @@ pref("sadim.labs.enabled", false);
 // layout replaces it (docs/research/usable-browser-checklist.md row 68).
 // The proton version stops an old migration from removing the sidebar button.
 pref("browser.proton.toolbar.version", 3);
-pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
 
 // No requests to Mozilla at start that Sadim does not need: the region lookup
 // (location.services.mozilla.com; the search configuration and the new tab

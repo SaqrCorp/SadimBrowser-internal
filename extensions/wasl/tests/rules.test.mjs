@@ -128,8 +128,8 @@ test('every string exists in English and Arabic, in house style', () => {
   }
 });
 
-test('the Wasl mark is the theme copy, and every panel icon is a generated Saqr Icon', () => {
-  assert.equal(read('icons/wasl.svg'), readFileSync(resolve(repo, 'theme/browser/themes/shared/sadim/wasl.svg'), 'utf8'));
+test('the 16 px Wasl mark is the theme copy, and every panel icon is a generated Saqr Icon', () => {
+  assert.equal(read('icons/wasl-16.svg'), readFileSync(resolve(repo, 'theme/browser/themes/shared/sadim/wasl.svg'), 'utf8'));
   const sync = readFileSync(resolve(repo, 'scripts/sync-icons.mjs'), 'utf8');
   const listed = JSON.parse(/const ADDON_ICONS = (\[[^\]]*\])/.exec(sync)[1].replaceAll("'", '"'));
   const used = new Set([...read('panel/panel.html').matchAll(/data-icon="([^"]+)"/g), ...read('panel/panel.js').matchAll(/dataset\.icon = '([^']+)'/g)].map((m) => m[1]));
