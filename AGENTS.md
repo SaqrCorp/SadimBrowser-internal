@@ -456,9 +456,11 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).
-- A web page can never call a Sadim feature: no privileged page loads web content, no window actor, message
-  listener or Experiment API answers a page, and the Wasl add-on answers no message from a page
-  (`docs/ARCHITECTURE.md` section 2).
+- A web page can never call a Sadim feature: no privileged page loads web content, no message listener or Experiment
+  API answers a page, and the Wasl add-on answers no message from a page (`docs/ARCHITECTURE.md` section 2). A Sadim
+  window actor's parent may answer only its own child actor, read-only, with every input from the child bounded and
+  the page's address taken from the actor's manager, never from a message; each such actor is listed in
+  `tests/security` `ALLOWED` with its reason (SShield's today, `docs/SECURITY.md` R8.4).
 - The Wasl session token stays in the Wasl add-on and goes only to the Wasl gateway.
 - The Tor window connects only through tor and fails closed: its proxy points at a closed port until tor answers,
   name lookups and UDP are off, and a load made before tor is ready waits on `about:sadim-tor`. Its preferences are
