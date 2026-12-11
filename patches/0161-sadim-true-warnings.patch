@@ -10,15 +10,15 @@
      DIRS += ["profiles"]
 --- a/browser/components/preferences/config/privacy.mjs
 +++ b/browser/components/preferences/config/privacy.mjs
-@@ -6,6 +6,7 @@
- 
+@@ -7,6 +7,7 @@
  import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
  import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
+ import { SadimShieldSettingGroup } from "chrome://browser/content/sadimshield/settings.mjs";
 +import { safeBrowsingWarningApplies } from "chrome://browser/content/sadimwarnings/rules.mjs";
  
  const XPCOMUtils = ChromeUtils.importESModule(
    "resource://gre/modules/XPCOMUtils.sys.mjs"
-@@ -2438,11 +2439,14 @@
+@@ -2440,11 +2441,14 @@
          "browser.safebrowsing.downloads.remote.block_potentially_unwanted",
      },
      ({ malware, phishing, downloads, unwantedDownloads, uncommonDownloads }) =>

@@ -4,7 +4,7 @@
 
 # When Settings warns about security: only when the warning is true for this
 # user. scripts/apply.sh copies this folder to browser/components/sadimwarnings,
-# and patches/0157 lists it in browser/components/moz.build.
+# and patches/0161 lists it in browser/components/moz.build.
 
 with Files("**"):
     BUG_COMPONENT = ("Firefox", "Settings UI")

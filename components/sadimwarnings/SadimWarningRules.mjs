@@ -5,7 +5,7 @@
 /*
  * When Settings, Privacy and Security warns a user (owner, 2026-12-11): a warning shows only when it is true for
  * this user, never because Sadim ships without a service yet. No browser objects here, so tests/warnings runs it
- * in Node; patches/0157-sadim-true-warnings.patch calls it from Firefox's Settings as
+ * in Node; patches/0161-sadim-true-warnings.patch calls it from Firefox's Settings as
  * chrome://browser/content/sadimwarnings/rules.mjs.
  */
 
@@ -13,7 +13,7 @@
 // (toolkit/components/url-classifier/SafeBrowsing.sys.mjs checks the same string).
 export const NO_SAFE_BROWSING_KEY = "no-google-safebrowsing-api-key";
 
-// Set to true by the update service (patches/0157) when Sadim's update server has answered this profile with a
+// Set to true by the update service (patches/0161) when Sadim's update server has answered this profile with a
 // valid update file at least once.
 export const UPDATE_ANSWERED_PREF = "sadim.update.serverAnswered";
 

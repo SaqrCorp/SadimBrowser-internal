@@ -106,7 +106,7 @@ test("the key test matches Firefox's", () => {
 });
 
 test("the patch wires the rules into Settings and the update service", () => {
-  const patch = read("patches/0157-sadim-true-warnings.patch");
+  const patch = read("patches/0161-sadim-true-warnings.patch");
   const added = patch.split("\n").filter(l => l.startsWith("+") && !l.startsWith("+++")).join("\n");
   assert.match(added, /DIRS \+= \["sadimwarnings"\]/);
   assert.match(added, /safeBrowsingWarningApplies\(/);
