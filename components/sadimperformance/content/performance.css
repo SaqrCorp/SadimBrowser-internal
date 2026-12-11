@@ -10,16 +10,18 @@
  * the state reads in the vertical tab list without hovering. Screen readers
  * hear "Unloaded to save memory" (aria-description). A user theme or high
  * contrast mode keeps Firefox's look.
+ *
+ * No motion: unloading shows nothing coming or going, so the change is
+ * instant (Sadim's motion rules, owner 2026-12-11). Firefox fades the icon
+ * over 1 s; Chrome and Edge do not fade an inactive tab, so Sadim drops it.
  */
+
+.tabbrowser-tab .tab-icon-image[pending][discarded] {
+  transition: none;
+}
 
 @media not ((forced-colors) or (prefers-contrast)) {
   :root:not([lwtheme]) .tabbrowser-tab[pending][discarded]:not([selected]) .tab-label {
     color: var(--sadim-text-muted, var(--text-color-deemphasized));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([lwtheme]) .tabbrowser-tab[pending][discarded]:not([selected]) .tab-label {
-      transition: color 1s;
-    }
   }
 }

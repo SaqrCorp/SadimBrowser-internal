@@ -66,7 +66,7 @@ Sadim adds as little as it can on top of this.
 | Unload order and the rules for tabs that are never unloaded | `TabUnloader.getSortedTabs(minInactiveDuration)` and `isDiscardable` | The memory saver asks it for tabs older than the timeout, already sorted and filtered |
 | Unloading a tab | `gBrowser.prepareDiscardBrowser` (saves session state) then `gBrowser.discardBrowser(tab, false)`, which calls `permitUnload("dontUnload")` and refuses a tab with a dialog (`tabbrowser.js` about 3056 to 3165) | The same calls, not forced, so a page with unsaved input says no |
 | Coming back | Selecting the tab restores it from session state: address, history, scroll position, form text (`SessionStore`, `SSTabRestoring`) | Nothing to add; checked live: a Wikipedia page scrolled to 2,400 px came back at 2,400 px |
-| The unloaded look | `[pending][discarded]` greys the icon when `browser.tabs.fadeOutExplicitlyUnloadedTabs` is true (`tabs.css` 495 to 530) | The memory saver sets `discarded` too; Sadim mutes the title in `performance.css` |
+| The unloaded look | `[pending][discarded]` greys the icon when `browser.tabs.fadeOutExplicitlyUnloadedTabs` is true (`tabs.css` 495 to 530) | The memory saver sets `discarded` too; Sadim mutes the title in `performance.css` and drops Firefox's 1 s fade of the icon, so the change is instant |
 | Unload by hand | "Unload Tab" in the tab menu (`browser.tabs.unloadTabInContextMenu`), `about:unloads` | Kept |
 | Task Manager | `about:processes`, Shift+Esc, App menu, More tools, Task Manager | Kept; no new panel |
 | Exceptions dialog | `preferences/dialogs/permissions.js`, used by IP protection's site list | Reused for "Sites that stay active" (permission `sadim-unload`, DENY) |
