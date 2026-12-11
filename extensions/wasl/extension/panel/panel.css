@@ -118,19 +118,7 @@ h2 {
 :root:dir(rtl) [data-icon="log-out"] {
   transform: scaleX(-1);
 }
-.icon.spin {
-  animation: spin 1.2s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .icon.spin {
-    animation: none;
-  }
-}
+/* No icon moves: work in progress is a still icon and words (docs/DESIGN.md, Motion) */
 
 /* Header */
 .bar {

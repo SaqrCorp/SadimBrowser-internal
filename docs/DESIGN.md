@@ -56,6 +56,23 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   frame rules tokens cannot reach (separators). Radii and shadows are Firefox's (2026-12-11). Arabic text uses IBM Plex
   Sans Arabic (OFL-1.1), packaged with the theme.
 
+## Motion
+
+Owner rule, 2026-12-11: no animation by default. Something moves only when the motion shows where it came from or
+went (a panel opening from its button, a tab closing, a menu dropping from its trigger), as Chrome, Safari or macOS
+move the same element. Openings and closings are short opacity and position changes (150 to 250 ms, ease-out in,
+ease-in out); hover, focus and press change colour only (100 ms or instant); progress is a determinate bar where
+there is real progress. No entrance animations, staggered lists, fades on text being read, shimmer, glows, pulses,
+bounces, overshooting springs, parallax, gradient motion, animated icons, hover lifts, shadows or scaling, count-ups,
+typing effects or confetti. With reduced motion (`prefers-reduced-motion`, `ui.prefersReducedMotion`) every change
+is instant. Firefox's own motion stays where it follows this rule. The full table lives in `docs/design/SYSTEM.md`
+(design-system work).
+
+What Sadim's own code does now: on hover or focus a new tab shortcut only takes the hover colour, at once; its tile
+does not grow, lift or gain a shadow (Firefox's hover shadow and Nova growth are removed), and its menu button
+appears at once instead of Firefox's delayed fade. The Wasl panel has no motion (its loading icon is still, beside
+the words). Firefox's panels and menus open as Firefox opens them.
+
 ## Address bar
 
 - Shows the host in full ink and the rest of the address muted; the full address on focus.

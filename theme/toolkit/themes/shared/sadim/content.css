@@ -138,8 +138,10 @@
   :root:dir(rtl) body.activity-stream .top-site-outer .title {
     font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
   }
+  /* The menu button appears at once on hover or focus; Firefox fades it in after a delay */
   :root body.activity-stream .top-site-outer .context-menu-button {
     border-radius: 4px;
+    transition: none;
   }
 }
 

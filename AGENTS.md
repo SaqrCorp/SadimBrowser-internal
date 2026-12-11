@@ -147,6 +147,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
 - Every interface icon Sadim adds or replaces is a Saqr Icons outline icon (24 grid, 1.75 stroke, square caps),
   fetched by `scripts/sync-icons.mjs` at its pinned commit. No other icon set, no emoji as icons. Icons mirror right
   to left only when they point a direction (`.agents/memory/saqr-icons.md`).
+- No animation by default: something moves only to show where it came from or went (opening and closing, 150 to
+  250 ms); hover, focus and press change colour only; reduced motion makes every change instant (`docs/DESIGN.md`,
+  Motion; owner rule, 2026-12-11).
 - No hype words. See SAQR_AGENT_INSTRUCTIONS.md §1.5 and brand/SAQR_TECH.md.
 - Every dependency gets a one-line reason in the dependency record,
   `docs/DEPENDENCIES.md`.
