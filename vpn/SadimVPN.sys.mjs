@@ -126,7 +126,13 @@ class SadimVPNService extends EventTarget {
   #rules = { profile: OFF, private: INHERIT, containers: {} };
   #speculativeDefaults = null;
 
-  QueryInterface = ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter"]);
+  // The service is an EventTarget, a DOM object XPConnect cannot hand to the
+  // proxy service as an XPCOM interface, so the filter is a plain object.
+  #filter = {
+    QueryInterface: ChromeUtils.generateQI(["nsIProtocolProxyChannelFilter"]),
+    applyFilter: (channel, proxyInfo, callback) =>
+      this.applyFilter(channel, proxyInfo, callback),
+  };
 
   /** Startup (browser-before-ui-startup): register the filter, then load. */
   init() {
@@ -134,17 +140,20 @@ class SadimVPNService extends EventTarget {
       return;
     }
     this.#closedPort = lazy.freeLoopbackPort();
+    // The kill switch's dead end. Without TRANSPARENT_PROXY_RESOLVES_HOST,
+    // Firefox would look the page's name up itself before trying the port,
+    // and the lookup would leave over the user's own network.
     this.#blockedInfo = lazy.ProxyService.newProxyInfo(
       "socks",
       "127.0.0.1",
       this.#closedPort,
       "",
       "",
-      0,
+      TRANSPARENT_PROXY_RESOLVES_HOST,
       FAILOVER_TIMEOUT,
       null
     );
-    lazy.ProxyService.registerChannelFilter(this, FILTER_POSITION);
+    lazy.ProxyService.registerChannelFilter(this.#filter, FILTER_POSITION);
     this.#filterRegistered = true;
     this.#store = new lazy.SadimVPNStore();
     this.#loaded = this.#store
@@ -158,7 +167,7 @@ class SadimVPNService extends EventTarget {
 
   uninit() {
     if (this.#filterRegistered) {
-      lazy.ProxyService.unregisterChannelFilter(this);
+      lazy.ProxyService.unregisterChannelFilter(this.#filter);
       this.#filterRegistered = false;
     }
     for (let c of this.#connections.values()) {
@@ -582,7 +591,7 @@ class SadimVPNService extends EventTarget {
     let loadInfo = channel.loadInfo;
     let oa = loadInfo?.originAttributes ?? {};
     let bc = loadInfo?.targetBrowsingContext || loadInfo?.browsingContext;
-    let win = bc?.top?.embedderElement?.ownerGlobal;
+    let win = bc?.top?.embedderElement?.ownerDocument?.defaultView;
     let id = resolveRule(
       {
         window: win ? this.#windowRules.get(win) : undefined,

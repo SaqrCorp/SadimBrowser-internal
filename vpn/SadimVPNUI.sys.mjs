@@ -59,7 +59,7 @@ class SadimVPNUIClass {
       onBeforeCreated: doc => this.#prepareWindow(doc),
       onCreated: node => this.#onCreated(node),
       onViewShowing: event => this.#onViewShowing(event),
-      onViewHiding: event => this.#panelScope.delete(event.target.ownerGlobal),
+      onViewHiding: event => this.#panelScope.delete(event.target.ownerDocument.defaultView),
     });
     Services.obs.addObserver(this, CHANGED_TOPIC);
     SadimVPN.ready?.then(() => this.#maybePlace());
@@ -103,7 +103,7 @@ class SadimVPNUIClass {
 
   /** Strings, styles and the empty panelview, once per window. */
   #prepareWindow(doc) {
-    let win = doc.ownerGlobal;
+    let win = doc.defaultView;
     if (this.#styled.has(win)) {
       return;
     }
@@ -132,7 +132,7 @@ class SadimVPNUIClass {
       footer.className = "subviewbutton panel-subview-footer-button";
       doc.l10n.setAttributes(footer, "sadim-vpn-settings-button");
       footer.addEventListener("command", e =>
-        this.#openSettings(e.target.ownerGlobal)
+        this.#openSettings(e.target.ownerDocument.defaultView)
       );
       view.append(
         header,
@@ -150,7 +150,8 @@ class SadimVPNUIClass {
   }
 
   #onCreated(node) {
-    this.#update(node.ownerGlobal);
+    // The node is not in the window yet, so forWindow() cannot find it.
+    this.#update(node.ownerDocument.defaultView, node);
   }
 
   #openSettings(win) {
@@ -175,11 +176,13 @@ class SadimVPNUIClass {
     return { userContextId, isPrivate, scope, connection, state };
   }
 
-  #update(win) {
+  #update(
+    win,
+    node = lazy.CustomizableUI.getWidget(WIDGET_ID)?.forWindow(win)?.node
+  ) {
     if (win.closed) {
       return;
     }
-    let node = lazy.CustomizableUI.getWidget(WIDGET_ID)?.forWindow(win)?.node;
     let ctx = this.#context(win);
     let status = ctx.connection ? ctx.state.status : Status.OFF;
     if (node) {
@@ -204,7 +207,7 @@ class SadimVPNUIClass {
 
   #onViewShowing(event) {
     let view = event.target;
-    let win = view.ownerGlobal;
+    let win = view.ownerDocument.defaultView;
     this.#panelScope.set(win, this.#context(win).scope);
     this.#render(view, true);
   }
@@ -238,7 +241,7 @@ class SadimVPNUIClass {
 
   #render(view, rebuildChoices = false) {
     let doc = view.ownerDocument;
-    let win = doc.ownerGlobal;
+    let win = doc.defaultView;
     let body = view.querySelector(".sadim-vpn-body");
     if (!body) {
       return;
@@ -290,7 +293,7 @@ class SadimVPNUIClass {
     );
     doc.l10n.setAttributes(reconnect, "sadim-vpn-reconnect-button");
     reconnect.addEventListener("click", () => {
-      let { connection } = this.#context(doc.ownerGlobal);
+      let { connection } = this.#context(doc.defaultView);
       if (connection) {
         SadimVPN.reconnect(connection.id);
       }
@@ -348,7 +351,7 @@ class SadimVPNUIClass {
     let add = doc.createElement("moz-button");
     add.setAttribute("type", "primary");
     doc.l10n.setAttributes(add, "sadim-vpn-empty-button");
-    add.addEventListener("click", () => this.#openSettings(doc.ownerGlobal));
+    add.addEventListener("click", () => this.#openSettings(doc.defaultView));
     block.append(text, add);
     return block;
   }

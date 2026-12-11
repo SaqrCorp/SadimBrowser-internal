@@ -9,16 +9,16 @@
 
 sadim-vpn-button-off =
     .label = VPN
-    .tooltiptext = VPN: غير مفعّلة في هذا التبويب
+    .tooltiptext = VPN: غير مفعّل في هذا التبويب
 sadim-vpn-button-connecting =
     .label = VPN
     .tooltiptext = VPN: جارٍ الاتصال عبر { $name }
 sadim-vpn-button-on =
     .label = VPN
-    .tooltiptext = VPN: متّصلة عبر { $name }
+    .tooltiptext = VPN: متّصل عبر { $name }
 sadim-vpn-button-on-country =
     .label = VPN
-    .tooltiptext = VPN: متّصلة عبر { $name }، والمخرج في { $country }
+    .tooltiptext = VPN: متّصل عبر { $name }، والمخرج في { $country }
 sadim-vpn-button-failed =
     .label = VPN
     .tooltiptext = VPN: ‏{ $name } غير متّصل. لن تُحمَّل الصفحات في هذا التبويب حتى يعود.
@@ -26,7 +26,7 @@ sadim-vpn-button-failed =
 ## اللوحة
 
 sadim-vpn-panel-title = VPN
-sadim-vpn-status-off = غير مفعّلة في هذا التبويب
+sadim-vpn-status-off = غير مفعّل في هذا التبويب
 sadim-vpn-status-connecting = جارٍ الاتصال عبر { $name }
 sadim-vpn-status-on = متّصل عبر { $name }
 sadim-vpn-status-failed = { $name } غير متّصل

@@ -123,8 +123,8 @@ HTTPS proxy in Settings, VPN, and picks a rule per profile, private windows, con
 window. `SadimVPN` registers a channel filter at position 0xffff at `browser-before-ui-startup`. For each request it
 picks the rule (window, then container, then private, then profile), skips local addresses and DNS over HTTPS, and
 answers with the connection's proxy. A WireGuard connection starts a wireproxy bridge on a loopback port with random
-credentials. A connection that is down answers with a closed loopback port (the kill switch), and pages show the VPN
-error page (`patches/0071`); a reload reconnects. An exit check through the connection shows the exit's country.
+credentials. A connection that is down answers with a closed loopback port that resolves names itself, so nothing is
+looked up locally (the kill switch), and pages show the VPN error page (`patches/0071`); a reload reconnects. An exit check through the connection shows the exit's country.
 
 ## 5. Invariants
 
@@ -240,6 +240,12 @@ error page (`patches/0071`); a reload reconnects. An exit check through the conn
   the toolbar when the first connection is added, and window rules lasting only for the session.
 - `vpn/icons/` is not checked in CI the way `theme/` is; rerun `scripts/sync-vpn-icons.mjs` by hand. wireproxy's
   compiled-in Go modules have no notices file in the package yet `[CONFIRM]`.
+- Firefox traps the VPN code hit (2026-12-11): `registerChannelFilter` rejects an object that extends `EventTarget`,
+  so `SadimVPN` registers a plain filter object; a setting class counts as async only when it extends
+  `Preferences.AsyncSetting` directly; `moz-select` keeps its old choice when its value and options change in one
+  update, so the rule settings give both on the first render; a module script inside `<dialog>` does not run, so the
+  connection dialog loads a classic script; `ownerGlobal` is gone, use `ownerDocument.defaultView`. A blocked
+  request needs `TRANSPARENT_PROXY_RESOLVES_HOST`, or Firefox resolves its name locally (a DNS leak).
 - The VPN error page reuses Firefox's IP Protection page and ids; when a manual system proxy fails while a Sadim VPN
   is on elsewhere, that page shows the VPN wording too.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.

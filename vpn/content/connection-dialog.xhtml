@@ -31,13 +31,15 @@
       <html:link rel="localization" href="browser/sadim-vpn.ftl" />
     </linkset>
 
+    <!-- A classic script, as in Firefox's own dialogs: a module script inside
+       - <dialog> did not run. -->
+    <script src="chrome://browser/content/sadimvpn/connection-dialog.js" />
     <script type="module" src="chrome://global/content/elements/moz-button.mjs" />
     <script type="module" src="chrome://global/content/elements/moz-input-text.mjs" />
     <script type="module" src="chrome://global/content/elements/moz-input-number.mjs" />
     <script type="module" src="chrome://global/content/elements/moz-input-password.mjs" />
     <script type="module" src="chrome://global/content/elements/moz-select.mjs" />
     <script type="module" src="chrome://global/content/elements/moz-message-bar.mjs" />
-    <script type="module" src="chrome://browser/content/sadimvpn/connection-dialog.mjs" />
 
     <html:form id="sadim-vpn-form" novalidate="">
       <html:moz-input-text id="name" name="name" data-l10n-id="sadim-vpn-dialog-name" />

@@ -5,7 +5,7 @@
 browser.jar:
     content/browser/sadimvpn/settings.mjs (content/settings.mjs)
     content/browser/sadimvpn/connection-dialog.xhtml (content/connection-dialog.xhtml)
-    content/browser/sadimvpn/connection-dialog.mjs (content/connection-dialog.mjs)
+    content/browser/sadimvpn/connection-dialog.js (content/connection-dialog.js)
     content/browser/sadimvpn/connection-dialog.css (content/connection-dialog.css)
     skin/classic/browser/sadimvpn/sadim-vpn.css (skin/sadim-vpn.css)
     skin/classic/browser/sadimvpn (icons/*.svg)

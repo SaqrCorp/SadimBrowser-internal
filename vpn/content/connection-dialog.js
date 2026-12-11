@@ -203,10 +203,13 @@ function init() {
     $("host").addEventListener("input", onHostInput);
     updateKindNote();
   }
+  // Settings' subdialog sizes itself once, at load; messages and notes shown
+  // later would be cut off with the buttons below them.
+  new ResizeObserver(() => window.resizeDialog?.()).observe($("sadim-vpn-form"));
   document.addEventListener("dialogaccept", event => {
     event.preventDefault();
     save();
   });
 }
 
-init();
+window.addEventListener("DOMContentLoaded", init, { once: true });

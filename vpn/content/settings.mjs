@@ -64,12 +64,20 @@ async function removeConnection(id) {
   }
 }
 
-/** A setting that refreshes whenever a connection or rule changes. */
-class VPNSetting extends Preferences.AsyncSetting {
-  setup() {
-    Services.obs.addObserver(this.emitChange, CHANGED_TOPIC);
-    return () => Services.obs.removeObserver(this.emitChange, CHANGED_TOPIC);
+/**
+ * Refreshes a setting whenever one of the topics fires; returns the teardown.
+ * Each setting class extends Preferences.AsyncSetting directly, because
+ * Setting.mjs treats only direct subclasses as async settings.
+ */
+function watch(setting, topics = [CHANGED_TOPIC]) {
+  for (let topic of topics) {
+    Services.obs.addObserver(setting.emitChange, topic);
   }
+  return () => {
+    for (let topic of topics) {
+      Services.obs.removeObserver(setting.emitChange, topic);
+    }
+  };
 }
 
 function connectionOptions(withInherit) {
@@ -99,8 +107,12 @@ Preferences.addSetting({
 });
 
 Preferences.addSetting(
-  class extends VPNSetting {
+  class extends Preferences.AsyncSetting {
     static id = "sadim-vpn-list";
+
+    setup() {
+      return watch(this);
+    }
 
     async getControlConfig() {
       await lazy.SadimVPN.ready;
@@ -160,8 +172,17 @@ Preferences.addSetting(
 );
 
 Preferences.addSetting(
-  class extends VPNSetting {
+  class extends Preferences.AsyncSetting {
     static id = "sadim-vpn-rule-profile";
+
+    // moz-select keeps its old choice when its value and options change in
+    // one update, so the first render already has both.
+    defaultValue = lazy.SadimVPN.rules.profile;
+    defaultGetControlConfig = { options: connectionOptions(false) };
+
+    setup() {
+      return watch(this);
+    }
 
     async get() {
       await lazy.SadimVPN.ready;
@@ -180,8 +201,17 @@ Preferences.addSetting(
 );
 
 Preferences.addSetting(
-  class extends VPNSetting {
+  class extends Preferences.AsyncSetting {
     static id = "sadim-vpn-rule-private";
+
+    // moz-select keeps its old choice when its value and options change in
+    // one update, so the first render already has both.
+    defaultValue = lazy.SadimVPN.rules.private;
+    defaultGetControlConfig = { options: connectionOptions(true) };
+
+    setup() {
+      return watch(this);
+    }
 
     async get() {
       await lazy.SadimVPN.ready;
@@ -217,9 +247,32 @@ function currentContainer() {
   return pickedContainer;
 }
 
+function containerOptions() {
+  return containers().map(c => ({
+    value: String(c.userContextId),
+    controlAttrs: {
+      label: lazy.ContextualIdentityService.getUserContextLabel(c.userContextId),
+    },
+  }));
+}
+
+function containerRule() {
+  let id = currentContainer();
+  return (id && lazy.SadimVPN.rules.containers[id]) || lazy.INHERIT;
+}
+
 Preferences.addSetting(
-  class extends VPNSetting {
+  class extends Preferences.AsyncSetting {
     static id = "sadim-vpn-rule-container-pick";
+
+    // moz-select keeps its old choice when its value and options change in
+    // one update, so the first render already has both.
+    defaultValue = String(currentContainer() ?? "");
+    defaultGetControlConfig = { options: containerOptions() };
+
+    setup() {
+      return watch(this);
+    }
 
     async get() {
       return String(currentContainer() ?? "");
@@ -235,37 +288,27 @@ Preferences.addSetting(
     }
 
     async getControlConfig() {
-      return {
-        options: containers().map(c => ({
-          value: String(c.userContextId),
-          controlAttrs: {
-            label: lazy.ContextualIdentityService.getUserContextLabel(
-              c.userContextId
-            ),
-          },
-        })),
-      };
+      return { options: containerOptions() };
     }
   }
 );
 
 Preferences.addSetting(
-  class extends VPNSetting {
+  class extends Preferences.AsyncSetting {
     static id = "sadim-vpn-rule-container";
 
+    // moz-select keeps its old choice when its value and options change in
+    // one update, so the first render already has both.
+    defaultValue = containerRule();
+    defaultGetControlConfig = { options: connectionOptions(true) };
+
     setup() {
-      let teardown = super.setup();
-      Services.obs.addObserver(this.emitChange, PICK_TOPIC);
-      return () => {
-        teardown();
-        Services.obs.removeObserver(this.emitChange, PICK_TOPIC);
-      };
+      return watch(this, [CHANGED_TOPIC, PICK_TOPIC]);
     }
 
     async get() {
       await lazy.SadimVPN.ready;
-      let id = currentContainer();
-      return (id && lazy.SadimVPN.rules.containers[id]) || lazy.INHERIT;
+      return containerRule();
     }
 
     async set(value) {
