@@ -8,8 +8,11 @@ Run:
   .venv/bin/python tests/performance/test_performance.py --binary /path/to/sadim/sadim \\
       --geckodriver /path/to/geckodriver --display :77
 Needs the network (Wikipedia and example.com). Exits non-zero on the first failed check.
+The scroll check uses a fixed-height page served locally: on a live page, late images and scroll anchoring move the
+restored position (a Wikipedia article scrolled to 2,400 px came back at 2,894 px, the same text in view).
 """
-import argparse, os, time
+import argparse, os, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
@@ -38,6 +41,27 @@ def chrome(d, js, *args):
                                       *args)
 
 
+TALL = (b"<!doctype html><meta charset=utf-8><title>Sadim scroll test</title>"
+        b"<body style='margin:0'><div style='height:10000px;background:linear-gradient(#fff,#888)'></div>")
+
+
+class Tall(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(TALL)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Tall)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_port}/"
+
+
 def check(name, ok, detail=""):
     print(("ok   " if ok else "FAIL ") + name, detail)
     if not ok:
@@ -45,7 +69,7 @@ def check(name, ok, detail=""):
 
 
 def memory_saver(d):
-    d.get("https://en.wikipedia.org/wiki/Nebula")
+    d.get(serve())
     time.sleep(3)
     d.execute_script("window.scrollTo(0, 2400)")
     time.sleep(1)
@@ -80,9 +104,10 @@ def memory_saver(d):
               "await new Promise(r => setTimeout(r, 5000));")
     for handle in d.window_handles:
         d.switch_to.window(handle)
-        if "Nebula" in d.title:
+        if d.title == "Sadim scroll test":
             break
-    check("the page comes back at its scroll position", d.execute_script("return window.scrollY") == 2400)
+    y = d.execute_script("return window.scrollY")
+    check("the page comes back at its scroll position", y == 2400, y)
     description = chrome(d, "return gBrowser.selectedTab.getAttribute('aria-description');")
     check("the description goes when it loads", description is None, description)
 

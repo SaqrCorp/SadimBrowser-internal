@@ -16,6 +16,9 @@ A build is name=path for a Gecko browser and name=chromium:path for a Chromium o
 browserbench.org can stall a run (a 503 mid-run on 2026-12-10); serve Speedometer's release/3.1 branch
 (github.com/WebKit/Speedometer) locally and pass --speedometer-url http://127.0.0.1:8765/?startAutomatically=true.
 Results are written after every measure, so a failure keeps what was measured.
+For a budget check: no other build or browser running (check uptime and ps), --cpus 0-3 so every browser runs on
+the same cores, and at least --starts 10 --pageload 10 --speedometer 7. Every measure is reported as the median and
+the interquartile range (q1, q3).
 Measures, interleaving the builds: cold start to first window (page cache
 dropped), memory (PSS) with five sites open, Speedometer 3.1, page load time
 on five Arabic and English sites, the ten-site smoke list, and startup console
@@ -214,6 +217,15 @@ def console_errors(binary, display, workdir):
     return keep
 
 
+def spread(xs):
+    """Median and interquartile range (inclusive quartiles)."""
+    xs = sorted(xs)
+    if len(xs) < 2:
+        return {"median": xs[0] if xs else None, "q1": None, "q3": None, "n": len(xs)}
+    q1, _, q3 = statistics.quantiles(xs, n=4, method="inclusive")
+    return {"median": statistics.median(xs), "q1": round(q1, 2), "q3": round(q3, 2), "n": len(xs)}
+
+
 def main():
     global SPEEDOMETER
     ap = argparse.ArgumentParser()
@@ -227,9 +239,16 @@ def main():
     ap.add_argument("--geckodriver", default=str(DRIVERS["gecko"]))
     ap.add_argument("--chromedriver", default=str(DRIVERS["chromium"]))
     ap.add_argument("--speedometer-url", default=SPEEDOMETER)
+    ap.add_argument("--cpus", default="", help="pin the run, and so every browser, to these cores, e.g. 0-3")
     ap.add_argument("builds", nargs="+")
     a = ap.parse_args()
     SPEEDOMETER = a.speedometer_url
+    if a.cpus:
+        cores = set()
+        for part in a.cpus.split(","):
+            lo, _, hi = part.partition("-")
+            cores.update(range(int(lo), int(hi or lo) + 1))
+        os.sched_setaffinity(0, cores)  # inherited by the drivers and the browsers they start
     DRIVERS.update(gecko=Path(a.geckodriver), chromium=Path(a.chromedriver))
     builds = dict(b.split("=", 1) for b in a.builds)
     only = a.only.split(",")
@@ -272,6 +291,9 @@ def main():
                 print(n, "pageload", flush=True)
                 save()
         for n in builds:
+            rounds = zip(*res[n]["pageload_ms"].values())
+            # One sum of the five sites per round, kept only when every site loaded in that round.
+            res[n]["pageload_ms_round_sums"] = [sum(r) for r in rounds if None not in r]
             per_site = {url: statistics.median(v) for url, v in
                         ((u, [x for x in xs if x is not None]) for u, xs in res[n]["pageload_ms"].items()) if v}
             res[n]["pageload_ms_site_medians"] = per_site
@@ -285,11 +307,12 @@ def main():
             if kind(p)[0] == "gecko":
                 res[n]["console"] = console_errors(p, a.display, work)
     for n in builds:
-        for k in ("start_ms", "memory_mb", "speedometer"):
-            if k in res[n]:
+        for k in ("start_ms", "memory_mb", "speedometer", "pageload_ms_round_sums"):
+            if res[n].get(k):
                 res[n][k + "_median"] = statistics.median(res[n][k])
+                res[n][k + "_spread"] = spread(res[n][k])
     Path(a.out).write_text(json.dumps(res, indent=1, ensure_ascii=False))
-    print(json.dumps({n: {k: v for k, v in r.items() if k.endswith("median")} for n, r in res.items()}, indent=1))
+    print(json.dumps({n: {k: v for k, v in r.items() if k.endswith("_spread")} for n, r in res.items()}, indent=1))
 
 
 if __name__ == "__main__":

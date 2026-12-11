@@ -133,7 +133,7 @@ speed on every click for little privacy, since the page or the user already chos
 
 Sadim keeps Firefox's process model: Fission (a process per site), `dom.ipc.processCount` 8 and
 `dom.ipc.processCount.webIsolated` 4. Firefox hid the content process limit from Settings in Firefox 88 when Fission
-came (bug 1685961), and the measurement below shows Sadim's memory with five sites within a few percent of Firefox's.
+came (bug 1685961), and the measurement below shows Sadim's memory with five sites no higher than Firefox's.
 Task Manager (`about:processes`) already shows each tab's memory and CPU, opens with Shift+Esc and from App menu,
 More tools, Task Manager (`menu_taskManager` in `browser-menubar.inc.xhtml`), and can close a tab. A second panel
 would repeat it, so there is none.
@@ -141,31 +141,44 @@ would repeat it, so there is none.
 ## 6. Benchmark
 
 Method: `tests/bench/bench.py` on one machine (the [code]smith sandbox: 8 vCPU, 30 GB, Xvfb, software rendering),
-builds interleaved, medians: 7 cold starts with the page cache dropped, 3 memory runs (PSS of every process with five
-sites open, after 30 s), 3 Speedometer 3.1 runs, and 3 rounds of page load (navigation start to the load event, each
-site on a fresh profile) on Arabic and English Wikipedia, Al Jazeera, BBC Arabic and BBC News. Builds: Sadim, Firefox
-ESR 153.9.0 and Firefox 162.0 from archive.mozilla.org (sha256 checked against `SHA256SUMS`), Brave 1.101.63 (Chromium
-159) from its GitHub release `.deb`.
+with nothing else running (checked with `uptime` and `ps` first) and the run pinned to cores 0 to 3 (`--cpus 0-3`), so
+every browser had the same four cores. The builds take turns in every round: 10 cold starts with the page cache dropped,
+5 memory runs (PSS of every process with five sites open, after 30 s), 7 Speedometer 3.1 runs, and 10 rounds of page
+load (navigation start to the load event, each site on a fresh profile, summed over Arabic and English Wikipedia, Al
+Jazeera, BBC Arabic and BBC News). Speedometer ran from a local copy of its `release/3.1` branch
+(github.com/WebKit/Speedometer, commit `1386415`), because browserbench.org returned 503 in the middle of a run.
 
-Speedometer ran from a local copy of its `release/3.1` branch (github.com/WebKit/Speedometer, commit `1386415`),
-because browserbench.org returned 503 in the middle of a run. Sadim is a Linux CI build from 2026-12-10 without
-this change (BuildID 20261210211532, branch `iiGreenFOXYT/maintenance`); the memory saver and energy saver cannot
-change these numbers, since no tab is idle for 2 hours and the machine has no battery.
+Builds: Sadim from this change's Linux CI build (BuildID 20261210233307), Firefox ESR 153.9.0 and Firefox 162.0 from
+archive.mozilla.org (sha256 checked against `SHA256SUMS`), Brave 1.101.63 (Chromium 159) from its GitHub release
+`.deb`. Each cell is the median, then the interquartile range (first to third quartile). Run on 2026-12-10 and 11.
 
-| Median | Sadim | Firefox ESR 153.9.0 | Firefox 162.0 | Brave 1.101.63 |
+| | Sadim | Firefox ESR 153.9.0 | Firefox 162.0 | Brave 1.101.63 |
 | --- | --- | --- | --- | --- |
-| Cold start to first window (ms, lower is better) | 840 | 815 | 823 | 404 |
-| Memory with five sites (MB PSS) | 1,237 | 1,251 | 1,275 | 972 |
-| Speedometer 3.1 (higher is better) | 21.8 | 23.2 | 26.6 | 29.3 |
-| Speedometer 3.1, lowest to highest | 17.1 to 24.3 | 21.6 to 23.4 | 19.5 to 29.0 | 22.4 to 34.3 |
-| Page load, sum of the five sites' medians (ms) | 4,121 | 3,889 | 3,626 | 2,880 |
+| Cold start to first window (ms, lower is better) | 643 (608 to 653) | 666 (641 to 708) | 696 (660 to 743) | 320 (301 to 329) |
+| Memory with five sites (MB PSS, lower is better) | 1,307 (1,293 to 1,382) | 1,391 (1,384 to 1,402) | 1,314 (1,288 to 1,328) | 965 (958 to 977) |
+| Speedometer 3.1 (higher is better) | 27.9 (27.2 to 29.5) | 28.7 (27.7 to 31.2) | 32.5 (30.1 to 34.9) | 37.7 (32.7 to 40.4) |
+| Page load, five sites (ms, lower is better) | 5,831 (5,540 to 6,386) | 4,980 (4,785 to 5,358) | 5,143 (4,781 to 6,093) | 4,206 (3,839 to 5,127) |
 | Smoke list, sites that loaded | 10 of 10 | 10 of 10 | 10 of 10 | 10 of 10 |
 
-Against ESR, Sadim's medians are 3% slower to start, 1% lower in memory, 6% lower in Speedometer and 6% slower in page
-load. Speedometer moved by 7 points between Sadim's own runs and by 12 between Brave's on this shared, software-rendered
-machine, so a 6% gap is inside the noise; the 5% budget in `docs/ROADMAP.md` needs a quieter machine to be checked, and
-a Sadim build is not called ready on these numbers. Firefox 162's lead in Speedometer is nine releases of engine work
-Sadim gets at the ESR rebase. Brave starts in half the time and uses a fifth less memory with the same five sites.
+A second page-load run straight after (10 rounds, the same pinning) compared Sadim with this change, Sadim without it
+(BuildID 20261210211532, branch `iiGreenFOXYT/maintenance`) and ESR: 4,819 (4,733 to 5,395), 4,797 (4,590 to 5,153) and
+5,020 (4,811 to 5,152).
+
+Against the 5% budget in `docs/ROADMAP.md`, measured against ESR:
+
+- Cold start: within 5%. Sadim's median is 3% faster and its third quartile is below ESR's median.
+- Memory: within 5%. Sadim's median is 6% lower and its interquartile range sits below ESR's.
+- Speedometer: this sandbox cannot tell. Sadim's median is 3% lower, but each build's interquartile range is wider than
+  5% of its median (ESR's spans 12%) and the two overlap, so a gap of up to about 5% either way is inside the noise.
+- Page load: this sandbox cannot tell. The first run put Sadim 17% behind ESR with ranges that do not overlap; the
+  second put it 4% ahead, and this change within 0.5% of the build without it. Live sites and the network move these
+  numbers more than the browser does.
+
+Nothing here supports calling the budget passed for Speedometer or page load; that needs a dedicated machine with a
+quiet network or recorded pages. Firefox 162's lead in Speedometer is nine releases of engine work that Sadim gets at
+the ESR rebase. Brave's lead (half the start time, almost a third less memory, the highest Speedometer score) comes from
+Chromium's engine and process model, not from Brave's settings: its memory saver was off in these runs. No Sadim
+setting closes that gap, and Sadim does not try to.
 
 The startup console of every Gecko build had the same warnings (no D-Bus accessibility bus, Nimbus recipes, the backup
 service's documents folder); Sadim's one extra line is a failed new-tab thumbnail of Wasl's address
