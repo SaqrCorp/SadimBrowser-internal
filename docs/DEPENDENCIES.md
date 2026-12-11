@@ -12,6 +12,8 @@ listed here.
 | selenium | 4.54.0 (`tests/bench/requirements.txt`) | `tests/bench/bench.py` | Drives Sadim and stock Firefox for the benchmark; test-only | Apache-2.0 |
 | geckodriver | 0.37.1 (downloaded beside `tests/bench/bench.py`) | `tests/bench/bench.py` | Mozilla's WebDriver bridge for selenium; test-only | MPL-2.0 |
 | IBM Plex Sans Arabic | Regular and Bold, from SaqrCorp/Wasl `apps/web/public/fonts` | `theme/toolkit/themes/shared/sadim/fonts/`, packaged with the theme | Saqr Tech's Arabic typeface (Wasl's `docs/UI_PRINCIPLES.md`); Linux has no Arabic interface font of this quality by default | OFL-1.1, © 2017 IBM, licence beside the files |
+| Ayaspell Arabic dictionary | 3.7, from firefox-l10n `ar/extensions/spellcheck/hunspell/` at the pinned release's commit | `scripts/apply.sh`, packaged by `patches/0135-sadim-arabic-dictionary.patch` | Arabic spell check in every build, whatever the interface language; Mozilla already ships it with its Arabic translation (`docs/research/international.md` section 5) | GPL-2.0, LGPL-2.1 or MPL-1.1, at the user's choice |
+| IBM Plex Sans Arabic (web pages) | the same files as the theme's copy | `browser/fonts/sadim/`, packaged to `<app>/fonts` by `patches/0136-sadim-arabic-font.patch` | Arabic web text in Saqr Tech's typeface; Linux's default monospace leaves Arabic unjoined | OFL-1.1, licence in the theme folder |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
 
 The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.

@@ -18,6 +18,7 @@ on:
       - docs/design/Branding.svg
       - settings/**
       - l10n/**
+      - international/**
       - .github/workflows/build-windows.yml
       - .github/workflows/publish-draft.yml
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.

@@ -1,0 +1,47 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+## Settings, Languages: the Regional group (international/ in SadimBrowser).
+## Every switch in it is off by default, for everyone.
+
+sadim-regional-header =
+    .label = Regional
+    .description = Features for one region, calendar or script. Each stays off until you turn it on.
+
+# Variables:
+#   $today (String) - today's date in the Hijri calendar, for example "20 Jumada II 1448 AH"
+sadim-regional-hijri =
+    .label = Hijri dates
+    .description = Show dates in history, downloads and page details in the Hijri calendar (Umm al-Qura). Today is { $today }.
+
+sadim-regional-digits =
+    .label = Arabic-Indic digits (١٢٣)
+    .description = Show digits after Arabic text on web pages as ١٢٣. With the Arabic interface, dates and numbers use them too after a restart.
+
+sadim-regional-franco-arabic =
+    .label = Franco-Arabic in the address bar
+    .description = When you type Arabic in Latin letters, such as 3arabi, { -brand-short-name } offers a search in Arabic script. The text is converted on this device.
+
+sadim-regional-prayer-times =
+    .label = Prayer times on the new tab
+
+sadim-regional-ramadan =
+    .label = Ramadan mode
+
+sadim-regional-news =
+    .label = Arabic news on the new tab
+
+sadim-regional-sponsored =
+    .label = Regional sponsored shortcuts
+    .description = Sponsored shortcuts from advertisers in your region on the new tab.
+
+sadim-regional-new-tab =
+    .label = Customize the new tab
+    .description = Prayer times, Ramadan and Arabic news are cards on the new tab.
+
+## Address bar: the Franco-Arabic row.
+
+# Variables:
+#   $query (String) - the typed text converted to Arabic script
+sadim-arabizi-search = Search in Arabic: { $query }

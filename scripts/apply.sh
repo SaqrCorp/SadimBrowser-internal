@@ -75,6 +75,35 @@ for dir in "$repo"/l10n/*/; do
   cp "$repo/branding/sadim/locales/$locale/"* "$src/l10n-base/$locale/browser/branding/sadim/"
 done
 
+echo "International: international/"
+# Sadim's own files for languages and regions (Franco-Arabic help, Settings'
+# Regional group, their strings), new in Firefox's tree at the same paths and
+# listed in its build by patches/0133 and 0134. Arabic strings go to
+# l10n-base, so scripts/fetch-l10n.sh runs first. A target that exists fails
+# here.
+(cd "$repo/international" && find . -type f | sort) | while read -r f; do
+  f="${f#./}"
+  case "$f" in
+    l10n-base/*)
+      locale="${f#l10n-base/}"; locale="${locale%%/*}"
+      [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; } ;;
+  esac
+  [ ! -e "$src/$f" ] || { echo "error: international/$f would replace a Firefox file" >&2; exit 1; }
+  mkdir -p "$(dirname "$src/$f")"
+  cp "$repo/international/$f" "$src/$f"
+  echo "  $f"
+done
+# Mozilla's Arabic dictionary in every build (patches/0135).
+hunspell="$src/l10n-base/ar/extensions/spellcheck/hunspell"
+[ -f "$hunspell/ar.aff" ] && [ -f "$hunspell/ar.dic" ] || { echo "error: no Arabic dictionary; run scripts/fetch-l10n.sh $1 ar first" >&2; exit 1; }
+mkdir -p "$src/extensions/spellcheck/locales/sadim"
+cp "$hunspell/ar.aff" "$hunspell/ar.dic" "$src/extensions/spellcheck/locales/sadim/"
+echo "  extensions/spellcheck/locales/sadim/ar.{aff,dic}"
+# IBM Plex Sans Arabic for web pages (patches/0136), the theme's copy.
+mkdir -p "$src/browser/fonts/sadim"
+cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/IBMPlexSansArabic-{Regular,Bold}.ttf "$src/browser/fonts/sadim/"
+echo "  browser/fonts/sadim/IBMPlexSansArabic-{Regular,Bold}.ttf"
+
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"
 cp "$repo/mozconfigs/$platform" "$src/mozconfig"
