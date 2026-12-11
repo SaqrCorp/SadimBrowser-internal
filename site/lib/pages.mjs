@@ -34,10 +34,13 @@ function proof(assets, [label, path]) {
   return `<p class="proof">${arrowLink(assets, source(path), label)}</p>`;
 }
 
-function shot(lang, assets, name, alt, { eager = false } = {}) {
+// The hero's shot fills 7 of 12 columns from 1200 px (site.css, .hero).
+const HERO_SIZES = "(min-width: 1440px) 737px, (min-width: 1200px) 52vw, calc(100vw - 40px)";
+
+function shot(lang, assets, name, alt, { eager = false, sizes = "(min-width: 1440px) 1280px, calc(100vw - 40px)" } = {}) {
   const s = SHOTS[name];
   const urls = assets.shots[`${name}-${lang}`];
-  const srcset = s.small ? ` srcset="${urls.small} ${s.small}w, ${urls.src} ${s.width}w" sizes="(min-width: 1440px) 1280px, calc(100vw - 40px)"` : "";
+  const srcset = s.small ? ` srcset="${urls.small} ${s.small}w, ${urls.src} ${s.width}w" sizes="${sizes}"` : "";
   const load = eager ? ` fetchpriority="high"` : ` loading="lazy"`;
   return `<figure class="shot"><img src="${urls.src}"${srcset} width="${s.width}" height="${s.height}" alt="${esc(alt)}" decoding="async"${load}></figure>`;
 }
@@ -125,9 +128,21 @@ ${content}
 
 // ---------------------------------------------------------------- Landing
 
-export function homePage(lang, { downloads, current, releases, assets }) {
+// Until the first release the hero offers no download: its action follows the update log, and the version link
+// names the planned version as planned.
+function heroActions(lang, assets, current, releases) {
   const t = COPY[lang];
-  const notes = current ?? releases[0]?.version;
+  if (current) {
+    return `<a class="button" href="/${lang}/download/">${icon(assets, "download")}${esc(t.downloadCta)}</a>
+${arrowLink(assets, `/${lang}/update-log/${current}/`, fill(t.whatsNewLink, { version: current }))}`;
+  }
+  const planned = releases.find((r) => r.draft)?.version;
+  return `<a class="button" href="/${lang}/update-log/">${esc(t.followCta)}</a>
+${planned ? arrowLink(assets, `/${lang}/update-log/${planned}/`, fill(t.upcomingLink, { version: planned })) : ""}`;
+}
+
+export function homePage(lang, { current, releases, assets }) {
+  const t = COPY[lang];
   const status = current ? "" : `<p class="status">${esc(t.notReleasedShort)}</p>\n`;
   const [lead, ...rest] = t.features;
   const list = rest
@@ -140,13 +155,14 @@ ${proof(assets, f.proof)}
     )
     .join("\n");
   const body = `<section class="wrap hero">
+<div class="hero-text">
 <h1 class="display">${esc(t.heroTitle)}</h1>
 <p class="lead">${esc(t.heroLead)}</p>
 <div class="actions">
-<a class="button" href="/${lang}/download/">${icon(assets, "download")}${esc(t.downloadCta)}</a>
-${notes ? arrowLink(assets, `/${lang}/update-log/${notes}/`, fill(t.whatsNewLink, { version: notes })) : ""}
+${heroActions(lang, assets, current, releases)}
 </div>
-${status}${shot(lang, assets, "page", t.heroAlt, { eager: true })}
+${status}</div>
+${shot(lang, assets, "page", t.heroAlt, { eager: true, sizes: HERO_SIZES })}
 </section>
 <section class="wrap section" aria-labelledby="features">
 <h2 class="section-title" id="features">${esc(t.featuresTitle)}</h2>
@@ -218,10 +234,12 @@ ${button}${files.length ? `<ul class="files">\n${files.map((f) => fileItem(lang,
 
 export function downloadPage(lang, { downloads, assets }) {
   const t = COPY[lang];
-  const switcher = `<nav class="switch" aria-label="${esc(t.platformsLabel)}">
-${PLATFORMS.map(({ key }) => `<a href="#${key}" data-platform="${key}">${esc(t.platformShort[key])}</a>`).join("\n")}
-</nav>
-<p class="detected" data-detect data-windows="${esc(t.detected.windows)}" data-linux="${esc(t.detected.linux)}" data-other="${esc(t.detected.other)}"></p>
+  // Links to each system's section; site.js turns them into buttons that show one section (aria-pressed, with a
+  // check mark), the reader's system first. A phone, or a system Sadim has no build for, keeps both shown.
+  const switcher = `<div class="switch" role="group" aria-label="${esc(t.platformsLabel)}">
+${PLATFORMS.map(({ key }) => `<a href="#${key}" data-platform="${key}"><span class="pressed-mark">${icon(assets, "check")}</span>${esc(t.platformShort[key])}</a>`).join("\n")}
+</div>
+<p class="detected" data-detect${Object.entries(t.detected).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}></p>
 `;
   const platforms = PLATFORMS.map(({ key }) => {
     const channels = CHANNELS.map((channel) => {
@@ -233,7 +251,7 @@ ${PLATFORMS.map(({ key }) => `<a href="#${key}" data-platform="${key}">${esc(t.p
       );
     }).join("\n");
     const note = key === "windows" ? `<p class="note">${esc(t.unsigned)}</p>\n` : "";
-    return `<section class="wrap section platform" id="${key}" aria-labelledby="${key}-title">
+    return `<section class="wrap section platform" id="${key}" data-platform-section aria-labelledby="${key}-title">
 <h2 class="section-title" id="${key}-title">${esc(t.platforms[key])}</h2>
 ${channels}
 ${note}</section>`;
@@ -360,7 +378,7 @@ ${groups || security ? `<section class="wrap section">\n${groups}\n${security}\n
   });
 }
 
-// ---------------------------------------------------------------- Protection, privacy, about
+// ---------------------------------------------------------------- SShield, privacy, about
 
 export function shieldPage(lang, { assets }) {
   const t = COPY[lang];

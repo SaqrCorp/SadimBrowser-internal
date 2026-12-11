@@ -1,4 +1,4 @@
-## Method: Sadim Protection benchmark
+## Method: SShield benchmark
 
 What it answers: on real sites, how much data, CPU time, memory and page load time each browser's blocking
 saves or costs, how many requests it stops, and what it breaks. The harness is `protection_bench.py`

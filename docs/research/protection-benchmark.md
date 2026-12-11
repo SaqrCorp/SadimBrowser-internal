@@ -1,4 +1,4 @@
-# Sadim Protection: the lab benchmark
+# SShield: the lab benchmark
 
 What blocking saves and costs on real sites, measured on one machine against the Firefox ESR Sadim is built from and
 against Brave, and the two figures Sadim's privacy report uses for its estimates (`docs/design/protection.md`

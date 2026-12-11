@@ -1,4 +1,4 @@
-# Sadim Protection
+# SShield
 
 Design for how Sadim blocks ads and trackers, shows what it did, and proves its numbers. Planning only: nothing here is
 built. **Owner, 2026-12-11: this stays a design.** uBlock Origin is not bundled (#21's "do not bundle" and
@@ -25,7 +25,7 @@ start, shows you what it blocked, and publishes how every number is counted.**
 What users love about Brave is that blocking works with nothing to set up, YouTube included, and that the counter
 feels like theirs (section 15.2 of the research: 110 posts in r/brave_browser sharing their totals). What they hate
 is what came with it: crypto, sponsored images inside an ad blocker, a VPN service installed without asking, and a
-"time saved" figure that is 50 ms times the count. Sadim Protection copies the first two and none of the rest.
+"time saved" figure that is 50 ms times the count. SShield copies the first two and none of the rest.
 
 ## 2. Defaults
 
@@ -80,20 +80,20 @@ thing the owner's rules exclude, and a number that changes on every page is nois
 
 The panel is Firefox's trust panel, flattened by #21 (no card, no mascot), with Sadim's rows:
 
-1. Heading "Protection for bbc.com" and one line: "Sadim blocks ads and trackers on this site."
-2. One `moz-toggle`: "Protection is on for this site", with "Turn it off if the site does not work. Your choice is
+1. Heading "SShield for bbc.com" and one line: "Sadim blocks ads and trackers on this site."
+2. One `moz-toggle`: "SShield is on for this site", with "Turn it off if the site does not work. Your choice is
    kept for this site only." Turning it off adds the site to both Firefox's tracking protection exceptions and uBO's
    trusted sites, so one switch controls both engines.
 3. "Blocked on this page", plain rows with counts: Ads, Trackers (with its kinds indented: social media trackers,
    cross-site tracking cookies, fingerprinters), Cookie banner refused, Connections upgraded to HTTPS. Rows with 0 are
    hidden.
 4. "Data not downloaded: about 1.4 MB, estimated." and a "How we count" link (section 5).
-5. Report a broken site, Protection settings, Privacy report.
+5. Report a broken site, SShield settings, Privacy report.
 
 #21's "This site" rows (scripts, secure connection only, forget this site, site permissions, reset this site) stay
 under a separator when they ship; the mockup leaves them out to show the new part.
 
-**Protection off for a site** keeps counting without blocking, so the user sees what they let through:
+**SShield off for a site** keeps counting without blocking, so the user sees what they let through:
 
 [Shield panel with protection off, Arabic, dark](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-off-ar-dark-2026-12-11.png`)
 

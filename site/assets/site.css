@@ -28,6 +28,7 @@
   --font: "Sora", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", monospace;
   --t-display: 40px;
+  --t-display-wide: 72px;
   --t-h1: 32px;
   --t-h2: 24px;
   --t-h3: 20px;
@@ -476,6 +477,31 @@ main:focus,
   margin-block-start: var(--s-8);
 }
 
+/* From 1200 px the headline takes columns 1 to 5 at the display size and the
+ * window's picture columns 6 to 12, whole above the fold at 1440 by 900. */
+@media (min-width: 1200px) {
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: center;
+    padding-block-start: var(--s-7);
+  }
+
+  .hero-text {
+    grid-column: 1 / 6;
+  }
+
+  .hero .display {
+    font-size: var(--t-display-wide);
+  }
+
+  .hero .shot {
+    grid-column: 6 / 13;
+    margin-block-start: 0;
+  }
+}
+
 .closing {
   padding-block-start: var(--s-10);
 }
@@ -605,26 +631,44 @@ main:focus,
   margin-block-start: var(--s-6);
 }
 
-.switch a {
+.switch :is(a, button) {
   display: inline-flex;
   align-items: center;
+  gap: var(--s-2);
   min-height: 44px;
   padding-inline: var(--s-5);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
+  background: none;
   color: var(--text);
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.switch a:hover {
+.switch :is(a, button):hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.switch a[aria-current] {
+/* The pressed system: a check mark and bold words, not colour alone. */
+.pressed-mark {
+  display: none;
+}
+
+.switch [aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.switch [aria-pressed="true"] .pressed-mark {
+  display: inline-flex;
+}
+
+.pressed-mark svg {
+  inline-size: 20px;
+  block-size: 20px;
 }
 
 /* Filled by site.js; holds its line so nothing moves. */

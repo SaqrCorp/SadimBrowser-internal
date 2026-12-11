@@ -1,4 +1,4 @@
-# Sadim Protection: mockups and the products they answer
+# SShield: mockups and the products they answer
 
 For `docs/design/protection.md` and `docs/RESEARCH.md` section 15. Made and captured on 2026-12-11.
 

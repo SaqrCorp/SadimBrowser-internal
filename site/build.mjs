@@ -9,7 +9,7 @@
 //
 // Pages, in Arabic and English: the landing page, Download (from
 // updates/channels.json), the update log with one page per
-// site/releases/<version>.json, Protection, Privacy and About; the bilingual
+// site/releases/<version>.json, SShield, Privacy and About; the bilingual
 // 404; and /, /download/ and /update-log/[<version>/], which pick a language.
 // Asset names carry a hash of their bytes, so they can be cached for a year.
 import { createHash } from "node:crypto";
@@ -57,7 +57,7 @@ const PRELOAD = {
   en: ["sora-latin-400-normal.woff2", "sora-latin-600-normal.woff2"],
 };
 // Saqr Icons the pages inline (scripts/sync-icons.mjs, SITE_ICONS).
-const ICONS = ["arrow-right", "download"];
+const ICONS = ["arrow-right", "check", "download"];
 const LICENCES = ["Sora-OFL.txt", "IBMPlexSansArabic-OFL.txt"];
 
 const HEADERS = `/*

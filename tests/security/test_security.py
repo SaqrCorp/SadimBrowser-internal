@@ -48,6 +48,11 @@ class LockedPrefs(unittest.TestCase):
         "app.normandy.enabled": "false",
         "nimbus.rollouts.enabled": "false",
         "extensions.systemAddon.update.enabled": "false",
+        # R4.5: a crash report never carries the page address or a heap, and
+        # Mozilla's Remote Settings cannot ask for reports
+        "browser.tabs.crashReporting.includeURL": "false",
+        "toolkit.crashreporter.include_context_heap": "false",
+        "browser.crashReports.onDemand": "false",
         # R1: attach-only, Firefox's chatbot sidebar sends no page by itself
         "browser.ml.chat.page": "false",
         "browser.ml.chat.menu": "false",

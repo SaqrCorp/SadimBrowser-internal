@@ -15,7 +15,7 @@ import { currentRelease, downloadsByPlatform } from "../lib/downloads.mjs";
 import { esc, fill } from "../lib/html.mjs";
 import { compareReleases, compareVersions, loadReleases, validateRelease } from "../lib/releases.mjs";
 import { pickLang, routeTarget } from "../assets/route.js";
-import { platformOf } from "../assets/site.js";
+import { firstPlatform, platformOf } from "../assets/site.js";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(SITE, "..");
@@ -371,14 +371,65 @@ test("the download page names the reader's system from what the browser reports"
     ["Win32", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:153.0) Gecko/20100101 Firefox/153.0", "windows"],
     ["Windows", "", "windows"],
     ["Linux x86_64", "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0", "linux"],
-    ["Linux armv8l", "Mozilla/5.0 (Android 14; Mobile; rv:153.0) Gecko/153.0 Firefox/153.0", "other"],
+    ["Linux armv8l", "Mozilla/5.0 (Android 14; Mobile; rv:153.0) Gecko/153.0 Firefox/153.0", "phone"],
+    ["Linux armv81", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36", "phone"],
     ["MacIntel", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:153.0) Gecko/20100101 Firefox/153.0", "other"],
     ["Darwin", "", "other"],
-    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "other"],
+    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", "phone"],
     ["", "Mozilla/5.0 (X11; CrOS x86_64 16000.0.0)", "other"],
     [undefined, undefined, "other"],
   ];
   for (const [platform, ua, key] of cases) assert.equal(platformOf(platform, ua), key, `${platform} ${ua}`);
+  // The section shown first: the address's, else the reader's system, else both (null).
+  const keys = ["windows", "linux"];
+  assert.equal(firstPlatform("#linux", "windows", keys), "linux");
+  assert.equal(firstPlatform("", "linux", keys), "linux");
+  assert.equal(firstPlatform("#verify", "windows", keys), "windows");
+  assert.equal(firstPlatform("", "phone", keys), null);
+  assert.equal(firstPlatform("", "other", keys), null);
+});
+
+test("the download page's switch: links without script, one section per system, a check mark for the pressed one", () => {
+  const site = build("switch");
+  for (const lang of ["ar", "en"]) {
+    const html = site.read(`${lang}/download/index.html`);
+    const t = COPY[lang];
+    assert.match(html, new RegExp(`<div class="switch" role="group" aria-label="${t.platformsLabel}">`));
+    for (const key of ["windows", "linux"]) {
+      assert.match(html, new RegExp(`<a href="#${key}" data-platform="${key}"><span class="pressed-mark"><svg aria-hidden="true"`));
+      assert.match(html, new RegExp(`<section class="wrap section platform" id="${key}" data-platform-section `));
+    }
+    for (const key of ["windows", "linux", "phone", "other"]) assert.ok(html.includes(`data-${key}="${esc(t.detected[key])}"`), key);
+  }
+  const css = readFileSync(join(SITE, "assets/site.css"), "utf8");
+  assert.match(css, /\.switch \[aria-pressed="true"\] \.pressed-mark \{\s*display: inline-flex;/);
+});
+
+test("before the first release the hero offers no download and names the planned version as planned", () => {
+  const site = build("hero");
+  for (const lang of ["ar", "en"]) {
+    const t = COPY[lang];
+    const hero = site.read(`${lang}/index.html`).match(/<section class="wrap hero">([\s\S]*?)<\/section>/)[1];
+    assert.doesNotMatch(hero, /\/download\//);
+    assert.ok(hero.includes(`<a class="button" href="/${lang}/update-log/">${esc(t.followCta)}`));
+    const planned = RELEASES.find((r) => r.draft)?.version;
+    if (planned) assert.ok(hero.includes(esc(fill(t.upcomingLink, { version: planned }))));
+    assert.ok(!hero.includes(esc(fill(t.whatsNewLink, { version: planned ?? "" }))));
+  }
+});
+
+test("the feature is called SShield in both languages, isolated and untranslated in Arabic", () => {
+  const site = build("sshield");
+  assert.equal(COPY.en.nav.shield, "SShield");
+  assert.equal(COPY.en.shieldTitle, "SShield");
+  assert.equal(COPY.ar.nav.shield, "\u2066SShield\u2069");
+  assert.equal(COPY.ar.shieldTitle, "\u2066SShield\u2069");
+  for (const lang of ["ar", "en"]) {
+    const t = COPY[lang];
+    for (const key of ["shieldLead", "protectTitle", "protectLink"]) assert.match(t[key], /SShield/, `${lang} ${key}`);
+    assert.doesNotMatch(JSON.stringify([t.nav, t.shieldTitle, t.protectTitle, t.protectLink]), /Protection|الحماية|Sadim Shield/);
+    assert.match(site.read(`${lang}/shield/index.html`), /<title>[^<]*SShield[^<]*<\/title>/);
+  }
 });
 
 test("fill refuses a missing value", () => {

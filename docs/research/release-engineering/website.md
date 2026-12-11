@@ -63,8 +63,8 @@ dark interface but keeps its purple page. The other four are the same in light a
 a 12-column grid; one type scale (display 64, h1 44, h2 28, h3 20, lead 20, body 17, small 14, label 12; smaller on
 phones); 96 px between sections (64 on a phone); Sora and IBM Plex Sans Arabic; Sadim's own colours, light and dark from the system;
 8 px corners, no pills, gradients or shadows. The hero is a real screenshot of a built Sadim in the page's language.
-Each feature links the code or document that proves it. The download page detects Windows or Linux, lists release,
-beta and dev for each, shows the size and SHA-256 of every file and how to check it. The update log has one page per
+Each feature links the code or document that proves it. The download page detects Windows or Linux and shows that system's section, says plainly
+on a phone that Sadim is for computers, lists release, beta and dev for each, shows the size and SHA-256 of every file and how to check it. The update log has one page per
 version with up to three steps and the changes grouped as New, Changed and Fixed, and the security advisory of the
 Firefox ESR it is built on.
 

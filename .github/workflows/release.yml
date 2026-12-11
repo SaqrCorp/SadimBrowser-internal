@@ -151,7 +151,7 @@ jobs:
           KEY: ${{ secrets.SADIM_MAR_KEY_PRIMARY }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::warning title=Signing skipped::The SADIM_MAR_KEY_PRIMARY secret is not set in the release environment, so nothing is signed or staged. No other key is used. Add the key as docs/RELEASING-UPDATES.md describes and push the tag again."
+            echo "::warning title=Signing skipped::The SADIM_MAR_KEY_PRIMARY secret is not set in the release environment, so nothing is signed or staged. No other key is used. Add the key as docs/RELEASING-UPDATES.md describes and run the release again."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"

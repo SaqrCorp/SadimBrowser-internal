@@ -205,15 +205,24 @@ it is wrong, not the section. Reference study: Firefox, Brave, Vivaldi, Arc, Ope
 390 px on 2026-12-11 (`docs/research/release-engineering/website.md`).
 
 **Pages, in both languages** (`/ar/…`, `/en/…`; `/`, `/download/` and `/update-log/` pick the language in the
-browser): the landing page; Download, every platform and channel; the update log and one page per version; Protection
-(the owner's "Shield" page: what ships, since Sadim has no shield, `docs/design/protection.md`); Privacy, what Sadim
+browser): the landing page; Download, every platform and channel; the update log and one page per version; SShield
+(`/{lang}/shield/`, the feature's name in both languages, Latin and isolated in Arabic, owner 2026-12-11, Arabic form
+`[CONFIRM]`: what ships, `docs/design/protection.md`); Privacy, what Sadim
 sends and to whom; About; and a bilingual 404.
 
 **Grid.** Content is at most 1280 px wide, with 80 px side margins at 1440 px and 20 px on a phone, on 12 columns with
 a 24 px gap (one column below 720 px). Headings take columns 1 to 4 and their text 5 to 12 (`.row`); prose stays
 under 68 characters (`--measure`, 40rem). Text starts at the inline start: nothing is centred but the 404's one line.
+From 1200 px the landing page's headline takes columns 1 to 5 at 72 px and the screenshot columns 6 to 12, whole
+above the fold at 1440 by 900; below, the screenshot follows the text.
 
-**Type, one scale** (px; the second figure below 720 px): display 64 / 40, h1 44 / 32, h2 28 / 24, h3 20, lead 20 /
+**Honest actions.** Until a release exists the hero offers no download: its button is "Follow the first release" (the
+update log) and its link names the next version as planned. The Download page's system switch is two links without
+script; with script they are buttons (`aria-pressed`, a check mark and bold words when pressed) that show that
+system's section only, the reader's system first. On a phone or a system Sadim has no build for, the page says so
+plainly and shows both systems.
+
+**Type, one scale** (px; the second figure below 720 px): display 64 / 40 (72 in the hero from 1200 px), h1 44 / 32, h2 28 / 24, h3 20, lead 20 /
 18, body 17, small 14, label 12. Sora for Latin, IBM Plex Sans Arabic for Arabic at `size-adjust` 130%, the same files
 as the browser. Weights 400 and 600 only. Line height 1.6 for text (1.75 for Arabic), 1.15 for headings; no negative
 tracking, no uppercase.

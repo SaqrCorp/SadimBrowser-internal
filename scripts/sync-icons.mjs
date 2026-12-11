@@ -212,7 +212,7 @@ const HOME_ICONS = [
  * The website's icons (site/), inlined by site/build.mjs in currentColor: the download button and the arrow of a
  * "more" link, which mirrors right to left because it points a direction. Sorted by name.
  */
-const SITE_ICONS = ['arrow-right', 'download'];
+const SITE_ICONS = ['arrow-right', 'check', 'download'];
 
 /**
  * Icons for the tab layouts (tabs/), new files in Firefox's tree that tabs/jar.mn registers. Spaces show the

@@ -3,7 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 // The website's three enhancements. Without this script every page still
-// works: steps show as a list, and the Download page lists every system.
+// works: steps show as a list, and the Download page shows every system.
 
 const VERSION = /^\d+(\.\d+){1,3}(?:[ab]\d+)?(?:esr)?$/;
 
@@ -17,25 +17,48 @@ function showUpdatedFrom() {
   note.hidden = false;
 }
 
-// "windows", "linux" or "other", from the browser's own report of its system.
+// "windows", "linux", "phone" or "other", from the browser's own report of
+// its system. A tablet counts as a phone: Sadim has no build for either.
 export function platformOf(platform, userAgent) {
   const text = `${platform ?? ""} ${userAgent ?? ""}`;
-  if (/android|iphone|ipad|cros/i.test(text)) return "other";
+  if (/android|iphone|ipad|ipod|mobile/i.test(text)) return "phone";
+  if (/cros/i.test(text)) return "other";
   if (/\bwin/i.test(text)) return "windows";
   if (/linux|x11/i.test(text)) return "linux";
   return "other";
 }
 
-// The Download page: names the reader's system and marks its link. The line
-// keeps its height while empty, so nothing moves when it fills.
+// The section the switch shows first: the one in the address, else the
+// reader's system, else none (both stay shown).
+export function firstPlatform(hash, key, keys) {
+  const fromHash = hash.replace(/^#/, "");
+  if (keys.includes(fromHash)) return fromHash;
+  return keys.includes(key) ? key : null;
+}
+
+// The Download page: names the reader's system, and turns the links to each
+// system into buttons that show that system's section only. The line keeps
+// its height while empty, so nothing moves when it fills.
 function showPlatform() {
   const line = document.querySelector("[data-detect]");
   if (!line) return;
   const key = platformOf(navigator.userAgentData?.platform ?? navigator.platform, navigator.userAgent);
   line.textContent = line.dataset[key];
-  for (const link of document.querySelectorAll("[data-platform]")) {
-    if (link.dataset.platform === key) link.setAttribute("aria-current", "true");
-  }
+  const sections = [...document.querySelectorAll("[data-platform-section]")];
+  const buttons = [...document.querySelectorAll("[data-platform]")].map((link) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.platform = link.dataset.platform;
+    button.append(...link.childNodes);
+    link.replaceWith(button);
+    return button;
+  });
+  const choose = (choice) => {
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.platform === choice));
+    for (const section of sections) section.hidden = choice !== null && section.id !== choice;
+  };
+  for (const button of buttons) button.addEventListener("click", () => choose(button.dataset.platform));
+  choose(firstPlatform(location.hash, key, buttons.map((b) => b.dataset.platform)));
 }
 
 // One step at a time with Back and Next; Show all returns to the list.

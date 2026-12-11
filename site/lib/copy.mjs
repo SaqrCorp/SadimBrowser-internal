@@ -19,15 +19,19 @@ export const COPY = {
     description: "سديم متصفح ويب من صقر تك، مبني على Firefox ESR، بالعربية والإنجليزية، وفيه وصل ونور.",
     skip: "انتقل إلى المحتوى",
     navLabel: "الأقسام",
-    nav: { download: "التنزيل", shield: "الحماية", log: "سجل التحديثات", about: "عن سديم" },
+    // SShield, the feature's name (owner, 2026-12-11): the same Latin name on Arabic pages, isolated, untranslated
+    // [CONFIRM] the Arabic form
+    nav: { download: "التنزيل", shield: "\u2066SShield\u2069", log: "سجل التحديثات", about: "عن سديم" },
     switchLang: "English",
 
     // The landing page
     heroTitle: "متصفح ويب بالعربية والإنجليزية",
-    heroLead: "سديم مبني على Firefox ESR \u2066153\u2069، وفيه وصل في الشريط الجانبي، ونور للبحث، والحماية الصارمة من التتبع منذ أول تشغيل.",
+    heroLead: "سديم مبني على \u2066Firefox ESR 153\u2069، وفيه وصل في الشريط الجانبي، ونور للبحث، والحماية الصارمة من التتبع منذ أول تشغيل.",
     downloadCta: "نزّل سديم",
     whatsNewLink: "ما الجديد في الإصدار \u2066{version}\u2069",
     notReleasedShort: "لم يصدر سديم بعد. يجرّب الفريق البناءات أولًا.",
+    followCta: "تابع الإصدار الأول",
+    upcomingLink: "ما سيأتي في الإصدار \u2066{version}\u2069",
     heroAlt: "نافذة سديم بالعربية على لينكس، تعرض مقالة «سديم» في ويكيبيديا.",
     featuresTitle: "ما فيه",
     features: [
@@ -64,9 +68,9 @@ export const COPY = {
         proof: ["شيفرة موفّر الذاكرة", "components/sadimperformance/SadimMemorySaver.sys.mjs"],
       },
     ],
-    protectTitle: "الحماية مفعّلة قبل أن تغيّر شيئًا",
+    protectTitle: "\u2066SShield\u2069 يعمل قبل أن تغيّر شيئًا",
     protectBody: "الحماية الصارمة من التتبع، ووضع HTTPS فقط، ورفض لافتات ملفات تعريف الارتباط، وإشارة «لا تبع بياناتي» مفعّلة في كل ملف تعريف جديد.",
-    protectLink: "كيف يحميك سديم",
+    protectLink: "كيف يعمل \u2066SShield\u2069",
     updatesTitle: "تحديثات تستطيع التحقق منها",
     updatesBody: "لا يثبّت سديم تحديثًا إلا إذا كان موقّعًا بمفتاح سديم. ملفات التحديث والمثبّتات منشورة على GitHub مع بصمة SHA-256 لكل ملف.",
     updatesLink: "سجل التحديثات",
@@ -78,7 +82,12 @@ export const COPY = {
     downloadTitle: "نزّل سديم",
     downloadLead: "لويندوز 10 و11 ولينكس، بنظام 64 بت. العربية والإنجليزية مدمجتان في كل ملف.",
     platformsLabel: "النظام",
-    detected: { windows: "نظامك: ويندوز.", linux: "نظامك: لينكس.", other: "لا يوجد سديم لنظامك بعد. يعمل على ويندوز ولينكس فقط." },
+    detected: {
+      windows: "نظامك: ويندوز.",
+      linux: "نظامك: لينكس.",
+      phone: "سديم للحواسيب فقط، على ويندوز ولينكس، ولا نسخة له للهاتف. تجد هنا تنزيل كل نظام لتنزّله من حاسوبك.",
+      other: "لا يوجد سديم لنظامك بعد. يعمل على ويندوز ولينكس فقط.",
+    },
     platforms: { windows: "ويندوز 10 و11، 64 بت", linux: "لينكس، 64 بت" },
     platformShort: { windows: "ويندوز", linux: "لينكس" },
     channels: {
@@ -111,7 +120,7 @@ export const COPY = {
     planned: "مخطَّط",
     released: "صدر في {date}",
     channelName: { release: "الإصدار", beta: "التجريبي" },
-    basedOn: "مبني على Firefox ESR \u2066{esr}\u2069",
+    basedOn: "مبني على \u2066Firefox ESR {esr}\u2069",
     draftNotice: "لم يصدر هذا الإصدار بعد. تعرض هذه الصفحة ما يُخطَّط أن يتضمنه.",
     updatedFrom: "حُدِّث سديم من الإصدار \u2066{from}\u2069.",
     whatsNew: "الجديد في سديم \u2066{version}\u2069",
@@ -123,13 +132,13 @@ export const COPY = {
     where: "أين تجده: {where}",
     groups: { new: "جديد", changed: "تغيّر", fixed: "أُصلح" },
     securityTitle: "الأمان",
-    securityBody: "يتضمن هذا الإصدار إصلاحات الأمان في Firefox ESR \u2066{esr}\u2069.",
+    securityBody: "يتضمن هذا الإصدار إصلاحات الأمان في \u2066Firefox ESR {esr}\u2069.",
     advisory: "نشرة Mozilla الأمنية",
     allVersions: "كل الإصدارات",
 
-    // Protection
-    shieldTitle: "الحماية",
-    shieldLead: "ما يفعّله سديم في كل ملف تعريف جديد، وما تستطيع تغييره لكل موقع.",
+    // SShield
+    shieldTitle: "\u2066SShield\u2069",
+    shieldLead: "\u2066SShield\u2069 هو ما يفعّله سديم في كل ملف تعريف جديد، وما تستطيع تغييره لكل موقع.",
     shieldOnTitle: "مفعّل من أول تشغيل",
     shieldOn: [
       ["الحماية الصارمة من التتبع", "تحظر المتتبعات وملفات تعريف الارتباط عبر المواقع وبرامج التعدين وجمع البصمات."],
@@ -200,7 +209,7 @@ export const COPY = {
     description: "Sadim is Saqr Tech's web browser, built on Firefox ESR, in Arabic and English, with Wasl and Nour.",
     skip: "Skip to content",
     navLabel: "Sections",
-    nav: { download: "Download", shield: "Protection", log: "Update log", about: "About" },
+    nav: { download: "Download", shield: "SShield", log: "Update log", about: "About" },
     switchLang: "العربية",
 
     heroTitle: "A web browser in Arabic and English",
@@ -208,6 +217,8 @@ export const COPY = {
     downloadCta: "Download Sadim",
     whatsNewLink: "What is in version {version}",
     notReleasedShort: "Sadim has no release yet. The team tests every build first.",
+    followCta: "Follow the first release",
+    upcomingLink: "Planned for version {version}",
     heroAlt: "A Sadim window in English on Linux, showing the Wikipedia article Nebula.",
     featuresTitle: "What is in it",
     features: [
@@ -244,9 +255,9 @@ export const COPY = {
         proof: ["The memory saver's code", "components/sadimperformance/SadimMemorySaver.sys.mjs"],
       },
     ],
-    protectTitle: "Protection is on before you change anything",
+    protectTitle: "SShield is on before you change anything",
     protectBody: "Strict tracking protection, HTTPS-Only mode, cookie banner rejection and Global Privacy Control are on in every new profile.",
-    protectLink: "How Sadim protects you",
+    protectLink: "How SShield works",
     updatesTitle: "Updates you can check",
     updatesBody: "Sadim installs an update only if it is signed with Sadim's key. The update files and the installers are public on GitHub, each with its SHA-256 checksum.",
     updatesLink: "Update log",
@@ -257,7 +268,12 @@ export const COPY = {
     downloadTitle: "Download Sadim",
     downloadLead: "For Windows 10 and 11, and Linux, 64-bit. Arabic and English are built into every file.",
     platformsLabel: "System",
-    detected: { windows: "Your system: Windows.", linux: "Your system: Linux.", other: "Sadim has no build for your system yet. It runs on Windows and Linux only." },
+    detected: {
+      windows: "Your system: Windows.",
+      linux: "Your system: Linux.",
+      phone: "Sadim is for computers only, on Windows and Linux. It has no phone version. Each download is here for when you are on a computer.",
+      other: "Sadim has no build for your system yet. It runs on Windows and Linux only.",
+    },
     platforms: { windows: "Windows 10 and 11, 64-bit", linux: "Linux, 64-bit" },
     platformShort: { windows: "Windows", linux: "Linux" },
     channels: {
@@ -305,8 +321,8 @@ export const COPY = {
     advisory: "Mozilla's security advisory",
     allVersions: "All versions",
 
-    shieldTitle: "Protection",
-    shieldLead: "What Sadim turns on in every new profile, and what you can change for each site.",
+    shieldTitle: "SShield",
+    shieldLead: "SShield is what Sadim turns on in every new profile, and what you can change for each site.",
     shieldOnTitle: "On from the first start",
     shieldOn: [
       ["Strict tracking protection", "Blocks trackers, cross-site cookies, cryptominers and fingerprinters."],

@@ -398,7 +398,8 @@ thread with sentinel, irrelevant and prefix lists (Socorro). Sadim differs in th
 | D1 | 10 databases, 500 MB each, 5 GB total; 5 million rows read and 100,000 rows written a day; 50 queries per invocation; reset 00:00 UTC; over the limit queries fail | [C3] [C4] |
 | Durable Objects | SQLite backend only; 100,000 requests and 13,000 GB-s a day; 5 million rows read, 100,000 rows written a day; 5 GB | [C5] |
 
-The update Worker (`updates/worker/`) is on the same account, and the request limit is per account [C1].
+Sadim's Worker (`worker/`, the website and this intake) is on the same account, and the request limit is per
+account [C1].
 
 Parsing. `Request.formData()` returns the body as `FormData` [C6], so a Worker can parse a multipart upload and drop
 a part. Parsing counts toward CPU. Both Firefox submitters put `extra` first (`report.rs:67` to `80`,

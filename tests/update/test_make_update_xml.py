@@ -63,7 +63,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         out = self.tmp / "update.xml"
         r = self.run_script(
             "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL,
-            "--display-version", "153.9.0-1", "--details-url", DETAILS, "--output", str(out),
+            "--display-version", "153.9.0.1", "--details-url", DETAILS, "--output", str(out),
         )
         self.assertEqual(r.returncode, 0, r.stderr)
         root = ET.parse(out).getroot()
@@ -71,7 +71,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         (update,) = root
         self.assertEqual(update.get("appVersion"), "153.9.0")
         self.assertEqual(update.get("buildID"), "20261202012535")
-        self.assertEqual(update.get("displayVersion"), "153.9.0-1")
+        self.assertEqual(update.get("displayVersion"), "153.9.0.1")
         self.assertEqual(update.get("type"), "minor")
         self.assertEqual(update.get("detailsURL"), DETAILS)
         (patch,) = update
@@ -90,7 +90,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
     def test_channels_json_records_current_and_previous(self):
         channels = self.tmp / "channels.json"
         shutil.copy(REPO / "updates" / "channels.json", channels)
-        args = ["--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0-1", "--details-url", DETAILS,
+        args = ["--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0.1", "--details-url", DETAILS,
                 "--channels", str(channels), "--channel", "release", "--target", "Linux_x86_64-gcc3", "--output", str(self.tmp / "x.xml")]
         self.assertEqual(self.run_script("write", "--mar", str(self.mar), *args).returncode, 0)
         data = json.loads(channels.read_text())
@@ -142,7 +142,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         page = "https://sadimbrowser.sqr.workers.dev/update-log/153.9.0.1/?from=%OLD_VERSION%"
         r = self.run_script(
             "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL,
-            "--display-version", "153.9.0-1", "--details-url", DETAILS, "--open-url", page, "--output", str(out),
+            "--display-version", "153.9.0.1", "--details-url", DETAILS, "--open-url", page, "--output", str(out),
         )
         self.assertEqual(r.returncode, 0, r.stderr)
         (update,) = ET.parse(out).getroot()
@@ -159,7 +159,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         channels = self.tmp / "channels.json"
         shutil.copy(REPO / "updates" / "channels.json", channels)
         r = self.run_script(
-            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0-1",
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0.1",
             "--details-url", DETAILS, "--open-url", "https://sadimbrowser.sqr.workers.dev/update-log/153.9.0.1/",
             "--channels", str(channels), "--channel", "beta", "--channel", "release", "--target", "Linux_x86_64-gcc3",
             "--output", str(self.tmp / "x.xml"),
@@ -177,7 +177,7 @@ class MakeUpdateXmlTest(unittest.TestCase):
         installer = self.tmp / "sadim-153.9.0.ar.win64.installer.exe"
         installer.write_bytes(b"MZ installer")
         r = self.run_script(
-            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0-1",
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0.1",
             "--details-url", DETAILS, "--download", str(installer), "--channels", str(channels), "--channel", "release",
             "--target", "WINNT_x86_64-msvc-x64", "--output", str(self.tmp / "x.xml"),
         )

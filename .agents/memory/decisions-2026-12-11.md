@@ -16,7 +16,7 @@ were combined into one. Do not reopen them without a new owner decision.
 - **`--line-strong`** is `#6f7682` light and `#7d8390` dark (`theme/toolkit/themes/shared/sadim/tokens.css`), so
   control edges reach 3:1 on every surface.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
-- **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
+- **SShield stays a design** (`docs/design/protection.md`; the name, `sshield-name.md`): uBlock Origin is not bundled and the address bar gets
   no shield.
 - **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
   the first one-off button elsewhere, without Mozilla's partner code.
