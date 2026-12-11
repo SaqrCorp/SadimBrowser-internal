@@ -136,6 +136,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    /* Firefox's two-line clamp (_TopSites.scss) cuts a one-line name without its ellipsis */
+    -webkit-line-clamp: none;
   }
   :root:dir(rtl) body.activity-stream .top-site-outer .title {
     font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;

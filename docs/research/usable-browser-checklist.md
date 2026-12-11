@@ -7,7 +7,7 @@ first (the build users get) and on Linux.
 
 Status gives the date, the build's commit and pass or fail. The first run was on Linux on 2026-12-11, on the CI build
 of d3b5bcf; rows fixed since were run again on that build with this change's styles, preferences and patches 0046 to
-0048 put into it (marked "dev build"). Rows 8, 9, 18, 23, 41, 42, 59 and 60 were run again on the CI build of 497c65f, on 2026-12-11. Rows 61, 70 and 71 were run on the CI build of c720f1b and on that build with this change put into it, on 2026-12-11. Captures are in pull request #17. Windows was not run. A failed row blocks the release it is listed
+0048 put into it (marked "dev build"). Rows 8, 9, 18, 23, 41, 42, 59 and 60 were run again on the CI build of 497c65f, on 2026-12-11. Rows 61, 70 and 71 were run on the CI builds of c720f1b and 62a9dce, and row 72 on the CI build of 62a9dce, on 2026-12-11. Captures are in pull request #17. Windows was not run. A failed row blocks the release it is listed
 for unless the owner signs it off in writing.
 
 ## How to run
@@ -37,7 +37,7 @@ for unless the owner signs it off in writing.
 | --- | --- | --- | --- | --- |
 | 7 | Type "gi" with GitHub in history | `github.com/` fills inline; the first row is it | behaviour 2 | 2026-12-11, d3b5bcf, pass |
 | 8 | Type a word | One heuristic row, then up to 6 suggestions, then history; 10 rows at most | content 2.1 | 2026-12-11, d3b5bcf, pass: 'wiki' gives 10 rows, 7 of them Nour's because history had one row (Firefox's flex rules); 2026-12-11, 497c65f (CI build), fail in English and Arabic: 'wiki' gives 10 rows, 7 of them Nour's suggestions, one more than the rule allows |
-| 70 | Type a word in a 1440 px window | The list stays inside the content area, clear of the tab column, in English and Arabic | AGENTS.md section 7 | 2026-12-11, c720f1b (CI build), fail: the address bar filled the toolbar (Firefox's springs were missing from the toolbar layout), so its list ran 107 px over the tab column (English 157 to 1355 px, Arabic 80 to 1278 px, the content area 250 to 1440 and 0 to 1190); c720f1b plus this change's prefs (dev build), pass in English and Arabic: 269 to 1243 px and 192 to 1166 px |
+| 70 | Type a word in a 1440 px window | The list stays inside the content area, clear of the tab column, in English and Arabic | AGENTS.md section 7 | 2026-12-11, c720f1b (CI build), fail: the address bar filled the toolbar (Firefox's springs were missing from the toolbar layout), so its list ran 107 px over the tab column (English 157 to 1355 px, Arabic 80 to 1278 px, the content area 250 to 1440 and 0 to 1190); c720f1b plus this change's prefs (dev build), pass in English and Arabic: 269 to 1243 px and 192 to 1166 px; 2026-12-11, 62a9dce (CI build), pass in English and Arabic: the same positions |
 | 9 | Suggestions come from the default engine | Requests go to Nour's suggest address only, after the second character | content 4 | 2026-12-11, d3b5bcf, ar pass; en-US failed on the weather widget's Merino request, fixed in this change (widgets.weather.enabled false); 2026-12-11, 497c65f (CI build), ar pass; en-US fail: with the US region Firefox Suggest switched itself on and its weather suggestions sent two Merino requests (geolocation, accuweather) while typing. Fixed by patches/0049; on 497c65f plus 0049 (dev build) en-US passes: only Nour's suggest address |
 | 10 | Focus an empty bar | Top sites and recent searches; no trending searches | content 2.3 | 2026-12-11, d3b5bcf, pass |
 | 11 | Type `@` | Bookmarks, Tabs, History, Actions, and the engines with Nour first | behaviour 2 | 2026-12-11, d3b5bcf, pass: Nour first |
@@ -58,6 +58,7 @@ for unless the owner signs it off in writing.
 | 21 | Remove, pin and add a tile | Each works and survives a restart | content 3.1 | 2026-12-11, d3b5bcf, pass: pin, dismiss and add survive a restart |
 | 22 | Search box | Says Nour; typing moves into the address bar | behaviour 3 | 2026-12-11, d3b5bcf, pass |
 | 23 | No settings on the page | No theme, language, layout or engine control on the new tab | README Settings | 2026-12-11, d3b5bcf, pass; 2026-12-11, 497c65f (CI build), pass: only each shortcut's menu button |
+| 72 | A shortcut with a long name, English and Arabic | The name stays inside the shortcut on one line and ends in an ellipsis | AGENTS.md section 7 | 2026-12-11, 62a9dce (CI build), fail in English and Arabic: the name is cut with no ellipsis, because Firefox's two-line clamp on the label (`-webkit-line-clamp: 2`) suppresses `text-overflow`; 62a9dce with `-webkit-line-clamp: none` added to the label (the rule in this change), pass in English and Arabic: "Saqr Tech ..." and «مكتبة وثائق ...» |
 | 24 | Arabic new tab | The tile row starts at the right; the wordmark and search box are centred | behaviour 3 | 2026-12-11, d3b5bcf, pass: tiles start at the right; the mark and search box are centred |
 
 ## Tabs
@@ -118,7 +119,7 @@ for unless the owner signs it off in writing.
 | 55 | Ctrl+Alt+X | Opens Wasl in the sidebar; no provider picker | content 6 | 2026-12-11, d3b5bcf, pass |
 | 56 | Select text and right click | One Wasl submenu (Explain, Translate), no Firefox "Ask" chatbot item; nothing is sent until an item is picked, then only the selection | content 6, ai-page-actions | 2026-12-11, d3b5bcf, pass |
 | 57 | Open the panel on a page | Wasl receives no page content (check the requests) | content 6 | 2026-12-11, d3b5bcf, pass |
-| 71 | The sidebar's two Wasl entries at 16 px, light and dark | Each reads as the Wasl bubble, in the sidebar's icon colour like its neighbours | `.agents/memory/assistant-is-wasl.md` | 2026-12-11, c720f1b (CI build), fail: the gold mark at 16 px showed as two gold squares; c720f1b plus this change (dev build), pass in English and Arabic, light and dark: the bubble and its eyes in the icon colour |
+| 71 | The sidebar's two Wasl entries at 16 px, light and dark | Each reads as the Wasl bubble, in the sidebar's icon colour like its neighbours | `.agents/memory/assistant-is-wasl.md` | 2026-12-11, c720f1b (CI build), fail: the gold mark at 16 px showed as two gold squares; c720f1b plus this change (dev build), pass in English and Arabic, light and dark: the bubble and its eyes in the icon colour; 2026-12-11, 62a9dce (CI build), pass in English and Arabic, light and dark |
 | 58 | Load the panel 20 times, light and dark | Loads every time (AGENTS.md section 7 has a loading report) | AGENTS.md section 7 | 2026-12-11, d3b5bcf, pass: 20 of 20 in light and dark, about 0.3 s each |
 
 ## Network and privacy
@@ -127,7 +128,7 @@ for unless the owner signs it off in writing.
 | --- | --- | --- | --- | --- |
 | 59 | 60 seconds from a **fresh** start | No sponsored, telemetry, experiment, region or system add-on update request | content 5 | 2026-12-11, d3b5bcf, fail (region lookup, system add-on update); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass in English and Arabic except the experiments collection, see 60. Widevine and OpenH264 updates stay; 2026-12-11, 497c65f (CI build), pass in English and Arabic: no region, telemetry, sponsored or system add-on request; the experiments collection is row 60 |
 | 60 | Remote Settings | Only the collections content 5 keeps | content 5 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), fail: nimbus-desktop-experiments, newtab-frecency-boosted-sponsors, ai-window-prompts and the unused search-config collections still sync, because Firefox ships local copies of them; 2026-12-11, 497c65f (CI build), fail: unchanged, the same collections sync |
-| 61 | Private window | No search suggestions; nothing written to history; no card for a Mozilla product | content 2.3 | 2026-12-11, d3b5bcf, pass; 2026-12-11, c720f1b (CI build), fail: the page showed Mozilla's "Download Firefox Focus" card; c720f1b plus this change's prefs (dev build), pass in English and Arabic, light and dark: the card is gone |
+| 61 | Private window | No search suggestions; nothing written to history; no card for a Mozilla product | content 2.3 | 2026-12-11, d3b5bcf, pass; 2026-12-11, c720f1b (CI build), fail: the page showed Mozilla's "Download Firefox Focus" card; c720f1b plus this change's prefs (dev build), pass in English and Arabic, light and dark: the card is gone; 2026-12-11, 62a9dce (CI build), pass in English and Arabic, light and dark: no card; the three promotion switches read false |
 | 62 | Add an unsigned add-on | Refused | AGENTS.md section 5 | 2026-12-11, d3b5bcf, pass: refused as unsigned |
 
 ## Keyboard and accessibility
