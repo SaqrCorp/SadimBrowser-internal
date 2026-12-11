@@ -42,6 +42,17 @@ sadim-quickactions-cmd-wasl-explain = اشرح, شرح, اشرح التحديد,
 sadim-quickactions-wasl-ask = اسأل وصل عن هذه الصفحة
 sadim-quickactions-cmd-wasl-ask = اسأل, اسأل وصل, سؤال, وصل, ask, ask wasl, wasl
 
+## عناوين المجموعات في قائمة إجراءات شريط العنوان.
+
+sadim-actions-group-tabs =
+    .label = التبويبات
+sadim-actions-group-page =
+    .label = الصفحة
+sadim-actions-group-sadim =
+    .label = سديم
+sadim-actions-group-settings =
+    .label = الإعدادات
+
 ## الإعدادات، اللغات: مجموعة التواريخ
 
 sadim-dates-header =

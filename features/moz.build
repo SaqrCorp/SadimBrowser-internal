@@ -8,6 +8,7 @@
 JAR_MANIFESTS += ["jar.mn"]
 
 MOZ_SRC_FILES += [
+    "SadimActionsList.sys.mjs",
     "SadimDates.sys.mjs",
     "SadimFeatures.sys.mjs",
     "SadimQuickActions.sys.mjs",

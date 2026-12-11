@@ -44,6 +44,18 @@ sadim-quickactions-cmd-wasl-explain = explain, explain selection, wasl
 sadim-quickactions-wasl-ask = Ask Wasl about this page
 sadim-quickactions-cmd-wasl-ask = ask, ask wasl, wasl
 
+## Headings over the groups in the address bar's list of actions
+## (SadimActionsList.sys.mjs). Shown as the label of a group's first row.
+
+sadim-actions-group-tabs =
+    .label = Tabs
+sadim-actions-group-page =
+    .label = Page
+sadim-actions-group-sadim =
+    .label = Sadim
+sadim-actions-group-settings =
+    .label = Settings
+
 ## Settings, Languages: the Dates group (sadim-dates.mjs)
 
 sadim-dates-header =

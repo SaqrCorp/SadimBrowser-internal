@@ -14,8 +14,11 @@
  *
  * Values come from Wasl's apps/web/src/styles/tokens.css (SaqrCorp/Wasl), the Saqr Tech source of truth:
  * neutral surfaces a step of tone apart instead of lines, gold #DAA842 as the one accent, ink primary
- * buttons, pill buttons, Wasl's radius scale, and IBM Plex Sans Arabic for Arabic. Gold is never text on a
- * light surface: light themes use gold text #8A6420 (SAQR_AGENT_INSTRUCTIONS.md 2.1).
+ * buttons, and IBM Plex Sans Arabic for Arabic. Gold is never text on a light surface: light themes use gold
+ * text #8A6420 (SAQR_AGENT_INSTRUCTIONS.md 2.1).
+ *
+ * Colours only: the shapes, sizes and spacing of buttons, toggles, cards, menus and panels stay Firefox's, so
+ * Sadim's own surfaces and Firefox's sit side by side without a seam (owner, 2026-12-11).
  */
 
 @font-face {
@@ -86,8 +89,7 @@
     --border-color-selected: var(--sadim-gold-text);
     --icon-color: var(--sadim-text-muted);
 
-    /* Buttons: ink primary, quiet tonal secondary, all pills */
-    --button-border-radius: 999px;
+    /* Buttons: ink primary, quiet tonal secondary, Firefox's shape */
     --button-background-color: var(--sadim-muted);
     --button-background-color-hover: color-mix(in srgb, var(--sadim-muted), currentColor 8%);
     --button-background-color-active: color-mix(in srgb, var(--sadim-muted), currentColor 14%);
@@ -106,15 +108,15 @@
     --input-border-color: var(--sadim-line-strong);
     --card-background-color: var(--sadim-raised);
     --card-border-color: var(--sadim-line-subtle);
-    --card-border-radius: 16px;
-    --card-box-shadow: var(--sadim-elevation-1);
     --panel-background-color: var(--sadim-raised);
     --panel-text-color: var(--sadim-text);
     --panel-border-color: var(--sadim-line-subtle);
-    --panel-border-radius: 12px;
-    --panel-box-shadow: var(--sadim-elevation-3);
-    --panel-menuitem-border-radius: 8px;
-    --menuitem-border-radius: 8px;
+
+    /* Address bar results: a flat neutral row under the pointer and a step darker when selected, never the
+       system's selection colour (Firefox uses it with the native theme on Linux) */
+    --urlbarview-background-color-hover: var(--sadim-hover);
+    --urlbarview-background-color-selected: light-dark(#e6e6e2, #34353b);
+    --urlbarview-text-color-selected: var(--sadim-text);
 
     /* The frame: the tab strip on the frame tone, the toolbar a step lighter, the chosen tab on the page */
     --toolbox-background-color: var(--sadim-frame);

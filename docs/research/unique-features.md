@@ -84,7 +84,7 @@ open and end split view, reader view, translate this page), one Tor action and f
 removes help and Labs. Translating a whole page is Firefox Translations (`cmd_translate`, on the device); Wasl's
 "Translate the selection" and "Explain the selection" are offered only when the page has selected text in its top
 frame, the part Wasl reads, as in Wasl's own menu (#17): typed words show them only then, and the full list (">" or
-F2) shows them greyed and unpickable, as Firefox does with every action that cannot run. Run inside stock ESR
+F2) leaves them out, as it leaves out every action that cannot run now. Run inside stock ESR
 153.9.0 on 2026-12-10 with a stand-in Wasl hook: "transl" and "expl" offered nothing on example.com, then the two
 Wasl actions once a paragraph was selected, and nothing again once it was cleared. Sadim learns that from Firefox's Finder actor, the query the find
 bar uses to fill its field, when the address bar gets focus or F2 is pressed; only whether there is text is kept. F2 opens the full list, as in Vivaldi. The Firefox window binds no F2; the one F2 in the frame's code
@@ -94,9 +94,19 @@ Arabic lists include the English words so either language finds an action. Run i
 2026-12-10 (modules loaded from the branch): F2 entered Actions mode (`searchMode.source` 8), "dupl" offered "Close
 duplicate tabs" with two identical tabs open, and "Search open tabs" entered open-tabs mode (`source` 4).
 
+The list (owner, 2026-12-11): Firefox draws Actions mode as rows of pill buttons that wrap, which the owner
+rejected. Sadim shows one action per row, the name at the start and the shortcut at the end in muted text, grouped
+under Firefox's own row headings (Tabs, Page, Sadim, Settings; «التبويبات»، «الصفحة»، «سديم»، «الإعدادات»), about
+eight rows tall with the rest scrolling, the selected row on a flat background, no icons and no pills
+(`features/SadimActionsList.sys.mjs`, `patches/0095`, `features.css`). Shortcuts come from Firefox's own `<key>`
+elements through `ShortcutUtils.prettifyShortcut`, so they read as Firefox's menus do. The typed-word buttons
+("Press tab to select") are flat with a hairline edge. Checked on 2026-12-11 in the build of `3226634` with the new
+files put into its omni.ja, English and Arabic, light and dark: 26 rows in four groups, arrows move the selection and
+keep it in view, typing narrows the list and starts it at the top.
+
 Rebase cost: a three-line hook in `QuickActionsLoaderDefault.load()` (`patches/0090`); the provider's `addAction`
 and `removeAction` have been stable since quick actions shipped, but a rename fails the patch or the build, not
-silently.
+silently. `patches/0095` touches four places in the 123-line actions-mode provider; a change there fails the patch.
 
 Not done: about:keyboard lists only the keys named in `browser/components/customkeys/CustomKeysParent.sys.mjs`, so
 F2 cannot be changed there yet.
@@ -124,7 +134,11 @@ new list or index, no new data. Rebase cost: none beyond section 1.
 
 Sadim's choice: keep Firefox's two-panel split view; add "Open split view" and "End split view" actions; style the
 splitter gold under the pointer and while dragged, and the footer on Saqr's raised surface and line colours
-(`theme/browser/themes/shared/sadim/features.css`), without motion under reduced motion. Grids of more than two tabs
+(`theme/browser/themes/shared/sadim/features.css`), without motion under reduced motion. The chosen panel's outline
+is the bright gold `#DAA842` in both themes; the light theme's gold text colour read as brown on a 2 px outline
+(owner, 2026-12-11). Firefox's picker for the second tab (`about:opentabs`) is a pastel purple to pink gradient;
+`patches/0096` puts it on Sadim's neutral surface and draws its list as a flat panel with Firefox's radius and
+padding. Grids of more than two tabs
 are not built: Firefox's split view is two panels, and a grid is a layout fork to carry on every rebase. Rebase
 cost: selectors only (`.split-view-splitter`, `split-view-footer`); a renamed class drops the style, not the feature.
 

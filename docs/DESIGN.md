@@ -40,13 +40,17 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
   Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
   is `#8A6420`).
-- **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
+- **Firefox's shapes and spacing** (owner, 2026-12-11): buttons, toggles, checkboxes, cards, menus, panels and
+  address bar rows keep Firefox's radii, padding, row heights, type sizes and shadows, so a Sadim surface beside a
+  Firefox one shows no seam. Sadim changes their colours only; the accent tints the focused or selected item. No
+  pills, no shadowed cards, one toggle (Firefox's `moz-toggle`) and one checkbox (`moz-checkbox`). The address bar
+  and the new tab keep the radii of the owner's concept.
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
-  (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
+  (surfaces, text, accent, buttons, fields, tabs, panels) to Wasl's colours in light and dark. Firefox keeps its
   tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
   contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
-  frame rules tokens cannot reach (separators, the focused address bar's halo, menu radii). Arabic text uses IBM Plex
+  frame rules tokens cannot reach (separators). Arabic text uses IBM Plex
   Sans Arabic (OFL-1.1), packaged with the theme.
 
 ## Address bar

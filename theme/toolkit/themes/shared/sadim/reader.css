@@ -53,6 +53,14 @@
   text-align: match-parent;
 }
 
+/* Both lines are in the interface language, which can differ from the article's: each is its own bidi run, so an
+   English line beside an Arabic article (or the reverse) keeps its word and number order. Their dir attribute
+   already isolates them; this keeps it so if a page or a later Firefox drops the attribute. */
+.sadim-reader-date,
+.reader-estimated-time {
+  unicode-bidi: isolate;
+}
+
 .sadim-reader-date:lang(ar) {
   font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }

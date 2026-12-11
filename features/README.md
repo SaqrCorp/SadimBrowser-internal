@@ -9,6 +9,7 @@ Research, choices and what was deferred: `docs/research/unique-features.md`.
 | --- | --- |
 | `SadimFeatures.sys.mjs` | Runs for every browser window at delayed startup (`patches/0090`): links `features.ftl`, loads `chrome://browser/skin/sadim/features.css`, adds the F2 key (`key_sadimActions`), and refreshes the actions |
 | `SadimQuickActions.sys.mjs` | Sadim's address bar actions, added to Firefox's quick actions provider from `QuickActionsLoaderDefault.load()` (`patches/0090`); removes Firefox's help and Labs actions |
+| `SadimActionsList.sys.mjs` | The list ">" and F2 open: the groups (Tabs, Page, Sadim, Settings) and their order, each group's heading, and each action's shortcut from its Firefox `<key>`; called by Firefox's actions-mode provider (`patches/0095`) |
 | `SadimDates.sys.mjs` | Hijri date helpers and the publication date line in reader view (`patches/0091`) |
 | `sadim-dates.mjs` | The Settings, Languages, Dates group for `sadim.dates.hijri` (`patches/0093`) |
 | `moz.build`, `jar.mn` | Register the modules (`moz-src:///browser/components/sadimfeatures/`) and the Settings file |
@@ -26,7 +27,8 @@ Two groups of actions appear only when another Sadim feature puts its hook on th
 - `window.SadimWasl.run(action, window)`, with `action` one of `"summarise"`, `"translate"`,
   `"explain-selection"`, `"ask-page"`. Shows four Wasl actions. Translate and Explain work on a selection and show
   only when the page's top frame has selected text (`pageHasSelection`, checked when the address bar gets focus and
-  on F2); the full list (">" or F2) shows them greyed until then, as Firefox does with any action that cannot run. A whole page is translated by "Translate this page", which is Firefox Translations, never Wasl.
+  on F2); the full list (">" or F2) leaves out every action that cannot run now. A whole page is translated by
+  "Translate this page", which is Firefox Translations, never Wasl.
 - `window.SadimTor.openWindow(window)`. Shows the Tor window action.
 
 `SadimQuickActions.refresh()` runs for every new window. A feature that sets its hook later in a window's life
@@ -43,6 +45,9 @@ TZ=America/Los_Angeles node --test 'features/tests/*.test.mjs'
 Firefox ESR 153's. The tests are not run in CI yet.
 
 ## Known limits
+
+- The list selects nothing until an arrow key is pressed, as Firefox's Actions mode does, so Enter right after typing
+  runs nothing. Firefox's split view keys have no key assigned, so those rows show no shortcut.
 
 - about:keyboard lists only the keys named in `browser/components/customkeys/CustomKeysParent.sys.mjs`, so F2 is not
   listed and cannot be changed there.
