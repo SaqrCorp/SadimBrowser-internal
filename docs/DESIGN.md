@@ -4,7 +4,9 @@ Sadim follows Wasl's interface rules and writing voice: `docs/UI_PRINCIPLES.md` 
 type, Arabic reading, line length, direction, motion, one primary action, streaming, contrast, rails, errors,
 reflow) and `docs/VOICE.md` (answer first, plain words, the error pattern, the English and Arabic word list) in
 `SaqrCorp/Wasl`. This page adds only what a browser needs. Where this page and those two disagree, those two win
-and this page is corrected. The palette and contrast contract are in `SAQR_AGENT_INSTRUCTIONS.md` section 2.
+and this page is corrected. The palette and contrast contract are in `SAQR_AGENT_INSTRUCTIONS.md` section 2. Tokens,
+type, density, states and every allowed motion are in `docs/design/SYSTEM.md` (2026-12-11), with mockups, a reference
+board and before and after pages beside it.
 
 ## The feeling
 
@@ -40,7 +42,8 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
-- **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
+- **Gold marks one thing at a time:** keyboard focus (the focused address bar) and the Wasl send button. The selected
+  tab is marked by tone, not a gold indicator (`docs/design/SYSTEM.md` section 1).
   Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
   is `#8A6420`).
 - **Firefox's shapes and spacing** (owner, 2026-12-11): buttons, toggles, checkboxes, cards, menus, panels and
@@ -48,6 +51,8 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   Firefox one shows no seam. Sadim changes their colours only; the accent tints the focused or selected item. No
   pills, no shadowed cards, one toggle (Firefox's `moz-toggle`) and one checkbox (`moz-checkbox`). The address bar
   and the new tab keep the radii of the owner's concept.
+- **Radii:** 4 px small controls, 8 px buttons, fields, rows, tabs and menus, 12 px at most; no pills (owner,
+  2026-12-11; `docs/design/SYSTEM.md` section 3).
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
   (surfaces, text, accent, buttons, fields, tabs, panels) to Wasl's colours in light and dark. Firefox keeps its
@@ -238,6 +243,6 @@ logos in it are placeholders and never ship.
 2. Every control at least 24 px (44 px on touch), with a visible 2 px focus ring.
 3. Text contrast 4.5:1, control edges 3:1.
 4. Arabic: right to left throughout, imperative buttons, Arabic punctuation, 13 px smallest step, no italics.
-5. Motion from the token steps (100, 150 to 200, 300 ms), zero with reduced motion, transform and opacity only.
+5. Motion only from the table in `docs/design/SYSTEM.md` section 5.3; instant with reduced motion.
 6. Errors say what happened, what to do, and offer the way out (Wasl `docs/VOICE.md`, "Writing errors").
 7. Nothing from the "Not allowed" list.

@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nour mockup: home</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="nour.css">
+<style>
+  .home { block-size: 900px; display: flex; flex-direction: column; align-items: center; padding-block-start: 220px; gap: var(--s-6); }
+  .home .nmark { block-size: 56px; }
+  .home .nbox { inline-size: 640px; block-size: 52px; }
+  .home .what { color: var(--text-muted); font-size: var(--t-ui); }
+  .home .top { position: absolute; inset-block-start: var(--s-5); inset-inline-end: var(--s-7); display: flex; gap: var(--s-5); align-items: center; }
+  .home .foot { position: absolute; inset-block-end: var(--s-5); display: flex; gap: var(--s-6); color: var(--text-muted); font-size: var(--t-caption); }
+</style>
+<body class="nour">
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script src="nour.js"></script>
+<script>
+  const { t, icon } = Mock;
+  const dark = document.documentElement.classList.contains("dark");
+  Mock.render(`<div class="npage"><div class="home">
+    <div class="top"><a href="#" class="nlang">${t("العربية", "English")}</a><button class="tb" title="${t("Theme", "المظهر")}">${icon(dark ? "sun" : "moon")}</button></div>
+    ${Nour.mark}
+    <div class="nbox focus" role="search">${icon("search")}<span class="q muted">${t("Search news and Wikipedia", "ابحث في الأخبار وويكيبيديا")}</span></div>
+    <div class="what">${t("News from the Arab world and Arabic Wikipedia", "أخبار العالم العربي وويكيبيديا العربية")}</div>
+    <div class="foot"><span>${t("Privacy", "الخصوصية")}</span><span>${t("About Nour", "عن نور")}</span><span>${t("Settings", "الإعدادات")}</span></div>
+  </div></div>`);
+  document.querySelector(".nbox").style.outline = "";
+</script>
+</body>
