@@ -32,7 +32,9 @@ direction (back, forward).
 1. Find the icon on https://icons.sqr.workers.dev/ and copy its name.
 2. Add the Firefox path it replaces and the name to `ICONS` in `scripts/sync-icons.mjs`, keeping the list sorted.
    Icons for Sadim's own pages (new tab, search choice, settings, the Wasl panel, the catalogue) get their own
-   output when those pages land.
+   output when those pages land. The tab layouts' icons (space icons, one per Firefox container icon, the main
+   space, adding a space, and the open and closed folder for tab groups) are listed under `TABS_ICONS` and written
+   to `theme/browser/themes/shared/sadim/tabs/`, which `tabs/jar.mn` packages.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/` files together. Never edit `theme/` by hand.
 

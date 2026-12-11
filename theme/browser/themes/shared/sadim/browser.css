@@ -8,6 +8,9 @@
  * the focused address bar and nothing else at rest. Logical properties only, so the frame mirrors in Arabic.
  */
 
+/* The horizontal and Arc-style sidebar tab layouts (tabs/tabs.css, registered by tabs/jar.mn). */
+@import url("chrome://browser/content/sadim/tabs/tabs.css");
+
 @media not ((forced-colors) or (prefers-contrast)) {
   :root:not([lwtheme]) {
     /* No line between the toolbar and the page, or between the tab strip and the toolbar */

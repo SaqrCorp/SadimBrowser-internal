@@ -467,7 +467,7 @@ Sadim column is this repository's `settings/prefs.js` and `patches/` on top of i
 | Feature | Chrome | Edge | Brave | Safari (macOS 27) | Firefox ESR 153 | Sadim |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tab groups | have [C1] | have [E1] | have [B1] | have [S1] | have, on | have, on; the smart grouping that downloads Mozilla's model is off |
-| Vertical tabs | UNVERIFIED | have, off by default [E2] | have [B1] | missing [S2] | have, off (`sidebar.verticalTabs`) | have, **on** (the owner's concept) `[CONFIRM]` |
+| Vertical tabs | UNVERIFIED | have, off by default [E2] | have [B1] | missing [S2] | have, off (`sidebar.verticalTabs`) | have, off by default, laid out like Arc when on (`docs/research/tab-layouts.md`) `[CONFIRM]` |
 | Split view | have [C2] | have [E3] | have [B2] | partial: two windows side by side [S3] | have, on (`browser.tabs.splitView.enabled`) | have, on |
 | Reader view | have [C3] | have, Immersive Reader [E4] | have, Speedreader [B3] | have [S4] | have | have |
 | Page translation | have, Google's service [C4] | have, Microsoft's service [E5] | have, a cloud service [B4] | have [S5] | have, on the device; language models download from Mozilla's Remote Settings | have, as Firefox; the model download from Mozilla stays `[CONFIRM]` |

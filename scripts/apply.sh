@@ -62,6 +62,29 @@ for f in kit-happy kit-concerned kit-in-circle; do
   echo "  $f.svg"
 done
 
+echo "Tab layouts: tabs/ to browser/components/sadimtabs"
+# The horizontal and Arc-style sidebar layouts and spaces, listed in Firefox's
+# build by patches/0150 and 0151. Their icons come with theme/ above. Strings
+# are new files read as browser/sadim/tabs.ftl; Arabic needs
+# scripts/fetch-l10n.sh first. A target that exists fails here.
+target="$src/browser/components/sadimtabs"
+[ ! -e "$target" ] || { echo "error: browser/components/sadimtabs already exists in Firefox" >&2; exit 1; }
+mkdir -p "$target"
+cp "$repo"/tabs/moz.build "$repo"/tabs/jar.mn "$repo"/tabs/*.mjs "$repo"/tabs/tabs.css "$target/"
+for dir in "$repo"/tabs/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    ftl="$src/browser/locales/en-US/browser/sadim/tabs.ftl"
+  else
+    [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+    ftl="$src/l10n-base/$locale/browser/browser/sadim/tabs.ftl"
+  fi
+  [ ! -e "$ftl" ] || { echo "error: ${ftl#"$src"/} already exists" >&2; exit 1; }
+  mkdir -p "$(dirname "$ftl")"
+  cp "$dir/tabs.ftl" "$ftl"
+  echo "  tabs.ftl ($locale)"
+done
+
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
 # Built-in locales other than en-US, fetched by scripts/fetch-l10n.sh.
