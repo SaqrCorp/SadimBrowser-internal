@@ -163,6 +163,27 @@ export class ArcProfileMigrator extends ChromeProfileMigrator {
   }
 
   /**
+   * The counts the import wizard shows beside "Spaces and pinned tabs" before
+   * the import (patches/0143 and 0144): the profile's spaces, the tabs in
+   * their pinned sections, in folders or not, and the folders at any depth.
+   *
+   * @param {object} aProfile A profile from getSourceProfiles.
+   * @returns {Promise<{spaces: number, tabs: number, folders: number}|null>}
+   *   Null when the profile has no spaces or Arc's sidebar cannot be read.
+   */
+  async getArcPreview(aProfile) {
+    let summary = await this.getArcSummary(aProfile);
+    if (summary.status != "ok" || !summary.spaces.length) {
+      return null;
+    }
+    return {
+      spaces: summary.spaces.length,
+      tabs: summary.tabs,
+      folders: summary.folders,
+    };
+  }
+
+  /**
    * Returns a bookmarks migration resource that imports a profile's Favorites
    * and spaces from Arc's StorableSidebar.json onto the bookmarks toolbar.
    *
@@ -241,12 +262,63 @@ export class ArcProfileMigrator extends ChromeProfileMigrator {
             skipped,
             created,
           };
-          aCallback(true, migrator.lastWorkspaceResult);
+          aCallback(true, {
+            ...migrator.lastWorkspaceResult,
+            message: await migrator._progressMessage(
+              workspaces,
+              created,
+              skipped
+            ),
+          });
         } catch (ex) {
           console.error(ex);
-          aCallback(false);
+          aCallback(false, {
+            message: await lazy.SadimArcMigrationUtils.l10n
+              .formatValue("sadim-arc-progress-error")
+              .catch(() => ""),
+          });
         }
       },
     };
+  }
+
+  /**
+   * The line the import wizard shows under "Spaces and pinned tabs" when the
+   * import is done (patches/0144). During a startup import the window does
+   * not exist yet, so the line counts what is planned.
+   *
+   * @param {object[]} workspaces From SadimArcMapping.planWorkspaces.
+   * @param {object|null} created From SadimArcWorkspaces.openWorkspaces.
+   * @param {number} skipped Tabs over sadim.arcImport.maxTabs.
+   * @returns {Promise<string>}
+   */
+  async _progressMessage(workspaces, created, skipped) {
+    let counts = created ?? {
+      pinnedTabs: workspaces.reduce((n, w) => n + w.pinned.length, 0),
+      groups: workspaces.reduce((n, w) => n + w.groups.length, 0),
+      tabs: workspaces.reduce(
+        (n, w) => n + w.groups.reduce((m, g) => m + g.tabs.length, 0),
+        0
+      ),
+      alreadyOpen: 0,
+    };
+    let opened = counts.pinnedTabs + counts.tabs;
+    let l10n = lazy.SadimArcMigrationUtils.l10n;
+    if (!opened && counts.alreadyOpen) {
+      return l10n.formatValue("sadim-arc-progress-already-open");
+    }
+    if (skipped) {
+      return l10n.formatValue("sadim-arc-progress-success-spaces-limit", {
+        spaces: workspaces.length,
+        opened,
+        skipped,
+      });
+    }
+    return l10n.formatValue("sadim-arc-progress-success-spaces", {
+      spaces: workspaces.length,
+      pinnedTabs: counts.pinnedTabs,
+      groupedTabs: counts.tabs,
+      groups: counts.groups,
+    });
   }
 }

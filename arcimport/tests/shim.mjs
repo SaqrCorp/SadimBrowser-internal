@@ -122,14 +122,18 @@ globalThis.Services = {
   },
 };
 
-/** Reads the message ids of a Fluent file into simple patterns. */
-async function readFtl(locale) {
+/**
+ * Reads the message ids of a Fluent file. A one-line message keeps its text;
+ * a message with plurals (null) formats as its id and arguments, so tests
+ * can check which message and counts code asked for.
+ */
+export async function readFtl(locale) {
   const text = await fs.readFile(path.join(arcimport, "locales", locale, "arc-import.ftl"), "utf8");
   const messages = new Map();
   for (const line of text.split("\n")) {
-    const match = /^([a-z][a-z0-9-]*) = (.*)$/.exec(line);
+    const match = /^([a-z][a-z0-9-]*) =(?: (.*))?$/.exec(line);
     if (match) {
-      messages.set(match[1], match[2]);
+      messages.set(match[1], match[2] ?? null);
     }
   }
   return messages;
@@ -146,6 +150,10 @@ globalThis.Localization = class {
     if (!messages.has(id)) {
       throw new Error(`missing Fluent message ${id}`);
     }
-    return messages.get(id).replace(/\{ \$(\w+) \}/g, (_, name) => String(args[name]));
+    const pattern = messages.get(id);
+    if (pattern === null) {
+      return `${id} ${JSON.stringify(args)}`;
+    }
+    return pattern.replace(/\{ \$(\w+) \}/g, (_, name) => String(args[name]));
   }
 };

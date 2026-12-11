@@ -67,7 +67,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Arc importer (`arcimport/`), the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
-| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
+| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/`, and adds an id Mozilla's translation lacks when en-US has it | Fails on a missing file, an id en-US does not have, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
@@ -76,10 +76,10 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0140` to `0142` the Arc importer | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0140` to `0144` the Arc importer and its option in the import wizard | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; the Arc import block at the end | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
-| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
+| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names, the import wizard's result lines Mozilla's Arabic lacks `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `arcimport/` | The Arc importer: Mozilla's Arc parser backported from Firefox 162 (`ArcMigrationUtils.sys.mjs`), Sadim's additions (`SadimArcMigrationUtils`, `SadimArcMapping`, `SadimArcWorkspaces`), the migrator (`ArcProfileMigrator`), `moz.build` and `locales/` (English and Arabic) | Copied to `browser/components/migration/sadim` by `scripts/apply.sh`; MPL-2.0; `docs/research/arc-import.md` |
 | `arcimport/tests/` | Node unit tests with stubs for Firefox's modules; `make-fixtures.mjs` writes `fixtures/` (Arc's Windows folder, corrupt, not Arc, no sidebar) from `sidebar-builder.mjs` | `node arcimport/tests/make-fixtures.mjs`, then `node --test 'arcimport/tests/*.test.mjs'`; commit the fixtures with the builder; not run in CI yet |
@@ -106,7 +106,7 @@ the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tab
 Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
 
-Import from Arc: the import wizard lists Arc (`patches/0140`) when its folder exists (`patches/0141`; or `sadim.arcImport.dataDir`). `ArcProfileMigrator` imports Arc's Chromium data per profile, its Favorites and spaces as toolbar bookmarks, and, as the SESSION resource, each space as a container with its pinned tabs and its top-level folders as collapsed tab groups (`docs/research/arc-import.md` section 6).
+Import from Arc: the import wizard (Settings, Import data) lists Arc (`patches/0140`) when its folder exists (`patches/0141`; or `sadim.arcImport.dataDir`). For Arc it adds a "Spaces and pinned tabs" checkbox and the counts of spaces, pinned tabs and folders in its summary line (`patches/0143`, `0144`). `ArcProfileMigrator` imports Arc's Chromium data per profile, its Favorites and spaces as toolbar bookmarks, and, as the SESSION resource, each space as a container with its pinned tabs and its top-level folders as collapsed tab groups, then reports what opened on the wizard's progress page (`docs/research/arc-import.md` sections 6 and 7).
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -218,10 +218,13 @@ Replace this paragraph with the real flow when code lands.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
-- The Arc importer has no interface of its own yet: the wizard has no SESSION checkbox (Firefox keeps SESSION for
-  profile reset, `content/migration-wizard-constants.mjs` `PROFILE_RESET_ONLY_RESOURCE_TYPES`), so spaces open as
-  workspaces only from code until phase 2 adds a "Spaces and pinned tabs" option, the preview and the first-run entry.
-  Bookmarks and Chromium data import through the wizard as for Chrome.
+- Arc's spaces use the wizard's SESSION resource type, which Firefox otherwise keeps for a profile reset
+  (`content/migration-wizard-constants.mjs` `PROFILE_RESET_ONLY_RESOURCE_TYPES`); the checkbox shows only for Arc.
+  The first run (#18) has no import step, so Arc is not offered there yet; add it when the first run gets one. The
+  wizard uses Firefox's own look until `docs/design/SYSTEM.md` exists.
+- Mozilla's Arabic at ESR 153.9.0 lacks the import wizard's result lines (`migration-wizard-progress-success-*`),
+  which showed in English; `l10n/ar/browser/browser/migrationWizard.ftl` adds them. When Mozilla adds its own, drop
+  Sadim's.
 - `arcimport/ArcMigrationUtils.sys.mjs` is Mozilla's file from Firefox 162; at the ESR 175 rebase delete it and
   patches `0140` and `0141`, and keep only Sadim's subclass, mapping and workspace resource on top of Mozilla's.
 - The Arc importer has run in Node against fixtures and in stock Firefox ESR 153.9.0 with the same fixture, never

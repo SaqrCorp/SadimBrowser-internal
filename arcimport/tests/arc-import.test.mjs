@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import { stubs, modules, prefs, observers, l10nState } from "./shim.mjs";
+import { stubs, modules, prefs, observers, l10nState, readFtl } from "./shim.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -361,4 +361,67 @@ test("a startup import with no window opens the workspaces in the first window",
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(win.tabs.map(t => [t.lazyTabTitle, t.pinned]), [["Side project board", true]]);
   assert.ok(!observers.has("browser-delayed-startup-finished"));
+});
+
+test("the wizard's preview counts each profile's spaces, pinned tabs and folders", async () => {
+  prefs.set("sadim.arcImport.dataDir", WINDOWS_ARC);
+  const migrator = new ArcProfileMigrator();
+  assert.deepEqual(await migrator.getArcPreview({ id: "Default" }), { spaces: 5, tabs: 14, folders: 7 });
+  assert.deepEqual(await migrator.getArcPreview({ id: "Profile 1" }), { spaces: 1, tabs: 1, folders: 0 });
+  for (const broken of ["corrupt", "no-sidebar", "not-arc"]) {
+    prefs.set("sadim.arcImport.dataDir", path.join(FIXTURES, broken));
+    const original = console.error;
+    console.error = () => {};
+    try {
+      assert.equal(await migrator.getArcPreview({ id: "Default" }), null, broken);
+    } finally {
+      console.error = original;
+    }
+  }
+});
+
+test("the wizard's result line says what opened, what was already open and the tab limit", async () => {
+  prefs.set("sadim.arcImport.dataDir", WINDOWS_ARC);
+  const win = fakeWindow();
+  stubs.BrowserWindowTracker = { getTopWindow: () => win };
+  const migrator = new ArcProfileMigrator();
+  const session = async () => {
+    const resource = (await migrator.getResources({ id: "Default" })).find(r => r.type === T.SESSION);
+    let result;
+    await resource.migrate((ok, details) => (result = { ok, message: details?.message }));
+    return result;
+  };
+  assert.deepEqual(await session(), { ok: true, message: 'sadim-arc-progress-success-spaces {"spaces":5,"pinnedTabs":7,"groupedTabs":7,"groups":3}' });
+  assert.deepEqual(await session(), { ok: true, message: "Already open from an earlier import" });
+
+  prefs.set("sadim.arcImport.maxTabs", 3);
+  win.tabs.length = 0;
+  assert.deepEqual(await session(), { ok: true, message: 'sadim-arc-progress-success-spaces-limit {"spaces":5,"opened":3,"skipped":11}' });
+
+  stubs.BrowserWindowTracker = { getTopWindow: () => ({ gBrowser: null }) };
+  const original = console.error;
+  console.error = () => {};
+  try {
+    assert.deepEqual(await session(), { ok: false, message: "Could not open the spaces" });
+  } finally {
+    console.error = original;
+  }
+});
+
+test("every Arc import string exists in English and Arabic", async () => {
+  const en = await readFtl("en-US");
+  const ar = await readFtl("ar");
+  assert.deepEqual([...ar.keys()].sort(), [...en.keys()].sort());
+  const used = new Set();
+  for (const file of await fs.readdir(path.join(import.meta.dirname, ".."))) {
+    if (file.endsWith(".sys.mjs")) {
+      const text = await fs.readFile(path.join(import.meta.dirname, "..", file), "utf8");
+      for (const match of text.matchAll(/"(sadim-arc-(?!import")[a-z-]+|migration-wizard-migrator-display-name-arc)"/g)) {
+        used.add(match[1]);
+      }
+    }
+  }
+  for (const id of used) {
+    assert.ok(en.has(id), id);
+  }
 });

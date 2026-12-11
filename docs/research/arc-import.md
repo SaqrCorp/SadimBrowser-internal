@@ -1,8 +1,8 @@
 # Import from Arc
 
-Status: phase 1 done (research, the migrator, unit tests against fixtures). No interface yet: phase 2 adds the
-wizard option, a first-run entry, the preview and the result screen, after `docs/design/SYSTEM.md` lands. Checked
-on 2026-12-11. Nothing here has run against a real Arc install; see section 8.
+Status: the migrator, its option in Firefox's import wizard, and unit tests against fixtures. Checked on 2026-12-11.
+The wizard keeps Firefox's look until `docs/design/SYSTEM.md` exists. The first run (#18) has no import step yet, so
+Arc is offered from Settings, Import data. Nothing here has run against a real Arc install; see section 8.
 
 ## 1. Why now
 
@@ -151,6 +151,8 @@ Startup: a first-run import runs before the first window. The workspaces then op
 | `arcimport/SadimArcWorkspaces.sys.mjs` | Opens the plan in a window: containers, lazy pinned tabs, collapsed tab groups |
 | `arcimport/ArcProfileMigrator.sys.mjs` | The migrator: Chromium data, the sidebar as bookmarks, the SESSION resource for workspaces, `getArcSummary` for the preview |
 | `patches/0140` to `0142` | Register the migrator, Arc's folders, and the strings file |
+| `patches/0143`, `0144` | The wizard's "Spaces and pinned tabs" checkbox, its counts and its result line |
+| `l10n/ar/browser/browser/migrationWizard.ftl` | The wizard's result lines in Arabic, which Mozilla's Arabic lacks at ESR 153.9.0 |
 | `settings/prefs.js` | `browser.migrate.arc.enabled`, `sadim.arcImport.dataDir` (a stand-in folder for tests and screenshots), `sadim.arcImport.maxTabs` |
 
 Tests: `node arcimport/tests/make-fixtures.mjs` writes the fixtures; `node --test 'arcimport/tests/*.test.mjs'` runs
@@ -162,6 +164,21 @@ file, a corrupt file and a non-Arc JSON file.
 The modules were also run in stock Firefox ESR 153.9.0 for Linux (build 20261202012535) through Marionette, against
 the same fixture. That run found two defects the Node stubs hid, both fixed with tests that now catch them: the lazy
 module getters needed named exports, and a lazy tab opened with `pinned` comes back unpinned in ESR 153.
+
+### In the import wizard
+
+Settings, Import data, opens Firefox's import wizard. With Arc chosen, the list of data gets one more checkbox,
+"Spaces and pinned tabs" («المساحات والتبويبات المثبتة»), after Bookmarks. It uses the SESSION resource type, which
+Firefox otherwise shows only when resetting a profile, and shows only for Arc. The wizard's line that sums up the
+selected data names the counts before anything is imported, for example "Bookmarks, history and 5 spaces (14 pinned
+tabs, 7 folders)". While importing and when done, the progress page uses Firefox's own icons and header, with a
+line under "Spaces and pinned tabs": "5 spaces: 7 pinned tabs, 3 tab groups", "Already open from an earlier
+import", the tab limit, or "Could not open the spaces".
+
+Nothing here is new visual design: the checkbox, summary line, progress icons and header are Firefox's, with Sadim's
+theme tokens. No animation is added; the wizard's own loading indicator is Firefox's.
+
+Not built: a first-run entry (the first run in #18 has no import step) and a preview that lists each space by name.
 
 ## 8. UNVERIFIED
 
