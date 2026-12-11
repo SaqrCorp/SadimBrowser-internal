@@ -52,7 +52,7 @@ for unless the owner signs it off in writing.
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
 | 17 | New tab, **fresh** | The curated tiles, then empty slots and "Add Shortcut"; no sponsored tile | content 3.3 | 2026-12-11, d3b5bcf, pass |
-| 18 | Tile icons, **fresh** | Every default tile has a real icon; no letter, no host-name label | content 3.2 | 2026-12-11, d3b5bcf, fail (host-name labels, an @google tile); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Wikipedia, YouTube, Wasl, Al Jazeera, named in the interface language (patches/0047), bundled icons, no search shortcut tile; 2026-12-11, 497c65f (CI build), pass |
+| 18 | Tile icons, **fresh** | Every default tile has a real icon; no letter, no host-name label | content 3.2 | 2026-12-11, d3b5bcf, fail (host-name labels, an @google tile); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Wikipedia, YouTube, Wasl, Al Jazeera, named in the interface language (patches/0047), bundled icons, no search shortcut tile; 2026-12-11, 497c65f (CI build), pass; since 2026-12-11 there are no default tiles (`.agents/memory/new-tab-hero.md`), so this applies to tiles the user adds |
 | 19 | No hidden screenshot loads, **fresh** | No request to a default site before the user opens it | content 3.2 | 2026-12-11, d3b5bcf, pass: no request to a default site in 60 s |
 | 20 | After a week of browsing | Often-visited sites replace the empty slots; one tile per site | content 3.1 | 2026-12-11, d3b5bcf, pass |
 | 21 | Remove, pin and add a tile | Each works and survives a restart | content 3.1 | 2026-12-11, d3b5bcf, pass: pin, dismiss and add survive a restart |

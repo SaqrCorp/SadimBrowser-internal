@@ -15,6 +15,7 @@ Citations follow [behaviour.md](behaviour.md) section 1. Firefox paths are in th
    happened, halving every 30 days. Chrome uses the same idea with different numbers. **Sadim keeps Firefox's.**
 2. The new tab fills its 8 tiles from history first. Default sites only fill the gaps, and a site needs about "5
    visits in the last 30 days" to appear. **Sadim's job is the gaps: a short, curated list in both languages.**
+   Superseded 2026-12-11: no default tiles (section 3.3).
 3. A default tile with no bundled icon makes Firefox load the site in a hidden tab to take a screenshot. Wasl's tile
    has no bundled icon, so it shows a letter today. **Sadim bundles icons for its own sites.**
 4. A fresh Firefox profile calls about 36 Remote Settings collections, a sponsored-tiles relay, Safe Browsing, a region
@@ -122,6 +123,10 @@ the tippy top file inside Mozilla's tree is UNVERIFIED; find it when writing the
 
 ### 3.3 The empty state: a curated list
 
+**Superseded 2026-12-11.** The owner replaced the default tiles with a photo hero: no default or pinned tiles, and
+Shortcuts and News off behind two switches (`.agents/memory/new-tab-hero.md`). The proposed list below was never
+shipped as a default after that date; the research is kept.
+
 What a fresh profile shows today:
 
 | Browser | Fresh profile tiles |
@@ -140,14 +145,14 @@ Rules for Sadim's list, from what the leaders do:
   own per-country lists key on region, not language (`DefaultSites.sys.mjs:5-43`).
 - **Real, widely used sites, no Saqr Tech service the user did not ask for,** except Wasl, which is part of Sadim.
 
-Proposed list `[CONFIRM]`, in this order:
+Proposed list (superseded 2026-12-11, above), in this order:
 
 | # | Site | Why | Both languages from one address |
 | --- | --- | --- | --- |
 | 1 | `https://www.wikipedia.org/` | The language portal; Firefox and the old Sadim list already lead with it | Yes: it offers Arabic and English |
 | 2 | `https://www.youtube.com/` | Video in both languages; already in the bundled icon list | Yes: follows the account or system language |
 | 3 | Wasl | Sadim's assistant; the one Saqr Tech tile | Yes: Wasl is bilingual |
-| 4 | `https://www.aljazeera.net/` or `https://www.bbc.com/arabic` | One news source with strong Arabic and English editions `[CONFIRM]` the choice | No: Arabic address; English users can remove it |
+| 4 | `https://www.aljazeera.net/` or `https://www.bbc.com/arabic` | One news source with strong Arabic and English editions (superseded: no default tiles) | No: Arabic address; English users can remove it |
 | 5 to 7 | (empty) | Filled by history | |
 | 8 | "Add Shortcut" | Firefox's placeholder | |
 
@@ -195,7 +200,7 @@ today is read from `settings/prefs.js`; **it was not measured on a Sadim build**
 | `firefox.settings.services.mozilla.com`, about 36 collections | Certificate revocation, tracking lists, search config, wallpapers, translation models, experiments and more | Partly: experiments and the `top-sites` list are off | **Keep** the security collections (certificate revocation, intermediates, tracking lists). **Cut** `newtab-wallpapers-v2` and sponsor boosts. Search config per section 4 `[CONFIRM]` |
 | `mozilla-ohttp.fastly-edge.com`, `ads-img.mozilla.org` | Sponsored tiles | Off (`showSponsoredTopSites` false, `contile` off) | **Keep off** |
 | `safebrowsing.googleapis.com` | Safe Browsing lists | Off until the owner decides (AGENTS.md section 7) | Owner decision |
-| `location.services.mozilla.com` | Region lookup, which picks default sites, search shortcuts and weather | Not changed | **Cut** `[CONFIRM]`: Sadim's lists do not depend on region |
+| `location.services.mozilla.com` | Region lookup, which picks default sites, search shortcuts and weather | Off: `browser.region.network.url` empty and `browser.region.update.enabled` false (`settings/prefs.js`); the region comes from the system's locale (`patches/0131`) | **Cut**, done: there are no default sites, and the new tab's weather asks Nour's `/api/v1/here`, which reads the city on Nour's side (`.agents/memory/new-tab-hero.md`, `docs/NETWORK.md`) |
 | `aus5.mozilla.org` | System add-on updates | Not changed | **Cut** `[CONFIRM]`: Sadim's updater is its own (`docs/ARCHITECTURE.md` section 12) |
 | `services.addons.mozilla.org` | Theme metadata | Not changed | **Keep:** the add-ons store uses it (`docs/ARCHITECTURE.md` section 10) |
 | `www.google.com/complete/search` | Suggestions while typing | Not changed: Google is default | **Move to Nour** (section 4) |

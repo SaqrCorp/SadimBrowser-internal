@@ -350,13 +350,18 @@ The owner's computer (8 GB RAM, 8th-generation i5, no GPU) builds nothing; it ru
 for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least 4 physical cores.
 
 - **Where:** Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. The repository is public since
-  2026-12-11 (owner's decision), so both builds run on GitHub's free `ubuntu-24.04` by default (4 vCPU, 16 GB, about
-  14 GB free on `/`, a 6-hour job limit;
+  2026-12-11 (owner's decision), so both builds run on GitHub's free `ubuntu-24.04` by default (4 vCPU, 15 GiB RAM and 3 GiB swap, a 145 GB
+  `/` with 85 to 88 GB free as measured on 2026-12-11, a 6-hour job limit;
   https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories).
   `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk) stays one switch away (below). 26.04 is untested with
   Mozilla's toolchains.
 - **Windows first.** Linux and macOS join in M5.
-- **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
+- **Release-only optimisation** (owner, 2026-12-11). PGO and LTO run only in builds `release.yml` asks for, never in
+  a pull request, label or by-hand build. `build-linux.yml`'s `workflow_call` input `optimize` (`type: boolean`,
+  `default: false`) sets `SADIM_OPTIMIZE`, and only then does `mozconfigs/linux-x86_64` add `MOZ_PGO=1` and
+  `--enable-lto=cross` and the build run under Xvfb (`docs/RELEASE_ENGINEERING.md`). `workflow_dispatch` has no such
+  input and a pull request has no inputs, so those builds are one plain pass that sccache can serve. Windows has
+  neither PGO nor LTO on any path (PGO needs a profiling run on Windows, which a Linux cross-build cannot do).
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
   Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
   Mozilla uses for Firefox 153 (1.94.1).
@@ -430,22 +435,28 @@ cache key carries `RUNNER_KIND` (`github` or `blacksmith`), so the two runners n
 or sccache. The last step, Resources, writes free disk, the sizes of the tree, the toolchains and sccache, and the job
 cgroup's peak memory (page cache included) to the step summary.
 
-Fit on `ubuntu-24.04`, estimated from the Blacksmith builds of `d2236a1` (2026-12-11), UNVERIFIED until one run by hand
-per platform:
+Fit on `ubuntu-24.04`, measured on the first GitHub-hosted builds, `a5237f7` (2026-12-11; Linux run 48800544530,
+Windows run 48800544697). Both were fully cold: no toolchains or sccache in GitHub's cache yet. The Linux build still
+had PGO and LTO, since the release-only switch came after it.
 
-| | Linux x64 (PGO, LTO) | Windows x64 (cross) |
+| | Linux x64 (PGO and LTO) | Windows x64 (cross, neither) |
 | --- | --- | --- |
-| Blacksmith 8 vCPU: job, build step | 37.7 min, 30.9 min (sccache 22.5% hits) | 9.6 min, 3.2 min (sccache 99.8% hits) |
-| Blacksmith: earlier cold build step | 49 min (`docs/ENGINEERING.md`) | not measured |
-| Blacksmith: peak memory used | 8.3 GB of 32 GB, no OOM | 3.0 GB of 32 GB |
-| Estimate on 4 vCPU, cold cache | 2 to 3 hours (half the cores, slower cores) | 1 to 2 hours |
-| Within 6 hours, 16 GB | yes, estimated | yes, estimated |
-| Disk needed | about 35 GB: source 4.7 GB, object directory, toolchains (1.2 GB cached), sccache (up to 8 GB) | about 30 GB: toolchains with the Visual Studio files (3.7 GB cached) |
+| Job | 2 h 40 min | 1 h 27.5 min |
+| Build step | 2 h 29 min: instrumented pass 68 min, packaging and profiling run 12 min, optimised pass with LTO 69 min | 72 min |
+| sccache | 2.2 GB written; hit rate not reported (`mach` restarts sccache between PGO's passes, so the last pass's stats show 0 requests) | 1.5% hits (82 of 5,381), 866 MB written |
+| Free on `/`: start, after `scripts/ci-disk.sh`, end | 88 GB, 110 GB, 90 GB | 85 GB, 106 GB, 84 GB |
+| Disk used by the build at the end | 20 GB (source and object directories 15 GB, toolchains 2.4 GB, sccache 2.2 GB) | 22 GB (9.4 GB, 12 GB with the Visual Studio files, 866 MB) |
+| Peak memory of the job's cgroup | 15.32 GB of 15 GiB (16.1 GB), page cache included | 15.60 GB, page cache included |
+| Out-of-memory kill | none (the job succeeded; no kill in the log) | none |
+| Swap | not recorded: the Resources step reads `memory.peak` only | not recorded |
 
-Disk available: `/` has about 14 GB free on a fresh runner, and the deletions free roughly 25 GB more by public
-reports (UNVERIFIED here). Whether `/mnt` is larger on `ubuntu-24.04` is read by the first run: public reports list a
-second disk at `/mnt` on x64 runners, but its size is not in GitHub's documentation. If a build does not fit, the
-numbers go here and `SADIM_RUNNER` is set to `blacksmith`.
+Peak disk is read at the end of the job, so it is a lower bound; both builds used about a fifth of what was free.
+Peak memory includes the page cache, which fills whatever is free, so it says the jobs ran near the limit, not that
+they needed it. Both finished well inside 6 hours on a cold cache. A pull request build without PGO and LTO is one
+pass: about 70 min for the Linux build step on a cold cache (the size of one of the two passes above, a little less
+without instrumentation) and about 80 min for its job, an estimate until the first such run; with a warm sccache,
+far less, as Windows on Blacksmith showed (3.2 min at 99.8% hits). A release build with PGO and LTO stays near
+2 h 40 min, since PGO's passes do not reuse sccache.
 
 GitHub's Actions cache holds 10 GB per repository (docs.github.com, "Dependency caching reference"). One branch's
 Blacksmith caches for both builds were 9.8 GB on 2026-12-11 (sccache 3.4 and 0.9 GB, toolchains 1.2 and 3.7 GB,
