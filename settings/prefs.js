@@ -180,9 +180,12 @@ pref("sadim.labs.enabled", false);
 
 // The toolbar on a fresh profile: sidebar, back, forward, reload, the address
 // bar, downloads (shown once there is one) and extensions; the main menu is
-// beside them. Firefox ESR 153 loses the reload and sidebar buttons when
-// vertical tabs are on from the first start (seen on stock ESR 153.9.0,
-// 2026-12-10), so the layout is given here. A user's own layout replaces it.
+// beside them. With vertical tabs on from the first start, Firefox ESR 153
+// builds its own toolbar wrongly: start 1 saves the address bar, then forward
+// and back after it, with no reload button, and start 2 adds the sidebar button
+// at the end (seen on stock ESR 153.9.0, 2026-12-10 and 2026-12-11). The
+// layout is given here so CustomizableUI never builds that one; a user's own
+// layout replaces it (docs/research/usable-browser-checklist.md row 68).
 // The proton version stops an old migration from removing the sidebar button.
 pref("browser.proton.toolbar.version", 3);
 pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");

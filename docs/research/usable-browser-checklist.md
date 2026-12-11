@@ -29,6 +29,7 @@ for unless the owner signs it off in writing.
 | 4 | Window title, taskbar, About dialog | Say Sadim; no Firefox or Mozilla name or logo | AGENTS.md section 5 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: window title Sadim and «سديم»; About says Sadim, with the source and non-association lines Mozilla's trademark policy needs. Taskbar: not run, Windows |
 | 5 | Interface language follows the system | Arabic system gives Arabic, English gives English; Settings switches after a restart | AGENTS.md section 4 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: LANG=ar_EG.UTF-8 on a fresh profile gives Arabic, en_US gives English |
 | 6 | Light, dark and system theme | Follows the system; every surface changes, including menus and panels | behaviour 7 | 2026-12-11, d3b5bcf, pass on the frame, menus, the new tab and Settings in light and dark (ui.systemUsesDarkTheme) |
+| 68 | Toolbar order on starts 1 to 3, quitting with Ctrl+Q, no WebDriver | Sidebar, back, forward, reload, the address bar, downloads, extensions, every time | AGENTS.md section 7 | 2026-12-11, d3b5bcf CI build and the dev build, pass in English and Arabic: the same order on every start, saved and shown. Stock ESR 153.9.0 with `sidebar.revamp` and `sidebar.verticalTabs` on from the first start fails: start 1 saves the address bar, the spacer, forward and back in that order, with no reload button; start 2 adds the sidebar button at the end. `main` has that bug because it lacks `browser.uiCustomization.state` in `settings/prefs.js` |
 
 ## Address bar and search
 
@@ -84,6 +85,7 @@ for unless the owner signs it off in writing.
 | 39 | Settings opens from the main menu | One click | README Settings | 2026-12-11, d3b5bcf, pass |
 | 40 | Search inside Settings for "language", «اللغة», "theme" and "search" | Each finds its section | behaviour 7 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: language, theme and search, and «اللغة», «السمة», «البحث», each find their section |
 | 41 | Settings shows no Mozilla card, account, Firefox Labs or "More from Mozilla" | None visible | behaviour 7 | 2026-12-11, d3b5bcf, fail (Labs showed); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Labs is off through sadim.labs.enabled (patches/0046) |
+| 69 | Settings' About Sadim row and Languages, Browser language | The Sadim mark, never Firefox's logo | AGENTS.md section 5 | 2026-12-11, dev build, pass in English and Arabic: `scripts/apply.sh` writes the Sadim mark over `browser/themes/shared/sidebar/firefox.svg`, the icon both use; `main` lacks that step |
 | 42 | Every string in Settings in Arabic | No English left; «تبويب» everywhere | AGENTS.md section 7 | 2026-12-11, d3b5bcf, fail: one untranslated message (trackers blocked); fixed by an Arabic overlay in this change. The engine keywords (@bing) stay Latin |
 
 ## Prompts and page tools
