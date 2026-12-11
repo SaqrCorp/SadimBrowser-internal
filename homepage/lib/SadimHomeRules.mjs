@@ -44,7 +44,7 @@ export const SETTINGS = {
   method: { pref: "sadim.regional.prayer.method", type: "string", oneOf: PRAYER_METHODS, default: "auto" },
   madhab: { pref: "sadim.regional.prayer.madhab", type: "string", oneOf: ["shafi", "hanafi"], default: "shafi" },
   ramadan: { pref: "sadim.regional.ramadan.enabled", type: "boolean", default: false },
-  // One pref with Settings, Regional (#25, patches/0132): true is Arabic-Indic digits.
+  // One pref with Settings, Regional (patches/0132): true is Arabic-Indic digits.
   digits: { pref: "sadim.regional.arabicIndicDigits", type: "boolean", default: false },
 };
 
@@ -158,11 +158,25 @@ export function methodFor(pref, countryCode) {
 
 /**
  * Wikimedia Commons' picture of the day. One request to the Action API for the file on Template:Potd/<date>, with
- * a 1920 px rendition and the credit the licence asks for. https://www.mediawiki.org/wiki/API:Imageinfo
+ * a rendition as wide as the screen and the credit the licence asks for. https://www.mediawiki.org/wiki/API:Imageinfo
+ *
+ * The widths are two of Wikimedia's standard thumbnail sizes, which the API rounds up to anyway
+ * (https://www.mediawiki.org/wiki/Common_thumbnail_sizes, read 2026-12-11); never wider than 1920, so no screen gets a
+ * heavier picture than before. A width may be stretched by up to a tenth, which a photo behind the page does not show,
+so the 1366 px screen of many older laptops gets 1280 px: 2.25 times fewer pixels to download and decode than 1920.
  */
-export const POTD_WIDTHS = [1920, 3840];
+export const POTD_WIDTHS = [1280, 1920];
+const POTD_STRETCH = 1.1;
 
-export function potdQueryURL(date, width = 1920) {
+/** The narrowest standard width that fills a screen `pixels` device pixels wide; 1920 when the width is unknown. */
+export function potdWidth(pixels) {
+  if (!(pixels > 0)) {
+    return POTD_WIDTHS.at(-1);
+  }
+  return POTD_WIDTHS.find(width => width * POTD_STRETCH >= pixels) ?? POTD_WIDTHS.at(-1);
+}
+
+export function potdQueryURL(date, width = POTD_WIDTHS.at(-1)) {
   const params = new URLSearchParams({
     action: "query",
     format: "json",
@@ -463,4 +477,20 @@ export function searchCities(cities, query, limit = 8) {
 
 export function cityFromRow(row) {
   return { id: String(row[0]), en: row[1], ar: row[2] || row[1], cc: row[3], lat: row[4], lon: row[5], tz: row[6] };
+}
+
+const FOCUSABLE = "a[href], button, [tabindex]";
+
+/**
+ * Runs redraw, then puts focus back on the control at the same place in the part of the page it was in, so the
+ * minute's redraw of the clock, the cards and the news never drops a keyboard user to the top of the page.
+ */
+export function keepFocus(doc, parts, redraw) {
+  const focused = doc.activeElement;
+  const part = parts.find(p => p.contains(focused));
+  const index = part ? [...part.querySelectorAll(FOCUSABLE)].indexOf(focused) : -1;
+  redraw();
+  if (index >= 0) {
+    part.querySelectorAll(FOCUSABLE)[index]?.focus();
+  }
 }

@@ -9,11 +9,11 @@
  * 2026-12-11, docs/research/international.md).
  *
  * A switch shows only when its preference has a default, so a feature's
- * switch appears in the build that ships the feature. The features PR (#19)
- * registers the group (features/sadim-regional.mjs) with its Hijri dates
- * switch. When that group exists, this file adds its switches to it;
- * otherwise it registers the group. Imported last in Firefox's languages.mjs,
- * so it runs after #19's file (patches/0134-sadim-settings-regional.patch).
+ * switch appears in the build that ships the feature. features/sadim-regional.mjs
+ * registers the group with its Hijri dates switch. When that group exists, this
+ * file adds its switches to it; otherwise it registers the group. Imported last
+ * in Firefox's languages.mjs, so it runs after that file
+ * (patches/0134-sadim-settings-regional.patch).
  */
 
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
@@ -34,7 +34,7 @@ const GROUP_ID = "sadimRegional";
 // Cards on the new tab; their switches live on the new tab's customise panel
 // too, so the group links there.
 const NEW_TAB_PREFS = [
-  // The home page's prayer times block (#27) owns this pref.
+  // The home page's prayer times block (homepage/) owns this pref.
   "sadim.regional.prayer.enabled",
   "sadim.regional.ramadan.enabled",
   "sadim.regional.news.enabled",
@@ -52,7 +52,7 @@ const BIDI_NUMERAL_NOMINAL = 0;
 const ALL_SWITCHES = [
   {
     id: "sadimRegionalHijri",
-    // Defined by #19.
+    // Defined by features/sadim-regional.mjs.
     pref: "sadim.regional.hijri.enabled",
     l10nId: "sadim-intl-regional-hijri",
     // Today's date in the Hijri calendar, so the user sees what they turn on.

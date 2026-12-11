@@ -58,8 +58,9 @@ falls back to the system font.
   2026-12-10). An add-on page cannot run Turnstile, so the panel cannot sign in to Wasl until Wasl accepts a Sadim
   client another way, for example a session handed over from Wasl's website. The panel then shows a notice with a
   button that opens Wasl's website.
-- The panel's screenshots in the pull request use a stand-in gateway on `http://localhost:8787`, set through the
-  panel's server field; the panel names that address in its header when it is not Wasl's.
+- Without Wasl, the panel can use a stand-in gateway such as `http://localhost:8787` (the address
+  `tests/background.test.mjs` uses), set through the panel's server field; the panel names that address in its
+  header when it is not Wasl's.
 - The built-in add-on is hidden, but Firefox's sidebar lists it beside the chatbot sidebar's Wasl entry
   (`patches/0003-wasl-provider.patch`), so there are two Wasl entries. The chatbot entry is the one that signs in
   today, and Ctrl+Alt+X opens it; it goes once Wasl's tab-handoff sign-in lands (follow-up work on the Wasl side).

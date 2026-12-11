@@ -28,6 +28,7 @@ import {
   parsePotd,
   placeName,
   potdDates,
+  potdWidth,
   potdQueryURL,
   searchCities,
   weatherPlan,
@@ -93,6 +94,12 @@ function writeSetting(name, value) {
   } else {
     Services.prefs.setStringPref(pref, value);
   }
+}
+
+/** The device pixel width of the screen a tab's window is on, or 0 when there is no window to ask. */
+function screenPixels(browser) {
+  const win = browser?.ownerGlobal ?? Services.wm.getMostRecentBrowserWindow();
+  return win ? win.screen.width * win.devicePixelRatio : 0;
 }
 
 export class SadimHomeFeed {
@@ -167,7 +174,7 @@ export class SadimHomeFeed {
       return false;
     }
     const changed = await Promise.all([
-      s.background === "daily" ? this.refreshImage() : false,
+      s.background === "daily" ? this.refreshImage(browser) : false,
       s.weather && visible ? this.refreshWeather(s) : false,
       s.news ? this.refreshNews() : false,
     ]);
@@ -265,7 +272,8 @@ export class SadimHomeFeed {
     }
   }
 
-  async refreshImage() {
+  /** The picture of the day at the width of the screen the new tab is on (`browser`), once a day. */
+  async refreshImage(browser) {
     const today = new Date().toISOString().slice(0, 10);
     const checked = Services.prefs.getStringPref(CHECKED_PREF, "");
     if (checked === today || this.imageInFlight) {
@@ -279,7 +287,7 @@ export class SadimHomeFeed {
         if (this.image?.date === date) {
           return false;
         }
-        const response = await this.fetch(potdQueryURL(date));
+        const response = await this.fetch(potdQueryURL(date, potdWidth(screenPixels(browser))));
         const { image } = parsePotd(await response.json());
         if (image) {
           await this.saveImage({ ...image, date });

@@ -7,8 +7,6 @@
 // request uses, and reading the exit check. Nothing here touches the network,
 // files or Firefox services, so tests/vpn/ runs it under Node.
 
-export const KINDS = Object.freeze(["wireguard", "socks5", "http", "https"]);
-
 // Rule values for a scope (all tabs, private windows, a container, a window).
 // A connection id, OFF (no VPN in this scope) or INHERIT (use the all-tabs
 // rule).
@@ -461,4 +459,32 @@ export function randomToken(length, randomBytes) {
     }
   }
   return out;
+}
+
+/**
+ * Whether a file name is a bridge's config, bridge-<n>.conf, which holds a private key.
+ *
+ * @param {string} name
+ */
+export function isBridgeFile(name) {
+  return /^bridge-\d+\.conf$/.test(name);
+}
+
+/**
+ * Removes each path, going on past a failure, and resolves to the paths that could not be removed. It never rejects,
+ * so a file that cannot be deleted never stops the VPN from finishing its start.
+ *
+ * @param {string[]} paths
+ * @param {(path: string) => Promise<void>} remove
+ */
+export async function removeEach(paths, remove) {
+  const failed = [];
+  for (const path of paths) {
+    try {
+      await remove(path);
+    } catch {
+      failed.push(path);
+    }
+  }
+  return failed;
 }

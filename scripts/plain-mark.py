@@ -86,7 +86,7 @@ LEFT_ALONE = {
     "browser/components/backup/BackupService.sys.mjs",
 }
 SCANNED = ("browser", "toolkit")
-SUFFIXES = {".css", ".js", ".mjs", ".jsx", ".scss", ".html", ".xhtml", ".inc.xhtml", ".template"}
+SUFFIXES = {".css", ".js", ".mjs", ".jsx", ".scss", ".html", ".xhtml", ".template"}
 
 
 def shipped(rel):

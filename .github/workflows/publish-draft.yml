@@ -30,7 +30,7 @@ permissions: {}
 jobs:
   publish:
     name: Publish
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
@@ -66,9 +66,13 @@ jobs:
           done
           # delete-draft.yml removes a pull request's draft when it closes; a
           # build that finishes after that must not make a new one.
-          if [ -n "$PR_NUMBER" ] && [ "$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .state)" != "open" ]; then
-            echo "Pull request #$PR_NUMBER is closed; nothing published."
-            exit 0
+          # The state is read on its own line so a failing gh api stops the job.
+          if [ -n "$PR_NUMBER" ]; then
+            state="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .state)"
+            if [ "$state" != "open" ]; then
+              echo "Pull request #$PR_NUMBER is closed; nothing published."
+              exit 0
+            fi
           fi
           tag="build-${BRANCH//\//-}"
           name="Test build: $BRANCH"

@@ -14,7 +14,8 @@
  *
  * Which space a tab is in:
  * 1. the space whose container the tab is in: every tab opened in a space
- *    takes its container, and so do the Arc importer's tabs (#26);
+ *    takes its container, and so do the tabs the Arc importer opens
+ *    (arcimport/SadimArcWorkspaces.sys.mjs);
  * 2. else the space recorded on the tab when it opened (the "sadim-space"
  *    session value), while that space still exists: a link opened in a space
  *    from one of the main space's pinned tabs has no container but stays there;
@@ -69,20 +70,29 @@ export const SPACE_ICONS = Object.freeze({
 export const MAIN_SPACE_ICON = "house";
 
 /**
- * Colours a new space takes in turn: the colours that are both container and
- * tab group colours in ESR 153 (the same nine #26 maps Arc's spaces to).
+ * The colours that are both container colours and tab group colours in
+ * Firefox ESR 153, with the container colour Firefox draws for each
+ * (`codeNova`, toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs,
+ * CONTAINER_COLORS; tab groups: browser/components/tabbrowser/content/tabgroup-menu.js,
+ * MozTabbrowserTabGroupMenu.COLORS). Sadim's theme keeps Firefox's values for
+ * both. "violet" is a container colour only and is left out so one name fits
+ * both. In the order a new space takes them; the Arc importer
+ * (arcimport/SadimArcMapping.sys.mjs) maps Arc's spaces to the same nine.
  */
-export const SPACE_COLORS = Object.freeze([
-  "blue",
-  "green",
-  "orange",
-  "purple",
-  "red",
-  "cyan",
-  "yellow",
-  "pink",
-  "gray",
-]);
+export const SPACE_COLOR_VALUES = Object.freeze({
+  blue: "#7bb2ff",
+  green: "#4acca6",
+  orange: "#ff9565",
+  purple: "#d490ff",
+  red: "#ff8998",
+  cyan: "#4cc4e1",
+  yellow: "#f3a81e",
+  pink: "#f585d3",
+  gray: "#b7b6ba",
+});
+
+/** Colours a new space takes in turn. */
+export const SPACE_COLORS = Object.freeze(Object.keys(SPACE_COLOR_VALUES));
 
 /** The Firefox container icon a new space starts with. */
 export const NEW_SPACE_ICON = "circle";

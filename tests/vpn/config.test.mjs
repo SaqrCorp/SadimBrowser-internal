@@ -3,13 +3,15 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Tests for the VPN handler's pure helpers (vpn/SadimVPNConfig.sys.mjs).
-// Run: node --test tests/vpn/
+// Run: node --test tests/vpn/*.test.mjs
 // The keys below are random test values, not anyone's keys.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   INHERIT,
+  isBridgeFile,
+  removeEach,
   OFF,
   checkProxy,
   describeWireGuard,
@@ -164,4 +166,24 @@ test("host:port splitting and random tokens", () => {
     return Uint8Array.from({ length: n }, (_, i) => (i * 37 + calls) % 256);
   });
   assert.match(token, /^[A-Za-z0-9]{32}$/);
+});
+
+test("only bridge-<n>.conf files count as left-over bridge configs", () => {
+  assert.equal(isBridgeFile("bridge-12.conf"), true);
+  for (const name of ["bridge-.conf", "bridge-1.conf.bak", "settings.json", "xbridge-1.conf", "bridge-a.conf"]) {
+    assert.equal(isBridgeFile(name), false, name);
+  }
+});
+
+test("removeEach goes on past a file it cannot delete and never rejects", async () => {
+  const removed = [];
+  const failed = await removeEach(["a", "b", "c"], async path => {
+    if (path === "b") {
+      throw new Error("in use");
+    }
+    removed.push(path);
+  });
+  assert.deepEqual(removed, ["a", "c"]);
+  assert.deepEqual(failed, ["b"]);
+  assert.deepEqual(await removeEach([], async () => {}), []);
 });

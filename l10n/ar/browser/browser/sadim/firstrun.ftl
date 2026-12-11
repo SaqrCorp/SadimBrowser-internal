@@ -18,9 +18,9 @@ sadim-firstrun-skip = تخطَّ
 
 ## Screen 2: default browser
 
-sadim-firstrun-default-title = أتريد أن يكون { -brand-short-name } متصفحك الافتراضي؟
+sadim-firstrun-default-title = أتريد أن يكون { -brand-short-name } متصفحك المبدئي؟
 sadim-firstrun-default-subtitle = ستُفتح في { -brand-short-name } الروابط التي تفتحها من التطبيقات الأخرى.
-sadim-firstrun-default-button = اجعله المتصفح الافتراضي
+sadim-firstrun-default-button = اجعله المتصفح المبدئي
 sadim-firstrun-not-now = ليس الآن
 
 ## Screen 3: ready

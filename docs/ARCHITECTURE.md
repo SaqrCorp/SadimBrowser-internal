@@ -349,17 +349,12 @@ says no, Sadim falls back to option a.
 The owner's computer (8 GB RAM, 8th-generation i5, no GPU) builds nothing; it runs and tests builds. Mozilla asks
 for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least 4 physical cores.
 
-- **Where:** Blacksmith Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. Proposed
-  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk), the size and image Zen's Windows builds use; 26.04 is
-  untested with Mozilla's toolchains. GitHub's hosted runners do not fit: a private repository gets 2 CPUs, 8 GB and
-  a 14 GB disk.
-- **When:** a pull request builds only while it carries the `build` label (2026-12-11): request a build with
-  `gh pr edit <n> --add-label build` (or the Labels menu on the pull request); adding it starts both builds and each
-  push while it is on builds again; remove it with `gh pr edit <n> --remove-label build` to stop. A pull request
-  from a fork never builds (`head.repo.full_name` must be this repository). A push to `main`, a run by hand
-  (Actions, Run workflow) and `release.yml` always build. Without the label the build and publish jobs show as
-  skipped, which does not fail a pull request's checks; the branding art and Saqr Icons checks run in the
-  Generated files job either way. `tests/security` (`test_builds_wait_for_the_build_label`) checks both gates.
+- **Where:** Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. The repository is public since
+  2026-12-11 (owner's decision), so both builds run on GitHub's free `ubuntu-24.04` by default (4 vCPU, 16 GB, about
+  14 GB free on `/`, a 6-hour job limit;
+  https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories).
+  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk) stays one switch away (below). 26.04 is untested with
+  Mozilla's toolchains.
 - **Windows first.** Linux and macOS join in M5.
 - **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
@@ -393,6 +388,69 @@ Estimates per build (nothing was run; based on Zen's measured Blacksmith jobs an
 A month has about two ESR point releases. Windows only: about 320 to 600 of the 3,000 free minutes. All three
 platforms: about 840 to 1,620. The rest is for development builds. Blacksmith's time limit for a standard job is
 UNVERIFIED (GitHub's hosted runners stop a job at 6 hours).
+
+Measured, 30 days to 2026-12-11 (Blacksmith's usage report for SadimBrowser; prices from
+https://www.blacksmith.sh/pricing and Blacksmith's runner list, read 2026-12-11: $0.004 a minute at 2 vCPU, $0.016 at
+8 vCPU on Ubuntu x64):
+
+| Build | Runs | p50 minutes | Cost at p50 | 30-day cost |
+| --- | --- | --- | --- | --- |
+| Windows x64 | 75 | 23 | 23 x $0.016 = $0.37 | $25.79 |
+| Linux x64 | 67 | 37 | 37 x $0.016 = $0.59 | $42.10 |
+| Both, one push | | | $0.96 | $67.89 of the repository's $68.77 |
+
+All but $0.02 of it came from `pull_request` events: every push to a pull request built both targets. Since 2026-12-11 a pull request builds
+only while it carries the `build` label, and a pull request from a fork never builds (`build-linux.yml`,
+`build-windows.yml`; `tests/security` checks both gates):
+
+- **Request a build:** `gh pr edit <n> --add-label build` (or add the label on the pull request page). Adding it
+  starts both builds; each push while it is on builds again. Remove the label when the build you need has run.
+- **Always build:** a push to `main`, a run by hand (Actions, Run workflow) and `release.yml`.
+- **Without the label** the build and publish jobs show as skipped, which does not fail the pull request's checks.
+- **Every push still runs** the cheap checks, on GitHub's `ubuntu-24.04` since 2026-12-11: the `Generated files` job
+  (branding art and Saqr Icons), the Upstream check's dry run (p50 61.5 s on Blacksmith's 2 vCPU, so not gated),
+  security and the folders' tests. The release's Windows update test runs on `windows-2025`. A build skipped by the gate reports "skipped", which GitHub counts as passing for a required
+  check.
+- A run that will not build gets a concurrency group of its own, so a push or another label never cancels a build
+  already running.
+
+### Which runner builds
+
+| Run | Runner |
+| --- | --- |
+| By hand (Actions, Run workflow) | The `runner` input: `github` (default, `ubuntu-24.04`) or `blacksmith` (`blacksmith-8vcpu-ubuntu-2404`) |
+| Pull request with the `build` label, push to `main` | The repository variable `SADIM_RUNNER` (`github` or `blacksmith`); `github` when it is not set |
+| `release.yml` (`workflow_call`) | Its `runner` input when given, else `SADIM_RUNNER`, else `github` |
+
+On a GitHub-hosted runner the Runner step calls `scripts/ci-disk.sh`: it deletes `/usr/share/dotnet`,
+`/usr/local/lib/android`, `/opt/ghc` and `/opt/hostedtoolcache/CodeQL`, prunes Docker images, prints `df -h` before
+and after, and puts the source tree (with the object directory inside it), `~/.mozbuild` and sccache on whichever of
+`/` and `/mnt` has more free space, mounting `/mnt` at the source folder's path so relative paths stay the same. Every
+cache key carries `RUNNER_KIND` (`github` or `blacksmith`), so the two runners never restore each other's toolchains
+or sccache. The last step, Resources, writes free disk, the sizes of the tree, the toolchains and sccache, and the job
+cgroup's peak memory (page cache included) to the step summary.
+
+Fit on `ubuntu-24.04`, estimated from the Blacksmith builds of `d2236a1` (2026-12-11), UNVERIFIED until one run by hand
+per platform:
+
+| | Linux x64 (PGO, LTO) | Windows x64 (cross) |
+| --- | --- | --- |
+| Blacksmith 8 vCPU: job, build step | 37.7 min, 30.9 min (sccache 22.5% hits) | 9.6 min, 3.2 min (sccache 99.8% hits) |
+| Blacksmith: earlier cold build step | 49 min (`docs/ENGINEERING.md`) | not measured |
+| Blacksmith: peak memory used | 8.3 GB of 32 GB, no OOM | 3.0 GB of 32 GB |
+| Estimate on 4 vCPU, cold cache | 2 to 3 hours (half the cores, slower cores) | 1 to 2 hours |
+| Within 6 hours, 16 GB | yes, estimated | yes, estimated |
+| Disk needed | about 35 GB: source 4.7 GB, object directory, toolchains (1.2 GB cached), sccache (up to 8 GB) | about 30 GB: toolchains with the Visual Studio files (3.7 GB cached) |
+
+Disk available: `/` has about 14 GB free on a fresh runner, and the deletions free roughly 25 GB more by public
+reports (UNVERIFIED here). Whether `/mnt` is larger on `ubuntu-24.04` is read by the first run: public reports list a
+second disk at `/mnt` on x64 runners, but its size is not in GitHub's documentation. If a build does not fit, the
+numbers go here and `SADIM_RUNNER` is set to `blacksmith`.
+
+GitHub's Actions cache holds 10 GB per repository (docs.github.com, "Dependency caching reference"). One branch's
+Blacksmith caches for both builds were 9.8 GB on 2026-12-11 (sccache 3.4 and 0.9 GB, toolchains 1.2 and 3.7 GB,
+handoffs 0.6 GB), so on GitHub's cache the oldest entries will be evicted after each pair of builds; a build that loses
+its toolchains bootstraps them again in configure.
 
 Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.0) once the repository is public
 `[CONFIRM]`; its startup discount.

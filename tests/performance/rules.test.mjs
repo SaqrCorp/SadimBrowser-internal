@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // The memory saver's and energy saver's decisions, with no browser.
-// Run: node --test tests/performance/
+// Run: node --test tests/performance/*.test.mjs
 
 import assert from "node:assert/strict";
 import { test } from "node:test";

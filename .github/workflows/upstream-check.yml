@@ -8,9 +8,9 @@ name: Upstream check
 # Mozilla's security releases ship before feature work, within two days
 # (docs/RELEASING.md).
 #
-# On a pull request that changes the patches or overlays, the same dry run
-# checks the pinned version in a few minutes, before the 25 to 50 minute builds
-# say the same, and every patch must have its reason in patches/README.md.
+# On a pull request that changes anything scripts/apply.sh reads, the same dry
+# run checks the pinned version in about a minute, before the 25 to 50 minute
+# builds say the same, and every patch must have its reason in patches/README.md.
 on:
   schedule:
     # Daily at 18:30 UTC (owner's decision, 2026-12-10). Mozilla's planned
@@ -25,21 +25,20 @@ on:
         required: false
         default: ""
   pull_request:
+    # Every path except documentation, as in security.yml: scripts/apply.sh
+    # copies branding/, mozconfigs/ and every own-code folder into the tree,
+    # and scripts/check-prefs.py looks for each preference there. Later
+    # patterns win: patches/README.md and brand/sadim/ go back in, since
+    # scripts/check-patches.py and scripts/apply.sh read them.
     paths:
-      - upstream.txt
-      - patches/**
-      - theme/**
-      - l10n/**
-      - settings/**
-      - scripts/rebase.sh
-      - scripts/rebase-check.py
-      - scripts/check-patches.py
-      - tests/rebase/**
-      - scripts/apply.sh
-      - scripts/apply-l10n.py
-      - scripts/fetch-source.sh
-      - scripts/fetch-l10n.sh
-      - .github/workflows/upstream-check.yml
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!brand/**'
+      - '!.agents/**'
+      - '!LICENSE'
+      - patches/README.md
+      - brand/sadim/**
 
 permissions: {}
 
@@ -50,7 +49,7 @@ concurrency:
 jobs:
   patch-reasons:
     name: Every patch has a reason
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -65,7 +64,7 @@ jobs:
 
   check:
     name: Dry-run on Firefox ESR
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Reads only: it runs Mozilla's and Sadim's scripts on downloaded source.
     permissions:
@@ -156,7 +155,7 @@ jobs:
     name: Open the rebase issue and pull request
     needs: check
     if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The only job that writes; it runs no downloaded code and checks out nothing.
     permissions:

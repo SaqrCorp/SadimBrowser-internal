@@ -27,6 +27,11 @@ def prefs(path):
     return found
 
 
+def write_grants(text):
+    """Permission scopes granted write, in order; a trailing # comment is ignored."""
+    return re.findall(r"(?m)^\s+([a-z-]+): write$", re.sub(r"(?m)[ \t]+#.*$", "", text))
+
+
 BUILD_GATE = """      (github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build'))) &&
@@ -156,22 +161,6 @@ class AssistantBoundary(unittest.TestCase):
         self.assertEqual(provider, urls[0])
         self.assertEqual(prefs("settings/prefs.js")["browser.ml.chat.providers"][0], '"wasl"')
 
-    def test_default_sites_are_https(self):
-        sites = prefs("settings/prefs.js")["browser.newtabpage.activity-stream.default.sites"][0].strip('"')
-        for url in filter(None, sites.split(",")):
-            self.assertTrue(url.startswith("https://"), url)
-
-
-class Patches(unittest.TestCase):
-    def test_each_patch_has_a_reason(self):
-        readme = (REPO / "patches/README.md").read_text(encoding="utf-8")
-        for patch in sorted((REPO / "patches").glob("*.patch")):
-            self.assertIn(f"`{patch.name}`", readme, f"{patch.name} has no row in patches/README.md")
-
-    def test_patch_numbers_are_unique(self):
-        numbers = [p.name[:4] for p in (REPO / "patches").glob("*.patch")]
-        self.assertEqual(len(numbers), len(set(numbers)), sorted(numbers))
-
 
 class BuildInputs(unittest.TestCase):
     """R5: every download is checked; scripts fail closed."""
@@ -262,7 +251,7 @@ class Workflows(unittest.TestCase):
         for wf in self.files:
             text = wf.read_text(encoding="utf-8")
             self.assertNotIn("write-all", text, wf.name)
-            writes = re.findall(r"(?m)^\s+([a-z-]+): write$", text)
+            writes = write_grants(text)
             if wf.name in ("publish-draft.yml", "delete-draft.yml"):
                 self.assertEqual(writes, ["contents"], wf.name)
             elif wf.name.startswith("build-"):
@@ -276,12 +265,16 @@ class Workflows(unittest.TestCase):
                 self.assertEqual(writes, ["contents"] * 3, wf.name)
                 self.assertIn("    environment: release\n    permissions:\n      contents: write\n", text)
             elif wf.name == "upstream-check.yml":
-                # The propose job opens the rebase pull request and issue; it never
-                # runs for a pull request and checks out nothing.
+                # The propose job pushes the rebase branch and opens its pull request
+                # and issue; it never runs for a pull request and checks out nothing.
                 self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
-                self.assertEqual(writes, ["pull-requests", "issues"], wf.name)
+                self.assertEqual(writes, ["contents", "pull-requests", "issues"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
+
+    def test_commented_write_grant_is_counted(self):
+        text = "    permissions:\n      contents: write # a reason\n      issues: write\n      pull-requests: read\n"
+        self.assertEqual(write_grants(text), ["contents", "issues"])
 
     def test_no_privileged_triggers(self):
         for wf in self.files:
@@ -315,7 +308,9 @@ class Workflows(unittest.TestCase):
 
     def test_publish_stops_for_closed_pull_requests(self):
         text = (REPO / ".github/workflows/publish-draft.yml").read_text(encoding="utf-8")
-        self.assertIn('pulls/$PR_NUMBER" --jq .state)" != "open"', text)
+        # On its own line, so set -e stops the job when gh api fails.
+        self.assertIn('\n            state="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .state)"\n', text)
+        self.assertIn('if [ "$state" != "open" ]; then', text)
 
     def test_caches_are_scoped_to_their_branch(self):
         # Owner's decision, 2026-12-10 (R6.6): every cache key and restore-key
@@ -396,10 +391,10 @@ class Workflows(unittest.TestCase):
         self.assertEqual(len(label_gate_problems(text.replace("-idle-", "-"))), 1)
 
     def test_cheap_checks_run_without_the_label(self):
-        # The branding art and Saqr Icons checks are their own small job, outside the gate.
+        # The branding art and Saqr Icons checks are their own 2 vCPU job, outside the gate.
         text = (REPO / ".github/workflows/build-windows.yml").read_text(encoding="utf-8")
         generated = text.split("\n  generated:\n", 1)[1].split("\n  build:\n", 1)[0]
-        self.assertIn("runs-on: blacksmith-4vcpu-ubuntu-2404", generated)
+        self.assertIn("runs-on: ubuntu-24.04", generated)
         self.assertNotIn("if:", generated)
         for step in ("- name: Branding art", "- name: Saqr Icons"):
             self.assertIn(step, generated)

@@ -24,6 +24,10 @@ close 150 to 250 ms, colour 100 ms, instant under reduced motion.
   their final captures are the CI build of the commit that adds them, beside Brave and Chrome at the same size, in
   pull request #31's description.
 
+What users praise and complain about in other browsers' chrome, with links, and how each row below stands against it:
+[docs/research/browser-ux-feedback.md](../research/browser-ux-feedback.md) ("IDENTITY rows against this feedback" and
+"Changes implied").
+
 ## 2. Element by element (measured)
 
 | Element | Sadim before | Sadim A (this pass) | Chrome | Edge | Brave | Zen | Firefox 162 | Arc (vendor image) |
@@ -78,11 +82,14 @@ Boards (before, after, and Sadim beside the others):
 | I18 | Address list rows: 4 px in from the list's edge, 4 px radius, the icons moved 3 px in to stay under the field's icon | Rows sat 7 px in at a 6 px radius, looser than the menus' 4 px rows (I11) | I11; Chrome and Edge inset their address list rows | boards in PR #31 |
 | I19 | Arabic "press Tab" hint: «اضغط على مفتاح Tab لتحديد:» (`l10n/ar/browser/browser/browser.ftl`) `[CONFIRM]` native review | Mozilla's Arabic said «اضغط على tab لتحديد:», the key's name in lower case, which reads as a stray English word | the key as printed on a keyboard | boards in PR #31 |
 | I20 | The plain mark everywhere Sadim draws itself: about: pages and their tab icons, Settings, dialogs, the address bar's identity, the default browser card, the About dialog, the installer's pages and the document icons; black on light, white on dark (`brand/sadim/sadim-mark-auto.svg`, `prefers-color-scheme` inside the SVG, checked in the built browser in both schemes). The gradient tile stays only where the operating system shows the app: its icons, the taskbar, the Start menu tiles, the installer's shortcut (`scripts/plain-mark.py`, `scripts/make-branding-art.py`) | The tile with its gradient and shadow showed inside the app in about 40 places, next to the plain mark of I14 | the owner, 2026-12-11; Chrome and Edge draw a one-colour logo inside the app | boards in PR #31 |
-| I21 | Settings and the add-ons manager: the chosen section is a fill alone (`--sadim-selected`), no bar at its edge | Firefox drew a 4 px accent bar beside the fill, a second mark for one state | Chrome and Edge settings mark the section by its fill | boards in PR #31 |
+| I21 | Settings and the add-ons manager: the chosen section is the selection fill (`--sadim-selected`) inside a 1 px line in `--sadim-line-strong`, like the chosen tab (I3), no bar at its edge (`patches/0156`); the button keeps `role="tab"` and `aria-selected` | Firefox drew a 4 px accent bar beside the fill, a second mark for one state; the fill alone, tried first, was 1.19:1 light and 1.37:1 dark against the page, under 3:1. The line measures 4.58:1 on the light page and 4.62:1 on the dark one, in English and Arabic (built browser) | WCAG 2.2 1.4.11; Chrome and Edge settings mark the section by a fill | boards in PR #31 |
 | I22 | New tab picture: no veil over the whole picture; a soft shade (`rgb(10 11 14 / 0.62)` at its core) behind the mark and the greeting only; every other text and button on the picture sits on the card tint, darker at `rgb(10 11 14 / 0.7)`; the search box gets a `#7d848e` edge on a picture (section 5) | The picture was under a 62% veil, so the photo looked grey and dim | the owner, 2026-12-11; Chrome and Edge show the photo as it is and put text on its own surface | boards in PR #31 |
 | I23 | Settings: no "AI controls" section (`browser.preferences.aiControls` false). "VPN" stays: it is Sadim's own pane (`paneSadimVpn`, #20), not Mozilla's VPN, whose promo is already off (`browser.vpn_promo.enabled`) | The AI controls pane showed Mozilla's fox and offered Claude, ChatGPT, Copilot, Gemini and Le Chat, none of which Sadim lists; Wasl is the only chatbot (`browser.ml.chat.providers`) | the owner's critique, 2026-12-11; the pref only hides the pane, the chatbot entry keeps working | boards in PR #31 |
 | I24 | Selected tab's line: `--sadim-control-line` at 90% of `--sadim-line-strong` over the raised tone: `#7d848e` light, `#747986` dark (measured in the built browser: `#7d848f` and `#747986`) | At 50% the line was `#b7bbc1`, 1.58:1 on the light frame, and `#50535c`, 2.44:1 on the dark one, under WCAG's 3:1 | WCAG 2.2 1.4.11 | boards in PR #31 |
 | I25 | Address field: the same line as I24, also round the open list (Firefox used the panel border, `#e2e2e8`, 1.2:1); the placeholder in `--sadim-text-muted` at full opacity | The line was 1.58:1 on the light frame; the placeholder, Firefox's text at 69%, measured `#a7a8aa` on white (2.4:1) and `#6e6e72` on `#222328` (3.09:1) | WCAG 2.2 1.4.11 and 1.4.3 | boards in PR #31 |
+| I26 | New tab search box: its resting line is the control line of I24, `#7d848e` light and `#747986` dark, on the plain page and on a picture; the page's other lines stay `--sadim-line` `#e2e2e8` / `#2e2f35` | The `#e6e6e2` / `#2e2f35` line was about 1.24:1 on white and 1.3:1 on the dark page, so the box's edge failed 3:1; now 3.77:1 on white, 3.52:1 on `#f7f7f5`, 4.04:1 on `#18191c`, 3.60:1 on the box's raised `#222328` | WCAG 2.2 1.4.11; `docs/research/browser-ux-feedback.md` (faint edges) | `homepage/tests/repo.test.mjs` computes it; boards in PR #31 |
+| I27 | A tab that is not loaded (unloaded by Sadim, by the user or not yet restored) shows a grey icon at half opacity; its title keeps full contrast (`browser.tabs.fadeOutUnloadedTabs`, Firefox's own rule in `tabs.css`) | Firefox fades only tabs the user unloaded by hand, so a restored or low-memory-unloaded tab looked loaded | `docs/research/browser-ux-feedback.md` A4 (Zen users: loaded and unloaded tabs look the same) | `tests/defaults/test_defaults.py`; capture in PR #31 |
+| I28 | Compact density listed in Customize's Density menu (`browser.compactmode.show`); normal stays the default | Firefox hides compact density since Proton | `docs/research/browser-ux-feedback.md` B1 (Bugzilla 1698171, Hacker News) | `tests/defaults/test_defaults.py`; capture in PR #31 |
 
 Every rule sits under `@media not ((forced-colors) or (prefers-contrast))` and `:root:not([lwtheme])`, so high
 contrast and user themes keep Firefox's own look.
@@ -111,7 +118,7 @@ Nour's home card (`.hw`, `worker/public/home.css` at f594907):
 | Icon | 1.5rem, 24 px | `--sadim-card-icon` 24 px |
 | Other lines | `--text-sm` 14 px, white at 0.86, one line with an ellipsis | `--sadim-card-sub` 14 px, `rgb(255 255 255 / 0.86)` |
 | Line height | 1.6, Arabic 1.8 | `--sadim-card-leading` 1.6, Arabic 1.8 |
-| Plain page | `--surface` `#f7f7f5` / `#111214`, `--border` `#e6e6e2` / `#2e2f35` | the same |
+| Plain page | `--surface` `#f7f7f5` / `#111214`, `--border` `#e6e6e2` / `#2e2f35` | `#f7f7f5` / `#111214`; lines `--sadim-line` `#e2e2e8` / `#2e2f35`, the frame's panel line |
 
 Contrast on the picture (WCAG 2.2), with no veil over it (row I22): computed in `homepage/tests/rules.test.mjs`, and
 measured in the built browser (63866be with this pass packed in, 1440 by 900, English and Arabic, light) on a pure
@@ -151,9 +158,9 @@ Captures, English and Arabic, light and dark:
 
 | Element | Before | After | Follows |
 | --- | --- | --- | --- |
-| Search box | 52 px, 8 px radius, `#d6d6d1` line, a gold border on focus | 52 px, fully round (26 px), 1 px `#e6e6e2` / `#2e2f35` line, raised fill; on focus the line turns `--sadim-focus` (steel), 1 px, no ring or shadow (row I10); on a picture the box stays light, with a `#7d848e` line (3.77:1 on white, row I22) | Nour's `.search-home .search-field` at f594907; the owner's focus rule, 2026-12-11 |
+| Search box | 52 px, 8 px radius, `#d6d6d1` line, a gold border on focus | 52 px, fully round (26 px), 1 px `#7d848e` / `#747986` line (row I26), raised fill; on focus the line turns `--sadim-focus` (steel), 1 px, no ring or shadow (row I10); on a picture the box stays light, with the same `#7d848e` line (3.77:1 on white, rows I22 and I26) | Nour's `.search-home .search-field` at f594907; the owner's focus rule, 2026-12-11 |
 | Mark and wordmark | the gradient tile; "Sadim" in English, none in Arabic | the plain mark (row I14) and "Sadim" in Sora SemiBold or «سديم» in IBM Plex Sans Arabic Bold, 40 px on the 64 px mark line, both in the wordmark colour (black on light, white on dark and on the picture), until the owner draws an Arabic wordmark `[CONFIRM]` | the owner, 2026-12-11 |
-| Shortcuts and News | plain words with `aria-pressed` and an underline | Nour's words with a 16 px chevron; real buttons with `aria-expanded` and `aria-controls`; the chevron turns 180 degrees in 150 ms while the section shows, at once with reduced motion, mirrored in Arabic | Nour's `.home-toggle`; WAI-ARIA disclosure pattern |
+| Shortcuts and News | plain words with `aria-pressed` and an underline | Nour's words with a 16 px chevron; real buttons with `aria-expanded` and `aria-controls`; the chevron turns 180 degrees in 150 ms while the section shows, at once with reduced motion; the chevron is symmetric, so it is not mirrored in Arabic | Nour's `.home-toggle`; WAI-ARIA disclosure pattern |
 | Arabic placeholder | «ابحث بـ نور أو أدخِل عنوانا» | «ابحث في نور أو أدخل عنوانًا» (`l10n/ar/browser/browser/newtab/newtab.ftl`) | the owner, 2026-12-11 |
 
 ## 6. Colours
@@ -167,9 +174,9 @@ Wasl's colours, since they are Wasl, though the chatbot entry's sidebar button i
 | --- | --- | --- | --- |
 | Accent `--sadim-accent` (selected Settings section, primary buttons, tab loading, links on Sadim's pages) | `#6c4f98` violet | `#a795c1` | 6.54:1 on white; 5.32:1 on the light frame; 6.46:1 on the dark page `#18191c`; 5.76:1 on raised `#222328`; 6.89:1 on the dark frame |
 | Text on the accent | white | `#14151b` | 6.54:1 and 6.69:1 |
-| Focus `--sadim-focus` | `#3a5a7a` steel | `#899caf` | light: 5.84:1 on the frame `#e7e7ee`, 7.18:1 on a white field, 6.38:1 on `#f1f1f5`; dark: 6.64:1 on the frame `#11111b`, 5.55:1 on raised, 6.23:1 on the page; against the box's resting line 5.74:1 (`#e6e6e2`) and 4.73:1 (`#2e2f35`) |
+| Focus `--sadim-focus` | `#3a5a7a` steel | `#899caf` | light: 5.84:1 on the frame `#e7e7ee`, 7.18:1 on a white field, 6.38:1 on `#f1f1f5`; dark: 6.64:1 on the frame `#11111b`, 5.55:1 on raised, 6.23:1 on the page; against the box's resting line (row I26) 1.90:1 (`#7d848e`) and 1.54:1 (`#747986`): the focused line differs from the resting one by hue and lightness, under WCAG 2.4.13's 3:1 (AAA, not required), with the owner's 1 px rule kept `[CONFIRM]` |
 | Strong line `--sadim-line-strong` | `#6f7682` | `#7d8390` | 3.72:1 on the light frame |
-| Control line `--sadim-control-line` (selected tab, address field) | `#7d848e` | `#747986` | 3.07:1 on the light frame `#e7e7ee`, 3.77:1 on white; 4.31:1 on the dark frame, 3.60:1 on raised `#222328` (rows I24, I25) |
+| Control line `--sadim-control-line` (selected tab, address field, new tab search box) | `#7d848e` | `#747986` | 3.07:1 on the light frame `#e7e7ee`, 3.77:1 on white; 4.31:1 on the dark frame, 3.60:1 on raised `#222328` (rows I24 to I26) |
 | Placeholder `--sadim-text-muted` | `#535b68` | `#a8adb6` | 6.85:1 on the white field, 6.96:1 on the dark field (row I25) |
 | New tab wallpaper (no picture) | `#191929` | the same | the mark's midpoint `#535489` at 30% over black; white on it 17.3:1 |
 | Private window tile | `#2B203D` | the same | violet at 40% over black; white mark on it 15.3:1 |
@@ -215,6 +222,8 @@ both the frame and the field in each scheme, which Brave's dark ring does not.
 ## 9. Limitations
 
 - The address bar's path stays dimmed by Firefox: `#8a8b8e` is 3.41:1 light, `#87888b` 4.42:1 dark, under 4.5:1.
+  Gecko draws it at half the text's alpha in C++ (`nsTextPaintStyle::GetURLSecondaryColor`), so no CSS reaches
+  it; raising it to 4.5:1 needs a layout patch `[CONFIRM]` (`docs/research/browser-ux-feedback.md`, change 9).
 - Popup radii cannot be checked in the captures: Xvfb has no compositor, so popups draw square.
 - A Tor window does not open under Xvfb (cause unknown), so its new tab is not captured; its prefs turn the weather
   off (`components/tor/profile/tor-window-prefs.js`) and the page hides it in private windows.

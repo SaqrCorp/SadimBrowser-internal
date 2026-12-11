@@ -177,6 +177,7 @@ A switch shows only when its preference has a default, so each appears with the 
 any new tab preference exists, the group also links to the new tab. Each switch is a `moz-toggle`, one click.
 There is one `sadimRegional` group in either merge order. When #19 is in the build, its `features/sadim-regional.mjs`
 registers the group with the Hijri switch, and this change, imported after it, adds its switches to that group and
-shows #19's switch as a `moz-toggle`. Without #19, this change registers the group itself. `patches/if-absent/0137`
-lists the group id in `preferences.js` only when `patches/0093` has not, because Firefox refuses a group id twice.
+shows #19's switch as a `moz-toggle`. Without #19, this change registers the group itself. `patches/0093`
+lists the group id in `preferences.js` once, because Firefox refuses a group id twice (the fallback patch that listed
+it when 0093 was missing was removed on 2026-12-11, once both were in one build).
 Checked on a local build both ways: one group, no error, and the Hijri switch writes `sadim.regional.hijri.enabled`.

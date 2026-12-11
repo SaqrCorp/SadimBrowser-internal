@@ -134,9 +134,6 @@
   /* The new tab page sets its own tokens on :root.nova-tokens after this file loads; one more class wins. */
   :root.nova-tokens:not([lwtheme]),
   :host(.anonymous-content-host) {
-    /* From the mark: steel blue #3A5A7A and violet #6C4F98 (docs/design/Branding.svg, row 1) */
-    --sadim-steel: #3a5a7a;
-    --sadim-violet: #6c4f98;
     /* The accent: violet on light (6.54:1 on white), violet mixed 40% into white on dark (6.46:1 on the page) */
     --sadim-accent: light-dark(#6c4f98, #a795c1);
     --sadim-accent-hover: light-dark(#5b4183, #b6a7cc);
@@ -156,7 +153,6 @@
     --sadim-text: light-dark(#14151b, #ececee);
     --sadim-text-muted: light-dark(#535b68, #a8adb6);
     --sadim-line: light-dark(#e2e2e8, #2e2f35);
-    --sadim-line-subtle: light-dark(rgb(20 21 27 / 0.06), rgb(255 255 255 / 0.06));
     --sadim-line-strong: light-dark(#6f7682, #7d8390); /* 3:1 on every surface (docs/design/SYSTEM.md section 1; owner, 2026-12-11) */
     --sadim-danger: light-dark(#b42318, #f97066);
     --sadim-success: light-dark(#0f7b47, #32d583);

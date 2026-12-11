@@ -31,6 +31,9 @@ writeFileSync(
 const { convertArabizi, looksLikeArabizi } = await import(join(tmp, "Arabizi.mjs"));
 
 const loose = s => s.replace(/[أإآ]/g, "ا");
+// The held-out scores measured on 2026-12-11 with the word table; a change
+// that lowers either fails. Raise them when the converter improves.
+const FLOOR = { "heldout.tsv": { phrases: 6, words: 37 } };
 let failed = false;
 for (const file of ["dev.tsv", "heldout.tsv"]) {
   const rows = readFileSync(join(here, file), "utf8").trim().split("\n").map(l => l.split("\t"));
@@ -46,6 +49,11 @@ for (const file of ["dev.tsv", "heldout.tsv"]) {
     if (looksLikeArabizi(input)) detected++;
   }
   console.log(`${file}${rulesOnly ? " (rules only)" : ""}: ${phrases}/${rows.length} phrases, ${strict}/${rows.length} strict, ${words}/${wordTotal} words, offered for ${detected}/${rows.length}`);
+  const floor = !rulesOnly && FLOOR[file];
+  if (floor && (phrases < floor.phrases || words < floor.words)) {
+    console.log(`${file}: below the floor of ${floor.phrases} phrases and ${floor.words} words`);
+    failed = true;
+  }
 }
 
 // Queries that must never get the row.

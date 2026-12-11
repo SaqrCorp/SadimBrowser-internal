@@ -22,15 +22,6 @@ for p in "$repo"/patches/*.patch; do
   echo "  $(basename "$p")"
   patch --directory="$src" --strip=1 --forward --silent < "$p"
 done
-# The Settings Regional group's id in the Languages pane. The features patch
-# (0093 on #19) lists the same id, so this one applies only when no earlier
-# patch did; either can land first.
-if grep -q '"sadimRegional"' "$src/browser/components/preferences/preferences.js"; then
-  echo "  if-absent/0137-sadim-regional-group-id.patch: already listed, skipped"
-else
-  echo "  if-absent/0137-sadim-regional-group-id.patch"
-  patch --directory="$src" --strip=1 --forward --silent < "$repo/patches/if-absent/0137-sadim-regional-group-id.patch"
-fi
 
 echo "Private window with Tor: components/tor"
 # Sadim's Tor window, built as browser/components/sadimtor (listed by
@@ -200,7 +191,7 @@ done
 # brand/sadim/, never a copy kept by hand; registered by
 # patches/0048-newtab-mark.patch and, the plain mark, by
 # patches/0152-sadim-fonts.patch.
-for f in sadim-mark.svg sadim-mark-white.svg sadim-mark-plain.svg; do
+for f in sadim-mark-white.svg sadim-mark-plain.svg; do
   target="$src/toolkit/themes/shared/sadim/$f"
   [ ! -e "$target" ] || { echo "error: toolkit/themes/shared/sadim/$f would replace a Firefox file" >&2; exit 1; }
   cp "$repo/brand/sadim/$f" "$target"

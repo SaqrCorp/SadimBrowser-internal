@@ -15,7 +15,9 @@
 
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import {
+  isBridgeFile,
   randomToken,
+  removeEach,
   renderWireproxy,
 } from "moz-src:///browser/components/sadimvpn/SadimVPNConfig.sys.mjs";
 
@@ -114,10 +116,10 @@ export async function removeBridgeFiles() {
   } catch {
     return;
   }
-  for (let path of children) {
-    if (/^bridge-\d+\.conf$/.test(PathUtils.filename(path))) {
-      await IOUtils.remove(path, { ignoreAbsent: true });
-    }
+  let leftovers = children.filter(path => isBridgeFile(PathUtils.filename(path)));
+  let failed = await removeEach(leftovers, path => IOUtils.remove(path, { ignoreAbsent: true }));
+  if (failed.length) {
+    console.error("Sadim VPN: could not delete left-over bridge configs", failed);
   }
 }
 

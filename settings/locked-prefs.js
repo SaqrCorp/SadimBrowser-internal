@@ -39,7 +39,10 @@ pref("extensions.checkUpdateSecurity", true, locked);
 // Updates: Sadim's code changes only through Sadim's own updates. System
 // add-on updates would ask Mozilla's update service (aus5.mozilla.org,
 // browser/app/profile/firefox.js) for add-ons signed by Mozilla. The app
-// updater is not built yet (mozconfigs/common); its locks arrive with it.
+// updater is built (mozconfigs/common) and needs no lock: patches/0030
+// compiles Sadim's update host into application.ini, where no preference can
+// change it, and patches/0031 makes it accept only MARs signed with Sadim's
+// keys.
 pref("extensions.systemAddon.update.enabled", false, locked);
 
 // No data upload. Telemetry upload is also compiled out (MOZILLA_OFFICIAL and

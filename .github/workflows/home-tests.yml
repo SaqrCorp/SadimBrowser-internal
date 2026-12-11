@@ -10,6 +10,9 @@ on:
       - homepage/**
       - settings/prefs.js
       - patches/0122-sadim-home-settings.patch
+      - theme/toolkit/themes/shared/sadim/content.css
+      - components/tor/profile/tor-window-prefs.js
+      - l10n/ar/browser/browser/newtab/newtab.ftl
       - .github/workflows/home-tests.yml
   workflow_dispatch:
 
@@ -23,7 +26,7 @@ jobs:
   home:
     permissions:
       contents: read
-    runs-on: blacksmith-4vcpu-ubuntu-2604
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -27,6 +27,7 @@ import {
   parseList,
   pick,
   position,
+  readCapped,
   utcDay,
   verifyEnvelope,
   whyScope,
@@ -49,7 +50,8 @@ export const PREFS = Object.freeze({
   seed: "browser.sadim.sponsored.seed",
   lastFetch: "browser.sadim.sponsored.lastFetch",
   kids: "browser.sadim.kids.enabled",
-  // Off by default; its switch is in Settings, Regional (iiGreenFOXYT/international).
+  // Off by default; its switch is in Settings, Regional
+  // (international/browser/components/preferences/sadim/regional.mjs).
   regional: "sadim.regional.sponsored.enabled",
   show: "browser.newtabpage.activity-stream.showSponsoredTopSites",
   topSites: "browser.newtabpage.activity-stream.feeds.topsites",
@@ -287,11 +289,7 @@ class SadimSponsoredImpl {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        const length = Number(response.headers.get("content-length") || 0);
-        if (length > MAX_LIST_BYTES) {
-          throw new Error("the list is too large");
-        }
-        text = await response.text();
+        text = await readCapped(response, MAX_LIST_BYTES);
       } finally {
         lazy.clearTimeout(timer);
       }

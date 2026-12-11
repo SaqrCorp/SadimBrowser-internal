@@ -4,9 +4,10 @@
 
 /**
  * Opens planned workspaces (SadimArcMapping.planWorkspaces) in a browser
- * window: a container per space, pinned tabs in it, and a collapsed tab group
- * per top-level folder. Tabs are lazy: nothing loads until the user selects a
- * tab, as with tabs restored from a session.
+ * window: a container per space, made a Sadim space (SadimSpaces.adopt), pinned
+ * tabs in it, and a collapsed tab group per top-level folder. Tabs are lazy:
+ * nothing loads until the user selects a tab, as with tabs restored from a
+ * session.
  */
 
 const lazy = {};
@@ -18,6 +19,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   SadimArcMapping:
     "moz-src:///browser/components/migration/sadim/SadimArcMapping.sys.mjs",
+  SadimSpaces: "moz-src:///browser/components/sadimtabs/SadimSpaces.sys.mjs",
   SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
 });
 
@@ -123,6 +125,7 @@ export function openWorkspaces(win, workspaces) {
   for (const workspace of workspaces) {
     const { userContextId, color, created } = containerFor(workspace);
     result[created ? "containers" : "reusedContainers"]++;
+    lazy.SadimSpaces.adopt(userContextId);
     for (const tab of workspace.pinned) {
       const key = JSON.stringify([workspace.id, null, tab.url]);
       if (!isOpen(key)) {

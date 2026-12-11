@@ -1,6 +1,6 @@
 --- a/toolkit/themes/shared/desktop-jar.inc.mn
 +++ b/toolkit/themes/shared/desktop-jar.inc.mn
-@@ -47,6 +47,17 @@
+@@ -44,6 +44,17 @@
    skin/classic/global/error-pages.css                      (../../shared/error-pages.css)
    skin/classic/global/findbar.css                          (../../shared/findbar.css)
    skin/classic/global/global-shared.css                    (../../shared/global-shared.css)

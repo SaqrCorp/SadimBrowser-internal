@@ -39,8 +39,6 @@
   --sadim-card-gap: 2px;
   --sadim-card-leading: 1.6;
   --sadim-card-icon: 24px;
-  /* The search box, as Nour's home box: 52 px, its ends fully round */
-  --sadim-field: 52px;
   --sadim-icon: 20px;
   --sadim-control: 32px;
   /* The search box at 1440 px: 584 px, inside the owner's 560 to 600 (docs/design/IDENTITY.md, New tab) */
@@ -55,7 +53,7 @@
    */
   --sadim-card-tint: rgb(10 11 14 / 0.7);
   --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
-  --sadim-line: light-dark(#e2e2de, #2e3036);
+  --sadim-line: light-dark(#e2e2e8, #2e2f35);
   --sadim-surface: light-dark(#ffffff, #1b1c20);
   --sadim-text: var(--newtab-text-primary-color);
   --sadim-text-secondary: var(--newtab-text-secondary-text);
@@ -75,8 +73,8 @@
   --sadim-type-display-line: 48px;
 }
 
-/* The plain page is white, or Sadim's page tone in dark mode (tokens.css --sadim-page), replacing the theme's surface. */
-@media not (forced-colors) {
+/* The plain page is white, or Sadim's page tone in dark mode (tokens.css --sadim-page). */
+@media not ((forced-colors) or (prefers-contrast)) {
   :root body.activity-stream {
     --newtab-background-color: light-dark(#ffffff, #18191c);
     background-color: var(--newtab-background-color);
@@ -290,7 +288,7 @@ body.activity-stream #root main.content > .sadim-greeting {
 }
 /*
  * A text switch, as Nour's: the word and a chevron, secondary until open, no border, fill or pill. The chevron turns
- * half round while its section shows (aria-expanded), in 150 ms, at once with reduced motion; Arabic mirrors it.
+ * half round while its section shows (aria-expanded), in 150 ms, at once with reduced motion. The chevron is symmetric, so Arabic does not mirror it.
  */
 .sadim-switch {
   display: inline-flex;
@@ -309,9 +307,6 @@ body.activity-stream #root main.content > .sadim-greeting {
 .sadim-switch .sadim-icon {
   --sadim-icon: 16px;
   rotate: var(--sadim-turn, 0deg);
-}
-.sadim-switch:dir(rtl) .sadim-icon {
-  scale: -1 1;
 }
 .sadim-switch[aria-expanded="true"] {
   --sadim-turn: 180deg;
@@ -445,9 +440,8 @@ body.sadim-image .sadim-widgets :is(.sadim-date, .sadim-hijri, .sadim-weather-sk
 }
 
 /*
- * Shortcuts are round (owner, 2026-12-11), replacing the theme's 48 px square at an 8 px radius. A site's bundled
- * icon fills the 48 px circle; a small favicon keeps the theme's 24 px on the flat tone. The hover tint over the
- * whole shortcut keeps the theme's 8 px radius.
+ * Shortcuts are round (owner, 2026-12-11). A site's bundled icon fills the 48 px circle; a small favicon keeps the
+ * theme's 24 px on the flat tone. The hover tint over the whole shortcut keeps an 8 px radius (content.css).
  */
 body.activity-stream #root .top-site-outer .tile,
 body.activity-stream #root .top-site-outer:is(:hover, :focus-within, .active) .tile,
@@ -590,10 +584,6 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   display: flex;
   align-items: center;
   gap: var(--sadim-space-2);
-}
-/* The needle points to Mecca from north; a bearing is geographic, so it does not mirror in Arabic. */
-.sadim-needle {
-  transform-origin: center;
 }
 
 .sadim-link {

@@ -16,8 +16,8 @@
  * (SadimTabs.sys.mjs sets [sadim-compact-shown]). The sidebar is on the inline start: left in English, right in
  * Arabic, because Firefox places it with logical order.
  *
- * Rules (docs/design/SYSTEM.md): one type scale (Firefox's --font-size-*), weights 400 and 700, a 4 px grid
- * (Firefox's --space-*), 8 px radius on rows and buttons, Firefox's own controls, no shadows, pills or gradients,
+ * Rules (docs/design/SYSTEM.md): one type scale (Firefox's --font-size-*), weights 400 and 500, a 4 px grid
+ * (Firefox's --space-*), the radii of docs/design/IDENTITY.md row I4, Firefox's own controls, no shadows, pills or gradients,
  * the selected item marked by tone, logical properties only. The only motion is the compact sidebar opening from
  * its edge (200 ms, decelerating) and closing to it (150 ms, accelerating), position only, instant with reduced
  * motion; hover colours change at once, and switching spaces, menus and tab rows have no motion. High contrast and
@@ -87,8 +87,8 @@
       display: none;
     }
 
-    /* While open, the address field and its list move over the page, clear of the tab column (#17's checklist row
-     * 70), as Arc's and Zen's do. Firefox shows it in the top layer, placed from the window's start. */
+    /* While open, the address field and its list move over the page, clear of the tab column
+     * (docs/research/usable-browser-checklist.md row 70), as Arc's and Zen's do. Firefox shows it in the top layer, placed from the window's start. */
     #urlbar[breakout][breakout-extend] {
       inset-inline-start: calc(var(--sadim-sidebar-inline-size) + var(--space-large));
       width: min(75rem, 100vw - var(--sadim-sidebar-inline-size) - 2 * var(--space-large));
@@ -226,7 +226,7 @@
   }
 
   #tabbrowser-tabs[orient="vertical"][expanded] tab-group > .tab-group-label-container .tab-group-label:hover {
-    background-color: var(--tab-hover-background-color);
+    background-color: var(--tab-background-color-hover);
   }
 
   #tabbrowser-tabs[orient="vertical"][expanded] tab-group[collapsed] > .tab-group-label-container .tab-group-label {
@@ -289,7 +289,7 @@
   transition: none;
 
   &:hover {
-    background-color: var(--button-background-color-ghost-hover, var(--toolbarbutton-hover-background));
+    background-color: var(--button-background-color-ghost-hover);
   }
 
   &:focus-visible {

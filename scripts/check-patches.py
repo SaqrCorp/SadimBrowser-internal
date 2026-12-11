@@ -9,7 +9,7 @@ The patch set stays small only if each patch says why it exists
 
 - a patches/*.patch file has no row in the README's table, or its reason is
   empty;
-- a row names a patch that is not in patches/ or patches/if-absent/;
+- a row names a patch that is not in patches/;
 - two patches share a number, or a name is not NNNN-lowercase-words.patch;
 - a patch is not in the a/ b/ form scripts/apply.sh applies with -p1.
 
@@ -36,13 +36,10 @@ def problems():
             if name in rows:
                 found.append(f"patches/README.md: {name} has two rows")
             rows[name] = reason
-    # patches/if-absent/ holds patches scripts/apply.sh applies only when no
-    # earlier patch made the same change; they need a row too.
     files = sorted(p.name for p in PATCHES.glob("*.patch"))
-    files += sorted(f"if-absent/{p.name}" for p in PATCHES.glob("if-absent/*.patch"))
     numbers = {}
     for name in files:
-        m = NAME.match(Path(name).name)
+        m = NAME.match(name)
         if not m:
             found.append(f"patches/{name}: name is not NNNN-lowercase-words.patch")
         else:

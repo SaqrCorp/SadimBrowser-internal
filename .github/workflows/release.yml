@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
     name: Tag on main
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       version: ${{ steps.tag.outputs.version }}
@@ -99,7 +99,7 @@ jobs:
     name: Sign and stage
     needs: [check, windows, linux]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Protected environment: required reviewer and tags v* only
     # (docs/RELEASING-UPDATES.md). The key exists only here.
@@ -239,7 +239,7 @@ jobs:
     name: Update test (Linux)
     needs: [check, sign, linux]
     if: needs.sign.outputs.signed == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -280,9 +280,9 @@ jobs:
       contents: read
     name: Update test (Windows)
     needs: [check, sign, windows]
-    # Release candidates only: Windows minutes cost twice Linux ones.
+    # Release candidates only, to keep a release's run short.
     if: needs.check.outputs.candidate == 'true' && needs.sign.outputs.signed == 'true'
-    runs-on: blacksmith-4vcpu-windows-2025
+    runs-on: windows-2025
     timeout-minutes: 30
     defaults:
       run:

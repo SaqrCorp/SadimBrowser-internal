@@ -81,6 +81,11 @@ class FreshProfile(unittest.TestCase):
         self.assertIs(self.prefs["sadim.home.news"], False)
         self.assertEqual(self.prefs["sadim.home.city"], "")
 
+    def test_unloaded_tabs_and_compact_density(self):
+        # docs/research/browser-ux-feedback.md, A4 and B1.
+        self.assertIs(self.prefs["browser.tabs.fadeOutUnloadedTabs"], True)
+        self.assertIs(self.prefs["browser.compactmode.show"], True)
+
 
 if __name__ == "__main__":
     unittest.main()

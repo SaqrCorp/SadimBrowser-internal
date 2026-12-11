@@ -7,6 +7,10 @@ name: Build Linux
 # label starts a build, and each push while it is on builds again. A pull
 # request from a fork never builds. A push to main and a run by hand always
 # build.
+# Runner: GitHub's ubuntu-24.04 (free for a public repository: 4 vCPU, 16 GB,
+# a 6-hour job limit) unless the repository variable SADIM_RUNNER, or the
+# "runner" input of a run by hand or of release.yml, says "blacksmith"
+# (blacksmith-8vcpu-ubuntu-2404); docs/ARCHITECTURE.md section 11.
 # The branding art and Saqr Icons checks run once, in build-windows.yml, on
 # every push.
 on:
@@ -44,6 +48,11 @@ on:
         type: choice
         options: ["on", "cold", "off"]
         default: "on"
+      runner:
+        description: "Runner: github (ubuntu-24.04) or blacksmith (blacksmith-8vcpu-ubuntu-2404)"
+        type: choice
+        options: ["github", "blacksmith"]
+        default: "github"
   # release.yml builds the release channel with it on a tag from main.
   workflow_call:
     inputs:
@@ -51,6 +60,10 @@ on:
         description: Update channel to build (dev or release)
         type: string
         default: dev
+      runner:
+        description: "Runner: github or blacksmith; empty uses the SADIM_RUNNER variable, else github"
+        type: string
+        default: ""
     outputs:
       file:
         description: Package file name in the handed-over out/ folder
@@ -92,7 +105,7 @@ jobs:
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ (inputs.runner || vars.SADIM_RUNNER || 'github') == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 300
     permissions:
       contents: read
@@ -110,12 +123,25 @@ jobs:
           persist-credentials: false
 
       - name: Runner
+        # A GitHub-hosted runner has about 14 GB free on /, so scripts/ci-disk.sh
+        # deletes the SDKs a build never uses and puts the source, the
+        # toolchains and sccache on its largest volume. RUNNER_KIND keeps each
+        # runner's caches apart.
         run: |
-          # Where mach keeps bootstrapped toolchains; cached below.
-          echo "MOZBUILD_STATE_PATH=$HOME/.mozbuild" >> "$GITHUB_ENV"
+          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
+            echo "RUNNER_KIND=github" >> "$GITHUB_ENV"
+            scripts/ci-disk.sh engine
+          else
+            {
+              echo "RUNNER_KIND=blacksmith"
+              echo "SADIM_SPACE=$HOME"
+              # Where mach keeps bootstrapped toolchains; cached below.
+              echo "MOZBUILD_STATE_PATH=$HOME/.mozbuild"
+            } >> "$GITHUB_ENV"
+            df -h / "$HOME"
+          fi
           nproc
           free -h
-          df -h / "$HOME"
 
       - name: System packages
         # Xvfb and the GTK, D-Bus and sound libraries let the profile-guided
@@ -150,30 +176,30 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MOZBUILD_STATE_PATH }}
-          key: mozbuild-linux64-${{ env.CACHE_SCOPE }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
+          key: mozbuild-linux64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
 
       - name: sccache settings
         # Compile through sccache (mozconfigs/common); its local cache is kept
-        # between runs in Blacksmith's Actions cache. On by default; run by hand
+        # between runs in the Actions cache. On by default; run by hand
         # with sccache "cold" or "off" to time a build (docs/ENGINEERING.md,
         # "Build minutes and sccache").
         if: inputs.sccache != 'off'
         run: |
           {
             echo "SADIM_SCCACHE=1"
-            echo "SCCACHE_DIR=$HOME/.cache/sccache"
+            echo "SCCACHE_DIR=$SADIM_SPACE/.cache/sccache"
             echo "SCCACHE_CACHE_SIZE=8G"
           } >> "$GITHUB_ENV"
-          mkdir -p "$HOME/.cache/sccache"
+          mkdir -p "$SADIM_SPACE/.cache/sccache"
 
       - name: Restore sccache
         if: inputs.sccache != 'off' && inputs.sccache != 'cold'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
+          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ github.run_id }}
           # The newest cache from this branch's earlier runs; objects are keyed by their inputs.
-          restore-keys: sccache-linux64-${{ env.CACHE_SCOPE }}-
+          restore-keys: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-
 
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
@@ -216,7 +242,7 @@ jobs:
         run: xvfb-run --auto-servernum ./mach build
 
       - name: sccache stats
-        # Hits and misses in the log, where the Blacksmith CI view can read them;
+        # Hits and misses in the log and the step summary;
         # stopping the server also flushes the cache before it is saved.
         if: always() && inputs.sccache != 'off'
         run: |
@@ -237,7 +263,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
+          key: sccache-linux64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ github.run_id }}
 
       - name: Package
         id: package
@@ -309,6 +335,27 @@ jobs:
             echo
             echo "\`$mar\`, $(du -h "$GITHUB_WORKSPACE/out/$mar" | cut -f1), MAR channel sadim-$SADIM_UPDATE_CHANNEL, unsigned."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Resources
+        # Disk and memory at the end of the build, for docs/ARCHITECTURE.md
+        # section 11. memory.peak is the job's cgroup, page cache included.
+        if: always()
+        run: |
+          df -h / "$SADIM_SPACE"
+          group="/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup)"
+          peak="$(cat "$group/memory.peak" 2>/dev/null || echo unknown)"
+          {
+            echo "### Resources ($RUNNER_KIND)"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| CPUs, memory | $(nproc), $(free -h | awk '/^Mem:/ {print $2}') |"
+            echo "| Free on the build space | $(df -h --output=avail "$SADIM_SPACE" | tail -n 1 | tr -d ' ') |"
+            echo "| Source and object directory | $(du -sh engine 2>/dev/null | cut -f1) |"
+            echo "| Toolchains | $(du -sh "$MOZBUILD_STATE_PATH" 2>/dev/null | cut -f1) |"
+            echo "| sccache | $(du -sh "$SADIM_SPACE/.cache/sccache" 2>/dev/null | cut -f1) |"
+            echo "| Peak memory of the job's cgroup (bytes) | $peak |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Key for the handoff
         id: handoff
         run: echo "key=sadim-linux64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"

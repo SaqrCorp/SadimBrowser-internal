@@ -12,6 +12,7 @@ import { SettingGroupManager } from "chrome://browser/content/preferences/config
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  CHANGED_TOPIC: "moz-src:///browser/components/sadimvpn/SadimVPN.sys.mjs",
   ContextualIdentityService:
     "resource://gre/modules/ContextualIdentityService.sys.mjs",
   INHERIT: "moz-src:///browser/components/sadimvpn/SadimVPNConfig.sys.mjs",
@@ -19,7 +20,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   SadimVPN: "moz-src:///browser/components/sadimvpn/SadimVPN.sys.mjs",
 });
 
-const CHANGED_TOPIC = "sadim-vpn-changed";
 const PICK_TOPIC = "sadim-vpn-settings-container-picked";
 const ICONS = "chrome://browser/skin/sadimvpn/";
 
@@ -69,7 +69,7 @@ async function removeConnection(id) {
  * Each setting class extends Preferences.AsyncSetting directly, because
  * Setting.mjs treats only direct subclasses as async settings.
  */
-function watch(setting, topics = [CHANGED_TOPIC]) {
+function watch(setting, topics = [lazy.CHANGED_TOPIC]) {
   for (let topic of topics) {
     Services.obs.addObserver(setting.emitChange, topic);
   }
@@ -303,7 +303,7 @@ Preferences.addSetting(
     defaultGetControlConfig = { options: connectionOptions(true) };
 
     setup() {
-      return watch(this, [CHANGED_TOPIC, PICK_TOPIC]);
+      return watch(this, [lazy.CHANGED_TOPIC, PICK_TOPIC]);
     }
 
     async get() {

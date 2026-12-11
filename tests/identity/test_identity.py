@@ -186,6 +186,28 @@ class PlainMark(unittest.TestCase):
         self.assertIn('scripts/plain-mark.py" "$src"', apply)
 
 
+def token(name):
+    """A token's light and dark values from tokens.css, as (r, g, b) tuples."""
+    css = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
+    found = re.search(rf"{name}: light-dark\((#[0-9a-f]{{6}}), (#[0-9a-f]{{6}})\);", css)
+    if not found:
+        raise AssertionError(f"{name} is not a light-dark() pair of hex colours")
+    return tuple(tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)) for c in found.groups())
+
+
+def contrast(a, b):
+    def luminance(rgb):
+        lin = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def mix(a, b, share):
+    return tuple(round(x * share + y * (1 - share)) for x, y in zip(a, b))
+
+
 class Critique(unittest.TestCase):
     """The owner's critique of 2026-12-11, rows I17 to I25 of docs/design/IDENTITY.md."""
 
@@ -193,10 +215,25 @@ class Critique(unittest.TestCase):
         css = (REPO / "theme/browser/themes/shared/sadim/browser.css").read_text(encoding="utf-8")
         self.assertIn("--sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));", css)
         self.assertIn("--urlbar-background-border-breakout: 1px solid var(--sadim-control-line);", css)
+        line = [mix(s, r, 0.9) for s, r in zip(token("--sadim-line-strong"), token("--sadim-raised"))]
+        for scheme, (edge, frame, raised) in enumerate(zip(line, token("--sadim-frame"), token("--sadim-raised"))):
+            self.assertGreaterEqual(contrast(edge, frame), 3, scheme)
+            self.assertGreaterEqual(contrast(edge, raised), 3, scheme)
 
-    def test_settings_selection_is_fill_only(self):
+    def test_settings_selection_has_a_3_to_1_edge(self):
         css = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
-        self.assertIn("moz-page-nav-button", css)
+        self.assertIn("--page-nav-button-indicator-width: 0px;", css)
+        self.assertIn("--page-nav-button-border-color-selected: var(--sadim-line-strong);", css)
+        added = added_lines(REPO / "patches/0156-sadim-page-nav-selected-edge.patch")
+        self.assertIn(
+            "    box-shadow: inset 0 0 0 1px var(--page-nav-button-border-color-selected, transparent);", added
+        )
+        for scheme, (edge, page) in enumerate(zip(token("--sadim-line-strong"), token("--sadim-page"))):
+            self.assertGreaterEqual(contrast(edge, page), 3, scheme)
+
+    def test_token_reader_refuses_a_missing_token(self):
+        with self.assertRaises(AssertionError):
+            token("--sadim-no-such-token")
 
     def test_ai_controls_pane_hidden(self):
         prefs = (REPO / "settings/prefs.js").read_text(encoding="utf-8")

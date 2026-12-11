@@ -9,7 +9,11 @@
 // private windows or all tabs.
 
 import { INHERIT, OFF } from "moz-src:///browser/components/sadimvpn/SadimVPNConfig.sys.mjs";
-import { SadimVPN, Status } from "moz-src:///browser/components/sadimvpn/SadimVPN.sys.mjs";
+import {
+  CHANGED_TOPIC,
+  SadimVPN,
+  Status,
+} from "moz-src:///browser/components/sadimvpn/SadimVPN.sys.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -27,7 +31,6 @@ const STYLE = "chrome://browser/skin/sadimvpn/sadim-vpn.css";
 // Set once Sadim has put the button in the toolbar, so a user who removes it
 // keeps it removed.
 const PLACED_PREF = "sadim.vpn.buttonPlaced";
-const CHANGED_TOPIC = "sadim-vpn-changed";
 
 function countryName(code) {
   if (!code) {
@@ -62,16 +65,7 @@ class SadimVPNUIClass {
       onViewHiding: event => this.#panelScope.delete(event.target.ownerDocument.defaultView),
     });
     Services.obs.addObserver(this, CHANGED_TOPIC);
-    SadimVPN.ready?.then(() => this.#maybePlace());
-  }
-
-  uninit() {
-    if (!this.#inited) {
-      return;
-    }
-    this.#inited = false;
-    Services.obs.removeObserver(this, CHANGED_TOPIC);
-    lazy.CustomizableUI.destroyWidget(WIDGET_ID);
+    SadimVPN.ready?.then(() => this.#maybePlace()).catch(console.error);
   }
 
   observe(_subject, topic) {
@@ -295,7 +289,10 @@ class SadimVPNUIClass {
     reconnect.addEventListener("click", () => {
       let { connection } = this.#context(doc.defaultView);
       if (connection) {
-        SadimVPN.reconnect(connection.id);
+        SadimVPN.reconnect(connection.id).catch(e => {
+          console.error(e);
+          this.#update(doc.defaultView);
+        });
       }
     });
     text.append(title, detail, reason, reconnect);
@@ -418,7 +415,12 @@ class SadimVPNUIClass {
       addRadio(c.id, null, c.name);
     }
     group.setAttribute("value", rule.value);
-    group.addEventListener("change", () => rule.set(group.value));
+    group.addEventListener("change", () =>
+      rule.set(group.value).catch(e => {
+        console.error(e);
+        this.#render(group.closest("panelview"), true);
+      })
+    );
 
     block.append(select, group);
     if (scope == "window") {

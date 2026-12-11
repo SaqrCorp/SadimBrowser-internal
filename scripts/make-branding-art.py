@@ -51,7 +51,7 @@ TILE = 400
 
 INDIGO, PURPLE = "#3A5A7A", "#6C4F98"  # the gradient's two stops in Branding.svg
 # Neutrals and the private tile's deep violet (PURPLE at 40% over black, white
-# on it 14.5:1). No Saqr Tech colour (.agents/memory/no-saqr-colours.md).
+# on it 15.3:1). No Saqr Tech colour (.agents/memory/no-saqr-colours.md).
 INK, NIGHT, PAPER, WHITE = "#14151B", "#2B203D", "#F5F5F7", "#FFFFFF"
 
 HEADER = (
