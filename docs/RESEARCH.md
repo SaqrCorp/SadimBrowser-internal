@@ -1097,7 +1097,7 @@ Opera and Brave are the columns the owner named; "Also" gives Chrome, Vivaldi an
 open pull request that adds a feature (#14 to #24 were open on 2026-12-11; `main` means merged). Plan is one of
 **have**, **build now**, **later** or **won't**, with the reason. UNVERIFIED means no vendor page, source file or test
 said so; it does not mean the feature is missing. Screens side by side: [design/compare/](design/compare/README.md). Edge, Brave and Opera were also run by hand
-on Linux, one feature at a time, on 2026-12-11; those captures are in [research/img/](research/img/), named
+on Linux, one feature at a time, on 2026-12-11; those captures are in [research/img/](GALLERY.md) (`docs/research/img/` in the gallery zip), named
 `<product>-<view>-<lang>-<theme>-2026-12-11.webp`, and a file name in a cell points to one. Opera for Linux ships no
 Arabic interface, so its Arabic captures show the English frame. Where a capture and a vendor page disagree, the
 cell gives both: Microsoft's pages describe Windows and macOS.
@@ -1603,7 +1603,7 @@ default suite, adapted to Linux because it supports only macOS (proxy trust thro
 DNS through `/etc/resolv.conf`, screen and settings through `xrandr`, `setxkbmap` and GTK settings). One machine, one
 run per setup: internal numbers. The runner's README asks that its author be contacted before results are published.
 
-![PrivacyTests.org results, 2026-12-11](design/compare/protection/privacytests-results-2026-12-11.png)
+[PrivacyTests.org results, 2026-12-11](GALLERY.md) (`docs/design/compare/protection/privacytests-results-2026-12-11.png`)
 
 | Setup | Passed | Failed (of 152 scored) |
 | --- | --- | --- |
@@ -1665,7 +1665,7 @@ median over rounds, with the IQR over sites:
 | Sadim, Strict and uBO | 0.83 (0.61 to 1.80) | 2.36 (1.32 to 4.40) | 1.67 (0.91 to 2.81) | 805 (762 to 914) |
 | Brave | 0.64 (0.38 to 0.89) | 2.25 (1.32 to 4.59) | 1.18 (0.64 to 2.47) | 660 (612 to 760) |
 
-![Benchmark chart](design/compare/protection/protection-bench-chart-2026-12-11.png)
+[Benchmark chart](GALLERY.md) (`docs/design/compare/protection/protection-bench-chart-2026-12-11.png`)
 
 Sadim with Strict and uBO matches Brave on data and trails it on load time, CPU and memory. The data estimate for the
 privacy report is verified in the lab (232 KiB per blocked request, the three round medians inside the IQR); the

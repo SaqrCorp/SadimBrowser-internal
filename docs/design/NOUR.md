@@ -16,13 +16,13 @@ for them; the sites are real.
 
 | View | Before (live, 2026-12-11) | After (mockup) |
 | --- | --- | --- |
-| Home, English, light | ![](before/nour/nour-home-en-light-1440x900-2026-12-11.webp) | ![](mockups/nour-home-en-light.webp) |
-| Home, Arabic, dark | ![](before/nour/nour-home-ar-dark-1440x900-2026-12-11.webp) | ![](mockups/nour-home-ar-dark.webp) |
-| Web, English, light | ![](before/nour/nour-web-en-light-1440x900-2026-12-11.webp) | ![](mockups/nour-web-en-light.webp) |
-| Web, Arabic, dark | ![](before/nour/nour-web-ar-dark-1440x900-2026-12-11.webp) | ![](mockups/nour-web-ar-dark.webp) |
-| News, English, light | ![](before/nour/nour-news-en-light-1440x900-2026-12-11.webp) | ![](mockups/nour-news-en-light.webp) |
-| News, Arabic, dark | ![](before/nour/nour-news-ar-dark-1440x900-2026-12-11.webp) | ![](mockups/nour-news-ar-dark.webp) |
-| Images, Arabic, dark | None: Nour has no images view | ![](mockups/nour-images-ar-dark.webp) (planned) |
+| Home, English, light | [nour-home-en-light-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-home-en-light-1440x900-2026-12-11.webp`) | [nour-home-en-light.webp](../GALLERY.md) (`docs/design/mockups/nour-home-en-light.webp`) |
+| Home, Arabic, dark | [nour-home-ar-dark-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-home-ar-dark-1440x900-2026-12-11.webp`) | [nour-home-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/nour-home-ar-dark.webp`) |
+| Web, English, light | [nour-web-en-light-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-web-en-light-1440x900-2026-12-11.webp`) | [nour-web-en-light.webp](../GALLERY.md) (`docs/design/mockups/nour-web-en-light.webp`) |
+| Web, Arabic, dark | [nour-web-ar-dark-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-web-ar-dark-1440x900-2026-12-11.webp`) | [nour-web-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/nour-web-ar-dark.webp`) |
+| News, English, light | [nour-news-en-light-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-news-en-light-1440x900-2026-12-11.webp`) | [nour-news-en-light.webp](../GALLERY.md) (`docs/design/mockups/nour-news-en-light.webp`) |
+| News, Arabic, dark | [nour-news-ar-dark-1440x900-2026-12-11.webp](../GALLERY.md) (`docs/design/before/nour/nour-news-ar-dark-1440x900-2026-12-11.webp`) | [nour-news-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/nour-news-ar-dark.webp`) |
+| Images, Arabic, dark | None: Nour has no images view | [nour-images-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/nour-images-ar-dark.webp`) (planned) |
 
 All four variants of each mockup are in `mockups/` (`nour-<view>-<en|ar>-<light|dark>.webp`).
 

@@ -104,7 +104,7 @@ All three rounds ran: 04:42 to 06:58 UTC on 2026-12-11, 765 measurements (5 setu
 no failed browser start, load average under 0.25 before each round. The tables come from
 `protection_bench.py --summarize` and `protection_rounds.py` over the run's `out/results.json`.
 
-![Benchmark chart](../design/compare/protection/protection-bench-chart-2026-12-11.png)
+[Benchmark chart](../GALLERY.md) (`docs/design/compare/protection/protection-bench-chart-2026-12-11.png`)
 
 **All 50 sites.** Each site's median over the three rounds, then the median over sites and, in brackets, the 25th to
 75th percentile over sites (the IQR). Loads that hit an error or a challenge page are kept here; the like-for-like

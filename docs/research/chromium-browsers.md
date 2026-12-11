@@ -52,7 +52,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Terms of Service" dialog with Cancel and Accept before any window [S]. The first run on Windows and macOS (sign-in,
   default browser, import) was not seen: UNVERIFIED.
 
-![Chrome's first run on Linux: a terms dialog with Cancel and Accept before the browser window.](img/chrome-firstrun-en-2026-12-10.png)
+[Chrome's first run on Linux: a terms dialog with Cancel and Accept before the browser window.](../GALLERY.md) (`docs/research/img/chrome-firstrun-en-2026-12-10.png`)
 
 ### 1.2 Security and privacy defaults
 
@@ -76,7 +76,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
 - **Vertical tabs.** Turning them on puts a full-height tab column at the inline start; the toolbar moves beside it,
   so the column runs from the top of the window to the bottom [S].
 
-![Chrome with vertical tabs: a full-height tab column on the left, the toolbar beside it.](img/chrome-verticaltabs-en-2026-12-10.png)
+[Chrome with vertical tabs: a full-height tab column on the left, the toolbar beside it.](../GALLERY.md) (`docs/research/img/chrome-verticaltabs-en-2026-12-10.png`)
 
 ### 1.4 UX
 
@@ -94,7 +94,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
 - **Keyboard**: Ctrl+L, Alt+D or F6 jump to the address bar; F6 cycles through tabs and other areas; F7 turns on
   caret browsing; Ctrl+Tab moves between tabs [GC4].
 
-![Chrome's offline page in Arabic: mirrored, with the error code left in Latin letters.](img/chrome-offline-ar-2026-12-10.png)
+[Chrome's offline page in Arabic: mirrored, with the error code left in Latin letters.](../GALLERY.md) (`docs/research/img/chrome-offline-ar-2026-12-10.png`)
 
 ### 1.5 Arabic and right to left
 
@@ -111,9 +111,9 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   which has no Arabic, so Arabic came from a fallback font [S]. Which font Chrome uses for Arabic on Windows:
   UNVERIFIED (Windows' own guidance names Segoe UI as the interface font for Arabic [DS3]).
 
-![Chrome's new tab in Arabic: the frame and the page mirror; the logo does not.](img/chrome-newtab-ar-2026-12-10.png)
+[Chrome's new tab in Arabic: the frame and the page mirror; the logo does not.](../GALLERY.md) (`docs/research/img/chrome-newtab-ar-2026-12-10.png`)
 
-![Chrome settings in Arabic: the category list moves to the right edge.](img/chrome-settings-ar-2026-12-10.png)
+[Chrome settings in Arabic: the category list moves to the right edge.](../GALLERY.md) (`docs/research/img/chrome-settings-ar-2026-12-10.png`)
 
 ## 2. Microsoft Edge
 
@@ -134,7 +134,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   `HideFirstRunExperience`; it is then skipped and a Windows account of Azure AD or Microsoft type is still signed in
   automatically [ED11]. Optional diagnostic data includes feature usage, performance and websites visited [ED12].
 
-![Edge's first run: one card, with optional diagnostic data ticked by default.](img/edge-firstrun-en-2026-12-10.png)
+[Edge's first run: one card, with optional diagnostic data ticked by default.](../GALLERY.md) (`docs/research/img/edge-firstrun-en-2026-12-10.png`)
 
 ### 2.2 Security and privacy defaults
 
@@ -156,7 +156,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   large photo cards, some marked "Sponsored". Settings has a "Most searched" row of chips (Passwords, Manage cookies,
   Hardware Acceleration, Favorites) above the content, and a "Copilot and AI" category.
 
-![Edge settings: a search field, a "Most searched" row of chips and a category list.](img/edge-settings-en-2026-12-10.png)
+[Edge settings: a search field, a "Most searched" row of chips and a category list.](../GALLERY.md) (`docs/research/img/edge-settings-en-2026-12-10.png`)
 
 ### 2.4 UX
 
@@ -176,7 +176,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Copilot shortcut is not on Microsoft's list: UNVERIFIED. The same list still names Ctrl+Shift+Y for Collections,
   which Edge 153 removed (`docs/RESEARCH.md` section 9), so the page is partly out of date.
 
-![Edge with vertical tabs: the toolbar stays across the top, the tab pane sits under it.](img/edge-verticaltabs-en-2026-12-10.png)
+[Edge with vertical tabs: the toolbar stays across the top, the tab pane sits under it.](../GALLERY.md) (`docs/research/img/edge-verticaltabs-en-2026-12-10.png`)
 
 ### 2.5 Arabic and right to left
 
@@ -186,7 +186,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   English on our machine [S]. Why (region, account or feed language): UNVERIFIED.
 - Arabic UI font on Windows: UNVERIFIED; Windows guidance names Segoe UI for Arabic [DS3].
 
-![Edge in Arabic: vertical tabs on the right, the Copilot sign-in pane on the left.](img/edge-copilot-ar-2026-12-10.png)
+[Edge in Arabic: vertical tabs on the right, the Copilot sign-in pane on the left.](../GALLERY.md) (`docs/research/img/edge-copilot-ar-2026-12-10.png`)
 
 ## 3. Brave
 
@@ -204,7 +204,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
 - **First run.** The first tab is `brave://welcome`: a lion logo, "Privacy. By Default.", one line, a "Set Brave as
   default browser" button and a "Skip" link, on a purple illustrated background [S].
 
-![Brave's first run: "Set Brave as default browser" and "Skip".](img/brave-firstrun-en-2026-12-10.png)
+[Brave's first run: "Set Brave as default browser" and "Skip".](../GALLERY.md) (`docs/research/img/brave-firstrun-en-2026-12-10.png`)
 
 ### 3.2 Security and privacy defaults
 
@@ -230,7 +230,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
 - **Vertical tabs** (since 1.52): right-click a tab and choose "use vertical tabs"; tabs go to the left side and
   scroll; a button collapses the panel; "Navigation and shortcut keys remain the same" [BR1].
 
-![Brave's new tab: the sidebar on the right, the analytics notice, and the Stats, News and Rewards cards.](img/brave-newtab-en-2026-12-10.png)
+[Brave's new tab: the sidebar on the right, the analytics notice, and the Stats, News and Rewards cards.](../GALLERY.md) (`docs/research/img/brave-newtab-en-2026-12-10.png`)
 
 ### 3.4 UX
 
@@ -252,7 +252,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Leo introduction are in Arabic [S]. The model name "Automatic" and the attached page's percent-encoded address stay
   in Latin [S].
 
-![Brave in Arabic: the sidebar on the left, Leo's panel with the current page already attached.](img/brave-leo-ar-2026-12-10.png)
+[Brave in Arabic: the sidebar on the left, Leo's panel with the current page already attached.](../GALLERY.md) (`docs/research/img/brave-leo-ar-2026-12-10.png`)
 
 ## 4. Opera
 
@@ -267,7 +267,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   discover Opera?", with nine choices and "All set" [S]. A "Help improve Opera by sending feature usage information"
   infobar with "Yes, I want to help" and "No, thanks" shows on every page until answered [S].
 
-![Opera's first run: a survey about how the user found Opera.](img/opera-firstrun-en-2026-12-10.png)
+[Opera's first run: a survey about how the user found Opera.](../GALLERY.md) (`docs/research/img/opera-firstrun-en-2026-12-10.png`)
 
 ### 4.2 Security and privacy defaults
 
@@ -299,7 +299,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Opera AI keeps that: UNVERIFIED.
 - **Settings**: a search field at the top right and a category list that includes Opera AI, VPN and Early Bird [S].
 
-![Opera AI: the panel on the right, page access on by default, a context chip in the composer.](img/opera-ai-en-2026-12-10.png)
+[Opera AI: the panel on the right, page access on by default, a context chip in the composer.](../GALLERY.md) (`docs/research/img/opera-ai-en-2026-12-10.png`)
 
 ### 4.5 Arabic and right to left
 
@@ -307,7 +307,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Arabic, Hebrew or Persian) [PK]. With `--lang=ar` and an Arabic system language it stayed in English, left to right
   [S]. An Opera forum moderator says the same: "Arabic language is not available for the user interface" [OP8].
 
-![Opera asked for Arabic: the interface stays English and left to right.](img/opera-settings-ar-2026-12-10.png)
+[Opera asked for Arabic: the interface stays English and left to right.](../GALLERY.md) (`docs/research/img/opera-settings-ar-2026-12-10.png`)
 
 ## 5. Vivaldi
 
@@ -323,7 +323,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   use and assistive technology" and "Share crash reports to help us improve product quality" (with a note that crash
   reports may hold the last visited page), a "Let's Go" button, and ten step dots down the side [S].
 
-![Vivaldi's first run: the first question is about keyboard use and assistive technology.](img/vivaldi-firstrun-en-2026-12-10.png)
+[Vivaldi's first run: the first question is about keyboard use and assistive technology.](../GALLERY.md) (`docs/research/img/vivaldi-firstrun-en-2026-12-10.png`)
 
 ### 5.2 Security and privacy defaults
 
@@ -351,7 +351,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   Commands showed a tree of the window's tabs with search, sorting, Synced Tabs and Closed Tabs [S].
 - **Quick Commands**: F2 opens one box that searches the web, open tabs and history and runs commands [VI4].
 
-![Vivaldi's Windows and Tabs panel, opened from Quick Commands (F2).](img/vivaldi-panel-en-2026-12-10.png)
+[Vivaldi's Windows and Tabs panel, opened from Quick Commands (F2).](../GALLERY.md) (`docs/research/img/vivaldi-panel-en-2026-12-10.png`)
 
 ### 5.5 Arabic and right to left
 
@@ -361,7 +361,7 @@ Contents: 1. Chrome. 2. Edge. 3. Brave. 4. Opera. 5. Vivaldi. 6. Arabic and righ
   [S]. A Vivaldi forum reply (author's role UNVERIFIED) put the Arabic translation of Vivaldi's own strings under 20%
   and said volunteers do the translation [VI8].
 
-![Vivaldi asked for Arabic: some labels translate, the layout does not mirror.](img/vivaldi-settings-ar-2026-12-10.png)
+[Vivaldi asked for Arabic: some labels translate, the layout does not mirror.](../GALLERY.md) (`docs/research/img/vivaldi-settings-ar-2026-12-10.png`)
 
 ## 6. Arabic and right to left across the five
 

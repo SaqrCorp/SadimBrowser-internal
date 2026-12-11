@@ -73,7 +73,7 @@ One shield in the address bar, where Firefox's trust panel opens today. It is a 
 `shield-off` when protection is off for the site). **No count on the icon**: Brave's red number badge is the first
 thing the owner's rules exclude, and a number that changes on every page is noise.
 
-![Shield panel, English, light](compare/protection/sadim-protection-panel-en-light-2026-12-11.png)
+[Shield panel, English, light](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-panel-en-light-2026-12-11.png`)
 
 The panel is Firefox's trust panel, flattened by #21 (no card, no mascot), with Sadim's rows:
 
@@ -92,7 +92,7 @@ under a separator when they ship; the mockup leaves them out to show the new par
 
 **Protection off for a site** keeps counting without blocking, so the user sees what they let through:
 
-![Shield panel with protection off, Arabic, dark](compare/protection/sadim-protection-off-ar-dark-2026-12-11.png)
+[Shield panel with protection off, Arabic, dark](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-off-ar-dark-2026-12-11.png`)
 
 "Would be blocked on this page" lists the same rows. "These requests are counted, not blocked. Upgrading connections
 to HTTPS stays on." The date the user turned it off is shown, so an old exception is easy to spot.
@@ -154,7 +154,7 @@ protection is off; clear stats; export as a JSON file.
 `about:privacy`, opened from the panel and from Settings. It replaces Firefox's about:protections, which shows a fox,
 a weekly bar chart and Mozilla's Monitor and VPN offers.
 
-![Privacy report, English, light](compare/protection/sadim-protection-privacy-en-light-2026-12-11.png)
+[Privacy report, English, light](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-privacy-en-light-2026-12-11.png`)
 
 - "Counted on this device. Nothing is sent to Sadim or anyone else."
 - The period menu, then the five numbers, each with its one-line method under it. Estimated numbers say "estimated"
@@ -165,13 +165,13 @@ a weekly bar chart and Mozilla's Monitor and VPN offers.
 
 Arabic, dark:
 
-![Privacy report, Arabic, dark](compare/protection/sadim-protection-privacy-ar-dark-2026-12-11.png)
+[Privacy report, Arabic, dark](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-privacy-ar-dark-2026-12-11.png`)
 
 ## 7. Weekly report
 
 Off by default. When on, the new tab shows one line on Mondays, under the search box, and nothing else changes:
 
-![New tab with the weekly line, English, light](compare/protection/sadim-protection-newtab-en-light-2026-12-11.png)
+[New tab with the weekly line, English, light](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-newtab-en-light-2026-12-11.png`)
 
 "This week Sadim blocked 4,812 ads and trackers, and about 312 MB was not downloaded." It links to the report. No
 notification, no badge, no email. It is the replacement for the home-page branch's privacy card `[CONFIRM]` which of
@@ -182,7 +182,7 @@ the two ships.
 Brave added `brave://recap` with a share card for X and Reddit on 2026-11-20 because users already post their
 screenshots. Sadim's version is a still image the user copies or saves:
 
-![Share dialog, English, light](compare/protection/sadim-protection-share-en-light-2026-12-11.png)
+[Share dialog, English, light](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-share-en-light-2026-12-11.png`)
 
 - The Sadim tile and name, "Since <date>", up to four numbers the user picks (Blocked, Data, Time, Memory), each
   estimated one labelled "estimated" on the card itself.

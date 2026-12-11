@@ -22,7 +22,7 @@ with software rendering, so motion and GPU effects are not visible in them.
 | [usable-browser-checklist.md](usable-browser-checklist.md) | 67 checks a Sadim build must pass before it is called usable, each tied to the research |
 | [ai-page-actions.md](ai-page-actions.md) | Brave Leo, Edge Copilot, Opera AI and Firefox ESR's chatbot tested by hand: where the page and selection actions live, what each sends, whether the user confirms, and the labels in English and Arabic; Sadim's Wasl page actions beside them |
 | [home-page.md](home-page.md) | The new tab as a home page: what Edge, Brave and Opera show and fetch on a fresh profile, the decisions for Sadim's blocks, the network each block uses, prayer time accuracy against official timetables, and the page's paint time against stock ESR |
-| [img/](img/) | 267 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0. The 118 WebP files dated 2026-12-11 are Edge 158, Brave 1.101 and Opera 142 one feature at a time (new tab and customise panel, layouts, sidebar, tab groups, workspaces, split view, shields, screenshot, PDF, reader, AI, VPN) for `docs/RESEARCH.md` section 14 |
+| [img/](../GALLERY.md) (`docs/research/img/` in the gallery zip) | 267 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0. The 118 WebP files dated 2026-12-11 are Edge 158, Brave 1.101 and Opera 142 one feature at a time (new tab and customise panel, layouts, sidebar, tab groups, workspaces, split view, shields, screenshot, PDF, reader, AI, VPN) for `docs/RESEARCH.md` section 14 |
 
 `docs/RESEARCH.md` (AI browsers, the Firefox fork decision, stores, Android, the feature matrix) stays the overview;
 this folder goes deeper on engineering, UI and UX. Feature parity with Edge, Brave and Opera, in an international and
@@ -105,10 +105,10 @@ its choices are rows in Home and startup. Settings keeps Firefox's search field 
 
 | | |
 | --- | --- |
-| ![Stock Firefox ESR 153.9.0, first run with vertical tabs](img/firefox-esr-firstrun-vtabs-en-2026-12-10.png) Stock ESR's first run: a terms dialog and a promo card over the tabs | ![Sadim M1, Arabic settings](img/sadim-m1-settings-ar-2026-12-10.png) Sadim M1 in Arabic: mirrored, «تبويب», but Mozilla's fox and «فهمت» promo card remain |
-| ![Edge, Arabic, Copilot and vertical tabs](img/edge-copilot-ar-2026-12-10.png) Edge in Arabic: vertical tabs move right, the assistant opens left | ![Brave, Arabic, Leo](img/brave-leo-ar-2026-12-10.png) Brave in Arabic: Leo attaches the page on open |
-| ![Chrome, Arabic offline page](img/chrome-offline-ar-2026-12-10.png) Chrome's offline state in Arabic: one line, one action | ![Zen, Arabic new tab](img/zen-newtab-ar-2026-12-10.png) Zen in Arabic: Firefox strings translate, Zen's own stay English |
-| ![Vivaldi, Arabic settings](img/vivaldi-settings-ar-2026-12-10.png) Vivaldi in Arabic: partial translation, no mirroring | ![LibreWolf, Arabic new tab with vertical tabs](img/librewolf-newtab-ar-2026-12-10.png) LibreWolf in Arabic with vertical tabs |
+| [Stock Firefox ESR 153.9.0, first run with vertical tabs](../GALLERY.md) (`docs/research/img/firefox-esr-firstrun-vtabs-en-2026-12-10.png`) Stock ESR's first run: a terms dialog and a promo card over the tabs | [Sadim M1, Arabic settings](../GALLERY.md) (`docs/research/img/sadim-m1-settings-ar-2026-12-10.png`) Sadim M1 in Arabic: mirrored, «تبويب», but Mozilla's fox and «فهمت» promo card remain |
+| [Edge, Arabic, Copilot and vertical tabs](../GALLERY.md) (`docs/research/img/edge-copilot-ar-2026-12-10.png`) Edge in Arabic: vertical tabs move right, the assistant opens left | [Brave, Arabic, Leo](../GALLERY.md) (`docs/research/img/brave-leo-ar-2026-12-10.png`) Brave in Arabic: Leo attaches the page on open |
+| [Chrome, Arabic offline page](../GALLERY.md) (`docs/research/img/chrome-offline-ar-2026-12-10.png`) Chrome's offline state in Arabic: one line, one action | [Zen, Arabic new tab](../GALLERY.md) (`docs/research/img/zen-newtab-ar-2026-12-10.png`) Zen in Arabic: Firefox strings translate, Zen's own stay English |
+| [Vivaldi, Arabic settings](../GALLERY.md) (`docs/research/img/vivaldi-settings-ar-2026-12-10.png`) Vivaldi in Arabic: partial translation, no mirroring | [LibreWolf, Arabic new tab with vertical tabs](../GALLERY.md) (`docs/research/img/librewolf-newtab-ar-2026-12-10.png`) LibreWolf in Arabic with vertical tabs |
 
 ## Decisions mapped to the research
 

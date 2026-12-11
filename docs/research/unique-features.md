@@ -46,7 +46,7 @@ The general browser and fork research is in `docs/research/` from #13 (`firefox-
   English text, untranslated. In both runs (English and Arabic) typing "split" or "new split" showed only a web
   search, no action (cause UNVERIFIED; possibly a minimum score). The address bar floats centred when typing.
 
-  ![Zen 1.26b in Arabic: typing "new split" offers only a web search](img/zen-actions-ar-2026-12-10.png)
+  [Zen 1.26b in Arabic: typing "new split" offers only a web search](../GALLERY.md) (`docs/research/img/zen-actions-ar-2026-12-10.png`)
 - **Vivaldi** has Quick Commands, a centred overlay on F2 (macOS: ⌘E), searching commands, tabs, history and
   bookmarks (https://help.vivaldi.com/desktop/shortcuts/quick-commands/). Run 2026-12-10: "split" gave a web search
   and "Create note", no tiling command, in English and in Arabic; the Arabic interface translates the labels but
@@ -154,7 +154,7 @@ cost: selectors only (`.split-view-splitter`, `split-view-footer`); a renamed cl
   `publishedTime` (`toolkit/components/reader/readability/Readability.js`, from JSON-LD `datePublished`,
   `article:published_time` or `parsely-pub-date`); Firefox does not display it.
 
-  ![Stock ESR reader view on an Arabic article: generic font, italic byline, no date](img/firefox-esr-reader-ar-2026-12-10.png)
+  [Stock ESR reader view on an Arabic article: generic font, italic byline, no date](../GALLERY.md) (`docs/research/img/firefox-esr-reader-ar-2026-12-10.png`)
 - **Safari Reader** finds a date near the title (https://www.ctrl.blog/entry/browser-reading-mode-metadata.html,
   a third-party study).
 

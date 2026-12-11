@@ -32,9 +32,9 @@ Sources:
   (`StartThrottlingAllFrameSinks(base::Hertz(30))`) and L522 (`kLowBatteryThresholdPercent = 20`).
 - Chrome and Edge, opened on new profiles on 2026-12-11 (Linux, 1440x900):
 
-![Chrome 159's Performance settings on a new profile, Memory Saver off](img/chrome-settings-performance-en-2026-12-11.png)
+[Chrome 159's Performance settings on a new profile, Memory Saver off](../GALLERY.md) (`docs/research/img/chrome-settings-performance-en-2026-12-11.png`)
 
-![Edge 159's Performance settings on a new profile, sleeping tabs on after 15 minutes, energy saver off](img/edge-settings-performance-en-2026-12-11.png)
+[Edge 159's Performance settings on a new profile, sleeping tabs on after 15 minutes, energy saver off](../GALLERY.md) (`docs/research/img/edge-settings-performance-en-2026-12-11.png`)
 
 - Edge: support.microsoft.com, "Learn about performance features in Microsoft Edge" ("puts background tabs to sleep
   after two hours of inactivity"; "We no longer fade sleeping and discarded tabs. Dotted circles appear around
@@ -47,7 +47,7 @@ Sources:
   to how discarding works was found. Its help page returned 403 (**UNVERIFIED**). The settings page itself was opened
   in Brave 1.101.63 on a new profile on 2026-12-10:
 
-![Brave's Memory section on its System settings page, Memory Saver off](img/brave-settings-performance-en-2026-12-10.png)
+[Brave's Memory section on its System settings page, Memory Saver off](../GALLERY.md) (`docs/research/img/brave-settings-performance-en-2026-12-10.png`)
 - Vivaldi: help.vivaldi.com/desktop/tabs/memory-saver ("Tabs that you rarely visit will be hibernated a lot
   sooner"). Opera: help.opera.com/en/latest/features ("Tab Snoozing is enabled by default").
 - Zen: github.com/zen-browser/desktop commit `ebfc885` ("Replace zen's tab unloader with firefox's one"); the old
@@ -81,9 +81,9 @@ Sadim adds as little as it can on top of this.
 | Background timers | `dom.timeout.throttling_delay` 30 s, `background_budget_regeneration_rate` 100, live (`StaticPrefList.yaml`) | 10 s and 200 while saving |
 | Frame animations | `gReduceMotion` with the `gReduceMotionOverride` hook (`browser.js` 655 to 666) | Set while saving; pages are not told |
 
-![Firefox's about:unloads, the order the memory saver follows](img/firefox-about-unloads-en-2026-12-10.png)
+[Firefox's about:unloads, the order the memory saver follows](../GALLERY.md) (`docs/research/img/firefox-about-unloads-en-2026-12-10.png`)
 
-![Firefox's Task Manager (about:processes), kept as it is](img/firefox-task-manager-en-2026-12-10.png)
+[Firefox's Task Manager (about:processes), kept as it is](../GALLERY.md) (`docs/research/img/firefox-task-manager-en-2026-12-10.png`)
 
 ## 3. Sadim's memory saver and energy saver
 

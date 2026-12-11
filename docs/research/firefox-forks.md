@@ -84,7 +84,7 @@ Markdown, Shift+Ctrl+X switch text direction, Shift+Ctrl+J Browser Console [15].
 
 ### UI and UX
 
-![Zen onboarding, step 3 of 8, English](img/zen-onboarding-en-2026-12-10.png)
+[Zen onboarding, step 3 of 8, English](../GALLERY.md) (`docs/research/img/zen-onboarding-en-2026-12-10.png`)
 
 - **First run.** A full-window welcome over a slowly moving green gradient: "Welcome to a calmer internet" in a heavy
   sans-serif with one arrow button. The gradient moved between two captures six seconds apart. Then eight steps on a
@@ -95,7 +95,7 @@ Markdown, Shift+Ctrl+X switch text direction, Shift+Ctrl+J Browser Console [15].
   the new size.
 - After the welcome it opens `zen-browser.app` pages in a folder named "zen basics".
 
-![Zen new tab, English](img/zen-newtab-en-2026-12-10.png)
+[Zen new tab, English](../GALLERY.md) (`docs/research/img/zen-newtab-en-2026-12-10.png`)
 
 - **New tab.** Ctrl+T does not open a page. It opens a floating search box over the current page with four
   suggestions (Wikipedia, YouTube, Reddit, Add-ons for Firefox). Escape closes it and no tab is left behind.
@@ -103,13 +103,13 @@ Markdown, Shift+Ctrl+X switch text direction, Shift+Ctrl+J Browser Console [15].
   sit at the top of the column, then the address, the space name, a folder, "New Tab" and the tabs. There is no top
   toolbar; the page starts 8 px from the window edge with rounded corners. Rows are about 40 px tall.
 
-![Zen new tab, Arabic](img/zen-newtab-ar-2026-12-10.png)
+[Zen new tab, Arabic](../GALLERY.md) (`docs/research/img/zen-newtab-ar-2026-12-10.png`)
 
 - **Arabic.** The sidebar moves to the right and the search box mirrors. Some Zen strings stay English: "Space",
   "Welcome!" and, in settings, "Zen Settings". Firefox's own Arabic calls a tab «لسان» ("لسان جديد"). On first start
   Firefox Translations offered English to Arabic for the welcome page.
 
-![Zen settings home, Arabic](img/zen-settings-ar-2026-12-10.png)
+[Zen settings home, Arabic](../GALLERY.md) (`docs/research/img/zen-settings-ar-2026-12-10.png`)
 
 - **Settings.** Firefox 162's card layout with Zen's entries added at the top ("Zen Settings", "Zen Mods"). The
   default-browser card still shows Firefox's fox illustration. In Arabic the navigation moves right and the search
@@ -161,7 +161,7 @@ and an Add button; custom shortcuts need a restart (seen in the 12.21.5 build).
 
 ### UI and UX
 
-![Floorp onboarding, English](img/floorp-onboarding-en-2026-12-10.png)
+[Floorp onboarding, English](../GALLERY.md) (`docs/research/img/floorp-onboarding-en-2026-12-10.png`)
 
 - **First run.** Three tabs open: "Welcome to Floorp", the Floorp blog and the privacy policy. The welcome page is
   split: a deep purple panel (#21113F) with a large white heading on one side, and on the other a step bar (Welcome,
@@ -172,17 +172,17 @@ and an Add button; custom shortcuts need a restart (seen in the 12.21.5 build).
   fifth of the window. A 40 px icon rail sits on the right: bookmarks, history, downloads, notes, translate, Floorp,
   add panel, then extensions, passwords and settings at the bottom.
 
-![Floorp new tab, English](img/floorp-newtab-en-2026-12-10.png)
+[Floorp new tab, English](../GALLERY.md) (`docs/research/img/floorp-newtab-en-2026-12-10.png`)
 
 - **New tab.** A full-bleed landscape photo, a clock card (19:28, Thu 12/10), the wordmark, a translucent search
   field and a tile row. The first tile is "Cubesoft (Sponsor)", pinned. Google is the default search.
 
-![Floorp panel sidebar, English](img/floorp-sidebar-en-2026-12-10.png)
+[Floorp panel sidebar, English](../GALLERY.md) (`docs/research/img/floorp-sidebar-en-2026-12-10.png`)
 
 - **Sidebar.** Clicking a rail icon opens a 400 px panel (bookmarks here) with float and close buttons; the new tab
   layout reflows and the tiles wrap.
 
-![Floorp new tab, Arabic (Firefox 162.0 language pack)](img/floorp-newtab-ar-2026-12-10.png)
+[Floorp new tab, Arabic (Firefox 162.0 language pack)](../GALLERY.md) (`docs/research/img/floorp-newtab-ar-2026-12-10.png`)
 
 - **Arabic.** Firefox's chrome turns Arabic and mirrors; the rail moves left. Floorp's own strings stay English
   ("Search or enter URL", "Add site", the Lepton notice), although the repository has an `i18n/ar-SA` folder [17].
@@ -190,7 +190,7 @@ and an Add button; custom shortcuts need a restart (seen in the 12.21.5 build).
   English sentences end with the full stop on the wrong side (".Lepton-based designs ... meantime"): English text in
   a right-to-left box without direction isolation.
 
-![Floorp Hub settings, Arabic](img/floorp-settings-ar-2026-12-10.png)
+[Floorp Hub settings, Arabic](../GALLERY.md) (`docs/research/img/floorp-settings-ar-2026-12-10.png`)
 
 - **Settings.** Floorp Hub (`about:hub`) replaces the settings home: a purple navigation column (Home, Tab &
   Appearance, Panel Sidebar, Mouse Gestures, Workspaces, Backup (Alpha), Keyboard Shortcuts, Web Apps, Command
@@ -256,26 +256,26 @@ same day" [40]. 162.0-1 was published 2026-12-07 at 20:24 UTC [41], before Mozil
 
 ### UI and UX
 
-![LibreWolf new tab, English](img/librewolf-newtab-en-2026-12-10.png)
+[LibreWolf new tab, English](../GALLERY.md) (`docs/research/img/librewolf-newtab-en-2026-12-10.png`)
 
 - **First run.** No onboarding. The first window is the new tab: a pale lavender page (#F7F6FB), the logo and
   wordmark, one white rounded "Search the web" field with the DuckDuckGo icon, and a violet edit button (#764EDD)
   in the corner. The address bar placeholder later reads "Search with DuckDuckGo No-AI". The toolbar shows the
   uBlock Origin shield. With resist fingerprinting on, the first window opened at 1600x912 (a rounded size).
 
-![LibreWolf bookmarks sidebar, English](img/librewolf-sidebar-en-2026-12-10.png)
+[LibreWolf bookmarks sidebar, English](../GALLERY.md) (`docs/research/img/librewolf-sidebar-en-2026-12-10.png`)
 
 - **Sidebar.** Firefox's sidebar (Ctrl+B). When the sidebar narrows the page, the wordmark is dropped and only the
   logo stays.
 
-![LibreWolf new tab with vertical tabs, Arabic](img/librewolf-newtab-ar-2026-12-10.png)
+[LibreWolf new tab with vertical tabs, Arabic](../GALLERY.md) (`docs/research/img/librewolf-newtab-ar-2026-12-10.png`)
 
 - **Arabic, with vertical tabs on.** Firefox's vertical tabs move to the right and the toolbar mirrors. The logo
   lockup mirrors too (wordmark left of the icon). A prompt appears over the new tab: changing the language setting
   to English makes you harder to identify; request English pages? (Firefox's resist fingerprinting prompt; the FAQ
   says LibreWolf makes users "appear to websites as a en-US user" [40]).
 
-![LibreWolf settings home, English](img/librewolf-settings-en-2026-12-10.png)
+[LibreWolf settings home, English](../GALLERY.md) (`docs/research/img/librewolf-settings-en-2026-12-10.png`)
 
 - **Settings.** Firefox 162's card layout with a violet selected row and focus ring. The Account card says "Account
   settings are unavailable" and offers an "Enable Firefox Sync" checkbox that "Requires restart": sync is off until
@@ -371,21 +371,21 @@ No screenshots. Mullvad Browser below shares its base.
 
 ### UI and UX
 
-![Mullvad Browser new tab, English](img/mullvad-newtab-en-2026-12-10.png)
+[Mullvad Browser new tab, English](../GALLERY.md) (`docs/research/img/mullvad-newtab-en-2026-12-10.png`)
 
 - **First run and new tab.** No onboarding steps. The new tab is a blue vertical gradient (#205B9B to #143860), the
   logo and "MULLVAD BROWSER" wordmark, one line "Developed in collaboration between the Tor Project and Mullvad VPN"
   with yellow links, and a darker footer band (#1C2733) with two lines. No search field on the page; the address
   bar is the only input. The first window opened at 1400x885, a rounded size.
 
-![Mullvad Browser new tab and bookmarks sidebar, Arabic](img/mullvad-newtab-sidebar-ar-2026-12-10.png)
+[Mullvad Browser new tab and bookmarks sidebar, Arabic](../GALLERY.md) (`docs/research/img/mullvad-newtab-sidebar-ar-2026-12-10.png`)
 
 - **Arabic and sidebar.** Chrome and sidebar mirror; the sidebar opens on the right. One footer line stays English
   with its question mark and full stop on the wrong side ("Curious to learn more about the browser?"). The bookmarks
   search placeholder reads «علامات البحث», a literal phrase that reads as "search marks" rather than "search
   bookmarks" (Firefox's Arabic string).
 
-![Mullvad Browser settings home, English](img/mullvad-settings-en-2026-12-10.png)
+[Mullvad Browser settings home, English](../GALLERY.md) (`docs/research/img/mullvad-settings-en-2026-12-10.png`)
 
 - **Settings.** ESR 153 already has the new card layout, with a dismissible notice "Same settings, new look!".
   The home is "Profiles" with the default-browser card and import. In "Privacy and security" the checkbox "Clear

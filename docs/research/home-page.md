@@ -1,7 +1,7 @@
 # The new tab as a home page
 
 Date: 2026-12-11. Research and the decisions it led to for Sadim's home page (`homepage/`, patches `0120` to `0122`).
-Internal research names other products; Sadim's interface never does. Captures are in [img/](img/), named
+Internal research names other products; Sadim's interface never does. Captures are in [img/](../GALLERY.md) (`docs/research/img/` in the gallery zip), named
 `<product>-<view>-<en or ar>-<light or dark>-<width>-2026-12-11.png`; those taken at 1920 px are stored 1280 px wide.
 They were taken on Linux in a virtual display with fresh profiles, so first-run bars and prompts are visible.
 
@@ -9,13 +9,13 @@ They were taken on Linux in a virtual display with fresh profiles, so first-run 
 
 | | Edge | Brave | Opera |
 | --- | --- | --- | --- |
-| Capture | [en light](img/edge-newtab-en-light-1280-2026-12-11.png), [ar dark](img/edge-newtab-ar-dark-1280-2026-12-11.png) | [en light](img/brave-newtab-en-light-1280-2026-12-11.png), [ar dark](img/brave-newtab-ar-dark-1280-2026-12-11.png) | [en light](img/opera-newtab-en-light-1280-2026-12-11.png), [ar dark](img/opera-newtab-ar-dark-1280-2026-12-11.png) |
+| Capture | [en light](../GALLERY.md) (`docs/research/img/edge-newtab-en-light-1280-2026-12-11.png`), [ar dark](../GALLERY.md) (`docs/research/img/edge-newtab-ar-dark-1280-2026-12-11.png`) | [en light](../GALLERY.md) (`docs/research/img/brave-newtab-en-light-1280-2026-12-11.png`), [ar dark](../GALLERY.md) (`docs/research/img/brave-newtab-ar-dark-1280-2026-12-11.png`) | [en light](../GALLERY.md) (`docs/research/img/opera-newtab-en-light-1280-2026-12-11.png`), [ar dark](../GALLERY.md) (`docs/research/img/opera-newtab-ar-dark-1280-2026-12-11.png`) |
 | Page | A web page (`ntp.msn.com`), not part of the browser | Built in (`chrome://newtab/`) | Built in (Speed Dial) |
 | Search | Bing box | The browser's search, labelled "Ask anything" | Google box with a camera button |
 | Shortcuts | Six suggested sites (Microsoft 365, MSN, Outlook, Facebook, YouTube, Netflix) as 48 px rounded squares | None on a fresh profile | One "Add a site" tile; a promotion card for Opera's phone app takes the row |
 | Background | Plain | A photograph with its photographer's credit at the bottom inline start | Opera's own theme art |
 | On by default | Greeting, weather, stock and game chips, a news feed with ads below the fold | Privacy stats (trackers and ads blocked, bandwidth, time saved) and a Rewards card | Promotion card; news and weather off |
-| Customise | A gear opens the page settings (Edge's help names the layouts Focused, Inspirational, Informational and Custom; not opened here) | A gear at the top inline end opens the page's settings (not opened here) | "Easy setup" panel from the toolbar: themes, wallpapers, start page toggles ([capture](img/opera-customise-en-light-1280-2026-12-11.png)) |
+| Customise | A gear opens the page settings (Edge's help names the layouts Focused, Inspirational, Informational and Custom; not opened here) | A gear at the top inline end opens the page's settings (not opened here) | "Easy setup" panel from the toolbar: themes, wallpapers, start page toggles ([capture](../GALLERY.md) (`docs/research/img/opera-customise-en-light-1280-2026-12-11.png`)) |
 | Prompts on first open | Favourites bar hint, "New look" switch, sign-in | Product analytics bar ("Got it", "Disable") | "Help improve Opera" bar |
 | Arabic | The browser frame is Arabic and right to left; the page stays English and left to right (`locale=en-US`) | Fully Arabic, mirrored; the photographer's credit is Arabic | Fully Arabic, mirrored |
 

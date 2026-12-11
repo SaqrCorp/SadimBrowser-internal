@@ -23,9 +23,9 @@ what was not checked. `[CONFIRM]` marks an owner decision.
 
 Hands-on captures, 2026-12-10:
 
-![Brave Shields on aljazeera.net](img/brave-shields-en-2026-12-10.png)
-![Brave Shields, trackers list](img/brave-shields-trackers-en-2026-12-10.png)
-![Firefox ESR 153 trust panel on bbc.com](img/firefox-esr-trustpanel-en-2026-12-10.png)
+[Brave Shields on aljazeera.net](../GALLERY.md) (`docs/research/img/brave-shields-en-2026-12-10.png`)
+[Brave Shields, trackers list](../GALLERY.md) (`docs/research/img/brave-shields-trackers-en-2026-12-10.png`)
+[Firefox ESR 153 trust panel on bbc.com](../GALLERY.md) (`docs/research/img/firefox-esr-trustpanel-en-2026-12-10.png`)
 
 What the captures show:
 
@@ -103,7 +103,7 @@ loaded. Differences seen:
 
 - Cookie banners: with Sadim's rejection on, Al Jazeera's consent banner is gone; Strict alone keeps it.
   Al Arabiya's and CNN's prompts stay in every setup (no rule for them).
-  ![Al Jazeera, Strict (left) and Sadim's defaults (right)](img/aljazeera-cookie-banner-strict-vs-sadim-ar-2026-12-10.png)
+  [Al Jazeera, Strict (left) and Sadim's defaults (right)](../GALLERY.md) (`docs/research/img/aljazeera-cookie-banner-strict-vs-sadim-ar-2026-12-10.png`)
 - Strict removes the ad slots on BBC and the Guardian (empty space, not broken layout).
 - Challenges, from the datacenter address: Al Arabiya showed Cloudflare's "لحظة…" page once (Sadim's defaults,
   round 3) and Walmart its "Robot or human?" page once (Strict). Neither came back on the other rounds; both are

@@ -55,16 +55,16 @@ Capture names are `<product>-ai-<view>-<en or ar>-<light or dark>-2026-12-10.png
 
 | | |
 | --- | --- |
-| ![Brave, selection menu with the Leo AI tools submenu open](img/brave-ai-ctx-selection-en-light-2026-12-10.png) Brave: "Leo AI tools" on a selection, grouped as Quick actions, Rewrite and Create | ![Brave, page context menu](img/brave-ai-ctx-page-en-light-2026-12-10.png) Brave's page menu has no Leo item |
-| ![Edge, selection menu with Send to Copilot](img/edge-ai-ctx-selection-en-light-2026-12-10.png) Edge: one item on a selection, "Send to Copilot" | ![Edge, page menu with Summarize with Copilot](img/edge-ai-ctx-page-en-light-2026-12-10.png) Edge: one item on a page, "Summarize with Copilot" |
-| ![Opera, popup after selecting text](img/opera-ai-selection-popup-en-light-2026-12-10.png) Opera: "Explore more" and "Translate" in a popup on selection | ![Opera, selection context menu](img/opera-ai-ctx-selection-en-light-2026-12-10.png) Opera's right-click menu on a selection: no AI item |
-| ![Firefox ESR, selection menu with Ask ChatGPT open](img/firefox-esr-ai-ctx-selection-en-light-2026-12-10.png) Firefox ESR: "Ask ChatGPT" on a selection, four prompts | ![Firefox ESR, page menu with Summarize Page](img/firefox-esr-ai-ctx-page-en-light-2026-12-10.png) Firefox ESR on a page: "Summarize Page" with a "New" badge, then "Open ChatGPT" |
-| ![Firefox ESR, selection shortcut popup](img/firefox-esr-ai-selection-shortcuts-en-light-2026-12-10.png) Firefox ESR's selection shortcut: the four prompts and a free-text box | ![Edge, mini menu on selection](img/edge-ai-selection-minimenu-en-light-2026-12-10.png) Edge's mini menu on a selection: icons only, Copilot third |
-| ![Brave, address bar offering Ask Leo](img/brave-ai-urlbar-ask-leo-en-light-2026-12-10.png) Brave's address bar: "history of riyadh - Ask Leo" | ![Brave, Leo slash commands](img/brave-ai-leo-slash-en-light-2026-12-10.png) Leo's "/" list: Explain, Paraphrase, Improve, Change tone |
+| [Brave, selection menu with the Leo AI tools submenu open](../GALLERY.md) (`docs/research/img/brave-ai-ctx-selection-en-light-2026-12-10.png`) Brave: "Leo AI tools" on a selection, grouped as Quick actions, Rewrite and Create | [Brave, page context menu](../GALLERY.md) (`docs/research/img/brave-ai-ctx-page-en-light-2026-12-10.png`) Brave's page menu has no Leo item |
+| [Edge, selection menu with Send to Copilot](../GALLERY.md) (`docs/research/img/edge-ai-ctx-selection-en-light-2026-12-10.png`) Edge: one item on a selection, "Send to Copilot" | [Edge, page menu with Summarize with Copilot](../GALLERY.md) (`docs/research/img/edge-ai-ctx-page-en-light-2026-12-10.png`) Edge: one item on a page, "Summarize with Copilot" |
+| [Opera, popup after selecting text](../GALLERY.md) (`docs/research/img/opera-ai-selection-popup-en-light-2026-12-10.png`) Opera: "Explore more" and "Translate" in a popup on selection | [Opera, selection context menu](../GALLERY.md) (`docs/research/img/opera-ai-ctx-selection-en-light-2026-12-10.png`) Opera's right-click menu on a selection: no AI item |
+| [Firefox ESR, selection menu with Ask ChatGPT open](../GALLERY.md) (`docs/research/img/firefox-esr-ai-ctx-selection-en-light-2026-12-10.png`) Firefox ESR: "Ask ChatGPT" on a selection, four prompts | [Firefox ESR, page menu with Summarize Page](../GALLERY.md) (`docs/research/img/firefox-esr-ai-ctx-page-en-light-2026-12-10.png`) Firefox ESR on a page: "Summarize Page" with a "New" badge, then "Open ChatGPT" |
+| [Firefox ESR, selection shortcut popup](../GALLERY.md) (`docs/research/img/firefox-esr-ai-selection-shortcuts-en-light-2026-12-10.png`) Firefox ESR's selection shortcut: the four prompts and a free-text box | [Edge, mini menu on selection](../GALLERY.md) (`docs/research/img/edge-ai-selection-minimenu-en-light-2026-12-10.png`) Edge's mini menu on a selection: icons only, Copilot third |
+| [Brave, address bar offering Ask Leo](../GALLERY.md) (`docs/research/img/brave-ai-urlbar-ask-leo-en-light-2026-12-10.png`) Brave's address bar: "history of riyadh - Ask Leo" | [Brave, Leo slash commands](../GALLERY.md) (`docs/research/img/brave-ai-leo-slash-en-light-2026-12-10.png`) Leo's "/" list: Explain, Paraphrase, Improve, Change tone |
 
-More: [Firefox ESR tab menu](img/firefox-esr-ai-ctx-tab-en-light-2026-12-10.png),
-[Opera page menu](img/opera-ai-ctx-page-en-light-2026-12-10.png),
-[Leo attach menu](img/brave-ai-leo-attach-en-light-2026-12-10.png) (Attach file, Screenshot, Open tabs, Bookmarks,
+More: [Firefox ESR tab menu](../GALLERY.md) (`docs/research/img/firefox-esr-ai-ctx-tab-en-light-2026-12-10.png`),
+[Opera page menu](../GALLERY.md) (`docs/research/img/opera-ai-ctx-page-en-light-2026-12-10.png`),
+[Leo attach menu](../GALLERY.md) (`docs/research/img/brave-ai-leo-attach-en-light-2026-12-10.png`) (Attach file, Screenshot, Open tabs, Bookmarks,
 History).
 
 ## 3. What each sends, and whether the user confirms first
@@ -80,10 +80,10 @@ History).
 
 | | |
 | --- | --- |
-| ![Brave, Leo's first-use notice](img/brave-ai-leo-notice-en-light-2026-12-10.png) Brave: the one-time Leo notice names what is sent | ![Brave, Leo summarising the selection](img/brave-ai-leo-summarize-selection-en-light-2026-12-10.png) Leo: `/summarize` with the selected text, then the answer |
-| ![Brave, Leo panel with the page chip](img/brave-ai-leo-page-chip-en-light-2026-12-10.png) Leo's panel: the page is a removable chip above "Ask a question about the content of this page" | ![Edge, Copilot sign-in panel](img/edge-ai-copilot-signin-en-light-2026-12-10.png) Edge after "Send to Copilot": sign-in required |
-| ![Opera, AI panel asking to agree](img/opera-ai-panel-consent-en-light-2026-12-10.png) Opera after "Explore more": terms, and "Allow access to page content" off | ![Firefox ESR, Explain prompt sent to ChatGPT](img/firefox-esr-ai-explain-prompt-en-light-2026-12-10.png) Firefox ESR, "Explain this": the tab title and the selection in tags, sent at once |
-| ![Firefox ESR, Summarize page prompt sent](img/firefox-esr-ai-summarize-page-prompt-en-light-2026-12-10.png) Firefox ESR, "Summarize page": only the address goes, in `<pageUrl>` | |
+| [Brave, Leo's first-use notice](../GALLERY.md) (`docs/research/img/brave-ai-leo-notice-en-light-2026-12-10.png`) Brave: the one-time Leo notice names what is sent | [Brave, Leo summarising the selection](../GALLERY.md) (`docs/research/img/brave-ai-leo-summarize-selection-en-light-2026-12-10.png`) Leo: `/summarize` with the selected text, then the answer |
+| [Brave, Leo panel with the page chip](../GALLERY.md) (`docs/research/img/brave-ai-leo-page-chip-en-light-2026-12-10.png`) Leo's panel: the page is a removable chip above "Ask a question about the content of this page" | [Edge, Copilot sign-in panel](../GALLERY.md) (`docs/research/img/edge-ai-copilot-signin-en-light-2026-12-10.png`) Edge after "Send to Copilot": sign-in required |
+| [Opera, AI panel asking to agree](../GALLERY.md) (`docs/research/img/opera-ai-panel-consent-en-light-2026-12-10.png`) Opera after "Explore more": terms, and "Allow access to page content" off | [Firefox ESR, Explain prompt sent to ChatGPT](../GALLERY.md) (`docs/research/img/firefox-esr-ai-explain-prompt-en-light-2026-12-10.png`) Firefox ESR, "Explain this": the tab title and the selection in tags, sent at once |
+| [Firefox ESR, Summarize page prompt sent](../GALLERY.md) (`docs/research/img/firefox-esr-ai-summarize-page-prompt-en-light-2026-12-10.png`) Firefox ESR, "Summarize page": only the address goes, in `<pageUrl>` | |
 
 The Firefox prompts, from `firefox.js:859-863` and `genai.ftl:12-29`:
 
@@ -130,14 +130,14 @@ Two Arabic defects worth avoiding in Sadim, both seen in our captures:
 
 | | |
 | --- | --- |
-| ![Brave Arabic dark, Leo AI tools submenu](img/brave-ai-ctx-selection-ar-dark-2026-12-10.png) Brave in Arabic: «أدوات Leo للذكاء الاصطناعي», mirrored | ![Brave Arabic dark, Leo panel](img/brave-ai-leo-panel-ar-dark-2026-12-10.png) Leo in Arabic: the page chip with an encoded address |
-| ![Edge Arabic dark, page menu](img/edge-ai-ctx-page-ar-dark-2026-12-10.png) Edge in Arabic: «تلخيص باستخدام Copilot» | ![Edge Arabic dark, selection menu](img/edge-ai-ctx-selection-ar-dark-2026-12-10.png) Edge in Arabic: «إرسال إلى Copilot» |
-| ![Firefox ESR Arabic dark, selection submenu](img/firefox-esr-ai-ctx-selection-ar-dark-2026-12-10.png) Firefox ESR in Arabic: «اسأل ChatGPT» with three English prompts | ![Firefox ESR Arabic dark, page submenu](img/firefox-esr-ai-ctx-page-ar-dark-2026-12-10.png) Firefox ESR in Arabic, page: «لخص الصفحة» and «جديد» |
-| ![Firefox ESR Arabic dark, shortcut popup](img/firefox-esr-ai-selection-shortcuts-ar-dark-2026-12-10.png) Firefox ESR's Arabic shortcut popup: mixed languages | ![Firefox ESR Arabic dark, prompt sent](img/firefox-esr-ai-explain-prompt-ar-dark-2026-12-10.png) The prompt Firefox sent: Arabic prefix, English request |
+| [Brave Arabic dark, Leo AI tools submenu](../GALLERY.md) (`docs/research/img/brave-ai-ctx-selection-ar-dark-2026-12-10.png`) Brave in Arabic: «أدوات Leo للذكاء الاصطناعي», mirrored | [Brave Arabic dark, Leo panel](../GALLERY.md) (`docs/research/img/brave-ai-leo-panel-ar-dark-2026-12-10.png`) Leo in Arabic: the page chip with an encoded address |
+| [Edge Arabic dark, page menu](../GALLERY.md) (`docs/research/img/edge-ai-ctx-page-ar-dark-2026-12-10.png`) Edge in Arabic: «تلخيص باستخدام Copilot» | [Edge Arabic dark, selection menu](../GALLERY.md) (`docs/research/img/edge-ai-ctx-selection-ar-dark-2026-12-10.png`) Edge in Arabic: «إرسال إلى Copilot» |
+| [Firefox ESR Arabic dark, selection submenu](../GALLERY.md) (`docs/research/img/firefox-esr-ai-ctx-selection-ar-dark-2026-12-10.png`) Firefox ESR in Arabic: «اسأل ChatGPT» with three English prompts | [Firefox ESR Arabic dark, page submenu](../GALLERY.md) (`docs/research/img/firefox-esr-ai-ctx-page-ar-dark-2026-12-10.png`) Firefox ESR in Arabic, page: «لخص الصفحة» and «جديد» |
+| [Firefox ESR Arabic dark, shortcut popup](../GALLERY.md) (`docs/research/img/firefox-esr-ai-selection-shortcuts-ar-dark-2026-12-10.png`) Firefox ESR's Arabic shortcut popup: mixed languages | [Firefox ESR Arabic dark, prompt sent](../GALLERY.md) (`docs/research/img/firefox-esr-ai-explain-prompt-ar-dark-2026-12-10.png`) The prompt Firefox sent: Arabic prefix, English request |
 
-More: [Brave Arabic page menu](img/brave-ai-ctx-page-ar-dark-2026-12-10.png) (no Leo item),
-[Edge Arabic sign-in](img/edge-ai-copilot-signin-ar-dark-2026-12-10.png),
-[Opera on the Arabic page](img/opera-ai-selection-popup-ar-light-2026-12-10.png).
+More: [Brave Arabic page menu](../GALLERY.md) (`docs/research/img/brave-ai-ctx-page-ar-dark-2026-12-10.png`) (no Leo item),
+[Edge Arabic sign-in](../GALLERY.md) (`docs/research/img/edge-ai-copilot-signin-ar-dark-2026-12-10.png`),
+[Opera on the Arabic page](../GALLERY.md) (`docs/research/img/opera-ai-selection-popup-ar-light-2026-12-10.png`).
 
 ## 5. What Sadim does
 

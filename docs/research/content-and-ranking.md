@@ -109,10 +109,10 @@ Chrome desktop has no default list at all: a new profile shows Web Store and "Ad
 3. A lookup in the Remote Settings collection `tippytop`, and a **page screenshot**: Firefox loads the site in a
    hidden browser, waits 2.5 seconds and captures it (`BackgroundPageThumbs.sys.mjs:358-396`).
 
-Sadim M1's new tab ([capture](img/sadim-m1-newtab-en-2026-12-10.png)) shows Wikipedia and YouTube with their bundled
+Sadim M1's new tab ([capture](../GALLERY.md) (`docs/research/img/sadim-m1-newtab-en-2026-12-10.png`)) shows Wikipedia and YouTube with their bundled
 icons, and Wasl as a green "W" labelled `wasl.sqr`. The label is the host minus its public suffix:
 `sqr.workers.dev` is the registrable domain because `workers.dev` is on the public suffix list. Chrome draws the same
-kind of letter when it has no favicon [S: [Chrome after use](img/chrome-newtab-seeded-en-light-2026-12-10.png)].
+kind of letter when it has no favicon [S: [Chrome after use](../GALLERY.md) (`docs/research/img/chrome-newtab-seeded-en-light-2026-12-10.png`)].
 
 **Sadim decision.** Add Wasl and Nour to the bundled tippy top list with Saqr Tech's own icons, so the tile is never
 a letter and Firefox never loads a hidden page to screenshot it. The label needs a name, not a host: give each service
@@ -127,8 +127,8 @@ What a fresh profile shows today:
 | Browser | Fresh profile tiles |
 | --- | --- |
 | Firefox ESR 153, region unknown | Amazon, Expedia and a shopping tile (sponsored), Wikipedia, YouTube, Reddit, Add-ons, "Add Shortcut" |
-| Chrome 159 | Web Store, "Add shortcut" [S: [capture](img/chrome-newtab-empty-en-light-2026-12-10.png)] |
-| Vivaldi 8.3 | Its own sites plus partner tiles (Booking, Walmart) [S: [capture](img/vivaldi-newtab-en-light-2026-12-10.png)] |
+| Chrome 159 | Web Store, "Add shortcut" [S: [capture](../GALLERY.md) (`docs/research/img/chrome-newtab-empty-en-light-2026-12-10.png`)] |
+| Vivaldi 8.3 | Its own sites plus partner tiles (Booking, Walmart) [S: [capture](../GALLERY.md) (`docs/research/img/vivaldi-newtab-en-light-2026-12-10.png`)] |
 | Sadim M1 | Wikipedia, YouTube, Wasl, "Add Shortcut" |
 
 Rules for Sadim's list, from what the leaders do:
@@ -206,8 +206,8 @@ today is read from `settings/prefs.js`; **it was not measured on a Sadim build**
 
 | | Firefox ESR 153 | Chrome 159 | Edge 158 | Brave | Sadim today | Sadim decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| What opens | A provider picker, then that provider's site [S: [capture](img/firefox-esr-chatbot-sidebar-en-light-2026-12-10.png)] | Gemini in a side panel (not opened here) | Copilot in the sidebar | Leo | Wasl's web app in the same sidebar (`patches/0003-wasl-provider.patch`) | **Keep** |
-| What it reads | Selected text through shortcuts and the menu | Not checked | Page, open tabs and history unless the user turns it off (Copilot in Edge page, [behaviour.md](behaviour.md) section 13) | The page, attached when Leo opens [S: [capture](img/brave-sidepanel-en-light-2026-12-10.png)] | Nothing: shortcuts and menu items are off | **Keep.** Only what the user attaches (AGENTS.md section 5) |
+| What opens | A provider picker, then that provider's site [S: [capture](../GALLERY.md) (`docs/research/img/firefox-esr-chatbot-sidebar-en-light-2026-12-10.png`)] | Gemini in a side panel (not opened here) | Copilot in the sidebar | Leo | Wasl's web app in the same sidebar (`patches/0003-wasl-provider.patch`) | **Keep** |
+| What it reads | Selected text through shortcuts and the menu | Not checked | Page, open tabs and history unless the user turns it off (Copilot in Edge page, [behaviour.md](behaviour.md) section 13) | The page, attached when Leo opens [S: [capture](../GALLERY.md) (`docs/research/img/brave-sidepanel-en-light-2026-12-10.png`)] | Nothing: shortcuts and menu items are off | **Keep.** Only what the user attaches (AGENTS.md section 5) |
 | Chats kept | The provider's choice | The account's | The account's | Brave's | Temporary by default | **Keep** |
 
 The panel's empty state is Wasl's own and follows Wasl's `docs/VOICE.md`. Sadim adds nothing to it except the attach

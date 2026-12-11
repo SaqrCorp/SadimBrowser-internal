@@ -60,19 +60,19 @@ Capture names are `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`. 
 
 | | |
 | --- | --- |
-| ![Firefox ESR, typing "gi": github.com autofilled, suggestions, then history](img/firefox-esr-urlbar-typing-en-light-2026-12-10.png) Firefox ESR, "gi": `github.com/` fills inline, then Google's suggestions | ![Chrome, typing "gi"](img/chrome-urlbar-typing-en-light-2026-12-10.png) Chrome, "gi": the same fill, then suggestions with entity rows |
-| ![Firefox 162 Arabic, typing](img/firefox-urlbar-typing-ar-light-2026-12-10.png) Firefox 162 in Arabic: the list mirrors, the URL stays left to right | ![Chrome Arabic dark, typing](img/chrome-urlbar-typing-ar-dark-2026-12-10.png) Chrome in Arabic, dark |
-| ![Firefox ESR, empty address bar focused](img/firefox-esr-urlbar-zeroprefix-en-light-2026-12-10.png) Firefox ESR, focus with nothing typed: top sites, then "Trending on Google" | ![Chrome, empty address bar focused](img/chrome-urlbar-zeroprefix-en-light-2026-12-10.png) Chrome: eight trending searches and nothing of the user's |
-| ![Firefox ESR, @ typed](img/firefox-esr-urlbar-at-shortcuts-en-light-2026-12-10.png) Firefox ESR, `@`: engines, then bookmarks, tabs, history, actions | ![Chrome, @ typed](img/chrome-urlbar-at-shortcuts-en-light-2026-12-10.png) Chrome, `@`: AI Mode and Gemini lead |
-| ![Firefox ESR, Escape step 1](img/firefox-esr-urlbar-esc-1-en-light-2026-12-10.png) Firefox ESR, first Escape: list closed, typed text kept | ![Firefox ESR, Escape step 2](img/firefox-esr-urlbar-esc-2-en-light-2026-12-10.png) Second Escape: the page address is back |
-| ![Firefox ESR, address bar context menu](img/firefox-esr-urlbar-ctx-en-light-2026-12-10.png) Firefox ESR's address bar menu: Paste and Go | ![Chrome, address bar context menu](img/chrome-urlbar-ctx-en-light-2026-12-10.png) Chrome's: Paste and go, "Always show full URLs", an AI Mode switch |
+| [Firefox ESR, typing "gi": github.com autofilled, suggestions, then history](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-typing-en-light-2026-12-10.png`) Firefox ESR, "gi": `github.com/` fills inline, then Google's suggestions | [Chrome, typing "gi"](../GALLERY.md) (`docs/research/img/chrome-urlbar-typing-en-light-2026-12-10.png`) Chrome, "gi": the same fill, then suggestions with entity rows |
+| [Firefox 162 Arabic, typing](../GALLERY.md) (`docs/research/img/firefox-urlbar-typing-ar-light-2026-12-10.png`) Firefox 162 in Arabic: the list mirrors, the URL stays left to right | [Chrome Arabic dark, typing](../GALLERY.md) (`docs/research/img/chrome-urlbar-typing-ar-dark-2026-12-10.png`) Chrome in Arabic, dark |
+| [Firefox ESR, empty address bar focused](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-zeroprefix-en-light-2026-12-10.png`) Firefox ESR, focus with nothing typed: top sites, then "Trending on Google" | [Chrome, empty address bar focused](../GALLERY.md) (`docs/research/img/chrome-urlbar-zeroprefix-en-light-2026-12-10.png`) Chrome: eight trending searches and nothing of the user's |
+| [Firefox ESR, @ typed](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-at-shortcuts-en-light-2026-12-10.png`) Firefox ESR, `@`: engines, then bookmarks, tabs, history, actions | [Chrome, @ typed](../GALLERY.md) (`docs/research/img/chrome-urlbar-at-shortcuts-en-light-2026-12-10.png`) Chrome, `@`: AI Mode and Gemini lead |
+| [Firefox ESR, Escape step 1](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-esc-1-en-light-2026-12-10.png`) Firefox ESR, first Escape: list closed, typed text kept | [Firefox ESR, Escape step 2](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-esc-2-en-light-2026-12-10.png`) Second Escape: the page address is back |
+| [Firefox ESR, address bar context menu](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-ctx-en-light-2026-12-10.png`) Firefox ESR's address bar menu: Paste and Go | [Chrome, address bar context menu](../GALLERY.md) (`docs/research/img/chrome-urlbar-ctx-en-light-2026-12-10.png`) Chrome's: Paste and go, "Always show full URLs", an AI Mode switch |
 
-More captures: [Firefox ESR "cairo"](img/firefox-esr-urlbar-search-en-light-2026-12-10.png),
-[Chrome "cairo"](img/chrome-urlbar-search-en-light-2026-12-10.png),
-[Firefox 162 Arabic "cairo", dark](img/firefox-urlbar-search-ar-dark-2026-12-10.png),
-[Brave](img/brave-urlbar-typing-en-light-2026-12-10.png), [Vivaldi](img/vivaldi-urlbar-typing-en-light-2026-12-10.png),
-[Firefox ESR before Escape](img/firefox-esr-urlbar-esc-0-typed-en-light-2026-12-10.png),
-[Chrome Escape 1](img/chrome-urlbar-esc-1-en-light-2026-12-10.png), [Chrome Escape 2](img/chrome-urlbar-esc-2-en-light-2026-12-10.png).
+More captures: [Firefox ESR "cairo"](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-search-en-light-2026-12-10.png`),
+[Chrome "cairo"](../GALLERY.md) (`docs/research/img/chrome-urlbar-search-en-light-2026-12-10.png`),
+[Firefox 162 Arabic "cairo", dark](../GALLERY.md) (`docs/research/img/firefox-urlbar-search-ar-dark-2026-12-10.png`),
+[Brave](../GALLERY.md) (`docs/research/img/brave-urlbar-typing-en-light-2026-12-10.png`), [Vivaldi](../GALLERY.md) (`docs/research/img/vivaldi-urlbar-typing-en-light-2026-12-10.png`),
+[Firefox ESR before Escape](../GALLERY.md) (`docs/research/img/firefox-esr-urlbar-esc-0-typed-en-light-2026-12-10.png`),
+[Chrome Escape 1](../GALLERY.md) (`docs/research/img/chrome-urlbar-esc-1-en-light-2026-12-10.png`), [Chrome Escape 2](../GALLERY.md) (`docs/research/img/chrome-urlbar-esc-2-en-light-2026-12-10.png`).
 
 ## 3. New tab
 
@@ -80,20 +80,20 @@ More captures: [Firefox ESR "cairo"](img/firefox-esr-urlbar-search-en-light-2026
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tiles | 1 row of 8 (`ActivityStream.sys.mjs:651-654`, `topsites/constants.mjs:5-6`) [S] | 8 most visited, or 10 own shortcuts; 6 shown collapsed with "Show more" (`ntp_tiles/constants.cc`, `most_visited.ts:231`) [S] | Quick links; count only from a community answer (UNVERIFIED) | Favorites, then Frequently Visited (support.apple.com/guide/safari/ibrw01514823) | No new tab page: the Command Bar opens | 1 row of 8; three default tiles plus "Add Shortcut" | **Keep 8 in one row.** Both leaders sit at 8 |
 | Where tiles come from | Frecent history above "5 visits 30 days ago", then default sites, then sponsored, pins at fixed places, one per host (`TopSitesFeed.sys.mjs:1530-1801`) | Most visited from local history; no seeded sites on desktop (`chrome_most_visited_sites_factory.cc:38-48`) | Not checked | History and bookmarks | n/a | Firefox's, with Sadim's three default sites and no sponsored tiles | **Keep the logic; curate the defaults** ([content-and-ranking.md](content-and-ranking.md) section 3) |
-| Tile icons | A 96 px favicon, else a bundled icon, else a page screenshot taken in a hidden tab (`TopSitesFeed.sys.mjs:2051-2068`) [S: rich icons] | Local favicon, else a letter (`most_visited.ts:796-806`) [S] | Not checked | Not checked | n/a | Wikipedia and YouTube have rich icons; Wasl shows a "W" letter tile labelled `wasl.sqr` ([sadim-m1-newtab-en](img/sadim-m1-newtab-en-2026-12-10.png)) | **Change.** Bundle Wasl's and Nour's icons and names so no tile is a hostname or a letter |
+| Tile icons | A 96 px favicon, else a bundled icon, else a page screenshot taken in a hidden tab (`TopSitesFeed.sys.mjs:2051-2068`) [S: rich icons] | Local favicon, else a letter (`most_visited.ts:796-806`) [S] | Not checked | Not checked | n/a | Wikipedia and YouTube have rich icons; Wasl shows a "W" letter tile labelled `wasl.sqr` ([sadim-m1-newtab-en](../GALLERY.md) (`docs/research/img/sadim-m1-newtab-en-2026-12-10.png`)) | **Change.** Bundle Wasl's and Nour's icons and names so no tile is a hostname or a letter |
 | Search box | One box; typing moves into the address bar | One box ("Search Google or type a URL", later "Ask Google" with AI chips) [S] | One box with a news feed below | The Smart Search field is the only box | n/a | One box, "Search with Google" | **Keep one box.** Nour's name and icon once it is default |
 | Everything else | Stories, weather, wallpapers, sponsored tiles, each a server call (`firefox.js:681-694`) | A doodle, a "Customize Chrome" card, a side panel | A feed and a layout choice at first run [S] | Sections the user turns on: Privacy Report, Reading List, iCloud Tabs | n/a | Sponsored, stories and weather off; the pencil button opens Firefox's customize panel (wallpapers, shortcuts, sections) | **Keep it empty.** Settings live in Settings (see [README](README.md), Settings) |
 | Empty profile | 3 sponsored tiles, Wikipedia, YouTube, Reddit, Add-ons, "Add Shortcut" (observed in a fresh profile) | 2 tiles: Web Store and "Add shortcut" [S] | Not checked | Favorites from Apple's defaults | n/a | Wikipedia, YouTube, Wasl, "Add Shortcut" | **Change** to the curated list in [content-and-ranking.md](content-and-ranking.md) section 3 |
 
 | | |
 | --- | --- |
-| ![Firefox ESR new tab, seeded](img/firefox-esr-newtab-en-light-2026-12-10.png) Firefox ESR after a week of use: 8 rich icons, one row | ![Firefox 162 Arabic new tab](img/firefox-newtab-ar-light-2026-12-10.png) Firefox 162 in Arabic: the row starts at the right; the tab is still «لسان جديد» |
-| ![Chrome new tab, empty profile](img/chrome-newtab-empty-en-light-2026-12-10.png) Chrome, fresh profile: Web Store and "Add shortcut" only | ![Chrome new tab, seeded](img/chrome-newtab-seeded-en-light-2026-12-10.png) Chrome after use: 9 tiles plus "Add shortcut", letter icons where no favicon |
-| ![Chrome new tab, Ask Google](img/chrome-newtab-en-light-2026-12-10.png) Chrome on a later launch: "Ask Google", AI chips, 6 tiles and "Show more" | ![Vivaldi start page](img/vivaldi-newtab-en-light-2026-12-10.png) Vivaldi: partner tiles (Booking, Walmart), weather and a privacy widget |
+| [Firefox ESR new tab, seeded](../GALLERY.md) (`docs/research/img/firefox-esr-newtab-en-light-2026-12-10.png`) Firefox ESR after a week of use: 8 rich icons, one row | [Firefox 162 Arabic new tab](../GALLERY.md) (`docs/research/img/firefox-newtab-ar-light-2026-12-10.png`) Firefox 162 in Arabic: the row starts at the right; the tab is still «لسان جديد» |
+| [Chrome new tab, empty profile](../GALLERY.md) (`docs/research/img/chrome-newtab-empty-en-light-2026-12-10.png`) Chrome, fresh profile: Web Store and "Add shortcut" only | [Chrome new tab, seeded](../GALLERY.md) (`docs/research/img/chrome-newtab-seeded-en-light-2026-12-10.png`) Chrome after use: 9 tiles plus "Add shortcut", letter icons where no favicon |
+| [Chrome new tab, Ask Google](../GALLERY.md) (`docs/research/img/chrome-newtab-en-light-2026-12-10.png`) Chrome on a later launch: "Ask Google", AI chips, 6 tiles and "Show more" | [Vivaldi start page](../GALLERY.md) (`docs/research/img/vivaldi-newtab-en-light-2026-12-10.png`) Vivaldi: partner tiles (Booking, Walmart), weather and a privacy widget |
 
-More: [Firefox ESR dark](img/firefox-esr-newtab-en-dark-2026-12-10.png),
-[Firefox 162 Arabic dark](img/firefox-newtab-ar-dark-2026-12-10.png), [Chrome Arabic dark](img/chrome-newtab-ar-dark-2026-12-10.png),
-[Brave](img/brave-newtab-seeded-en-light-2026-12-10.png).
+More: [Firefox ESR dark](../GALLERY.md) (`docs/research/img/firefox-esr-newtab-en-dark-2026-12-10.png`),
+[Firefox 162 Arabic dark](../GALLERY.md) (`docs/research/img/firefox-newtab-ar-dark-2026-12-10.png`), [Chrome Arabic dark](../GALLERY.md) (`docs/research/img/chrome-newtab-ar-dark-2026-12-10.png`),
+[Brave](../GALLERY.md) (`docs/research/img/brave-newtab-seeded-en-light-2026-12-10.png`).
 
 ## 4. Tabs
 
@@ -112,22 +112,22 @@ More: [Firefox ESR dark](img/firefox-esr-newtab-en-dark-2026-12-10.png),
 
 | | |
 | --- | --- |
-| ![Firefox ESR, related tabs](img/firefox-esr-tabs-related-en-light-2026-12-10.png) Firefox ESR: "Child page 1" and "2" open after the opener, in order | ![Chrome, related tabs](img/chrome-tabs-related-en-light-2026-12-10.png) Chrome: the same order |
-| ![Firefox ESR, hover](img/firefox-esr-tab-hover-en-light-2026-12-10.png) Firefox ESR hover: title and host, no thumbnail | ![Brave, hover card with memory use](img/brave-tab-hover-en-light-2026-12-10.png) Brave hover: memory use, and the "isn't your default browser" bar |
-| ![Firefox ESR, many tabs](img/firefox-esr-tabs-overflow-en-light-2026-12-10.png) Firefox ESR with many tabs: shrunk, then scroll arrows | ![Chrome, many tabs](img/chrome-tabs-overflow-en-light-2026-12-10.png) Chrome with many tabs: icons only |
-| ![Firefox 162 vertical tabs, expanded](img/firefox-vtabs-expanded-en-light-2026-12-10.png) Firefox 162 vertical tabs, expanded | ![Firefox 162 vertical tabs, Arabic dark](img/firefox-vtabs-expanded-ar-dark-2026-12-10.png) In Arabic the sidebar moves to the right |
-| ![Firefox 162 tab group](img/firefox-vtabs-group-en-light-2026-12-10.png) A named group, "Research", in vertical tabs | ![Chrome, vertical tabs option](img/chrome-ctx-tabstrip-vertical-en-light-2026-12-10.png) Chrome's strip menu: "Show Tabs Vertically" |
+| [Firefox ESR, related tabs](../GALLERY.md) (`docs/research/img/firefox-esr-tabs-related-en-light-2026-12-10.png`) Firefox ESR: "Child page 1" and "2" open after the opener, in order | [Chrome, related tabs](../GALLERY.md) (`docs/research/img/chrome-tabs-related-en-light-2026-12-10.png`) Chrome: the same order |
+| [Firefox ESR, hover](../GALLERY.md) (`docs/research/img/firefox-esr-tab-hover-en-light-2026-12-10.png`) Firefox ESR hover: title and host, no thumbnail | [Brave, hover card with memory use](../GALLERY.md) (`docs/research/img/brave-tab-hover-en-light-2026-12-10.png`) Brave hover: memory use, and the "isn't your default browser" bar |
+| [Firefox ESR, many tabs](../GALLERY.md) (`docs/research/img/firefox-esr-tabs-overflow-en-light-2026-12-10.png`) Firefox ESR with many tabs: shrunk, then scroll arrows | [Chrome, many tabs](../GALLERY.md) (`docs/research/img/chrome-tabs-overflow-en-light-2026-12-10.png`) Chrome with many tabs: icons only |
+| [Firefox 162 vertical tabs, expanded](../GALLERY.md) (`docs/research/img/firefox-vtabs-expanded-en-light-2026-12-10.png`) Firefox 162 vertical tabs, expanded | [Firefox 162 vertical tabs, Arabic dark](../GALLERY.md) (`docs/research/img/firefox-vtabs-expanded-ar-dark-2026-12-10.png`) In Arabic the sidebar moves to the right |
+| [Firefox 162 tab group](../GALLERY.md) (`docs/research/img/firefox-vtabs-group-en-light-2026-12-10.png`) A named group, "Research", in vertical tabs | [Chrome, vertical tabs option](../GALLERY.md) (`docs/research/img/chrome-ctx-tabstrip-vertical-en-light-2026-12-10.png`) Chrome's strip menu: "Show Tabs Vertically" |
 
-More: [Firefox 162 Arabic related tabs](img/firefox-tabs-related-ar-light-2026-12-10.png),
-[Firefox ESR Ctrl+T position](img/firefox-esr-tabs-newtab-position-en-light-2026-12-10.png),
-[Chrome Ctrl+T position](img/chrome-tabs-newtab-position-en-light-2026-12-10.png),
-[Firefox ESR close returns to opener](img/firefox-esr-tabs-owner-close-en-light-2026-12-10.png),
-[Chrome close returns to opener](img/chrome-tabs-owner-close-en-light-2026-12-10.png),
-[Chrome hover](img/chrome-tab-hover-en-light-2026-12-10.png),
-[Firefox 162 Arabic many tabs](img/firefox-tabs-overflow-ar-light-2026-12-10.png),
-[Chrome Arabic many tabs](img/chrome-tabs-overflow-ar-dark-2026-12-10.png),
-[Firefox 162 collapsed](img/firefox-vtabs-collapsed-en-light-2026-12-10.png),
-[Firefox 162 collapsed, hover](img/firefox-vtabs-hover-en-light-2026-12-10.png).
+More: [Firefox 162 Arabic related tabs](../GALLERY.md) (`docs/research/img/firefox-tabs-related-ar-light-2026-12-10.png`),
+[Firefox ESR Ctrl+T position](../GALLERY.md) (`docs/research/img/firefox-esr-tabs-newtab-position-en-light-2026-12-10.png`),
+[Chrome Ctrl+T position](../GALLERY.md) (`docs/research/img/chrome-tabs-newtab-position-en-light-2026-12-10.png`),
+[Firefox ESR close returns to opener](../GALLERY.md) (`docs/research/img/firefox-esr-tabs-owner-close-en-light-2026-12-10.png`),
+[Chrome close returns to opener](../GALLERY.md) (`docs/research/img/chrome-tabs-owner-close-en-light-2026-12-10.png`),
+[Chrome hover](../GALLERY.md) (`docs/research/img/chrome-tab-hover-en-light-2026-12-10.png`),
+[Firefox 162 Arabic many tabs](../GALLERY.md) (`docs/research/img/firefox-tabs-overflow-ar-light-2026-12-10.png`),
+[Chrome Arabic many tabs](../GALLERY.md) (`docs/research/img/chrome-tabs-overflow-ar-dark-2026-12-10.png`),
+[Firefox 162 collapsed](../GALLERY.md) (`docs/research/img/firefox-vtabs-collapsed-en-light-2026-12-10.png`),
+[Firefox 162 collapsed, hover](../GALLERY.md) (`docs/research/img/firefox-vtabs-hover-en-light-2026-12-10.png`).
 
 ### 4.1 Tab menu
 
@@ -141,9 +141,9 @@ attach button).
 
 | | |
 | --- | --- |
-| ![Firefox ESR tab menu](img/firefox-esr-ctx-tab-en-light-2026-12-10.png) Firefox ESR's tab menu | ![Chrome tab menu](img/chrome-ctx-tab-en-light-2026-12-10.png) Chrome's tab menu |
+| [Firefox ESR tab menu](../GALLERY.md) (`docs/research/img/firefox-esr-ctx-tab-en-light-2026-12-10.png`) Firefox ESR's tab menu | [Chrome tab menu](../GALLERY.md) (`docs/research/img/chrome-ctx-tab-en-light-2026-12-10.png`) Chrome's tab menu |
 
-[Firefox 162 Arabic tab menu](img/firefox-ctx-tab-ar-light-2026-12-10.png).
+[Firefox 162 Arabic tab menu](../GALLERY.md) (`docs/research/img/firefox-ctx-tab-ar-light-2026-12-10.png`).
 
 ## 5. Back, forward and the page menus
 
@@ -163,15 +163,15 @@ attach button).
 
 | | |
 | --- | --- |
-| ![Firefox ESR back long press](img/firefox-esr-back-longpress-en-light-2026-12-10.png) Firefox ESR: long press on Back | ![Chrome back long press](img/chrome-back-longpress-en-light-2026-12-10.png) Chrome: the same list with "Show full history" |
-| ![Firefox ESR link menu](img/firefox-esr-ctx-link-en-light-2026-12-10.png) Firefox ESR's link menu | ![Chrome link menu](img/chrome-ctx-link-en-light-2026-12-10.png) Chrome's link menu |
-| ![Firefox 162 Arabic link menu](img/firefox-ctx-link-ar-light-2026-12-10.png) Firefox 162 in Arabic: «Ask an AI Chatbot» left untranslated | ![Chrome Arabic link menu](img/chrome-ctx-link-ar-dark-2026-12-10.png) Chrome in Arabic: every row translated |
+| [Firefox ESR back long press](../GALLERY.md) (`docs/research/img/firefox-esr-back-longpress-en-light-2026-12-10.png`) Firefox ESR: long press on Back | [Chrome back long press](../GALLERY.md) (`docs/research/img/chrome-back-longpress-en-light-2026-12-10.png`) Chrome: the same list with "Show full history" |
+| [Firefox ESR link menu](../GALLERY.md) (`docs/research/img/firefox-esr-ctx-link-en-light-2026-12-10.png`) Firefox ESR's link menu | [Chrome link menu](../GALLERY.md) (`docs/research/img/chrome-ctx-link-en-light-2026-12-10.png`) Chrome's link menu |
+| [Firefox 162 Arabic link menu](../GALLERY.md) (`docs/research/img/firefox-ctx-link-ar-light-2026-12-10.png`) Firefox 162 in Arabic: «Ask an AI Chatbot» left untranslated | [Chrome Arabic link menu](../GALLERY.md) (`docs/research/img/chrome-ctx-link-ar-dark-2026-12-10.png`) Chrome in Arabic: every row translated |
 
-More: [Firefox ESR page menu](img/firefox-esr-ctx-page-en-light-2026-12-10.png),
-[Chrome page menu](img/chrome-ctx-page-en-light-2026-12-10.png),
-[Firefox ESR selection](img/firefox-esr-ctx-selection-en-light-2026-12-10.png),
-[Chrome selection](img/chrome-ctx-selection-en-light-2026-12-10.png),
-[Firefox ESR image](img/firefox-esr-ctx-image-en-light-2026-12-10.png), [Chrome image](img/chrome-ctx-image-en-light-2026-12-10.png).
+More: [Firefox ESR page menu](../GALLERY.md) (`docs/research/img/firefox-esr-ctx-page-en-light-2026-12-10.png`),
+[Chrome page menu](../GALLERY.md) (`docs/research/img/chrome-ctx-page-en-light-2026-12-10.png`),
+[Firefox ESR selection](../GALLERY.md) (`docs/research/img/firefox-esr-ctx-selection-en-light-2026-12-10.png`),
+[Chrome selection](../GALLERY.md) (`docs/research/img/chrome-ctx-selection-en-light-2026-12-10.png`),
+[Firefox ESR image](../GALLERY.md) (`docs/research/img/firefox-esr-ctx-image-en-light-2026-12-10.png`), [Chrome image](../GALLERY.md) (`docs/research/img/chrome-ctx-image-en-light-2026-12-10.png`).
 
 ## 6. The main menu
 
@@ -188,16 +188,16 @@ broken site") are hidden. Settings stays one click away in this menu.
 
 | | |
 | --- | --- |
-| ![Firefox ESR main menu](img/firefox-esr-menu-en-light-2026-12-10.png) Firefox ESR's main menu | ![Chrome main menu](img/chrome-menu-en-light-2026-12-10.png) Chrome's main menu |
-| ![Firefox 162 Arabic main menu](img/firefox-menu-ar-light-2026-12-10.png) Firefox 162 in Arabic: the menu opens from the left | ![Chrome Arabic main menu](img/chrome-menu-ar-dark-2026-12-10.png) Chrome in Arabic, dark |
+| [Firefox ESR main menu](../GALLERY.md) (`docs/research/img/firefox-esr-menu-en-light-2026-12-10.png`) Firefox ESR's main menu | [Chrome main menu](../GALLERY.md) (`docs/research/img/chrome-menu-en-light-2026-12-10.png`) Chrome's main menu |
+| [Firefox 162 Arabic main menu](../GALLERY.md) (`docs/research/img/firefox-menu-ar-light-2026-12-10.png`) Firefox 162 in Arabic: the menu opens from the left | [Chrome Arabic main menu](../GALLERY.md) (`docs/research/img/chrome-menu-ar-dark-2026-12-10.png`) Chrome in Arabic, dark |
 
-[Vivaldi's menu](img/vivaldi-menu-en-light-2026-12-10.png).
+[Vivaldi's menu](../GALLERY.md) (`docs/research/img/vivaldi-menu-en-light-2026-12-10.png`).
 
 ## 7. Settings
 
 | Area | Firefox ESR 153 | Chrome 159 | Edge 158 | Safari | Arc | Sadim today | Sadim decision and why |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shape | A redesigned page ("Same settings, new look!"), about 14 sections; General is gone (`firefox.js:1451`, `preferences.js:163-183`) [S] | A flat list of about 15 sections (`settings_menu.html.ts`) [S] | "System and performance" is one section; the full list UNVERIFIED | 10 panes (support.apple.com/guide/safari/ibrwcd8bc28e) | UNVERIFIED (no help page left) | Firefox's redesign; Mozilla's fox promo card still shows ([sadim-m1-settings-ar](img/sadim-m1-settings-ar-2026-12-10.png)) | **Keep the redesign.** Hide every card and section for a service Sadim turns off |
+| Shape | A redesigned page ("Same settings, new look!"), about 14 sections; General is gone (`firefox.js:1451`, `preferences.js:163-183`) [S] | A flat list of about 15 sections (`settings_menu.html.ts`) [S] | "System and performance" is one section; the full list UNVERIFIED | 10 panes (support.apple.com/guide/safari/ibrwcd8bc28e) | UNVERIFIED (no help page left) | Firefox's redesign; Mozilla's fox promo card still shows ([sadim-m1-settings-ar](../GALLERY.md) (`docs/research/img/sadim-m1-settings-ar-2026-12-10.png`)) | **Keep the redesign.** Hide every card and section for a service Sadim turns off |
 | Search inside Settings | A field at the top; Ctrl+F focuses it; "language" found the Languages section (`findInPage.js`) [S] | A field at the top [S] | Not checked | No search field | n/a | Firefox's | **Keep** |
 | Theme and dark mode | Appearance: website appearance and browser theme | Appearance: Mode (Device, Light, Dark) and theme [S] | Not checked | Follows the system (support.apple.com/guide/mac-help/mchl52e1c2d2) | n/a | Firefox's | **Keep.** Follows the system by default |
 | Fonts and zoom | Accessibility | Appearance | Not checked | Advanced | n/a | Firefox's | **Keep** |
@@ -208,13 +208,13 @@ broken site") are hidden. Settings stays one click away in this menu.
 
 | | |
 | --- | --- |
-| ![Firefox ESR settings](img/firefox-esr-settings-en-light-2026-12-10.png) Firefox ESR's redesigned settings: search at the top, about 14 sections | ![Chrome settings, Appearance](img/chrome-settings-appearance-en-light-2026-12-10.png) Chrome's Appearance: mode, tab position, side panel position |
-| ![Firefox 162 Arabic settings](img/firefox-settings-ar-light-2026-12-10.png) Firefox 162 in Arabic: mirrored; Mozilla's fox card and «لسان» remain | ![Chrome Arabic settings](img/chrome-settings-ar-dark-2026-12-10.png) Chrome in Arabic, dark: mirrored, every section translated |
+| [Firefox ESR settings](../GALLERY.md) (`docs/research/img/firefox-esr-settings-en-light-2026-12-10.png`) Firefox ESR's redesigned settings: search at the top, about 14 sections | [Chrome settings, Appearance](../GALLERY.md) (`docs/research/img/chrome-settings-appearance-en-light-2026-12-10.png`) Chrome's Appearance: mode, tab position, side panel position |
+| [Firefox 162 Arabic settings](../GALLERY.md) (`docs/research/img/firefox-settings-ar-light-2026-12-10.png`) Firefox 162 in Arabic: mirrored; Mozilla's fox card and «لسان» remain | [Chrome Arabic settings](../GALLERY.md) (`docs/research/img/chrome-settings-ar-dark-2026-12-10.png`) Chrome in Arabic, dark: mirrored, every section translated |
 
-More: [Firefox ESR settings search](img/firefox-esr-settings-search-en-light-2026-12-10.png),
-[Chrome settings home](img/chrome-settings-en-light-2026-12-10.png),
-[Chrome Performance](img/chrome-settings-performance-en-light-2026-12-10.png),
-[Brave Appearance](img/brave-settings-appearance-en-light-2026-12-10.png).
+More: [Firefox ESR settings search](../GALLERY.md) (`docs/research/img/firefox-esr-settings-search-en-light-2026-12-10.png`),
+[Chrome settings home](../GALLERY.md) (`docs/research/img/chrome-settings-en-light-2026-12-10.png`),
+[Chrome Performance](../GALLERY.md) (`docs/research/img/chrome-settings-performance-en-light-2026-12-10.png`),
+[Brave Appearance](../GALLERY.md) (`docs/research/img/brave-settings-appearance-en-light-2026-12-10.png`).
 
 The rule for where controls live is in [README.md](README.md), Settings: every preference is in Settings, reached
 from one menu control; none sits on the new tab or the toolbar.
@@ -235,20 +235,20 @@ from one menu control; none sits on the new tab or the toolbar.
 
 | | |
 | --- | --- |
-| ![Firefox ESR location prompt](img/firefox-esr-permission-location-en-light-2026-12-10.png) Firefox ESR: Allow or Block; "Remember this decision" unticked | ![Chrome location prompt](img/chrome-permission-location-en-light-2026-12-10.png) Chrome: three choices, "Allow while visiting the site" first |
-| ![Firefox ESR save password](img/firefox-esr-password-save-en-light-2026-12-10.png) Firefox ESR's save-password panel | ![Chrome save password](img/chrome-password-save-en-light-2026-12-10.png) Chrome's bubble says where passwords go |
-| ![Firefox ESR downloads](img/firefox-esr-downloads-panel-en-light-2026-12-10.png) Firefox ESR's downloads panel | ![Chrome downloads](img/chrome-downloads-panel-en-light-2026-12-10.png) Chrome's download bubble |
+| [Firefox ESR location prompt](../GALLERY.md) (`docs/research/img/firefox-esr-permission-location-en-light-2026-12-10.png`) Firefox ESR: Allow or Block; "Remember this decision" unticked | [Chrome location prompt](../GALLERY.md) (`docs/research/img/chrome-permission-location-en-light-2026-12-10.png`) Chrome: three choices, "Allow while visiting the site" first |
+| [Firefox ESR save password](../GALLERY.md) (`docs/research/img/firefox-esr-password-save-en-light-2026-12-10.png`) Firefox ESR's save-password panel | [Chrome save password](../GALLERY.md) (`docs/research/img/chrome-password-save-en-light-2026-12-10.png`) Chrome's bubble says where passwords go |
+| [Firefox ESR downloads](../GALLERY.md) (`docs/research/img/firefox-esr-downloads-panel-en-light-2026-12-10.png`) Firefox ESR's downloads panel | [Chrome downloads](../GALLERY.md) (`docs/research/img/chrome-downloads-panel-en-light-2026-12-10.png`) Chrome's download bubble |
 
-More: [Firefox 162 Arabic location prompt](img/firefox-permission-location-ar-light-2026-12-10.png),
-[Brave downloads](img/brave-downloads-panel-en-light-2026-12-10.png),
-[Firefox ESR find](img/firefox-esr-find-en-light-2026-12-10.png), [Chrome find](img/chrome-find-en-light-2026-12-10.png),
-[Firefox ESR zoom](img/firefox-esr-zoom-en-light-2026-12-10.png), [Chrome zoom](img/chrome-zoom-en-light-2026-12-10.png),
-[Firefox ESR full screen](img/firefox-esr-fullscreen-notice-en-light-2026-12-10.png),
-[Chrome full screen](img/chrome-fullscreen-notice-en-light-2026-12-10.png),
-[Firefox ESR picture in picture](img/firefox-esr-pip-en-light-2026-12-10.png),
-[Firefox ESR reader](img/firefox-esr-reader-en-light-2026-12-10.png),
-[Firefox 162 Arabic reader, dark](img/firefox-reader-ar-dark-2026-12-10.png),
-[Chrome reading mode](img/chrome-reading-mode-en-light-2026-12-10.png).
+More: [Firefox 162 Arabic location prompt](../GALLERY.md) (`docs/research/img/firefox-permission-location-ar-light-2026-12-10.png`),
+[Brave downloads](../GALLERY.md) (`docs/research/img/brave-downloads-panel-en-light-2026-12-10.png`),
+[Firefox ESR find](../GALLERY.md) (`docs/research/img/firefox-esr-find-en-light-2026-12-10.png`), [Chrome find](../GALLERY.md) (`docs/research/img/chrome-find-en-light-2026-12-10.png`),
+[Firefox ESR zoom](../GALLERY.md) (`docs/research/img/firefox-esr-zoom-en-light-2026-12-10.png`), [Chrome zoom](../GALLERY.md) (`docs/research/img/chrome-zoom-en-light-2026-12-10.png`),
+[Firefox ESR full screen](../GALLERY.md) (`docs/research/img/firefox-esr-fullscreen-notice-en-light-2026-12-10.png`),
+[Chrome full screen](../GALLERY.md) (`docs/research/img/chrome-fullscreen-notice-en-light-2026-12-10.png`),
+[Firefox ESR picture in picture](../GALLERY.md) (`docs/research/img/firefox-esr-pip-en-light-2026-12-10.png`),
+[Firefox ESR reader](../GALLERY.md) (`docs/research/img/firefox-esr-reader-en-light-2026-12-10.png`),
+[Firefox 162 Arabic reader, dark](../GALLERY.md) (`docs/research/img/firefox-reader-ar-dark-2026-12-10.png`),
+[Chrome reading mode](../GALLERY.md) (`docs/research/img/chrome-reading-mode-en-light-2026-12-10.png`).
 
 ## 9. Side panels and the assistant
 
@@ -260,9 +260,9 @@ More: [Firefox 162 Arabic location prompt](img/firefox-permission-location-ar-li
 
 | | |
 | --- | --- |
-| ![Firefox ESR chatbot sidebar](img/firefox-esr-chatbot-sidebar-en-light-2026-12-10.png) Stock Firefox ESR: pick one of five outside chatbots | ![Brave Leo side panel](img/brave-sidepanel-en-light-2026-12-10.png) Brave: Leo opens with the page already attached |
+| [Firefox ESR chatbot sidebar](../GALLERY.md) (`docs/research/img/firefox-esr-chatbot-sidebar-en-light-2026-12-10.png`) Stock Firefox ESR: pick one of five outside chatbots | [Brave Leo side panel](../GALLERY.md) (`docs/research/img/brave-sidepanel-en-light-2026-12-10.png`) Brave: Leo opens with the page already attached |
 
-[Chrome split view](img/chrome-splitview-en-light-2026-12-10.png).
+[Chrome split view](../GALLERY.md) (`docs/research/img/chrome-splitview-en-light-2026-12-10.png`).
 
 ## 10. Sessions and crashes
 
@@ -274,8 +274,8 @@ More: [Firefox 162 Arabic location prompt](img/firefox-permission-location-ar-li
 
 | | |
 | --- | --- |
-| ![Firefox ESR, after one crash](img/firefox-esr-crash-autorestore-en-light-2026-12-10.png) Firefox ESR after one crash: the tabs are simply back | ![Firefox ESR, after a second crash](img/firefox-esr-crash-sessionrestore-en-light-2026-12-10.png) After a second crash: choose tabs to restore |
-| ![Chrome, after a crash](img/chrome-crash-restore-en-light-2026-12-10.png) Chrome: "Restore pages?" | ![Chrome, continue where you left off](img/chrome-startup-en-light-2026-12-10.png) Chrome's banner offering to restore tabs on every start |
+| [Firefox ESR, after one crash](../GALLERY.md) (`docs/research/img/firefox-esr-crash-autorestore-en-light-2026-12-10.png`) Firefox ESR after one crash: the tabs are simply back | [Firefox ESR, after a second crash](../GALLERY.md) (`docs/research/img/firefox-esr-crash-sessionrestore-en-light-2026-12-10.png`) After a second crash: choose tabs to restore |
+| [Chrome, after a crash](../GALLERY.md) (`docs/research/img/chrome-crash-restore-en-light-2026-12-10.png`) Chrome: "Restore pages?" | [Chrome, continue where you left off](../GALLERY.md) (`docs/research/img/chrome-startup-en-light-2026-12-10.png`) Chrome's banner offering to restore tabs on every start |
 
 ## 11. Default browser prompt and first run
 
@@ -285,7 +285,7 @@ More: [Firefox 162 Arabic location prompt](img/firefox-permission-location-ar-li
   display; read from source.
 - **Chrome.** An infobar, "isn't your default browser", that returns after 21 days, at most 5 times
   (`default_browser_prompt_manager.cc:48-92`). Brave showed it at once and it pushed the page about 50 px down
-  [S: [brave-startup](img/brave-startup-en-light-2026-12-10.png)].
+  [S: [brave-startup](../GALLERY.md) (`docs/research/img/brave-startup-en-light-2026-12-10.png`)].
 - **First run.** Chrome on Linux showed a terms dialog, then a dialog with "Make Google Chrome the default browser" and
   "Automatically send usage statistics" both ticked, then a sign-in screen. Edge asked for a new tab layout, then
   pitched sync. Firefox ESR showed its welcome and terms dialog [S].
@@ -295,11 +295,11 @@ More: [Firefox 162 Arabic location prompt](img/firefox-permission-location-ar-li
 
 | | |
 | --- | --- |
-| ![Chrome first-run dialog, two boxes ticked](img/chrome-firstrun-dialog-en-light-2026-12-10.png) Chrome: both boxes ticked before the user reads them | ![Edge first run, layout choice](img/edge-firstrun-step2-en-light-2026-12-10.png) Edge: choose a new tab layout |
+| [Chrome first-run dialog, two boxes ticked](../GALLERY.md) (`docs/research/img/chrome-firstrun-dialog-en-light-2026-12-10.png`) Chrome: both boxes ticked before the user reads them | [Edge first run, layout choice](../GALLERY.md) (`docs/research/img/edge-firstrun-step2-en-light-2026-12-10.png`) Edge: choose a new tab layout |
 
-More: [Chrome terms](img/chrome-firstrun-terms-en-light-2026-12-10.png),
-[Edge sync pitch](img/edge-firstrun-step3-en-light-2026-12-10.png),
-[Firefox ESR welcome](img/firefox-esr-firstrun-en-light-2026-12-10.png).
+More: [Chrome terms](../GALLERY.md) (`docs/research/img/chrome-firstrun-terms-en-light-2026-12-10.png`),
+[Edge sync pitch](../GALLERY.md) (`docs/research/img/edge-firstrun-step3-en-light-2026-12-10.png`),
+[Firefox ESR welcome](../GALLERY.md) (`docs/research/img/firefox-esr-firstrun-en-light-2026-12-10.png`).
 
 ## 12. Keyboard shortcuts
 

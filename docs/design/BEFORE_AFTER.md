@@ -24,8 +24,8 @@ Before: a rounded search pill, tiles labelled by host ("wikipedia", "youtube"), 
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-newtab-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/newtab-en-light.webp) |
-| Arabic, dark | ![](before/sadim-newtab-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/newtab-ar-dark.webp) |
+| English, light | [sadim-newtab-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-newtab-en-light-1440x900-product-ui-d3b5bcf.webp`) | [newtab-en-light.webp](../GALLERY.md) (`docs/design/mockups/newtab-en-light.webp`) |
+| Arabic, dark | [sadim-newtab-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-newtab-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [newtab-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/newtab-ar-dark.webp`) |
 
 ### Vertical tabs
 
@@ -33,8 +33,8 @@ Before: Arabic titles in the English sidebar align to their own side, so the lis
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-vtabs-expanded-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/tabs-vertical-en-light.webp) |
-| Arabic, dark | ![](before/sadim-vtabs-expanded-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/tabs-vertical-ar-dark.webp) |
+| English, light | [sadim-vtabs-expanded-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-vtabs-expanded-en-light-1440x900-product-ui-d3b5bcf.webp`) | [tabs-vertical-en-light.webp](../GALLERY.md) (`docs/design/mockups/tabs-vertical-en-light.webp`) |
+| Arabic, dark | [sadim-vtabs-expanded-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-vtabs-expanded-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [tabs-vertical-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/tabs-vertical-ar-dark.webp`) |
 
 ### Horizontal tabs
 
@@ -42,8 +42,8 @@ Before: 16 tabs shrink to about 90 px and push the new tab and list-all-tabs but
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-tabstrip-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/tabs-horizontal-en-light.webp) |
-| Arabic, dark | ![](before/sadim-tabstrip-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/tabs-horizontal-ar-dark.webp) |
+| English, light | [sadim-tabstrip-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-tabstrip-en-light-1440x900-product-ui-d3b5bcf.webp`) | [tabs-horizontal-en-light.webp](../GALLERY.md) (`docs/design/mockups/tabs-horizontal-en-light.webp`) |
+| Arabic, dark | [sadim-tabstrip-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-tabstrip-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [tabs-horizontal-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/tabs-horizontal-ar-dark.webp`) |
 
 ### History
 
@@ -51,8 +51,8 @@ Before: in Arabic the result count reads "sites 2" in English and the query sits
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-history-search-sidebar-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/history-en-light.webp) |
-| Arabic, dark | ![](before/sadim-history-search-sidebar-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/history-ar-dark.webp) |
+| English, light | [sadim-history-search-sidebar-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-history-search-sidebar-en-light-1440x900-product-ui-d3b5bcf.webp`) | [history-en-light.webp](../GALLERY.md) (`docs/design/mockups/history-en-light.webp`) |
+| Arabic, dark | [sadim-history-search-sidebar-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-history-search-sidebar-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [history-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/history-ar-dark.webp`) |
 
 ### Actions list (F2)
 
@@ -60,8 +60,8 @@ Close in layout already. After: grouped with headings, the shortcut at each row'
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-f2-actions-en-light-1440x900-unique-features-3226634.webp) | ![](mockups/command-en-light.webp) |
-| Arabic, dark | ![](before/sadim-f2-actions-ar-dark-1440x900-unique-features-3226634.webp) | ![](mockups/command-ar-dark.webp) |
+| English, light | [sadim-f2-actions-en-light-1440x900-unique-features-3226634.webp](../GALLERY.md) (`docs/design/before/sadim-f2-actions-en-light-1440x900-unique-features-3226634.webp`) | [command-en-light.webp](../GALLERY.md) (`docs/design/mockups/command-en-light.webp`) |
+| Arabic, dark | [sadim-f2-actions-ar-dark-1440x900-unique-features-3226634.webp](../GALLERY.md) (`docs/design/before/sadim-f2-actions-ar-dark-1440x900-unique-features-3226634.webp`) | [command-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/command-ar-dark.webp`) |
 
 ### Later
 
@@ -69,8 +69,8 @@ Before: Later does not exist yet; this is Sadim View's Recently closed tabs, the
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-later-firefoxview-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/later-en-light.webp) |
-| Arabic, dark | ![](before/sadim-later-firefoxview-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/later-ar-dark.webp) |
+| English, light | [sadim-later-firefoxview-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-later-firefoxview-en-light-1440x900-product-ui-d3b5bcf.webp`) | [later-en-light.webp](../GALLERY.md) (`docs/design/mockups/later-en-light.webp`) |
+| Arabic, dark | [sadim-later-firefoxview-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-later-firefoxview-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [later-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/later-ar-dark.webp`) |
 
 ### Settings
 
@@ -78,8 +78,8 @@ Before: no Regional group; Dates (Hijri, off) stands alone. After: Languages and
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-settings-languages-en-light-1440x900-unique-features-3226634.webp) | ![](mockups/settings-en-light.webp) |
-| Arabic, dark | ![](before/sadim-settings-languages-ar-dark-1440x900-unique-features-3226634.webp) | ![](mockups/settings-ar-dark.webp) |
+| English, light | [sadim-settings-languages-en-light-1440x900-unique-features-3226634.webp](../GALLERY.md) (`docs/design/before/sadim-settings-languages-en-light-1440x900-unique-features-3226634.webp`) | [settings-en-light.webp](../GALLERY.md) (`docs/design/mockups/settings-en-light.webp`) |
+| Arabic, dark | [sadim-settings-languages-ar-dark-1440x900-unique-features-3226634.webp](../GALLERY.md) (`docs/design/before/sadim-settings-languages-ar-dark-1440x900-unique-features-3226634.webp`) | [settings-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/settings-ar-dark.webp`) |
 
 ### First run
 
@@ -87,8 +87,8 @@ Before: three screens; on the first the chosen language is hard to tell apart. A
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-firstrun-en-light-1440x900-installer-7aaf500.webp) | ![](mockups/firstrun-en-light.webp) |
-| Arabic, dark | ![](before/sadim-firstrun-ar-dark-1440x900-installer-7aaf500.webp) | ![](mockups/firstrun-ar-dark.webp) |
+| English, light | [sadim-firstrun-en-light-1440x900-installer-7aaf500.webp](../GALLERY.md) (`docs/design/before/sadim-firstrun-en-light-1440x900-installer-7aaf500.webp`) | [firstrun-en-light.webp](../GALLERY.md) (`docs/design/mockups/firstrun-en-light.webp`) |
+| Arabic, dark | [sadim-firstrun-ar-dark-1440x900-installer-7aaf500.webp](../GALLERY.md) (`docs/design/before/sadim-firstrun-ar-dark-1440x900-installer-7aaf500.webp`) | [firstrun-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/firstrun-ar-dark.webp`) |
 
 ### Wasl panel
 
@@ -96,8 +96,8 @@ Before: Wasl's web app in guest mode inside Firefox's chatbot sidebar, at the in
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-wasl-panel-en-light-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/wasl-en-light.webp) |
-| Arabic, dark | ![](before/sadim-wasl-panel-ar-dark-1440x900-product-ui-d3b5bcf.webp) | ![](mockups/wasl-ar-dark.webp) |
+| English, light | [sadim-wasl-panel-en-light-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-wasl-panel-en-light-1440x900-product-ui-d3b5bcf.webp`) | [wasl-en-light.webp](../GALLERY.md) (`docs/design/mockups/wasl-en-light.webp`) |
+| Arabic, dark | [sadim-wasl-panel-ar-dark-1440x900-product-ui-d3b5bcf.webp](../GALLERY.md) (`docs/design/before/sadim-wasl-panel-ar-dark-1440x900-product-ui-d3b5bcf.webp`) | [wasl-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/wasl-ar-dark.webp`) |
 
 ### Installer
 
@@ -107,8 +107,8 @@ window with determinate progress and a percentage.
 
 | | Before | After |
 | --- | --- | --- |
-| English, light | ![](before/sadim-installer-pr18-progress-en-light-497x361-installer-7aaf500.webp) | ![](mockups/installer-en-light.webp) |
-| Arabic | ![](before/sadim-installer-pr18-progress-ar-light-497x361-installer-7aaf500.webp) | ![](mockups/installer-ar-dark.webp) |
+| English, light | [sadim-installer-pr18-progress-en-light-497x361-installer-7aaf500.webp](../GALLERY.md) (`docs/design/before/sadim-installer-pr18-progress-en-light-497x361-installer-7aaf500.webp`) | [installer-en-light.webp](../GALLERY.md) (`docs/design/mockups/installer-en-light.webp`) |
+| Arabic | [sadim-installer-pr18-progress-ar-light-497x361-installer-7aaf500.webp](../GALLERY.md) (`docs/design/before/sadim-installer-pr18-progress-ar-light-497x361-installer-7aaf500.webp`) | [installer-ar-dark.webp](../GALLERY.md) (`docs/design/mockups/installer-ar-dark.webp`) |
 
 ### Not paired
 
