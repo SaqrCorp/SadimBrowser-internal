@@ -186,8 +186,16 @@ kill tor, load a page, press Try again.
 | User agent, screen, time zone | `Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0`, 1000 x 700 letterboxed, UTC |
 | Memory | 1.2 to 1.5 GB, the sum of the resident sizes of the Tor window's processes (shared pages counted more than once) after six sites |
 
-The test scripts are not in the repository: they need root, iptables and a cgroup per process tree. Repeat them on
-the built Sadim before calling M1 done.
+Repeated on 2026-12-11 on the Linux x64 build CI made from commit 1749971, with the cached-page fix below in its
+`omni.ja`, one run: 0 packets to anything but loopback (IPv4 and IPv6), 6 DNS packets to the local resolver,
+connected in 6.4 s, switched to obfs4 in 2.0 s, check.torproject.org in 3.2 s, DuckDuckGo's onion site in 5.4 s,
+www.torproject.org showed ".onion available", 1.26 GB resident. A load held while tor was down continued to its
+address 3.5 s and 5.5 s after Try again, in two runs. The first build missed ".onion available" when the page came
+from the cache: Onion-Location is now also read from `http-on-examine-cached-response` and
+`http-on-examine-merged-response`.
+
+The test scripts are not in the repository: they need root, iptables and a cgroup per process tree. Windows is not
+tested yet.
 
 ## 8. What it does not do
 

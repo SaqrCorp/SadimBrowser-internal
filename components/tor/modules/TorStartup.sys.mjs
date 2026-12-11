@@ -33,7 +33,14 @@ export const TorStartup = {
     // modify-request catches loads that skip it (internal redirects).
     Services.obs.addObserver(this, "http-on-opening-request");
     Services.obs.addObserver(this, "http-on-modify-request");
-    Services.obs.addObserver(this, "http-on-examine-response");
+    // A page from the cache sends its headers through the other two topics.
+    for (let topic of [
+      "http-on-examine-response",
+      "http-on-examine-cached-response",
+      "http-on-examine-merged-response",
+    ]) {
+      Services.obs.addObserver(this, topic);
+    }
     Services.obs.addObserver(this, "privacy-pane-loaded");
     if (TorWindow.isTorInstance) {
       lazy.TorProcess.start();
@@ -49,6 +56,8 @@ export const TorStartup = {
         this._onRequest(subject);
         break;
       case "http-on-examine-response":
+      case "http-on-examine-cached-response":
+      case "http-on-examine-merged-response":
         this._readOnionLocation(subject);
         break;
       case "privacy-pane-loaded":
