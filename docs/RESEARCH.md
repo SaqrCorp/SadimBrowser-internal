@@ -10,6 +10,7 @@ Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork
 updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
 relies on. 9. Feature matrix: the minimum every major browser ships. 10. How Google handles international and
 regional use. 11. What people like and hate (2026-12-11). 12. Mistakes we won't make. 13. What users ask for.
+14. Feature parity: international and regional tracks. 15. How Brave won (2026-12-11).
 
 Deeper studies of how browsers are built, installed, updated and maintained, and how they look and behave in English
 and Arabic, with captures, are in [docs/research/](research/README.md) (2026-12-10). That folder also maps each build
@@ -1385,3 +1386,266 @@ Sources (all opened on 2026-12-11):
   [MZ12] https://resources.arc.net/hc/en-us/articles/44412972248471 ;
   [MZ13] https://data.firefox.com/datasets/desktop/usage-behavior/Worldwide/locale/index.json (and the Egypt and
   Saudi Arabia files beside it). Firefox paths are ESR 153.9.0 at `f358a201fbf6d2eac0fbb60c7b3cc5a44a864fc2`.
+
+## 15. How Brave won
+
+Researched 2026-12-11 for "how does Sadim reach Brave's level, and make advertisers and AI companies come to Saqr
+Tech". Sources were opened that day unless marked; Brave's numbers are Brave's own unless marked. Sadim's answer is
+`docs/design/protection.md`; the lab numbers are in `docs/research/protection-benchmark.md`.
+
+### 15.1 Timeline
+
+| Date | Event | Monthly users |
+| --- | --- | --- |
+| May 2015 | Work starts (Brendan Eich, Brian Bondy); $2.5M seed in November | |
+| 2016-01-20 | Developer release that blocks ads and trackers by default ([TechCrunch](https://techcrunch.com/2016/01/20/with-brave-software-javascripts-inventor-is-building-a-browser-for-the-ad-blocked-future/)) | |
+| 2017-05-31 | BAT token sale, about $35M in under 30 seconds ([TechCrunch](https://techcrunch.com/2017/06/01/brave-ico-35-million-30-seconds-brendan-eich/)) | |
+| 2018-10-18 | Rebuilt on Chromium; Chrome extensions work ([Brave](https://brave.com/blog/new-brave-browser-release-available-for-general-download/)) | |
+| 2019-04-24 | Brave Ads: opt-in notification ads, 70% of revenue to the user in BAT ([Brave](https://brave.com/blog/brave-ads-launch/)) | |
+| 2019-11-13 | Brave 1.0; Shields on by default in the address bar ([Brave](https://brave.com/blog/brave-launches-next-generation-browser/)) | 8.7M (10.4M by the end of November) |
+| 2020-06-01 | New tab counters renamed "Trackers & ads blocked", "Bandwidth saved", "Time saved" ([brave-core #5630](https://github.com/brave/brave-core/pull/5630)) | |
+| 2020-09 | iOS 14 allows other default browsers; Brave's iOS daily users +34% ([Brave](https://brave.com/blog/20m-mau/)) | 20.5M (November) |
+| 2021-06-22 | Brave Search beta, on the index bought with Tailcat (ex-Cliqz) ([Brave](https://brave.com/blog/brave-search-beta/)) | 32M |
+| 2021-10-19 | Search becomes the default for new users in the US, Canada, UK, France and Germany ([Brave](https://brave.com/blog/search-and-web-discovery/)) | 38M; 50M+ by December |
+| 2022-12-01 | Search ads beta and Search Premium, $3 a month ([Brave](https://brave.com/blog/private-search-ads/)) | about 57M (secondary) |
+| 2023-05-30 | Search API, from $3 per 1,000 queries ([Brave](https://brave.com/blog/search-api-launch/)) | about 57M, flat for a year |
+| 2023-11-02 | Leo assistant ([Brave](https://brave.com/blog/leo-launch/)) | |
+| 2024-05-30 | Search ads leave beta ([Brave](https://brave.com/blog/brave-search-ads-launch/)) | 78.95M (UNVERIFIED) |
+| 2025-09-30 | 101M monthly, 42M daily, 1.6B searches a month; EU iOS installs +50% after the DMA choice screen ([Brave](https://brave.com/blog/100m-mau/)) | 101M |
+| 2026-06-04 | Brave Origin: $59.99 once for a build without the extras, free on Linux ([Brave](https://brave.com/blog/brave-origin/)) | 117.6M (secondary) |
+| 2026-11 | 2.75B searches; 11.1% from other browsers ([PiunikaWeb](https://piunikaweb.com/2026/12/05/brave-monthly-users-133-million-growth-accelerates-november-2026/)); 133.7M monthly, 56.4M daily on 2026-11-30 ([transparency](https://brave.com/transparency/)) | 133.7M |
+
+Corrections to figures that circulate: 8.7M was at 1.0 (November 2019), not the end of 2019; Brave's own figure for
+2020-12-31 is 24M (25.4M was announced 2021-02-02); Search became the default in October 2021, not 2022. No source
+ties a user number to Chrome dropping uBlock Origin (Manifest V3); that link is UNVERIFIED. It took four years to
+8.7M users and ten to 100M; Search came five years after the browser and the API seven.
+
+### 15.2 What users love and hate
+
+Loved, most evidence first:
+
+1. **Ads blocked with no setup, YouTube above all.** "I've only gotten like 2 YouTube ads this MONTH"
+   ([r/brave_browser 1xpfy0z](https://www.reddit.com/r/brave_browser/comments/1xpfy0z/), 2026-11-06, 669). 30 of the
+   150 latest US App Store reviews mention ads or blocking.
+2. **Chrome without the tracking.** "it's just better Chrome" ([HN 49878759](https://news.ycombinator.com/item?id=49878759), 2026-09-28).
+3. **The engine.** Rust blocker using 75% less memory (HN [46501894](https://news.ycombinator.com/item?id=46501894), 507 points); Firefox adopting it (HN [47897891](https://news.ycombinator.com/item?id=47897891), 422).
+4. **Savings on slow or costly connections.** "4.42GB Bandwidth saved! As someone in a country with painfully
+   expensive (but slow) internet" ([lktdgr](https://www.reddit.com/r/brave_browser/comments/lktdgr/), 2021, 229).
+5. **Extras can be switched off** (a minority view).
+
+Ratings: App Store (US) 4.78 from 688,526; Google Play 4.8 from about 4.1M, 100M+ downloads.
+
+Hated, most evidence first:
+
+1. **Bloat**: crypto wallet, Rewards, VPN, Leo, News, then paying $59.99 to remove them. "It's time to stop using
+   Brave" ([r/browsers 1u3qh2w](https://www.reddit.com/r/browsers/comments/1u3qh2w/), 2026-06-12, 518).
+2. **YouTube breaking with Shields on**: 100 YouTube-titled posts in r/brave_browser in six weeks; 19 of the forum's
+   top 50 topics this year.
+3. **Trust incidents** (15.3).
+4. **Updates that lose passwords and sessions**: 23 Reddit titles since 2024-08.
+5. **Chromium and Manifest V3**: "I'd use Brave, and pay for it, if it wasn't running Blink" ([HN 47833071](https://news.ycombinator.com/item?id=47833071)).
+6. **The CEO**: the 2008 Prop 8 donation, the 2014 Mozilla resignation, 2020 COVID posts.
+7. **Ads inside an ad blocker**: sponsored new tab images on by default, reported re-enabled in 2026
+   ([PiunikaWeb](https://piunikaweb.com/2026/09/28/brave-auto-enable-sponsored-ads-browser/)).
+
+**The counter is a flex.** 110 posts in r/brave_browser since 2019 share the poster's totals or ask for others'
+(33 in 2026; a floor, the archive caps each search at 100). The "Flex your brave stats" thread
+([1kmbbli](https://www.reddit.com/r/brave_browser/comments/1kmbbli/flex_your_brave_stats/), 2025-05-14) shows
+1,998,990 blocked, 1.80 GB, 1.16 days; the often-quoted 3,563,558 / 54.52 GB / 2.06 days is a reply by another user.
+Both times are exactly the count times 50 ms (`MS_SAVED_PER_BLOCKED_ITEM = 50`, brave-core
+`browser/resources/brave_recap/stats.ts`). Desktop bandwidth comes from a regression model
+(`components/brave_perf_predictor/`), iOS from 30,485 bytes per item. Brave's 2019 post calls the 50 ms "very
+conservative and somewhat naive" ([Brave](https://brave.com/blog/accurately-predicting-ad-blocker-savings/)).
+Brave noticed: issue [60103](https://github.com/brave/brave-browser/issues/60103) ("Brave users love sharing their
+Shields stats on social media") led to `brave://recap` with a share card, merged 2026-11-20
+([brave-core #41382](https://github.com/brave/brave-core/pull/41382)). Users trust the count, not the time ("Don't
+look at time saved", [n8j1rn](https://www.reddit.com/r/brave_browser/comments/n8j1rn/), 316); YouTube's retries
+inflate it. They ask for stats that survive a reinstall or sync (about 11 threads), daily and monthly views with a
+reset, per-site totals, a graph and an export.
+
+### 15.3 Incidents
+
+| Date | What happened | Source |
+| --- | --- | --- |
+| 2026-11-02 | The New York Times and other papers sue over scraping, the Search API and the paywall filter | [Ars Technica](https://arstechnica.com/tech-policy/2026/11/nyt-demands-brave-shut-down-its-paywall-blocker-and-end-deals-with-ai-firms/) |
+| 2026-09-28 | Sponsored new tab images back on after settings were reorganised | [PiunikaWeb](https://piunikaweb.com/2026/09/28/brave-auto-enable-sponsored-ads-browser/) |
+| 2026-06-04 | Brave Origin charges to remove extras | [XDA](https://www.xda-developers.com/brave-is-charging-60-to-remove-features-it-added-in-the-first-place/) |
+| 2023-10-18 | Windows builds installed WireGuard VPN services without asking | [gHacks](https://www.ghacks.net/2023/10/18/brave-is-installing-vpn-services-without-user-consent/), [#33592](https://github.com/brave/brave-browser/issues/33592) |
+| 2023-07-15 | Search API data offered for AI training | [HN 36735777](https://news.ycombinator.com/item?id=36735777) |
+| 2021-02-19 | Tor windows leaked .onion names to DNS | [HN 26194764](https://news.ycombinator.com/item?id=26194764) |
+| 2020-06-06 | Typing binance.us autocompleted to an affiliate link; "We made a mistake" | [The Verge](https://www.theverge.com/2020/6/8/21283769/brave-browser-affiliate-links-crypto-privacy-ceo-apology) |
+| 2018-12-21 | Tips collected in creators' names before they signed up | [HN 18734999](https://news.ycombinator.com/item?id=18734999) |
+
+### 15.4 Competitors
+
+How each product protects by default, what it counts, what it claims and whether anyone else measured it. "How Sadim
+beats it" is a test, not a claim; where Sadim cannot beat it, the row says so.
+
+| Product | On by default | Stats shown, and how | Speed claims, independently measured? | Loved / hated | How Sadim beats it |
+| --- | --- | --- | --- | --- | --- |
+| Brave | Shields Standard: third-party ads and trackers, cross-site cookies, fingerprint randomising, query stripping, debouncing, HTTPS upgrade, GPC | Blocked; bandwidth (regression model on desktop, 30,485 bytes per item on iOS); time = count x 50 ms; brave://recap share card (2026-11) | "3x faster than Chrome" (no method); own test 2026-09-02: 20% faster loads against a patched Firefox 146; 75% less blocker memory (about 45 MB). One 2024 academic study on one laptop supports lower CPU power, with inconsistent tables | Loved: users post their counters. Hated: VPN services installed without asking | Time from a lab measurement and data from published medians, both labelled estimated; test: on 50 pages the estimate is within a stated error of the measured difference. Cannot beat Brave's PrivacyTests cross-session rows without clearing data on close |
+| Opera / GX | Ad and tracker blocker built in but off; GX limiters opt-in | Per-page count; a two-load speed test (with and without blocking) | "Up to 90% faster" (own, 2016, no method); battery "up to 50%": PCWorld could not test it, pages failed to load | Loved: GX caps for gamers. Hated: "Stop Using Opera" (HN, 2024) | Blocking on from the first start; test: fresh profile, blocked count above 0. No hard RAM or CPU cap like GX |
+| Vivaldi | Blocker at "Light" (trackers, some ads) chosen at onboarding | Requests blocked on the current site | No claims found | Loved: depth of settings. Hated: "1000 features" | Ads blocked as well as trackers by default; test: same 10 pages, higher count |
+| Firefox | ETP Standard: Total Cookie Protection, fingerprinters, cryptominers, social cookies, bounce tracking; content blocking only in private windows | about:protections: trackers this week by type; no time or data | None tied to protection; unloads tabs only at critically low memory | Loved: "Firefox is an awesome browser right now" (HN, 2023, 1310). Hated: the 2025 terms of use | Strict plus uBO; test: PrivacyTests rows (15.7) |
+| Edge | Tracking prevention Balanced; no ad blocking; sleeping tabs | Blocked trackers per site (UNVERIFIED) | Sleeping tabs "32% less memory", "37% less CPU" (own, about 40,000 test-channel devices) | Hated: "Microsoft stole my Chrome tabs" (HN, 2024) | Memory freed per tab measured from Gecko's reporter, not a fleet average; test: unload 5 tabs, compare with about:memory |
+| DuckDuckGo | Third-party trackers, cookies, CNAME cloaking, fingerprinting, HTTPS, link tracking, cookie pop-ups, GPC | Tracking attempts blocked in 7 days, by company | No claims found | Hated: Microsoft trackers allowed under the search deal (2022, fixed) | Data and time figures with their method, and a weekly report. No Android app protection |
+| Mullvad | Always private, uBO, NoScript, DoH without fallback, resistFingerprinting with letterboxing | uBO's popup only | None | Loved: Tor defaults without Tor. Hated: the spoofed time zone | Cannot match its fingerprinting rows without RFP's breakage; wins on keeping logins; test: a logged-in site survives restart |
+| LibreWolf | uBO, ETP Strict, RFP, HTTPS-Only, clear on close; no DoH | about:protections and uBO | None | Loved: no sponsored suggestions. Hated: unsigned Windows builds | DoH on by default; test: PrivacyTests DNS rows. Loses the cross-session rows unless Sadim clears on close |
+| Safari | Intelligent Tracking Prevention, IP hidden from known trackers, Advanced Fingerprinting Protection in all browsing (Safari 26); no ad blocking | Privacy Report: trackers prevented in 30 days, share of sites that contacted trackers | None tied to protection | Loved: the Privacy Report (HN, 2020). Hated: no full content blocker; uBO Lite for Safari drew 1156 points | Full uBO on Windows and Linux; cannot match macOS battery integration (no macOS build yet) |
+| AdGuard | System-wide filtering in its apps; base, tracking and language lists | Requests, blocked, saved traffic by period (formula unpublished) | Own study of 119 news sites: 11.3 s without blocking, 6.2 s with; yearly figures called "napkin math" by AdGuard | Hated: a "confusing" statistics page (review) | Publishes the formula. Cannot filter other apps |
+| uBlock Origin | EasyList, EasyPrivacy, uBO lists, Peter Lowe, URLhaus | Requests blocked on the page and since install, domains connected; a logger of every request | None | Hated: Chrome turning it off (2025) | Ships it unchanged, so blocking equals it; adds the report; test: Sadim's count equals uBO's logger plus ETP, no double counting |
+
+Sources: Brave's code (`components/brave_new_tab_ui/containers/newTab/stats.tsx`, `components/brave_perf_predictor/`,
+`ios/brave-ios/Sources/BraveShields/BraveGlobalShieldStats.swift`, master `a3fc0268`), its posts
+[2019-06-26](https://brave.com/blog/improved-ad-blocker-performance/) ("69x" is matching speed against its old engine),
+[2026-01-05](https://brave.com/privacy-updates/36-adblock-memory-reduction/) and
+[2026-09-02](https://brave.com/blog/brave-outperforms-other-browsers/); Opera's [ad blocker page](https://www.opera.com/features/ad-blocker)
+and [PCWorld 2016-06-27](https://www.pcworld.com/article/415351/which-browser-is-best-on-battery-we-test-edge-vs-chrome-vs-opera-vs-firefox.html);
+[Vivaldi 8.3](https://vivaldi.com/blog/vivaldi-on-desktop-8-3/); Mozilla's [ETP matrix](https://firefox-source-docs.mozilla.org/toolkit/components/antitracking/anti-tracking/etp-matrix/index.html)
+(trunk, not ESR 153); [Edge sleeping tabs](https://blogs.windows.com/msedgedev/2020/12/09/sleeping-tabs-beta-performance/);
+[DuckDuckGo](https://duckduckgo.com/duckduckgo-help-pages/privacy/web-tracking-protections);
+[Mullvad](https://mullvad.net/en/browser/hard-facts); [LibreWolf](https://librewolf.net/docs/features/);
+[WebKit, Safari 26](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/);
+[AdGuard's study](https://adguard.com/en/blog/adguard-tracker-traffic-ad-report.html) (2025-12-17); the power study
+(Khan, Iqbal, Jamil, 2024-11-06, DOI 10.24018/compute.2024.4.5.137). Safari's Privacy Report wording is from press and
+WWDC20 session 10676; Apple's guide page did not render (UNVERIFIED).
+
+### 15.5 How Brave earns, and what Saqr Tech can offer
+
+Eich, October 2026: "We get by on search API + ads, browser ads, premium products, crypto deals." Annualized revenue
+passed $100M in Q1 2025 per Brave's business chief to The Information (UNVERIFIED: paywall, headline only). No
+profitability statement.
+
+| Stream | Numbers |
+| --- | --- |
+| New tab sponsored images | 4M impressions a day, 0.42% click rate, $25,000 a day, $25,000 minimum ([Brave newsletter](https://newsletter.brave.app/unlock-unmatched-brand-visibility-with-braves-new-tab-takeover/), 2024-08-01); "72% of Brave users don't use any other browser" |
+| Notification ads (opt-in) | Claimed 8 to 9% click rate; 6,600 campaigns from 900+ advertisers by March 2023 |
+| Search ads | Matched to the query, no profile; up to 14 days free; 89% of advertisers continued month to month |
+| Search API | $5 per 1,000 requests at 50 a second; answers $4 per 1,000 plus tokens; storing or training needs a custom plan; free plan removed February 2026 ([Brave](https://brave.com/search/api/)). Index 40B pages, 100M+ refreshed daily. Customers on its page include AWS, Cohere, Mistral, Snowflake, You.com, Kagi; the NYT suit names Anthropic, Perplexity, Mistral, xAI and Cohere |
+| Subscriptions | Search Premium $3 a month, Leo Premium $14.99, VPN $9.99, Talk $7; no subscriber counts |
+| Ads by country | Active campaigns: US 242, UK 60; UAE 14, Saudi Arabia 10, Egypt 9 ([transparency](https://brave.com/transparency/)) |
+
+Why AI companies buy: Bing's search APIs closed on 2025-08-11 (the replacement costs $35 per 1,000 and gives no raw
+results), and Google's Custom Search API takes no new customers and ends 2027-01-01
+([Google](https://developers.google.com/custom-search/v1/overview)). Buyers want their own index with no Google or Bing
+underneath, freshness, low latency, clear rights (inference versus storage and training), no data retention, and
+legal safety, which the NYT suit now makes part of the decision. Prices per 1,000: Exa from $4, Tavily about $5 to
+$8, Mojeek £2 to £3 with storage rights, Kagi $12, SerpApi $3.75 to $25.
+
+What Saqr Tech can offer, from what exists or is planned:
+
+- **Sadim's sponsored shortcut** (#24, `docs/MONETIZATION.md` on `iiGreenFOXYT/sponsored`): one contextual tile,
+  country and language only, no counting, sold as a flat fee. Brave's rate card shows what a new tab placement is
+  worth at scale; Sadim has no users yet, so the first sales are small and local.
+- **Nour search ads**: matched to the query, as Brave and DuckDuckGo do, with Brave's "free first weeks" offer to
+  advertisers. Brave runs 8 to 14 campaigns in each Arab country against 242 in the US: the Arabic market is thinly
+  served.
+- **A Nour and Wasl API for AI companies**: no vendor publishes Arabic coverage, and SearXNG's maintainers call
+  Brave's Arabic results "of low quality" ([SearXNG docs](https://docs.searxng.org/dev/engines/online/brave.html)).
+  A measured, published Arabic index (size, freshness, quality against a test set) is a claim Nour can test and sell,
+  with storage and training rights stated per plan and news licensing settled before launch. This needs Nour's own
+  index first (`SaqrCorp/NourSearch`).
+- **What not to copy**: crypto and affiliate deals (15.3), and paying to remove extras.
+
+### 15.6 uBlock Origin: licence, shipping and start-up
+
+**Licence.** uBO is GPL-3.0-or-later (`LICENSE.txt`; headers "or (at your option) any later version",
+`src/js/start.js` lines 6 to 9 at tag 1.77.4). Shipping it in Sadim is allowed on both sides: MPL-2.0 section 3.3
+lets Sadim distribute a "Larger Work" under its own terms, and GPL-3.0 section 5 calls a separate work on the same
+medium an "aggregate" that does not put the rest under the GPL. Sadim's duties when it ships the file:
+
+- keep uBO's `LICENSE.txt` and bundled licences unchanged, and list uBO in about:license and `docs/DEPENDENCIES.md`;
+- under GPL-3.0 section 6(d), link the exact source (`https://github.com/gorhill/uBlock/archive/refs/tags/1.77.4.tar.gz`)
+  next to every download, and attach a copy with the filter list commit to the release, because the duty stays with
+  Sadim if GitHub moves;
+- let users turn it off.
+
+Filter lists: EasyList and EasyPrivacy (GPL-3.0 or CC BY-SA 3.0, with attribution), uBO's own (GPL-3.0) and URLhaus
+(CC0 and MIT) are fine. **Peter Lowe's list**, on by default, says it is for "noncommercial uses only": ask him or
+turn it off. Liste AR is CC BY-SA 3.0; uBO turns it on only when the interface is Arabic (and Liste FR too, whose
+language tags include `ar`).
+
+**Shipping**, compared in Firefox ESR 153's code: a built-in add-on (unsigned, updated only with Sadim, cannot be
+removed); the AMO file in `distribution/extensions/` (signed by Mozilla, updated from AMO daily, removable; Mullvad
+Browser pins 1.77.4 by sha256 this way); a `policies.json` install (LibreWolf; any policy shows "Your browser is being
+managed by your organization" in Settings, `EnterprisePoliciesParent.sys.mjs` line 147); or an offer at first run.
+Recommended: the distribution file, as Mullvad does. Private-window permission is off by default that way and needs a
+grant at first run or a small patch (UNVERIFIED which). uBO's admin `userSettings` overwrite the user's choices at
+every start, so Sadim defaults are applied once, as Mullvad's `MB 47` patch does.
+
+**Start-up.** On Firefox uBO holds every request until its filters are in memory (`suspendUntilListsAreLoaded`
+defaults to `vAPI.Net.canSuspend()`, true on Firefox), and Firefox starts its background page early because it has a
+blocking `webRequest` listener. The fast path is the "selfie", the saved engine: it is written `selfieDelayInSeconds`
+= 53 s after a change (`js/background.js` line 87) and deleted whenever a list updates. A fresh install fetches its
+lists 2 s after start and checks for updates 37 s after start, then hourly; Quick fixes expire every 8 hours. So a
+first session, or any session shorter than about 90 s after a list update, ends with no selfie, and the next start
+rebuilds the engine while the first page waits. This is the likely cause of #21's 714 ms against 2,944 ms (#21's
+profile was warmed up for 8 s). Measured fix in
+`docs/research/protection-benchmark.md` section 3: write the selfie 5 s after a change, through uBO's managed
+`advancedSettings`, and keep the hold.
+
+**Data sizes for "data not downloaded"**, per request, HTTP Archive July 2025 crawl, desktop home pages, KiB, median
+and 75th percentile ([Web Almanac 2025, Page Weight](https://almanac.httparchive.org/en/2025/page-weight), Figure
+14.10): script 4.7 / 21.9, image 7.9 / 48.1, font 22.5 / 47.0, stylesheet 1.7 / 6.9, document 0.2 / 3.8, data (JSON)
+0.2 / 1.2, video 288 / 1,934. Bytes per third-party or per ad request are not published (UNVERIFIED); the BigQuery
+query that would produce them joins `httparchive.crawl.requests` to `httparchive.almanac.third_parties`.
+
+**Reproducible builds.** Mozilla's tracking bug 885777 is open (5 of 41 blockers open). Tor Browser builds every step
+in containers (rbm) and each builder publishes signed hashes. Sadim's steps are in `docs/design/protection.md`
+section 9.
+
+### 15.7 PrivacyTests.org
+
+Run on 2026-12-11 against four setups from fresh profiles: stock Firefox ESR 153.9.0 (1a), the same with Sadim's
+preferences from `main`, #21 and #15 (1b), the newest Sadim build from `iiGreenFOXYT/unique-features` (2) and the #21
+build (3). Runner: [privacytests.org](https://github.com/arthuredelstein/privacytests.org) at `32a4bbe` (MIT), its
+default suite, adapted to Linux because it supports only macOS (proxy trust through the profile's certificate store,
+DNS through `/etc/resolv.conf`, screen and settings through `xrandr`, `setxkbmap` and GTK settings). One machine, one
+run per setup: internal numbers. The runner's README asks that its author be contacted before results are published.
+
+![PrivacyTests.org results, 2026-12-11](design/compare/protection/privacytests-results-2026-12-11.png)
+
+| Setup | Passed | Failed (of 152 scored) |
+| --- | --- | --- |
+| 1a Firefox ESR 153.9.0, stock | 56 | 96 |
+| 1b ESR with Sadim's preferences (Strict) | 106 | 46 |
+| 2 Sadim, newest build (`main` preferences) | 57 | 95 |
+| 3 Sadim, #21 build | 106 | 46 |
+| 1c check: 1b plus the fixes below plus uBlock Origin 1.77.4 (not a build) | 146 | 3 |
+
+152 of the public table's 169 rows can be scored on one Linux machine (11 device fingerprinting rows need two
+machines; 5 settings rows have no Linux switch). On the same 152 rows the public run of 2026-11-09 (issue 106) fails
+Firefox 159 on 94, Brave on 40, LibreWolf on 14 and Mullvad Browser on 4.
+
+- **Today's builds are stock Firefox for privacy**: setup 2 fails 95. #21 is what changes it; 1b and 3 match on every
+  test. Merging #21 fixes 18 query parameter rows and 17 tracker rows (Strict), the insecure-site warning (HTTPS-Only),
+  both GPC rows, 9 DNS rows (DoH) and both user-font rows.
+- **Fixes for what #21 still fails**, each confirmed in the 1c run:
+
+| Fails | Fix | Default? |
+| --- | --- | --- |
+| 32 cross-session rows (cookies, storage and caches survive a restart) | `privacy.sanitize.sanitizeOnShutdown` true | No: it signs users out of every site at each start. Keep #21's per-site "Forget this site" `[CONFIRM]` |
+| 5 query parameters (`vero_conv`, `rb_clickid`, `s_cid`, `ml_subscriber`, `ml_subscriber_hash`) | Add them to `privacy.query_stripping.strip_list`, from Brave's list as LibreWolf does | Yes |
+| Google's third-party ad pixel | uBlock Origin (EasyList `||google.com/pagead/1p-user-list/`); Firefox's lists do not cover it | Yes, with uBO |
+| One DNS row leaked once in 1c (mode 2 fell back to the system resolver; a rerun passed 11 of 11) | `network.trr.mode` 3 with `network.trr.bootstrapAddr` | No: no site loads when Quad9 is down |
+| `document.referrer` | `network.http.referer.XOriginPolicy` 1 | No: breaks sites; no browser on the public table passes it |
+| Screen width and height | `privacy.fingerprintingProtection.overrides` `+ScreenRect,+ScreenAvailRect` | Test on real sites first: pages read the screen as 0 |
+| Time zone, reduced motion, contrast | `+JSDateTimeUTC`, `+CSSPrefersReducedMotion`, `+CSSPrefersContrast` | No: UTC times everywhere, and two accessibility settings hidden from people who need them |
+| Tor, IP address hidden | Tor or a VPN | No (the `iiGreenFOXYT/tor-window` and `vpn-handler` branches are separate work) |
+
+So Sadim's realistic defaults (#21 plus the strip list plus uBO) would fail 40 of 152, the same as Brave on these
+rows (38 if the screen fix holds on real sites). 32 of the 40 are the cross-session rows: they are most of the gap
+to LibreWolf and Mullvad, which clear data on close or browse privately all the time.
+
+Every pref above exists in ESR 153 (checked in `omni.ja` and `libxul.so`). Raw results, logs and the Linux runner
+patch were kept in the sandbox, not committed.
+
+### 15.8 What Sadim takes from this
+
+- Blocking that works on the first start, YouTube included, is what people choose Brave for. Sadim ships Strict plus
+  uBlock Origin (`docs/design/protection.md` section 2), which reverses #21's decision for the reasons given there.
+- The counter is loved; the time figure is not trusted. Sadim counts requests once, estimates data from published
+  medians, measures time in a lab, and labels both estimates.
+- Every Brave incident in 15.3 becomes a rule (`docs/design/protection.md` section 9).
+- Saqr Tech's money can follow Brave's order without its crypto: a contextual new tab tile, then query-matched Nour
+  ads, then an Arabic-first index sold to AI companies.
