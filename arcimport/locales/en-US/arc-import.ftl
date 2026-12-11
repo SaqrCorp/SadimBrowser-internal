@@ -41,12 +41,13 @@ sadim-arc-list-spaces-label =
        *[other] { $folders } folders
     })
 
-# Under "Spaces and pinned tabs" when the import is done.
+# Under "Spaces and pinned tabs" when the import is done and no folder became
+# a tab group. Each variable is selected on once: Firefox's build merges a
+# translation's selectors into one tree (moz.l10n), which loses a variable
+# selected on twice.
 # Variables:
 #   $spaces (Number) - The spaces imported, each as a container.
 #   $pinnedTabs (Number) - The tabs opened as pinned tabs.
-#   $groupedTabs (Number) - The tabs opened in tab groups.
-#   $groups (Number) - The tab groups made from Arc's folders.
 sadim-arc-progress-success-spaces =
     { $spaces ->
         [one] { $spaces } space
@@ -55,15 +56,29 @@ sadim-arc-progress-success-spaces =
         [0] no pinned tabs
         [one] { $pinnedTabs } pinned tab
        *[other] { $pinnedTabs } pinned tabs
-    }{ $groups ->
-        [0] {""}
-       *[other] , { $groupedTabs ->
-            [one] { $groupedTabs } tab
-           *[other] { $groupedTabs } tabs
-        } in { $groups ->
-            [one] { $groups } tab group
-           *[other] { $groups } tab groups
-        }
+    }
+
+# Under "Spaces and pinned tabs" when the import is done and folders became
+# tab groups.
+# Variables:
+#   $spaces (Number) - The spaces imported, each as a container.
+#   $pinnedTabs (Number) - The tabs opened as pinned tabs.
+#   $groupedTabs (Number) - The tabs opened in tab groups.
+#   $groups (Number) - The tab groups made from Arc's folders, at least 1.
+sadim-arc-progress-success-spaces-groups =
+    { $spaces ->
+        [one] { $spaces } space
+       *[other] { $spaces } spaces
+    }: { $pinnedTabs ->
+        [0] no pinned tabs
+        [one] { $pinnedTabs } pinned tab
+       *[other] { $pinnedTabs } pinned tabs
+    }, { $groupedTabs ->
+        [one] { $groupedTabs } tab
+       *[other] { $groupedTabs } tabs
+    } in { $groups ->
+        [one] { $groups } tab group
+       *[other] { $groups } tab groups
     }
 
 # Under "Spaces and pinned tabs" when the import is done and more tabs were

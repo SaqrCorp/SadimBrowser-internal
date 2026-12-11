@@ -222,6 +222,9 @@ Replace this paragraph with the real flow when code lands.
   (`content/migration-wizard-constants.mjs` `PROFILE_RESET_ONLY_RESOURCE_TYPES`); the checkbox shows only for Arc.
   The first run (#18) has no import step, so Arc is not offered there yet; add it when the first run gets one. The
   wizard uses Firefox's own look until `docs/design/SYSTEM.md` exists.
+- Firefox's build merges each translation's Fluent selectors into one tree (`moz.l10n.bin.build`,
+  `toolkit/locales/l10n.mk`), so a message that selects on one variable twice loses text in Arabic. One selector per
+  variable per message; `arcimport/tests` checks Sadim's Arc strings.
 - Mozilla's Arabic at ESR 153.9.0 lacks the import wizard's result lines (`migration-wizard-progress-success-*`),
   which showed in English; `l10n/ar/browser/browser/migrationWizard.ftl` adds them. When Mozilla adds its own, drop
   Sadim's.

@@ -314,11 +314,16 @@ export class ArcProfileMigrator extends ChromeProfileMigrator {
         skipped,
       });
     }
-    return l10n.formatValue("sadim-arc-progress-success-spaces", {
-      spaces: workspaces.length,
-      pinnedTabs: counts.pinnedTabs,
-      groupedTabs: counts.tabs,
-      groups: counts.groups,
-    });
+    return l10n.formatValue(
+      counts.groups
+        ? "sadim-arc-progress-success-spaces-groups"
+        : "sadim-arc-progress-success-spaces",
+      {
+        spaces: workspaces.length,
+        pinnedTabs: counts.pinnedTabs,
+        groupedTabs: counts.tabs,
+        groups: counts.groups,
+      }
+    );
   }
 }

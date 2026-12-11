@@ -48,21 +48,34 @@ sadim-arc-progress-success-spaces =
         [few] { $pinnedTabs } تبويبات مثبتة
         [many] { $pinnedTabs } تبويبًا مثبتًا
        *[other] { $pinnedTabs } تبويب مثبت
-    }{ $groups ->
-        [0] {""}
-       *[other] ، و{ $groupedTabs ->
-            [one] تبويب واحد
-            [two] تبويبان
-            [few] { $groupedTabs } تبويبات
-            [many] { $groupedTabs } تبويبًا
-           *[other] { $groupedTabs } تبويب
-        } في { $groups ->
-            [one] مجموعة تبويب واحدة
-            [two] مجموعتي تبويب
-            [few] { $groups } مجموعات تبويب
-            [many] { $groups } مجموعة تبويب
-           *[other] { $groups } مجموعة تبويب
-        }
+    }
+sadim-arc-progress-success-spaces-groups =
+    { $spaces ->
+        [zero] لا مساحات
+        [one] مساحة واحدة
+        [two] مساحتان
+        [few] { $spaces } مساحات
+        [many] { $spaces } مساحةً
+       *[other] { $spaces } مساحة
+    }: { $pinnedTabs ->
+        [zero] لا تبويبات مثبتة
+        [one] تبويب مثبت واحد
+        [two] تبويبان مثبتان
+        [few] { $pinnedTabs } تبويبات مثبتة
+        [many] { $pinnedTabs } تبويبًا مثبتًا
+       *[other] { $pinnedTabs } تبويب مثبت
+    }، و{ $groupedTabs ->
+        [one] تبويب واحد
+        [two] تبويبان
+        [few] { $groupedTabs } تبويبات
+        [many] { $groupedTabs } تبويبًا
+       *[other] { $groupedTabs } تبويب
+    } في { $groups ->
+        [one] مجموعة تبويب واحدة
+        [two] مجموعتي تبويب
+        [few] { $groups } مجموعات تبويب
+        [many] { $groups } مجموعة تبويب
+       *[other] { $groups } مجموعة تبويب
     }
 sadim-arc-progress-success-spaces-limit =
     { $spaces ->

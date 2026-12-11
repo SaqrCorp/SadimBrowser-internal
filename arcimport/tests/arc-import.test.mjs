@@ -391,7 +391,7 @@ test("the wizard's result line says what opened, what was already open and the t
     await resource.migrate((ok, details) => (result = { ok, message: details?.message }));
     return result;
   };
-  assert.deepEqual(await session(), { ok: true, message: 'sadim-arc-progress-success-spaces {"spaces":5,"pinnedTabs":7,"groupedTabs":7,"groups":3}' });
+  assert.deepEqual(await session(), { ok: true, message: 'sadim-arc-progress-success-spaces-groups {"spaces":5,"pinnedTabs":7,"groupedTabs":7,"groups":3}' });
   assert.deepEqual(await session(), { ok: true, message: "Already open from an earlier import" });
 
   prefs.set("sadim.arcImport.maxTabs", 3);
@@ -423,5 +423,18 @@ test("every Arc import string exists in English and Arabic", async () => {
   }
   for (const id of used) {
     assert.ok(en.has(id), id);
+  }
+});
+
+test("no Arc import message selects on one variable twice", async () => {
+  // Firefox's build merges a translation's selectors into one tree
+  // (moz.l10n, toolkit/locales/l10n.mk), which drops text around a variable
+  // selected on twice in one message.
+  for (const locale of ["en-US", "ar"]) {
+    const text = await fs.readFile(path.join(import.meta.dirname, "..", "locales", locale, "arc-import.ftl"), "utf8");
+    for (const message of text.split(/\n(?=[a-z])/)) {
+      const selectors = [...message.matchAll(/\{ \$(\w+) ->/g)].map(match => match[1]);
+      assert.equal(new Set(selectors).size, selectors.length, `${locale}: ${message.split(" =")[0]}`);
+    }
   }
 });
