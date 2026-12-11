@@ -2,10 +2,9 @@
 
 What blocking saves and costs on real sites, measured on one machine against the Firefox ESR Sadim is built from and
 against Brave, and the two figures Sadim's privacy report uses for its estimates (`docs/design/protection.md`
-section 5). Run on 2026-12-11. **Status: the start-up test (section 3) is done; the 50-site run is not done** (section
-4). The harnesses (`protection_bench.py`, `ubo_startup.py`, the chart script and `sites.json`) were written in the
-sandbox and are **not committed**; they belong under `tests/bench/` in a separate pull request, because a change
-under `tests/` starts the build workflows.
+section 5). Run on 2026-12-11: the start-up test (section 3) and all three rounds of the 50-site run (section 4).
+The harnesses are in `tests/bench/`: `protection_bench.py`, `protection_chart.py`, `protection_rounds.py`,
+`ubo_startup.py`, `sites.json` and `PROTECTION.md` (the method in full).
 
 ## 1. Setups
 
@@ -60,7 +59,7 @@ spread of per-round medians.
 its filters are in memory, loads them fast from the selfie when one exists, and writes the selfie only 53 s after the
 last list change. A first session shorter than that leaves none.
 
-Harness: `ubo_startup.py` (not committed yet; setups `none`, `ubo-20`, `ubo-selfie5-20`, `ubo-45`,
+Harness: `tests/bench/ubo_startup.py` (setups `none`, `ubo-20`, `ubo-selfie5-20`, `ubo-45`,
 `ubo-selfie5-45`, `ubo-80`). Stock ESR 153.9.0 with
 Sadim's preferences (`main`, #21 and #15's locked set), a fresh profile per setup, one warm-up session of a set length
 (the first session after install, when uBO fetches its lists), then launches of 4 s each that open a local page as
@@ -101,17 +100,99 @@ real Windows machine.
 
 ## 4. Results
 
-**Not done.** The full run (5 setups, 50 sites, YouTube, 3 rounds, interleaved) started at 04:26 UTC and was stopped
-at the time limit at about 06:25 UTC, after rounds 1 and 2 (550 measurements) and 8 sites of round 3. Those results
-were not analysed, so this file reports no per-site numbers, no chart and no lab cost per blocked request. Until a
-full run is analysed, the two figures in `docs/design/protection.md` section 5 (time per blocked request and the check
-of the data estimate) are UNVERIFIED.
+All three rounds ran: 04:42 to 06:58 UTC on 2026-12-11, 765 measurements (5 setups, 50 sites and YouTube, 3 rounds),
+no failed browser start, load average under 0.25 before each round. The tables come from
+`protection_bench.py --summarize` and `protection_rounds.py` over the run's `out/results.json`.
 
-A smoke test on 3 sites and 1 round (not evidence, listed only to show the harness works) completed on all five
-setups with no breakage flags, and YouTube played in all five with no ad seen and no sign-in prompt from this address.
+![Benchmark chart](../design/compare/protection/protection-bench-chart-2026-12-11.png)
 
-Next steps: rerun all three rounds on a quiet machine (about 3 hours), analyse with medians over rounds, add a run with
-uBO's Arabic list (Liste AR) on, and commit the harness.
+**All 50 sites.** Each site's median over the three rounds, then the median over sites and, in brackets, the 25th to
+75th percentile over sites (the IQR). Loads that hit an error or a challenge page are kept here; the like-for-like
+line below leaves them out.
+
+| Setup | Load s | Network quiet s | Data MB | Requests | Blocked | CPU s | Memory MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| esr | 1.00 (0.53 to 1.74) | 5.5 (1.9 to 11.1) | 4.20 (2.56 to 8.62) | 182 (107 to 327) | 0 (0 to 0) | 3.25 (1.81 to 4.92) | 980 (892 to 1161) |
+| sadim | 0.95 (0.46 to 1.71) | 6.0 (2.4 to 11.6) | 4.17 (2.57 to 8.70) | 192 (118 to 400) | 0 (0 to 0) | 3.37 (1.95 to 6.30) | 982 (889 to 1137) |
+| sadim-privacy | 0.82 (0.55 to 1.18) | 2.6 (1.1 to 5.8) | 2.71 (1.79 to 5.62) | 139 (74 to 185) | 9 (4 to 22) | 1.57 (1.09 to 3.09) | 712 (648 to 823) |
+| sadim-ubo | 0.83 (0.61 to 1.80) | 2.8 (1.1 to 5.9) | 2.36 (1.32 to 4.40) | 114 (52 to 172) | 9 (3 to 14) | 1.67 (0.91 to 2.81) | 805 (762 to 914) |
+| brave | 0.64 (0.38 to 0.89) | 1.5 (0.7 to 3.8) | 2.25 (1.32 to 4.59) | 112 (58 to 192) | 8 (4 to 13) | 1.18 (0.64 to 2.47) | 660 (612 to 760) |
+
+By group, medians only (the IQRs are in the run's `summary.md`):
+
+| Setup | International: load s, data MB, CPU s | Arabic: load s, data MB, CPU s |
+| --- | --- | --- |
+| esr | 1.13, 5.90, 4.78 | 0.95, 3.70, 2.71 |
+| sadim | 1.02, 6.04, 5.10 | 0.93, 3.55, 2.65 |
+| sadim-privacy | 0.91, 3.27, 1.96 | 0.73, 2.44, 1.50 |
+| sadim-ubo | 0.94, 2.91, 2.38 | 0.82, 2.00, 1.11 |
+| brave | 0.71, 2.56, 1.75 | 0.59, 2.24, 0.92 |
+
+**Round to round**, the median over sites in each round, lowest to highest: load esr 0.87 to 1.09 s, sadim 0.93 to
+0.97, sadim-privacy 0.70 to 2.07, sadim-ubo 0.73 to 1.21, brave 0.53 to 0.64; data esr 4.07 to 5.27 MB, sadim 4.26 to
+4.46, sadim-privacy 2.70 to 2.90, sadim-ubo 2.33 to 2.40, brave 2.25 to 2.27. Data and CPU are stable; load time is
+not, in the two setups that use DNS over HTTPS (below).
+
+**Like for like** (the 43 sites every setup loaded without a flag in at least one round; ahram, alkhaleej, allrecipes,
+amazon-com, forbes, imdb and nytimes left out): load esr 1.13 s, sadim 1.09, sadim-privacy 0.91, sadim-ubo 0.94, brave
+0.66; data 5.02, 4.80, 3.27, 2.39 and 2.27 MB; memory 987, 1021, 748, 814 and 665 MB.
+
+What it shows:
+
+- **Strict alone (#21) is most of the gain.** Against Sadim's current defaults it cuts data by 35%, CPU time by 53%,
+  memory by 27% and network quiet from 6.0 to 2.6 s (all-site medians).
+- **uBO on top of Strict** cuts requests by another 18% and data by another 13% (2.71 to 2.36 MB; 2.44 to 2.00 MB on
+  Arabic sites, without Liste AR). It costs about 93 MB of memory (712 to 805) and does not change CPU time or load
+  time measurably.
+- **Brave stays ahead** on load time (0.64 against 0.83 s), CPU (1.18 against 1.67 s) and memory (660 against 805 MB).
+  On data, Sadim with uBO is level (2.36 against 2.25 MB, IQRs overlapping).
+- **Slow windows in the DNS over HTTPS setups.** sadim-privacy had loads over 3 s with a slow DOM in clusters (04:43
+  to 04:52 and 05:12 to 05:21 in round 1), sadim-ubo in 04:57 to 05:11 (round 1) and 06:18 to 06:39 (round 3). On
+  those sites the other setups, and the same setup in round 2, loaded in about 1 s. Only these two setups resolve
+  through Quad9 over HTTPS; the other three had 3 such loads in total. Cause UNVERIFIED. DoH is the suspect, not uBO:
+  the windows hit one browser at a time, and sadim-privacy has no uBO. This is why the load-time figures below are
+  noisy.
+
+**Lab cost per blocked request.** Per site: the setup without protection minus the setup with it, divided by the
+requests the protected setup blocked; sites that blocked nothing and flagged loads are left out. "Round medians" is
+the same figure computed from each round alone. The rule (owner, 2026-12-11): a figure counts as verified only if all
+three round medians fall inside the pooled IQR.
+
+| Comparison | Measure | Sites | Pooled median (IQR) | Round 1, 2, 3 medians | Rounds inside IQR | IQR above 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| sadim vs sadim-ubo | data, KiB per blocked | 44 | 232 (85 to 406) | 212, 231, 262 | Yes | Yes |
+| sadim vs sadim-ubo | load time, ms per blocked | 44 | 29 (-47 to 75) | 19, 22, -43 | Yes | **No** |
+| sadim vs sadim-ubo | network quiet, ms per blocked | 44 | 300 (9 to 631) | 167, 260, 133 | Yes | Yes |
+| sadim vs sadim-privacy | data, KiB per blocked | 42 | 98 (44 to 165) | 102, 116, 131 | Yes | Yes |
+| sadim vs sadim-privacy | load time, ms per blocked | 42 | 19 (-5 to 46) | -3, 13, 22 | Yes | **No** |
+| sadim vs sadim-privacy | network quiet, ms per blocked | 42 | 188 (17 to 365) | 31, 150, 200 | Yes | Yes |
+
+Verdict:
+
+- **Data saved: verified** as a lab figure for this machine and site list. With Strict plus uBO, each blocked request
+  stands for a median 232 KiB not downloaded (IQR 85 to 406), stable across rounds. That is about 30 times the HTTP
+  Archive size of a single script or image, because a blocked script also stops everything it would have loaded. Per
+  request not made at all, the figure is 19.3 KiB (IQR 12.0 to 29.5). So the per-type table in
+  `docs/design/protection.md` section 5 is a floor, and the lab figure is the better estimate.
+- **Load time saved: still UNVERIFIED.** The round medians fall inside the IQR, but the IQR spans 0, 20 of 44 sites
+  were slower with protection, and the pooled ratio (summed differences over summed blocked requests) is -10.8 ms. No
+  load-time saving can be claimed from this run.
+- **Network quiet saved** (how long the page keeps fetching) passes the rule: 300 ms per blocked request. It is not
+  what a user sees as "loaded", so it is not proposed as the time figure without the owner's decision `[CONFIRM]`.
+
+**YouTube** (Big Buck Bunny, 60 s, every round): no setup saw an ad, stock ESR included, so this address gets no ads
+to block and the run says nothing about YouTube ad blocking. Every setup hit a player error at about 41 s (Brave once
+at 51 s); data during play was 5.75 MB in every setup. sadim-ubo blocked 17 to 19 requests, Brave 20 to 24,
+sadim-privacy 3. Brave autoplayed; the Gecko setups needed a play() call.
+
+**Breakage.** Seven sites refused this machine in every setup (a challenge, "access denied" or almost no text):
+nytimes, forbes, imdb, ahram, alkhaleej, alarabiya (rounds 2 and 3) and stackoverflow (one round each). Setup-specific
+flags: amazon.com showed almost no text in Brave in all three rounds; walmart showed "Robot or human?" to sadim-ubo
+once (round 3); mawdoo3 failed to load once in sadim-privacy (round 3); apnews, independent and fandom hit load errors
+without protection (esr, sadim) in round 1. No site broke in every round with uBO and not without it. The run's
+screenshots (765) are not committed.
+
+Next: the same run with Liste AR on, a run from a home connection in the region, and a laptop run for battery.
 
 ## 5. Limits
 
@@ -123,10 +204,10 @@ uBO's Arabic list (Liste AR) on, and commit the harness.
   out.
 - Sites change between loads: read medians over rounds, not single loads.
 - sadim-ubo ran with an English interface, so uBO's Arabic list (Liste AR) was off. A run with Liste AR on is next.
+- The two DNS over HTTPS setups had slow windows (section 4); load time in those setups is the least reliable measure.
+- No YouTube ads were served to this address in any setup, so YouTube ad blocking is untested.
 
 ## 6. Rerun
-
-When the harness is committed under `tests/bench/`:
 
 ```
 cd tests/bench
@@ -134,6 +215,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Xvfb :86 -screen 0 1440x900x24 -nolisten tcp &
 .venv/bin/python protection_bench.py --display :86 --rounds 3 --out out
 .venv/bin/python protection_chart.py out/results.json out/chart.png
+.venv/bin/python protection_rounds.py out/results.json
 ```
 
 Binary paths are arguments (`--browsers name=engine:path`); `protection_bench.py --help` lists them.

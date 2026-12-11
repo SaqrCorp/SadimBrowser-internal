@@ -26,4 +26,6 @@ review. File names: `sadim-protection-<view>-<en or ar>-<light or dark>-2026-12-
 | uBlock Origin 1.77.4 in Firefox ESR | <img src="ublock-origin-popup-en-light-2026-12-11.png" width="300"> | The popup on bbc.com: 62 blocked (40%), 14 of 25 domains connected |
 
 **Results:** `privacytests-results-2026-12-11.png` is the PrivacyTests.org table from `docs/RESEARCH.md` section 15.7.
-The benchmark chart is not done (`docs/research/protection-benchmark.md` section 4).
+`protection-bench-chart-2026-12-11.png` is the 50-site benchmark over three rounds (`docs/research/protection-benchmark.md` section 4).
+
+<img src="protection-bench-chart-2026-12-11.png" width="900">

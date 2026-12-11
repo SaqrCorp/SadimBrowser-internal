@@ -1649,3 +1649,25 @@ patch were kept in the sandbox, not committed.
 - Every Brave incident in 15.3 becomes a rule (`docs/design/protection.md` section 9).
 - Saqr Tech's money can follow Brave's order without its crypto: a contextual new tab tile, then query-matched Nour
   ads, then an Arabic-first index sold to AI companies.
+
+### 15.9 Lab benchmark: Sadim against Brave
+
+Method in `docs/research/protection-benchmark.md` section 2 and `tests/bench/PROTECTION.md`: five setups (stock ESR,
+Sadim's defaults, #21's Strict, Strict plus uBO, Brave Shields Standard), 25 international and 25 Arabic sites plus a
+YouTube video, three interleaved rounds on 2026-12-11, one US datacenter machine. Medians over sites of each site's
+median over rounds, with the IQR over sites:
+
+| Setup | Load s | Data MB | CPU s | Memory MB |
+| --- | --- | --- | --- | --- |
+| Firefox ESR | 1.00 (0.53 to 1.74) | 4.20 (2.56 to 8.62) | 3.25 (1.81 to 4.92) | 980 (892 to 1161) |
+| Sadim today | 0.95 (0.46 to 1.71) | 4.17 (2.57 to 8.70) | 3.37 (1.95 to 6.30) | 982 (889 to 1137) |
+| Sadim, Strict (#21) | 0.82 (0.55 to 1.18) | 2.71 (1.79 to 5.62) | 1.57 (1.09 to 3.09) | 712 (648 to 823) |
+| Sadim, Strict and uBO | 0.83 (0.61 to 1.80) | 2.36 (1.32 to 4.40) | 1.67 (0.91 to 2.81) | 805 (762 to 914) |
+| Brave | 0.64 (0.38 to 0.89) | 2.25 (1.32 to 4.59) | 1.18 (0.64 to 2.47) | 660 (612 to 760) |
+
+![Benchmark chart](design/compare/protection/protection-bench-chart-2026-12-11.png)
+
+Sadim with Strict and uBO matches Brave on data and trails it on load time, CPU and memory. The data estimate for the
+privacy report is verified in the lab (232 KiB per blocked request, the three round medians inside the IQR); the
+load-time estimate is not (its IQR spans 0) and stays UNVERIFIED. YouTube served no ads to this address in any setup,
+so YouTube ad blocking is untested.
