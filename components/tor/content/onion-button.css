@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* The ".onion available" button in the address bar (TorStartup.sys.mjs),
- * loaded into every browser window: the gold text token on the address bar,
+ * loaded into every browser window: the accent text token on the address bar,
  * no fill of its own. */
 
 #sadim-onion-button {
@@ -14,7 +14,7 @@
   inline-size: auto !important;
   padding-inline: 8px !important;
   margin-inline: 2px;
-  color: var(--sadim-gold-text, #8a6420);
+  color: var(--sadim-accent, #6c4f98);
 }
 
 #sadim-onion-button[hidden] {

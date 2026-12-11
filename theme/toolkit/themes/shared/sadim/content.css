@@ -8,10 +8,13 @@
  * tokens in tokens.css. Every value is a token from tokens.css; layouts use logical properties only.
  */
 
-/* Arabic pages: IBM Plex Sans Arabic, a step larger, never tighter than 1.6 */
-:root:dir(rtl) body,
-:root:dir(rtl) :is(input, textarea, button, select) {
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+/*
+ * Firefox's pages (Settings, add-ons, about: pages) in Sadim's faces: Sora for Latin and IBM Plex Sans Arabic for
+ * Arabic, the pair tokens.css loads. Arabic is never tighter than 1.6.
+ */
+:root body,
+:root :is(input, textarea, button, select) {
+  font-family: var(--sadim-font);
 }
 :root:dir(rtl) body {
   line-height: 1.6;
@@ -21,51 +24,78 @@
  * The new tab (docs/DESIGN.md, "New tab"): the Sadim mark, the search box, the shortcuts under it, all flat on a
  * quiet surface. Firefox's own layout and spacing are kept; only the colours, the tile size, the radii and the
  * shadows change. The page's dark mode is the lwt-newtab-brighttext attribute, which sets color-scheme, so
- * light-dark() follows it.
+ * light-dark() follows it. Colours are tokens.css's (the mark's violet and steel blue, neutral greys); no Saqr Tech
+ * colour (.agents/memory/no-saqr-colours.md).
  */
 @media not (forced-colors) {
   :root body.activity-stream {
-    --newtab-background-color: light-dark(#f7f7f5, #111214);
+    --newtab-background-color: light-dark(#f7f7f8, #18191c);
     --newtab-background-color-secondary: light-dark(#ffffff, #222328);
     --newtab-background-card: light-dark(#ffffff, #222328);
-    --newtab-text-primary-color: light-dark(#14171d, #ececee);
+    --newtab-text-primary-color: light-dark(#14151b, #ececee);
     --newtab-text-secondary-text: light-dark(#535b68, #a8adb6);
-    --newtab-contextual-text-primary-color: light-dark(#14171d, #ececee);
-    --newtab-primary-action-background: light-dark(#8a6420, #daa842);
-    --newtab-primary-element-text-color: light-dark(#ffffff, #14171d);
-    --newtab-element-hover-color: light-dark(rgb(20 23 29 / 0.05), rgb(255 255 255 / 0.06));
-    --newtab-element-active-color: light-dark(rgb(20 23 29 / 0.09), rgb(255 255 255 / 0.1));
-    --newtab-button-focus-border: light-dark(#8a6420, #daa842);
-    --newtab-wordmark-color: light-dark(#14171d, #ececee);
+    --newtab-contextual-text-primary-color: light-dark(#14151b, #ececee);
+    --newtab-primary-action-background: light-dark(#6c4f98, #a795c1);
+    --newtab-primary-element-text-color: light-dark(#ffffff, #14151b);
+    --newtab-element-hover-color: light-dark(rgb(20 21 27 / 0.05), rgb(255 255 255 / 0.06));
+    --newtab-element-active-color: light-dark(rgb(20 21 27 / 0.09), rgb(255 255 255 / 0.1));
+    --newtab-button-focus-border: light-dark(#3a5a7a, #899caf);
+    /* The mark and the wordmark: one plain colour, black on light, white on dark (owner, 2026-12-11) */
+    --newtab-wordmark-color: light-dark(#000000, #ffffff);
     --newtab-section-card-box-shadow-color: transparent;
     /* A shortcut's square: a flat step of tone off the page, no line and no shadow */
-    --sadim-tile-background: light-dark(#ebebe8, #222328);
+    --sadim-tile-background: light-dark(#ebebef, #222328);
     background-color: var(--newtab-background-color);
   }
 
-  /* The Sadim mark (brand/sadim/, copied in by scripts/apply.sh): the gradient mark on light, the white on dark */
+  /*
+   * The Sadim mark, plain: one colour, no tile, gradient or background (owner, 2026-12-11). The white mark
+   * (brand/sadim/, copied in by scripts/apply.sh) is used only as a mask, so the shape is painted in the wordmark's
+   * colour: black on light, white on dark and on the picture (homepage/lib/home.css).
+   */
   :root body.activity-stream .logo-and-wordmark .logo {
-    background: url("chrome://global/skin/sadim/sadim-mark.svg") no-repeat center / contain;
+    background: var(--newtab-wordmark-color);
+    mask: url("chrome://global/skin/sadim/sadim-mark-white.svg") no-repeat center / contain;
     inline-size: 41px;
     block-size: 64px;
   }
-  :root[lwt-newtab-brighttext] body.activity-stream .logo-and-wordmark .logo {
-    background-image: url("chrome://global/skin/sadim/sadim-mark-white.svg");
+  /*
+   * The wordmark, plain, in both languages (owner, 2026-12-11): "Sadim" in Sora and «سديم» in IBM Plex Sans Arabic,
+   * set as text in the mark's colour, until the owner draws a wordmark [CONFIRM]. Firefox still decides when the
+   * page is wide enough to show it.
+   */
+  :root body.activity-stream .logo-and-wordmark .wordmark {
+    background: none;
+    inline-size: auto;
   }
-  /* The wordmark is Latin "Sadim"; an Arabic page shows the mark alone until the owner draws «سديم» [CONFIRM] */
-  :root:dir(rtl) body.activity-stream .logo-and-wordmark .wordmark {
-    display: none;
+  :root body.activity-stream .logo-and-wordmark .wordmark::before {
+    content: "Sadim";
+    color: var(--newtab-wordmark-color);
+    font: 600 40px/64px var(--sadim-font);
+  }
+  :root:lang(ar) body.activity-stream .logo-and-wordmark .wordmark::before {
+    content: "سديم";
+    font-weight: 700;
   }
 
-  /* The search box: Firefox's 52 px field, flat, an 8 px radius, a 1 px line; gold only when focused */
+  /*
+   * The search box is Nour's home box (SaqrCorp/NourSearch f594907, .search-home .search-field): 52 px high, its ends
+   * fully round (half its height), a 1 px line, the raised fill, no shadow. Focus turns the same 1 px line steel
+   * blue, with no ring or glow (owner, 2026-12-11): 7.18:1 against the light box, 5.55:1 against the dark one, and
+   * 5.74:1 and 4.73:1 against the line it replaces (docs/design/IDENTITY.md section 6).
+   */
   :root body.activity-stream .search-wrapper content-search-handoff-ui {
     --box-shadow-level-3: none;
-    --content-search-handoff-ui-border-radius: var(--border-radius-medium);
+    --content-search-handoff-ui-border-radius: 26px;
     --content-search-handoff-ui-border-width: 1px;
-    --content-search-handoff-ui-unfocused-border-color: light-dark(#d6d6d1, #3a3b41);
-    --content-search-handoff-ui-fakefocus-border-color: light-dark(#8a6420, #daa842);
-    --content-search-handoff-ui-fakefocus-box-shadow-inner: light-dark(#8a6420, #daa842);
+    --content-search-handoff-ui-background-color: light-dark(#ffffff, #222328);
+    --content-search-handoff-ui-unfocused-border-color: light-dark(#e6e6e2, #2e2f35);
+    --content-search-handoff-ui-fakefocus-border-color: light-dark(#3a5a7a, #899caf);
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
     --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
+  }
+  :root body.activity-stream .search-wrapper :is(content-search-handoff-ui, .search-inner-wrapper) {
+    block-size: 52px;
   }
   :root body.activity-stream .search-wrapper .search-inner-wrapper {
     box-shadow: none;
@@ -139,8 +169,8 @@
     /* Firefox's two-line clamp (_TopSites.scss) cuts a one-line name without its ellipsis */
     -webkit-line-clamp: none;
   }
-  :root:dir(rtl) body.activity-stream .top-site-outer .title {
-    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  :root body.activity-stream .top-site-outer .title {
+    font-family: var(--sadim-font);
   }
   /* The menu button appears at once on hover or focus; Firefox fades it in after a delay */
   :root body.activity-stream .top-site-outer .context-menu-button {

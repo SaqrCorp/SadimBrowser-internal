@@ -1,0 +1,183 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+"""Static checks for Sadim's identity (docs/design/IDENTITY.md).
+
+No Saqr Tech colour in the product (.agents/memory/no-saqr-colours.md), the
+faces bundled and loaded from chrome:// only, the 1 px focus line, and the
+plain one-colour mark on the new tab. They read the repository only: no Firefox
+source, no network, no build. Run them with
+  python3 -m unittest discover -s tests/identity -v
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+# Saqr Tech's gold, its two darker golds and Saqr ink: never in a product.
+SAQR_COLOURS = re.compile(r"daa842|c0902f|8a6420|14171d", re.IGNORECASE)
+
+# Everything Sadim ships: the frame and its pages, the new tab, the branding
+# and installer art, and the scripts that draw them.
+SHIPPED = [
+    "theme",
+    "homepage/lib",
+    "branding",
+    "brand/sadim",
+    "components",
+    "features",
+    "privacy",
+    "tabs",
+    "vpn",
+    "sponsored",
+    "arcimport",
+    "international",
+    "search",
+    "settings",
+    "newtab",
+    "packaging",
+    "patches",
+    "scripts/make-branding-art.py",
+    "scripts/sync-icons.mjs",
+    "scripts/apply.sh",
+]
+
+# Wasl keeps its own look (owner, 2026-12-11): its panel, its mark and its
+# shortcut tile on the new tab are Wasl's, not Sadim's.
+WASL = [
+    "theme/browser/themes/shared/sadim/wasl.svg",
+    "newtab/tippytop/sites.json",
+]
+
+TEXT = {".css", ".svg", ".mjs", ".js", ".json", ".py", ".sh", ".xml", ".nsi", ".ftl", ".html", ".patch", ".mn", ".inc"}
+
+
+def shipped_files():
+    for entry in SHIPPED:
+        path = REPO / entry
+        files = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
+        for f in files:
+            rel = f.relative_to(REPO).as_posix()
+            if f.suffix in TEXT and rel not in WASL and "/tests/" not in f"/{rel}":
+                yield rel, f
+
+
+def added_lines(patch):
+    return [l[1:] for l in patch.read_text(encoding="utf-8").splitlines() if l.startswith("+") and not l.startswith("+++")]
+
+
+class NoSaqrColours(unittest.TestCase):
+    """The Saqr Tech palette stays on the Saqr website; Sadim's colours come from its own mark."""
+
+    def test_no_saqr_hex_in_shipped_files(self):
+        hits = []
+        for rel, f in shipped_files():
+            for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if SAQR_COLOURS.search(line):
+                    hits.append(f"{rel}:{n}: {line.strip()[:100]}")
+        self.assertEqual(hits, [], "Saqr Tech colours in Sadim:\n" + "\n".join(hits))
+
+    def test_no_gold_tokens(self):
+        hits = [
+            rel
+            for rel, f in shipped_files()
+            if re.search(r"--sadim-gold", f.read_text(encoding="utf-8", errors="replace"))
+        ]
+        self.assertEqual(hits, [])
+
+    def test_accent_and_focus_are_the_marks_colours(self):
+        tokens = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
+        self.assertIn("--sadim-accent: light-dark(#6c4f98, #a795c1);", tokens)
+        self.assertIn("--sadim-focus: light-dark(#3a5a7a, #899caf);", tokens)
+        board = (REPO / "scripts/make-branding-art.py").read_text(encoding="utf-8")
+        self.assertIn('INDIGO, PURPLE = "#3A5A7A", "#6C4F98"', board)
+
+
+class Faces(unittest.TestCase):
+    """Sora and IBM Plex Sans Arabic, bundled and loaded from chrome://, never from the network."""
+
+    TOKENS = REPO / "theme/toolkit/themes/shared/sadim/tokens.css"
+    FONTS = REPO / "theme/toolkit/themes/shared/sadim/fonts"
+
+    def test_every_face_is_bundled_and_registered(self):
+        css = self.TOKENS.read_text(encoding="utf-8")
+        urls = re.findall(r'src: url\("([^"]+)"\)', css)
+        self.assertGreaterEqual(len(urls), 9)
+        registered = "\n".join(added_lines(REPO / "patches/0152-sadim-fonts.patch"))
+        for url in urls:
+            self.assertTrue(url.startswith("chrome://global/skin/sadim/fonts/"), url)
+            name = url.rsplit("/", 1)[1]
+            self.assertTrue((self.FONTS / name).is_file(), name)
+            self.assertIn(f"skin/classic/global/sadim/fonts/{name} ", registered)
+
+    def test_no_font_from_the_network(self):
+        css = self.TOKENS.read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"url\(\"?https?:")
+        self.assertNotIn("@import", css)
+
+    def test_licences_travel_with_the_faces(self):
+        for name in ("Sora-OFL.txt", "IBMPlexSansArabic-OFL.txt"):
+            text = (self.FONTS / name).read_text(encoding="utf-8")
+            self.assertIn("SIL OPEN FONT LICENSE", text.upper())
+
+    def test_the_whole_chrome_takes_the_faces(self):
+        css = self.TOKENS.read_text(encoding="utf-8")
+        self.assertIn('--sadim-font: "Sora", "IBM Plex Sans Arabic", system-ui, sans-serif;', css)
+        self.assertRegex(css, r":is\(menupopup, menulist, menubar, panel, tooltip, [^)]*\) \{\s*font-family: var\(--sadim-font\) !important;")
+
+    def test_the_new_tab_may_load_them(self):
+        # The new tab's CSP is default-src 'none': without font-src chrome: it draws the system font
+        added = added_lines(REPO / "patches/0154-sadim-newtab-font-src.patch")
+        csp = [line for line in added if "Content-Security-Policy" in line or "default-src" in line]
+        self.assertEqual(len(csp), 6)
+        for line in csp:
+            self.assertIn("font-src chrome:;", line)
+            self.assertNotRegex(line, r"font-src[^;]*https?:")
+
+    def test_imports_come_first(self):
+        # A browser drops an @import that follows a rule; browser.css imports the tab layouts
+        for css_path in sorted((REPO / "theme").rglob("*.css")) + sorted((REPO / "tabs").rglob("*.css")):
+            text = re.sub(r"/\*.*?\*/", "", css_path.read_text(encoding="utf-8"), flags=re.S)
+            imports = [m.start() for m in re.finditer(r"@import\b", text)]
+            if not imports:
+                continue
+            first_rule = re.search(r"[{]", text)
+            self.assertTrue(first_rule is None or imports[-1] < first_rule.start(), css_path)
+
+
+class FocusLine(unittest.TestCase):
+    """A 1 px muted line on the address bar and the new tab's box: no ring, no glow (owner, 2026-12-11)."""
+
+    def test_address_bar(self):
+        css = (REPO / "theme/browser/themes/shared/sadim/browser.css").read_text(encoding="utf-8")
+        self.assertIn("--urlbar-background-outline-focused: none;", css)
+        self.assertRegex(css, r"#urlbar\[focused\]:not\(\[suppress-focus-border\]\) > \.urlbar-background \{\s*border-color: var\(--sadim-focus\);")
+
+    def test_new_tab_box(self):
+        for path in ("theme/toolkit/themes/shared/sadim/content.css", "homepage/lib/home.css"):
+            css = (REPO / path).read_text(encoding="utf-8")
+            self.assertIn("--content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;", css, path)
+            self.assertIn("--content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;", css, path)
+
+
+class PlainMark(unittest.TestCase):
+    """The new tab's mark and its tab icon: one colour, no tile, gradient or background."""
+
+    def test_new_tab_mark_is_one_colour(self):
+        css = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
+        self.assertNotIn("sadim-mark.svg", css)
+        self.assertIn('mask: url("chrome://global/skin/sadim/sadim-mark-white.svg")', css)
+
+    def test_tab_icon_is_the_plain_mark(self):
+        mark = (REPO / "brand/sadim/sadim-mark-plain.svg").read_text(encoding="utf-8")
+        self.assertIn('fill="context-fill"', mark)
+        self.assertNotIn("Gradient", mark)
+        added = "\n".join(added_lines(REPO / "patches/0153-sadim-newtab-tab-icon.patch"))
+        self.assertNotIn("icon32.png", added)
+        self.assertGreaterEqual(added.count("chrome://global/skin/sadim/sadim-mark-plain.svg"), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

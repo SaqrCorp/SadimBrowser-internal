@@ -115,14 +115,14 @@
       }
     }
 
-    /* Split view: the chosen panel and the splitter under the pointer take the gold accent; the other panel's
+    /* Split view: the chosen panel and the splitter under the pointer take the violet accent; the other panel's
        address strip sits on the page surface instead of the system's dialog colours. */
     #tabbrowser-tabpanels[splitview] .split-view-panel.deck-selected > .browserContainer {
-      outline-color: var(--sadim-gold);
+      outline-color: var(--sadim-accent);
     }
 
     #tabbrowser-tabpanels[splitview] .split-view-splitter:is(:hover, :active) {
-      background-color: var(--sadim-gold);
+      background-color: var(--sadim-accent);
     }
 
     split-view-footer {

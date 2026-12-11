@@ -408,10 +408,19 @@ export function over(top, alpha, bottom) {
 }
 
 /**
- * The scrim behind text on the picture: Saqr ink at this opacity, with white text only. The worst case is a white
- * picture: ink at 0.62 over white gives 5.0:1, above WCAG's 4.5:1 (homepage/tests/rules.test.mjs).
+ * The scrim behind text on the picture: the cards' neutral near-black at this opacity, with white text only (no Saqr
+ * Tech colour, .agents/memory/no-saqr-colours.md). The worst case is a white picture: 0.62 over white gives 5.6:1,
+ * above WCAG's 4.5:1 (homepage/tests/rules.test.mjs).
  */
-export const SCRIM = { color: [20, 23, 29], alpha: 0.62 };
+export const SCRIM = { color: [10, 11, 14], alpha: 0.62 };
+
+/**
+ * The clock and weather cards on the picture, Nour's home cards at SaqrCorp/NourSearch f594907 (--hw-tint): each card
+ * lays its own dark ink at this opacity under the blur, with white text and secondary text at `secondary` white. The
+ * worst case leaves out the page's scrim: over a pure white picture the white text is 5.6:1 and the secondary text
+ * 4.6:1; over the scrim, 13.5:1 and 10.4:1 (homepage/tests/rules.test.mjs). The blur only evens the picture.
+ */
+export const CARD = { color: [10, 11, 14], alpha: 0.62, secondary: 0.86 };
 
 /** City search: case, Latin accents and Arabic letter forms folded, so "sao paulo" finds "São Paulo". */
 export function fold(text) {

@@ -29,8 +29,8 @@ Sadim:
 
 ## Frame
 
-Sadim's frame is Firefox's browser interface, restyled with Saqr Tech's tokens through Sadim's theme files, not
-rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layout and take the same tokens
+Sadim's frame is Firefox's browser interface, restyled with Sadim's own tokens through Sadim's theme files, not
+rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (settings, `about:addons`, dialogs) keep their layout and take the same tokens
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
@@ -42,10 +42,15 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   sidebar show the folder icon (owner, 2026-12-11).
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
-- **Gold marks one thing at a time:** keyboard focus (the focused address bar) and the Wasl send button. The selected
-  tab is marked by tone, not a gold indicator (`docs/design/SYSTEM.md` section 1).
-  Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
-  is `#8A6420`).
+- **Colours from Sadim's mark, never Saqr Tech's** (owner, 2026-12-11; `.agents/memory/no-saqr-colours.md`): violet
+  (`#6c4f98`, `#a795c1` dark) marks the selected Settings section and primary buttons; steel (`#3a5a7a`, `#899caf`
+  dark) is the focus line. No gold and no Saqr ink; only the Wasl panel keeps Wasl's colours. The selected tab is
+  marked by tone and a 1 px line, not a coloured indicator. Values and contrasts: `docs/design/IDENTITY.md` section 6.
+- **Focus is a 1 px line** in `--sadim-focus` on the address bar and the new tab's box: no ring, no glow, no shadow,
+  at least 3:1 against what is beside it (`docs/design/IDENTITY.md` section 8).
+- **Type:** Sora for Latin and IBM Plex Sans Arabic for Arabic on the whole chrome, bundled; one UI size (13 px), one
+  small size (12 px), weight 500 for the selected tab and headings; Plex Arabic is enlarged 130% so its letter body
+  matches Sora's x-height (`docs/design/IDENTITY.md` section 7).
 - **Firefox's shapes and spacing** (owner, 2026-12-11): buttons, toggles, checkboxes, cards, menus, panels and
   address bar rows keep Firefox's radii, padding, row heights, type sizes and shadows, so a Sadim surface beside a
   Firefox one shows no seam. Sadim changes their colours only; the accent tints the focused or selected item. No
@@ -53,13 +58,13 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   and the new tab keep the radii of the owner's concept.
 - **Radii:** 4 px small controls, 8 px buttons, fields, rows, tabs and menus, 12 px at most; no pills (owner,
   2026-12-11; `docs/design/SYSTEM.md` section 3).
-- **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
+- **Every value is a token** (`tokens.css`), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
-  (surfaces, text, accent, buttons, fields, tabs, panels) to Wasl's colours in light and dark. Firefox keeps its
+  (surfaces, text, accent, buttons, fields, tabs, panels, menus) to Sadim's colours in light and dark. Firefox keeps its
   tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
   contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
-  frame rules tokens cannot reach (separators). Radii and shadows are Firefox's (2026-12-11). Arabic text uses IBM Plex
-  Sans Arabic (OFL-1.1), packaged with the theme.
+  frame rules tokens cannot reach (separators, the inset page, the focus line). The faces are Sora and IBM Plex Sans
+  Arabic (OFL-1.1), packaged with the theme (`patches/0152`).
 
 ## Motion
 
@@ -134,9 +139,9 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-By default (owner, 2026-12-11, replacing the plain page): the picture of the day under one ink overlay, the white
-Sadim mark, a greeting («صباح الخير», "Good morning"), one 584 px search box (Nour, or the engine the user chose),
-the clock and the weather in the top bar. Two quiet text switches under the search box turn on Shortcuts and News.
+By default (owner, 2026-12-11, replacing the plain page): the picture of the day under one dark overlay, the plain
+Sadim mark with its wordmark, a greeting («صباح الخير», "Good morning"), one 584 px search box (Nour, or the engine the user chose),
+and the clock and the weather as two cards under it. Two quiet text switches under the search box turn on Shortcuts and News.
 No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
 (`browser.newtabpage.activity-stream.default.sites` is empty). Privacy and the regional blocks are off; each is one
 click in the customise panel (Home page blocks, below). No search shortcut tiles. At most one sponsored shortcut,
@@ -150,12 +155,12 @@ the same spec:
 
 | Part | Spec |
 | --- | --- |
-| Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel). `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark and on the picture, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
+| Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel). The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
 | Greeting | "Good morning", "Good afternoon", "Good evening" by the hour («صباح الخير», «مساء الخير»), Firefox's heading font, white on the picture; hidden in private windows |
-| Search box | 584 px wide (`--sadim-search`), Firefox's 52 px field, 8 px radius (`--border-radius-medium`), page-raised fill, a 1 px line (`#d6d6d1` light, `#3a3b41` dark), no shadow. Focus: a gold border and a 2 px gold ring, no glow |
+| Search box | 584 px wide (`--sadim-search`), 52 px, fully round, page-raised fill, a 1 px line (`#e6e6e2` light, `#2e2f35` dark), no shadow. Focus: the line turns steel (`--sadim-focus`), still 1 px, no ring or glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
-| Label | Firefox's `caption` font (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
-| Hover and focus | The whole shortcut takes a flat tint (`rgb(20 23 29 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is Firefox's focus outline in gold | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.
+| Label | Sora (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
+| Hover and focus | The whole shortcut takes a flat tint (`rgb(20 21 27 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is a 1 px steel outline (`--sadim-focus`) | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.
 
 ### Home page blocks
 
@@ -165,7 +170,7 @@ else is off until the user turns it on, with one click on the page or in the cus
 
 | Block | Default | What it shows |
 | --- | --- | --- |
-| Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process; its title, author, licence and source open from the info button at the bottom inline end. One overlay of Saqr ink at 0.62 covers the whole picture and every text on it is white (5.0:1 on a white picture); no box behind any block. Plain is the page colour (`#ffffff`, `#14171d` dark); Sadim is the mark on ink (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is white on a picture |
+| Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process; its title, author, licence and source open from the info button at the bottom inline end. One dark overlay, `rgb(10 11 14 / 0.62)`, covers the whole picture and every text on it is white (5.6:1 on a white picture); no box behind any block but the clock and weather cards. Plain is the page colour (`#ffffff`, `#18191c` dark); Sadim is a flat `#191929`, the mark's colours at 30% over black (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is white on a picture |
 | Clock and date | On | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start. The only block in a private or Tor window |
 | Privacy | Off | Trackers Sadim blocked this week, counted on this device, and no time figure; opens `about:protections` |
 | Weather | On | Beside the clock: icon, temperature, condition, place, high and low, and a "Change" link to the city picker. One request to Nour's `/api/v1/here`, which reads the city from the connection as any site can; a picked city wins. Only while the new tab is visible, cached 30 minutes, hidden on failure, never in a private or Tor window |

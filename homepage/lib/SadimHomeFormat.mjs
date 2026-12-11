@@ -30,6 +30,23 @@ export function formatTime(date, locale, digits, timeZone) {
   }).format(date);
 }
 
+/**
+ * The time split as Nour's home card draws it: the figures, then the day period ("AM", «ص») in a smaller size, or
+ * none in a 24-hour locale.
+ */
+export function formatTimeParts(date, locale, digits, timeZone) {
+  const parts = new Intl.DateTimeFormat(withDigits(locale, digits), {
+    hour: "numeric",
+    minute: "2-digit",
+    ...(timeZone ? { timeZone } : {}),
+  }).formatToParts(date);
+  const join = list => list.map(p => p.value).join("").trim();
+  return {
+    time: join(parts.filter(p => p.type !== "dayPeriod")),
+    period: join(parts.filter(p => p.type === "dayPeriod")),
+  };
+}
+
 export function formatGregorian(date, locale, digits) {
   return new Intl.DateTimeFormat(withDigits(locale, digits), {
     weekday: "long",

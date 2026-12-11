@@ -4,13 +4,20 @@
 
 /*
  * Sadim's frame: the few rules the tokens in chrome://global/skin/sadim/tokens.css cannot express. Imported last
- * by browser-shared.css (patches/0002-sadim-theme.patch). Surfaces are set apart by tone, not lines; gold marks
- * the focused address bar (its border, through tokens.css) and nothing else at rest. Radii, shadows and panel
- * spacing stay Firefox's. Logical properties only, so the frame mirrors in Arabic.
+ * by browser-shared.css (patches/0002-sadim-theme.patch). Surfaces are set apart by tone, not lines; a 1 px steel
+ * blue line marks the focused address bar and nothing else at rest. Logical properties only, so the frame mirrors in
+ * Arabic. No Saqr Tech colour (.agents/memory/no-saqr-colours.md).
  */
 
-/* The horizontal and Arc-style sidebar tab layouts (tabs/tabs.css, registered by tabs/jar.mn). */
+/* The horizontal and Arc-style sidebar tab layouts (tabs/tabs.css, registered by tabs/jar.mn). An @import
+   comes before every rule, or the browser drops it. */
 @import url("chrome://browser/content/sadim/tabs/tabs.css");
+
+/* The window's text at Sadim's one UI size, in Sora and IBM Plex Sans Arabic (tokens.css; row I9). Firefox takes the
+   system's message-box font here, 15 px on GNOME and 12 px on Windows; tabs, the address bar and the sidebar inherit it. */
+:root {
+  font-size: var(--sadim-text-ui);
+}
 
 @media not ((forced-colors) or (prefers-contrast)) {
   :root:not([lwtheme]) {
@@ -18,6 +25,147 @@
     --chrome-content-separator-color: transparent;
     --tabs-navbar-separator-style: none;
   }
+}
+
+/*
+ * Sadim's identity, direction A "Inset" (docs/design/IDENTITY.md, .agents/memory/identity-inset.md). Every rule
+ * below has a row in IDENTITY.md section 4 with the problem it fixes and the browser or guideline it follows; a rule
+ * with no row does not ship. Firefox's own look returns under a user theme, forced colours and high contrast.
+ */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root:not([lwtheme]) {
+    /* One frame tone behind the tabs and the toolbar (row I1) */
+    --toolbar-background-color: var(--sadim-frame);
+    /* Controls 6 px, popups 8 px, the page panel 8 px: an inner radius never larger than its container (row I4) */
+    --toolbarbutton-border-radius: 6px;
+    --tab-border-radius: 6px;
+    --panel-border-radius: 8px;
+    /* The page panel (row I2) */
+    --sadim-inset: 6px;
+    --sadim-panel-radius: 8px;
+    /* The line around the chosen tab and the address field: half way from the raised tone to the strong line,
+       2.5:1 on the dark frame where the fill alone is 1.24:1 (rows I3 and I6) */
+    --sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 50%, var(--sadim-raised));
+  }
+
+  /* Tabs 32 px tall at the default density, 4 px of frame above and below: a 40 px tab row (row I5) */
+  :root:not([lwtheme], [uidensity]) {
+    --tab-min-height: 32px;
+    --tab-block-margin: 4px;
+  }
+
+  /* The address field on the raised tone inside a 1 px line (row I6) */
+  :root:not([lwtheme]) #urlbar {
+    --urlbar-background-border: 1px solid var(--sadim-control-line);
+    --urlbar-background-border-radius: 6px;
+    --urlbar-background-background-color: var(--sadim-raised);
+    /* Focus is the same 1 px line in steel blue, no 2 px ring and no glow (owner, 2026-12-11; row I10): 5.84:1 on
+       the light frame and 7.18:1 on the field, 6.64:1 and 5.55:1 in dark (docs/design/IDENTITY.md section 6) */
+    --urlbar-background-outline-focused: none;
+  }
+  :root:not([lwtheme]) #urlbar[focused]:not([suppress-focus-border]) > .urlbar-background {
+    border-color: var(--sadim-focus);
+  }
+  :root:not([lwtheme]) #searchbar:focus-within {
+    outline-width: 1px;
+  }
+
+  :root:not([lwtheme]) #nav-bar {
+    box-shadow: none;
+  }
+
+  /* The page is a panel set into the frame: a 6 px inset, an 8 px radius and a 1 px line (row I2), as in Edge,
+     Opera, Vivaldi and Zen. Full screen gives the page the whole screen. */
+  :root:not([lwtheme], [inFullscreen], [inDOMFullscreen]) #tabbrowser-tabbox {
+    margin: 0 var(--sadim-inset) var(--sadim-inset);
+    border-radius: var(--sadim-panel-radius);
+    outline: 1px solid var(--sadim-line);
+    overflow: clip;
+
+    /* With the address bar in the sidebar no toolbar sits above the page, so it is inset at the top too */
+    @media -moz-pref("sidebar.verticalTabs") and -moz-pref("sadim.tabs.addressInSidebar") {
+      margin-block-start: var(--sadim-inset);
+    }
+  }
+
+  /* The chosen tab is raised and outlined, so it stands apart from the frame in dark mode too (row I3) */
+  :root:not([lwtheme]) .tab-background {
+    --tab-selected-shadow: none;
+    --tab-selected-outline-color: var(--sadim-control-line);
+    --tab-background-color-selected: var(--sadim-raised);
+
+    &:is([selected], [multiselected]) {
+      outline: 1px solid var(--tab-selected-outline-color);
+      outline-offset: -1px;
+    }
+  }
+}
+
+/* The chosen tab's name at the medium weight, the others regular, as Chrome and Arc mark it (row I9) */
+.tabbrowser-tab[selected] .tab-label {
+  font-weight: var(--sadim-weight-medium);
+}
+
+/*
+ * The main menu: a Saqr Icon beside each row (row I7), as in Chrome, Edge, Brave and Zen. The icons are new files in
+ * Firefox's tree (scripts/sync-icons.mjs, registered by patches/0094-sadim-feature-styles.patch). None points a
+ * direction, so none mirrors. Rows with no icon line their text up with the rows that have one.
+ */
+/* Wider by the icon column, so no label loses room to its icon (300 to 324 px; Zen 335, Brave 377) */
+:root #appMenu-popup panelview {
+  width: calc(22.5em + 24px);
+}
+
+#appMenu-mainView {
+  .subviewbutton {
+    -moz-context-properties: fill;
+    fill: currentColor;
+
+    > .toolbarbutton-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    > .toolbarbutton-text {
+      padding-inline-start: 8px;
+    }
+  }
+
+  #appMenu-zoom-controls > .toolbarbutton-text {
+    padding-inline-start: calc(16px + 8px);
+  }
+}
+
+#appMenu-new-tab-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/plus.svg"); }
+#appMenu-new-window-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/app-window.svg"); }
+#appMenu-new-private-window-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/venetian-mask.svg"); }
+#appMenu-new-sadim-tor-window-button { list-style-image: url("chrome://browser/skin/sadim/icons/globe-lock.svg"); }
+#appMenu-bookmarks-button { list-style-image: url("chrome://browser/skin/sadim/icons/bookmark.svg"); }
+#appMenu-history-button { list-style-image: url("chrome://browser/skin/sadim/icons/clock.svg"); }
+#appMenu-tab-groups-button { list-style-image: url("chrome://browser/skin/sadim/icons/layers.svg"); }
+#appMenu-downloads-button { list-style-image: url("chrome://browser/skin/sadim/icons/download.svg"); }
+#appMenu-passwords-button { list-style-image: url("chrome://browser/skin/sadim/icons/key-round.svg"); }
+#appMenu-extensions-themes-button,
+#appMenu-unified-extensions-button { list-style-image: url("chrome://browser/skin/sadim/icons/puzzle.svg"); }
+#appMenu-print-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/printer.svg"); }
+#appMenu-save-file-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/save.svg"); }
+#appMenu-find-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/search.svg"); }
+#appMenu-translate-button { list-style-image: url("chrome://browser/skin/sadim/icons/languages.svg"); }
+#appMenu-settings-button { list-style-image: url("chrome://browser/skin/sadim/icons/settings.svg"); }
+#appMenu-more-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/wrench.svg"); }
+#appMenu-report-broken-site-button { list-style-image: url("chrome://browser/skin/sadim/icons/flag.svg"); }
+#appMenu-help-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/circle-question-mark.svg"); }
+#appMenu-quit-button2 { list-style-image: url("chrome://browser/skin/sadim/icons/power.svg"); }
+
+/*
+ * Right to left, only icons that point a direction mirror (Saqr Icons' rule, .agents/memory/saqr-icons.md). Firefox
+ * mirrors reload and the menu button (toolbarbutton-icons.css); a circular arrow and three lines point nowhere
+ * (row I8).
+ */
+#reload-button:-moz-locale-dir(rtl) > .toolbarbutton-icon,
+#reload-button:-moz-locale-dir(rtl) > .toolbarbutton-animatable-box > .toolbarbutton-animatable-image,
+#PanelUI-menu-button:-moz-locale-dir(rtl) > .toolbarbutton-badge-stack > .toolbarbutton-icon {
+  scale: none;
 }
 
 /*

@@ -5,8 +5,9 @@ description: The new tab is a photo hero with the clock and Nour's weather, and 
 
 # The new tab is a photo hero with the clock and the weather
 
-**Rule.** By default the new tab shows the picture of the day under one ink overlay, the white Sadim mark, a
-greeting, one search box, and the clock and the weather in the top bar. There are no default or pinned tiles:
+**Rule.** By default the new tab shows the picture of the day under one dark overlay, the plain one-colour Sadim mark
+with the wordmark (white on the picture and on dark, black on light; no tile, gradient or background), a greeting,
+one search box, and the clock and the weather as two cards under it. There are no default or pinned tiles:
 `browser.newtabpage.activity-stream.default.sites` is empty and `browser.newtabpage.pinned` is unset. Shortcuts and
 News are off and switch on from two text switches under the search box.
 

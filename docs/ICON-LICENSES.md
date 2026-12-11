@@ -57,6 +57,13 @@ direction (back, forward).
    files together. Never edit them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and
    `wasl-16.svg`, a copy of the theme's one-colour 16 px mark).
 
+Since 2026-12-11 (`docs/design/IDENTITY.md` row I13) `ICONS` covers every icon the toolbar, the main menu, the
+sidebar, the address bar's identity block, the downloads and extensions panels and Firefox's pages draw from
+Firefox's skin: 114 Saqr Icons over 133 Firefox files. The size comes from the Firefox file's name (`-12`, `-16`,
+`-20`, `-24`, else 16 px). Two lists change how an icon is painted: `FILLED` (the bookmarked star, filled as Firefox
+draws it) and `FALLBACK` (icons Firefox also uses in pages that set no `fill`, painted `context-fill` with a black or
+white fallback so they never draw invisible).
+
 To move to a newer Saqr Icons release, change `COMMIT` in the script, re-run it, and check that every name still
 exists.
 

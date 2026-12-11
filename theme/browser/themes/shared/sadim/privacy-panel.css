@@ -13,7 +13,7 @@
 /* The mascot is a Mozilla mark: replaced in every theme, high contrast included. */
 :root #trustpanel-popup[tracking-protection] {
   --trustpanel-image-legacy: url(chrome://browser/skin/sadim/privacy/shield-check.svg);
-  --sadim-shield-color: var(--sadim-gold-text, AccentColor);
+  --sadim-shield-color: var(--sadim-accent, AccentColor);
 }
 
 :root #trustpanel-popup[tracking-protection="disabled"] {

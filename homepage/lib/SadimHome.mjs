@@ -4,11 +4,12 @@
 
 /**
  * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab):
- * the picture of the day behind everything, the top bar (clock and dates, the weather from Nour, the customise
- * button), the greeting above Firefox's search box, two quiet switches under it (shortcuts and news), the cards
+ * the picture of the day behind everything, the customise button at the top, the greeting above Firefox's search box,
+ * the clock and the weather from Nour as two cards under it, two quiet switches (shortcuts and news), the cards
  * (privacy stats, prayer times and qibla), the news list, the picture's credit behind an info button and the customise
  * panel. Firefox's React page keeps the Sadim mark, the search box and the shortcuts; this module adds its own
- * elements beside them and never edits Firefox's.
+ * elements beside them and never edits Firefox's, except one id on the shortcuts' section for its switch's
+ * aria-controls.
  *
  * It runs in the new tab's content process and only talks to SadimHomeFeed in the parent, through the page's own
  * activity-stream channel. Nothing here fetches from the network.
@@ -24,6 +25,7 @@ import {
   formatHijri,
   formatNumber,
   formatTime,
+  formatTimeParts,
   isRamadan,
   prayerTimes,
   qibla,
@@ -106,8 +108,10 @@ function cityName(city) {
 const root = el("div", { id: "sadim-home" });
 const background = el("div", { class: "sadim-background", "aria-hidden": "true" });
 const topbar = el("header", { class: "sadim-topbar" });
+// The clock and the weather: two cards side by side under the search box (owner, 2026-12-11; IDENTITY.md, New tab).
 const clock = el("div", { class: "sadim-clock", role: "group" });
 const weather = el("div", { class: "sadim-weather", role: "group" });
+const widgets = el("div", { class: "sadim-widgets" }, clock, weather);
 const greeting = el("p", { class: "sadim-greeting" });
 const switches = el("div", { class: "sadim-switches", role: "group" });
 const gear = el("button", {
@@ -118,7 +122,7 @@ const gear = el("button", {
   onclick: () => openPanel(),
 });
 const cards = el("section", { class: "sadim-cards" });
-const news = el("section", { class: "sadim-news" });
+const news = el("section", { class: "sadim-news", id: "sadim-news" });
 const creditButton = el("button", {
   class: "sadim-credit-button",
   type: "button",
@@ -167,7 +171,7 @@ function toggleCredit(open = creditButton.getAttribute("aria-expanded") !== "tru
   creditButton.setAttribute("aria-expanded", String(open));
 }
 
-// The top bar: the clock and dates at the inline start, the customise button at the inline end.
+// The clock card: the time, the Gregorian date and the Hijri date, each isolated so its digits keep their order.
 
 function prayerSettings() {
   return { method: state.settings.method, madhab: state.settings.madhab };
@@ -179,11 +183,20 @@ function renderClock() {
   const city = s.city || null;
   const lines = [];
   if (s.clock) {
-    lines.push(el("time", { class: "sadim-time", datetime: now.toISOString(), text: formatTime(now, locale, digits()) }));
-    lines.push(el("div", { class: "sadim-date", text: formatGregorian(now, locale, digits()) }));
+    // As Nour's card: the figures left to right, isolated, then the day period smaller («3:32 ص», "3:32 AM")
+    const { time, period } = formatTimeParts(now, locale, digits());
+    lines.push(
+      el(
+        "time",
+        { class: "sadim-time", datetime: now.toISOString() },
+        el("bdi", { dir: "ltr", text: time }),
+        period ? el("span", { class: "sadim-ampm", text: period }) : null
+      )
+    );
+    lines.push(el("div", { class: "sadim-date" }, el("bdi", { text: formatGregorian(now, locale, digits()) })));
   }
   if (s.hijri) {
-    lines.push(el("div", { class: "sadim-hijri", text: formatHijri(now, locale, digits()) }));
+    lines.push(el("div", { class: "sadim-hijri" }, el("bdi", { text: formatHijri(now, locale, digits()) })));
   }
   if (s.ramadan && isRamadan(now, city?.tz)) {
     if (city) {
@@ -213,6 +226,7 @@ function renderClock() {
   clock.replaceChildren(...lines);
   clock.hidden = !lines.length;
   clock.setAttribute("aria-label", t("sadim-home-clock-label"));
+  widgets.hidden = clock.hidden && weather.hidden;
 }
 
 // Cards under the shortcuts.
@@ -267,13 +281,15 @@ function chooseCity() {
 }
 
 /**
- * The weather beside the clock: condition icon, temperature and place, with a "change" link to the city picker. It is
- * drawn only with a reading; a failed call or a null weather leaves nothing on the page.
+ * The weather card beside the clock card, three lines as Nour's home draws it: the icon and the temperature; the
+ * condition and the day's range; the place with a "change" link to the city picker. It is drawn only with a reading;
+ * a failed call, a null weather, the Weather switch off or a private or Tor window leaves the clock card alone.
  */
 function renderWeather() {
   const w = state.settings.weather && !state.private ? state.weather : null;
   weather.replaceChildren();
   weather.hidden = !w;
+  widgets.hidden = clock.hidden && weather.hidden;
   if (!w) {
     return;
   }
@@ -284,14 +300,19 @@ function renderWeather() {
       "p",
       { class: "sadim-weather-now" },
       icon(CONDITION_ICON[w.condition][w.night ? 1 : 0]),
-      el("span", { class: "sadim-weather-temp", text: temperature(w.temp) }),
+      el("bdi", { class: "sadim-weather-temp", text: temperature(w.temp) }),
       el("span", { class: "sadim-weather-condition", text: condition })
     ),
     el(
       "p",
+      { class: "sadim-weather-sky" },
+      w.high !== null ? el("bdi", { text: t("sadim-home-weather-range", { high: temperature(w.high), low: temperature(w.low) }) }) : null
+    ),
+    el(
+      "p",
       { class: "sadim-weather-place" },
-      el("span", { text: state.here?.name ?? "" }),
-      w.high !== null ? el("span", { text: t("sadim-home-weather-range", { high: temperature(w.high), low: temperature(w.low) }) }) : null,
+      el("bdi", { text: state.here?.name ?? "" }),
+      " · ",
       el("button", { class: "sadim-link", type: "button", text: t("sadim-home-weather-change"), onclick: () => openPanel("city") })
     )
   );
@@ -303,15 +324,32 @@ function renderGreeting() {
   greeting.hidden = !!state.private;
 }
 
-/** Two quiet text switches under the search box: the shortcuts and the news, off by default. */
+/**
+ * Two quiet text switches under the search box, Shortcuts and News, off by default: Nour's words with a chevron that
+ * turns while the section is shown. Each is a real button that says open or closed (aria-expanded) and names the
+ * section it shows (aria-controls).
+ */
+const SHORTCUTS_ID = "sadim-shortcuts";
 function renderSwitches() {
-  const quiet = (id, label, on, onToggle) =>
-    el("button", { class: "sadim-switch", type: "button", id, "aria-pressed": String(!!on), text: label, onclick: () => onToggle(!on) });
+  const quiet = (id, label, on, controls, onToggle) =>
+    el(
+      "button",
+      {
+        class: "sadim-switch",
+        type: "button",
+        id,
+        "aria-expanded": String(!!on),
+        "aria-controls": controls,
+        onclick: () => onToggle(!on),
+      },
+      el("span", { text: label }),
+      icon("chevron-down")
+    );
   switches.replaceChildren(
-    quiet("sadim-switch-shortcuts", t("sadim-home-shortcuts"), state.firefox.topsites, v =>
+    quiet("sadim-switch-shortcuts", t("sadim-home-shortcuts"), state.firefox.topsites, SHORTCUTS_ID, v =>
       send({ kind: "firefox", name: "feeds.topsites", value: v })
     ),
-    quiet("sadim-switch-news", t("sadim-home-news"), state.settings.news, v => set("news", v))
+    quiet("sadim-switch-news", t("sadim-home-news"), state.settings.news, news.id, v => set("news", v))
   );
   switches.setAttribute("aria-label", t("sadim-home-blocks"));
   switches.hidden = !!state.private;
@@ -377,14 +415,14 @@ function renderCards() {
 }
 
 /**
- * Keep the greeting just above Firefox's search box, the two switches just under it, and the cards and news after
- * the shortcuts, inside Firefox's content column, whatever React re-renders.
+ * Keep the greeting just above Firefox's search box, the clock and weather cards just under it, then the two
+ * switches, and the cards and news after the shortcuts, inside Firefox's content column, whatever React re-renders.
  */
 function place() {
   const content = document.querySelector("#root main.content");
   if (!content) {
     if (cards.parentNode !== root) {
-      root.append(cards, news);
+      root.append(widgets, cards, news);
     }
     return;
   }
@@ -393,10 +431,14 @@ function place() {
   if (search && greeting.nextElementSibling !== search) {
     search.before(greeting);
   }
-  if (box && box.nextElementSibling !== switches) {
-    box.after(switches);
+  if (box && (box.nextElementSibling !== widgets || widgets.nextElementSibling !== switches)) {
+    box.after(widgets, switches);
   }
   const anchor = content.querySelector(":scope > .top-sites, :scope > section.top-sites, :scope > div:has(> .top-sites)");
+  const shortcuts = content.querySelector("section.top-sites");
+  if (shortcuts && shortcuts.id !== SHORTCUTS_ID) {
+    shortcuts.id = SHORTCUTS_ID;
+  }
   const after = anchor ?? (switches.parentNode === content ? switches : content.lastElementChild);
   if (after?.nextElementSibling !== cards || cards.nextElementSibling !== news) {
     if (after) {
@@ -662,7 +704,7 @@ async function start() {
   creditButton.addEventListener("focus", () => creditButton.matches(":focus-visible") && toggleCredit(true));
   credit.addEventListener("keydown", e => e.key === "Escape" && toggleCredit(false));
   credit.addEventListener("focusout", e => !credit.contains(e.relatedTarget) && toggleCredit(false));
-  topbar.append(clock, weather, gear);
+  topbar.append(gear);
   root.append(background, topbar, credit, panel);
   document.body.append(root);
 

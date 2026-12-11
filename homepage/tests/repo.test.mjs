@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { SCRIM, SETTINGS } from "../lib/SadimHomeRules.mjs";
+import { CARD, SCRIM, SETTINGS } from "../lib/SadimHomeRules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const ids = ftl => new Set([...ftl.matchAll(/^([a-zA-Z][a-zA-Z0-9_-]*) *=/gm)].map(m => m[1]));
@@ -62,10 +62,11 @@ test("every icon the page names is a generated Saqr Icon", () => {
   }
 });
 
-test("no animation except the panel's 150 ms opening, and none with reduced motion", () => {
+test("no animation but the panel's 150 ms opening and the switches' 150 ms chevron, none with reduced motion", () => {
   assert.doesNotMatch(css, /@keyframes|animation|box-shadow:\s*[^n]|gradient|scale\(/);
   const transitions = [...css.matchAll(/transition:([^;]+);/g)].map(m => m[1].trim());
-  assert.deepEqual(transitions.filter(t => t !== "none"), ["opacity 150ms ease-out, translate 150ms ease-out"]);
+  assert.deepEqual(transitions.filter(t => t !== "none"), ["rotate 150ms ease-out", "opacity 150ms ease-out, translate 150ms ease-out"]);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.sadim-switch \.sadim-icon \{\s*transition: rotate 150ms/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.sadim-panel\.sadim-open \{\s*transition/);
 });
 
@@ -99,6 +100,78 @@ test("the hello says whether the tab is visible, so a preloaded hidden tab never
 
 test("the style sheet's tint is the one the contrast test checks", () => {
   assert.match(css, new RegExp(`--sadim-tint: rgb\\(${SCRIM.color.join(" ")} / ${SCRIM.alpha}\\);`));
+});
+
+test("the clock and weather cards: the tints the contrast test checks, blur on the picture only, under the search box", () => {
+  assert.match(css, new RegExp(`--sadim-card-tint: rgb\\(${CARD.color.join(" ")} / ${CARD.alpha}\\);`));
+  assert.match(css, new RegExp(`--sadim-card-text-secondary: rgb\\(255 255 255 / ${CARD.secondary}\\);`));
+  // The one glass blur on the page, owner-approved for these two cards only (docs/design/IDENTITY.md, New tab)
+  const blurs = [...css.matchAll(/backdrop-filter: ([^;]+);/g)].map(m => m[1]);
+  assert.deepEqual(blurs, ["blur(14px) saturate(1.3)", "none"]);
+  assert.match(css, /body\.sadim-image \.sadim-widgets > :is\(\.sadim-clock, \.sadim-weather\) \{\s*border-color: rgb\(255 255 255 \/ 0\.22\);\s*background: var\(--sadim-card-tint\);\s*backdrop-filter: blur/);
+  const page = read("homepage/lib/SadimHome.mjs");
+  assert.match(page, /box\.after\(widgets, switches\)/);
+  assert.match(page, /topbar\.append\(gear\)/);
+});
+
+test("the cards' sizes are Nour's home cards at f594907, and together they are the search box's width", () => {
+  const tokens = {
+    "radius-card": "16px",
+    "card-big": "28px",
+    "card-words": "16px",
+    "card-sub": "14px",
+    "card-gap": "2px",
+    "card-icon": "24px",
+    field: "52px",
+  };
+  for (const [name, value] of Object.entries(tokens)) {
+    assert.match(css, new RegExp(`--sadim-${name}: ${value};`), name);
+  }
+  const rule = css.slice(css.indexOf(".sadim-widgets {"), css.indexOf(".sadim-widgets p {"));
+  assert.match(rule, /inline-size: min\(var\(--sadim-search\), 100%\);/);
+  assert.match(rule, /gap: var\(--sadim-space-3\);/);
+  assert.match(rule, /flex: 0 1 calc\(\(100% - var\(--sadim-space-3\)\) \/ 2\);/);
+  assert.match(rule, /padding: var\(--sadim-space-3\) var\(--sadim-space-4\);/);
+  assert.match(rule, /border: 1px solid /);
+  assert.match(rule, /border-radius: var\(--sadim-radius-card\);/);
+  assert.match(rule, /align-items: stretch;/);
+  assert.match(css, /--sadim-search: 584px;/);
+});
+
+test("the search box is Nour's: 52 px, fully round, focus a 1 px steel line with no ring", () => {
+  const content = read("theme/toolkit/themes/shared/sadim/content.css");
+  assert.match(content, /--content-search-handoff-ui-border-radius: 26px;/);
+  assert.match(content, /:is\(content-search-handoff-ui, \.search-inner-wrapper\) \{\s*block-size: 52px;/);
+  assert.match(content, /--content-search-handoff-ui-border-width: 1px;/);
+  assert.match(content, /--content-search-handoff-ui-fakefocus-border-color: light-dark\(#3a5a7a, #899caf\);/);
+  assert.match(content, /--content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;/);
+  assert.match(css, /--content-search-handoff-ui-fakefocus-border-color: #3a5a7a;/);
+});
+
+test("the wordmark shows in both languages, plain: Sadim and «سديم» in the mark's one colour, never hidden", () => {
+  const content = read("theme/toolkit/themes/shared/sadim/content.css");
+  assert.match(content, /\.logo-and-wordmark \.wordmark::before \{\s*content: "Sadim";\s*color: var\(--newtab-wordmark-color\);/);
+  assert.match(content, /:root:lang\(ar\) body\.activity-stream \.logo-and-wordmark \.wordmark::before \{\s*content: "سديم";/);
+  assert.match(content, /--newtab-wordmark-color: light-dark\(#000000, #ffffff\);/);
+  assert.doesNotMatch(content, /\.wordmark \{\s*display: none;/);
+});
+
+test("the Arabic search box says «ابحث في نور أو أدخل عنوانًا»", () => {
+  const ftl = read("l10n/ar/browser/browser/newtab/newtab.ftl");
+  assert.match(ftl, /^newtab-search-box-handoff-text = ابحث في \{ \$engine \} أو أدخل عنوانًا$/m);
+  assert.match(ftl, /^    \.placeholder = ابحث في \{ \$engine \} أو أدخل عنوانًا$/m);
+  assert.doesNotMatch(ftl, /ابحث بـ/);
+});
+
+test("Shortcuts and News are buttons that say open or closed, name their section and turn a chevron", () => {
+  const page = read("homepage/lib/SadimHome.mjs");
+  assert.match(page, /"button",\s*\{\s*class: "sadim-switch",\s*type: "button",\s*id,\s*"aria-expanded": String\(!!on\),\s*"aria-controls": controls,/);
+  assert.match(page, /icon\("chevron-down"\)/);
+  assert.match(page, /const news = el\("section", \{ class: "sadim-news", id: "sadim-news" \}\);/);
+  assert.match(page, /shortcuts\.id = SHORTCUTS_ID;/);
+  assert.doesNotMatch(page, /aria-pressed/);
+  assert.match(css, /\.sadim-switch\[aria-expanded="true"\] \{\s*--sadim-turn: 180deg;/);
+  assert.match(css, /\.sadim-switch:dir\(rtl\) \.sadim-icon \{\s*scale: -1 1;/);
 });
 
 test("the design system: sizes and spaces from the tokens on a 4 px grid, one type scale, no pills", () => {

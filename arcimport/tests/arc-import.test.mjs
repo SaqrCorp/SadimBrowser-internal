@@ -234,7 +234,7 @@ test("maps space colours to the nearest shared container and tab group colour", 
   assert.equal(Mapping.closestColor([20, 20, 20]), "gray");
   assert.equal(Mapping.closestColor([200, 200, 205]), "gray");
   assert.equal(Mapping.closestColor(null), "gray");
-  assert.equal(Mapping.closestColor([218, 168, 66]), "yellow", "Signal Gold lands on yellow");
+  assert.equal(Mapping.closestColor([218, 168, 66]), "yellow", "a deep yellow (218, 168, 66) lands on yellow");
   assert.deepEqual(Sadim.arcColor({ red: 1.2, green: -0.1, blue: 0.5 }), [255, 0, 128]);
   assert.equal(Sadim.arcColor({ red: 1, green: 1, blue: 1, alpha: 0 }), null);
 });

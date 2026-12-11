@@ -5,9 +5,10 @@
 """Export the Sadim mark from the owner's artwork and render Firefox's branding.
 
 1. Reads the owner's docs/design/Branding.svg and writes the Sadim mark as
-   standalone SVGs in brand/sadim/: the mark alone (gradient and white), the
-   gradient app tile, the light tile, and two derived tiles: a small-size tile
-   without the thin second underline, and the private-window tile.
+   standalone SVGs in brand/sadim/: the mark alone (gradient, white, and plain
+   in the interface's colour), the gradient app tile, the light tile, and two
+   derived tiles: a small-size tile without the thin second underline, and the
+   private-window tile.
 2. Renders those SVGs with resvg into every image Firefox's branding needs, at
    the file names and pixel sizes of Mozilla's browser/branding/unofficial, so
    no Mozilla artwork ships on Windows.
@@ -42,7 +43,9 @@ LIGHT_TILE = ("clip1_0_1", 583, 168)  # gradient mark on white
 TILE = 400
 
 INDIGO, PURPLE = "#3A5A7A", "#6C4F98"  # the gradient's two stops in Branding.svg
-INK, GOLD, PAPER, WHITE = "#14171D", "#DAA842", "#F4F1EA", "#FFFFFF"
+# Neutrals and the private tile's deep violet (PURPLE at 40% over black, white
+# on it 14.5:1). No Saqr Tech colour (.agents/memory/no-saqr-colours.md).
+INK, NIGHT, PAPER, WHITE = "#14151B", "#2B203D", "#F5F5F7", "#FFFFFF"
 
 HEADER = (
     "<!-- The Sadim mark, exported by scripts/make-branding-art.py from the owner's\n"
@@ -147,12 +150,17 @@ def export():
             keep_underline=False,
         ),
         "sadim-tile-private.svg": tile_svg(
-            root, DARK_TILE, "private windows: gold mark on an ink tile, no shadow",
-            recolor=GOLD, background=INK,
+            root, DARK_TILE, "private windows: the white mark on deep violet, no shadow",
+            recolor=WHITE, background=NIGHT,
         ),
         "sadim-mark.svg": mark_svg(root, LIGHT_TILE, "mark only, gradient, for light backgrounds"),
         "sadim-mark-white.svg": mark_svg(root, DARK_TILE, "mark only, white, for dark backgrounds"),
     }
+    # The plain mark for the interface (the new tab's tab icon, Settings): one
+    # colour, the icon colour of wherever it is drawn (context-fill).
+    files["sadim-mark-plain.svg"] = files["sadim-mark-white.svg"].replace(
+        "mark only, white, for dark backgrounds", "mark only, plain, in the colour it is drawn in (context-fill)"
+    ).replace('fill="white"', 'fill="context-fill"')
     BRAND.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (BRAND / name).write_text(text)

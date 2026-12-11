@@ -196,9 +196,11 @@ echo "Theme: theme/**/sadim/"
   cp "$repo/theme/$f" "$src/$f"
   echo "  ${f#./}"
 done
-# The Sadim mark for the new tab (content.css), from brand/sadim/, never a
-# copy kept by hand; registered by patches/0048-newtab-mark.patch.
-for f in sadim-mark.svg sadim-mark-white.svg; do
+# The Sadim mark for the new tab (content.css) and its tab icon, from
+# brand/sadim/, never a copy kept by hand; registered by
+# patches/0048-newtab-mark.patch and, the plain mark, by
+# patches/0152-sadim-fonts.patch.
+for f in sadim-mark.svg sadim-mark-white.svg sadim-mark-plain.svg; do
   target="$src/toolkit/themes/shared/sadim/$f"
   [ ! -e "$target" ] || { echo "error: toolkit/themes/shared/sadim/$f would replace a Firefox file" >&2; exit 1; }
   cp "$repo/brand/sadim/$f" "$target"
@@ -290,7 +292,7 @@ done
 # logo as a one-colour icon. The Sadim mark takes its place, in the icon colour.
 target="$src/browser/themes/shared/sidebar/firefox.svg"
 [ -f "$target" ] || { echo "error: Firefox no longer has browser/themes/shared/sidebar/firefox.svg" >&2; exit 1; }
-sed 's/fill="white"/fill="context-fill"/g' "$repo/brand/sadim/sadim-mark-white.svg" > "$target"
+cp "$repo/brand/sadim/sadim-mark-plain.svg" "$target"
 echo "  sidebar/firefox.svg"
 
 echo "Search: search/"
@@ -336,7 +338,8 @@ for dir in "$repo"/extensions/*/; do
   echo "  $name"
 done
 mkdir -p "$src/browser/extensions/wasl/extension/fonts"
-cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/* "$src/browser/extensions/wasl/extension/fonts/"
+# Only the Arabic face the panel already uses (extensions/wasl/extension/panel/panel.css): Wasl keeps its own look.
+cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/IBMPlexSansArabic-* "$src/browser/extensions/wasl/extension/fonts/"
 
 echo "Home page: homepage/"
 # The new tab's blocks (docs/research/home-page.md). The files go to

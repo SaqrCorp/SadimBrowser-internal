@@ -3,7 +3,7 @@
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
 <!-- PDF document icon drawn by scripts/make-branding-art.py with the Sadim tile. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <path d="M41 10h122l51 51v185H41z" fill="#F4F1EA" stroke="#14171D" stroke-width="4"/>
+  <path d="M41 10h122l51 51v185H41z" fill="#F5F5F7" stroke="#14151B" stroke-width="4"/>
   <path d="M163 10v51h51z" fill="#6C4F98"/>
   <svg x="69" y="97" width="118" height="118" viewBox="0 0 400 400">
   <defs>

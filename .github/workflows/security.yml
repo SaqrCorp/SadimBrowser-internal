@@ -53,6 +53,10 @@ jobs:
           python3 -m unittest discover -s tests/defaults -v
           python3 -m unittest discover -s tests/search -v
 
+      - name: Identity (tests/identity)
+        # No Saqr Tech colour, the bundled faces, the 1 px focus line, the plain mark.
+        run: python3 -m unittest discover -s tests/identity -v
+
       - name: Mozilla and Firefox names in branding
         run: scripts/check-names.sh
 

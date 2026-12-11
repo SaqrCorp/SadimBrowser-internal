@@ -13,6 +13,7 @@ import {
   formatHijri,
   formatNumber,
   formatTime,
+  formatTimeParts,
   isRamadan,
   prayerTimes,
   qibla,
@@ -90,4 +91,11 @@ test("digits are Western in Arabic unless Arabic-Indic is picked", () => {
   assert.equal(formatNumber(1234, "ar", "latn"), "1,234");
   assert.equal(formatNumber(12, "ar", "arab"), "١٢");
   assert.doesNotMatch(formatTime(at, "ar", "latn", "Asia/Riyadh"), /[٠-٩]/);
+});
+
+test("the clock card splits the day period off the figures, in English and Arabic", () => {
+  const at = new Date("2026-12-11T00:32:00Z");
+  assert.deepEqual(formatTimeParts(at, "en-US", "latn", "Asia/Riyadh"), { time: "3:32", period: "AM" });
+  assert.deepEqual(formatTimeParts(at, "ar", "latn", "Asia/Riyadh"), { time: "3:32", period: "ص" });
+  assert.deepEqual(formatTimeParts(at, "en-GB", "latn", "Asia/Riyadh"), { time: "3:32", period: "" });
 });

@@ -4,7 +4,7 @@
 
 /*
  * Sadim's reader view, loaded after Firefox's aboutReader.css (chrome://global/skin/sadim/reader.css,
- * patches/0091-sadim-reader.patch). The light and dark themes take Wasl's surfaces and gold links; sepia, gray,
+ * patches/0091-sadim-reader.patch). The light and dark themes take Sadim's surfaces and violet links; sepia, gray,
  * contrast, custom colours and high contrast mode keep Firefox's. Arabic articles are set in IBM Plex Sans Arabic
  * (loaded by tokens.css), a step larger and with more line space, without italics (docs/DESIGN.md, Checklist).
  */
@@ -13,15 +13,15 @@
   body:is(.light, .dark):not(.hcm) {
     --main-background: var(--sadim-page);
     --main-foreground: var(--sadim-text);
-    --primary-color: var(--sadim-gold-text);
-    --link-foreground: var(--sadim-gold-text);
-    --outline-focus-color: var(--sadim-gold-text);
-    --selected-background: var(--sadim-gold-dim);
+    --primary-color: var(--sadim-accent);
+    --link-foreground: var(--sadim-accent);
+    --outline-focus-color: var(--sadim-focus);
+    --selected-background: var(--sadim-selected);
     --icon-fill: var(--sadim-text-muted);
     --toolbar-border: var(--sadim-line);
     --toolbar-button-background-hover: var(--sadim-hover);
     --toolbar-button-background-active: var(--sadim-active);
-    --toolbar-button-foreground-active: var(--sadim-gold-text);
+    --toolbar-button-foreground-active: var(--sadim-accent);
     --popup-background: var(--sadim-raised);
     --popup-border: var(--sadim-line);
   }

@@ -438,6 +438,14 @@ pref("sidebar.verticalTabs", false);
 // buttons into the toolbar, and turning them off puts them back (Firefox's
 // CustomizableUI does both).
 pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+// A compact toolbar (docs/design/IDENTITY.md row I12): the extensions button
+// shows only when an extension needs it (a pinned button, a permission
+// request), as Chrome's puzzle piece does; Extensions and themes stays in the
+// main menu. Firefox's own pref, the one its "Remove from toolbar" item sets.
+pref("extensions.unifiedExtensions.button.always_visible", false);
+// Menus drawn by Sadim on Windows 11 too (row I11): Firefox's mica backdrop
+// draws the system's menus instead, with Windows' colours and radius.
+pref("widget.windows.mica.popups", 0);
 // Stops an old toolbar migration from removing the sidebar button. With
 // vertical tabs on from the first start, Firefox ESR 153 builds its own
 // toolbar wrongly (start 1 saves the address bar, then forward and back after

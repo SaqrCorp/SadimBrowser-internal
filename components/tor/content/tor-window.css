@@ -3,18 +3,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* Loaded only into the Tor window's process (TorStartup.sys.mjs), where the
- * root carries [sadimtor]. A gold line across the top of the frame and the
+ * root carries [sadimtor]. A violet line across the top of the frame and the
  * Tor badge before the address bar tell this window apart from a normal or
  * private one at a glance. */
 
 :root[sadimtor] #navigator-toolbox {
-  border-block-start: 2px solid var(--sadim-gold, #daa842);
+  border-block-start: 2px solid var(--sadim-accent, #6c4f98);
 }
 
 #sadim-tor-badge {
   -moz-context-properties: fill, fill-opacity;
   fill: currentColor;
-  color: var(--sadim-gold-text, #8a6420);
+  color: var(--sadim-accent, #6c4f98);
   margin-inline-end: 4px;
 }
 

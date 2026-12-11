@@ -38,51 +38,160 @@ const HOME_OUTPUT = resolve(import.meta.dirname, '../homepage/lib/icons');
 const ICONS = {
   'browser/themes/shared/downloads/downloads.svg': 'download', // Downloads button
   'browser/themes/shared/icons/back.svg': 'arrow-left', // Back; Firefox mirrors it right to left
+  'browser/themes/shared/icons/bookmark-hollow.svg': 'star', // Bookmark this page (address bar, context menu)
+  'browser/themes/shared/icons/bookmark.svg': 'star', // A bookmarked page: drawn filled (FILLED below)
+  'browser/themes/shared/icons/bookmarks-toolbar.svg': 'bookmark', // Bookmarks toolbar, Bookmarks menu
+  'browser/themes/shared/icons/characterEncoding.svg': 'type', // Text encoding
+  'browser/themes/shared/icons/customize.svg': 'paintbrush', // Customize toolbar
+  'browser/themes/shared/icons/device-desktop.svg': 'monitor', // Send tab to a computer
+  'browser/themes/shared/icons/device-phone.svg': 'smartphone', // Send tab to a phone
+  'browser/themes/shared/icons/device-tablet.svg': 'tablet', // Send tab to a tablet
+  'browser/themes/shared/icons/edit-cut.svg': 'scissors', // Cut
+  'browser/themes/shared/icons/edit-paste.svg': 'clipboard-paste', // Paste
+  'browser/themes/shared/icons/fingerprint.svg': 'fingerprint-pattern', // Fingerprinters blocked
+  'browser/themes/shared/icons/forget.svg': 'eraser', // Forget button
   'browser/themes/shared/icons/forward.svg': 'arrow-right', // Forward; mirrored right to left
+  'browser/themes/shared/icons/fullscreen-exit.svg': 'minimize', // Exit full screen
+  'browser/themes/shared/icons/fullscreen.svg': 'maximize', // Full screen
+  'browser/themes/shared/icons/history.svg': 'clock', // History button and sidebar, as the main menu's row
   'browser/themes/shared/icons/home.svg': 'house', // Home button
+  'browser/themes/shared/icons/import.svg': 'import', // Import data
+  'browser/themes/shared/icons/library.svg': 'library', // Library
+  'browser/themes/shared/icons/login.svg': 'key-round', // Passwords
+  'browser/themes/shared/icons/mail.svg': 'mail', // Email link
   'browser/themes/shared/icons/menu-badged.svg': 'menu', // Menu button with a badge
   'browser/themes/shared/icons/menu.svg': 'menu', // Menu button
   'browser/themes/shared/icons/new-tab.svg': 'plus', // New tab toolbar button
+  'browser/themes/shared/icons/open.svg': 'folder-open', // Open file
+  'browser/themes/shared/icons/pin.svg': 'pin', // Pin tab
+  'browser/themes/shared/icons/privateBrowsing.svg': 'venetian-mask', // New private window button
+  'browser/themes/shared/icons/qrcode.svg': 'qr-code', // QR code for this page
+  'browser/themes/shared/icons/reader-mode.svg': 'book-open-text', // Reader view
+  'browser/themes/shared/icons/save.svg': 'save', // Save page
+  'browser/themes/shared/icons/screenshot.svg': 'scan', // Take screenshot
+  'browser/themes/shared/icons/send-tab-20.svg': 'send', // Send tab to device
+  'browser/themes/shared/icons/share.svg': 'share', // Share
+  'browser/themes/shared/icons/sidebar-collapsed-right.svg': 'panel-right', // Sidebar button, sidebar on the right
+  'browser/themes/shared/icons/sidebar-collapsed.svg': 'panel-left', // Sidebar button
+  'browser/themes/shared/icons/sidebar-expanded-right.svg': 'panel-right', // Sidebar button, open, on the right
+  'browser/themes/shared/icons/sidebar-expanded.svg': 'panel-left', // Sidebar button, open
+  'browser/themes/shared/icons/split-view-left-16.svg': 'columns-2', // Split view
+  'browser/themes/shared/icons/split-view-right-16.svg': 'columns-2', // Split view, right
+  'browser/themes/shared/icons/sync.svg': 'refresh-cw', // Sync
+  'browser/themes/shared/icons/synced-tabs.svg': 'monitor-smartphone', // Synced tabs
   'browser/themes/shared/icons/tabs.svg': 'chevron-down', // List all tabs
+  'browser/themes/shared/icons/translations.svg': 'languages', // Translate page
+  'browser/themes/shared/icons/window.svg': 'app-window', // New window
+  'browser/themes/shared/identity-block/permissions.svg': 'sliders-horizontal', // Site permissions
+  'browser/themes/shared/identity-block/tracking-protection-disabled.svg': 'shield-off', // Protection off for a site
+  'browser/themes/shared/identity-block/tracking-protection.svg': 'shield', // Tracking protection
   'browser/themes/shared/migration/progress-mask.svg': 'clock', // Import wizard: the still icon while a resource imports (patches/0145)
   'layout/style/res/close-12.svg': 'x', // Close tab
   'toolkit/themes/shared/extensions/extension.svg': 'puzzle', // Extensions button
+  'toolkit/themes/shared/icons/arrow-down.svg': 'arrow-down', // Panel and list arrows
+  'toolkit/themes/shared/icons/arrow-left.svg': 'arrow-left', // A panel's back arrow; mirrored right to left
+  'toolkit/themes/shared/icons/arrow-right.svg': 'arrow-right', // Mirrored right to left
+  'toolkit/themes/shared/icons/arrow-up.svg': 'arrow-up', // Panel and list arrows
+  'toolkit/themes/shared/icons/block.svg': 'ban', // Blocked
+  'toolkit/themes/shared/icons/check.svg': 'check', // A checked menu row
+  'toolkit/themes/shared/icons/clipboard.svg': 'clipboard', // Clipboard
   'toolkit/themes/shared/icons/close.svg': 'x', // Stop, and close buttons
-  'toolkit/themes/shared/icons/plus.svg': 'plus', // New tab button in the tab strip
+  'toolkit/themes/shared/icons/defaultFavicon.svg': 'globe', // A site with no icon of its own
+  'toolkit/themes/shared/icons/delete.svg': 'trash', // Delete
+  'toolkit/themes/shared/icons/developer.svg': 'code', // Developer tools
+  'toolkit/themes/shared/icons/edit-copy.svg': 'copy', // Copy
+  'toolkit/themes/shared/icons/edit.svg': 'pencil', // Edit
+  'toolkit/themes/shared/icons/error.svg': 'circle-exclamation-point', // An error
+  'toolkit/themes/shared/icons/eye-slash.svg': 'eye-off', // Hide
+  'toolkit/themes/shared/icons/eye.svg': 'eye', // Show
+  'toolkit/themes/shared/icons/folder.svg': 'folder', // A bookmark folder
+  'toolkit/themes/shared/icons/help.svg': 'circle-question-mark', // Help
+  'toolkit/themes/shared/icons/info.svg': 'info', // Information
+  'toolkit/themes/shared/icons/link.svg': 'link', // Copy link
+  'toolkit/themes/shared/icons/minus.svg': 'minus', // Zoom out
+  'toolkit/themes/shared/icons/more.svg': 'ellipsis', // More
+  'toolkit/themes/shared/icons/open-in-new.svg': 'external-link', // Open in a new tab or window
+  'toolkit/themes/shared/icons/performance.svg': 'gauge', // Performance
+  'toolkit/themes/shared/icons/plus.svg': 'plus', // New tab button in the tab strip, zoom in
+  'toolkit/themes/shared/icons/print.svg': 'printer', // Print
   'toolkit/themes/shared/icons/reload.svg': 'rotate-cw', // Reload; mirrored right to left
+  'toolkit/themes/shared/icons/search-glass.svg': 'search', // Search
+  'toolkit/themes/shared/icons/security-broken.svg': 'lock-open', // A page that is not secure
+  'toolkit/themes/shared/icons/security-warning.svg': 'triangle-exclamation-point', // A secure page with a problem
+  'toolkit/themes/shared/icons/security.svg': 'lock', // A secure page
   'toolkit/themes/shared/icons/settings.svg': 'settings', // Settings' General section, the gear everywhere else
+  'toolkit/themes/shared/icons/undo.svg': 'undo-2', // Undo
+  'toolkit/themes/shared/icons/warning.svg': 'triangle-exclamation-point', // A warning
 };
+
+/** Icons that show an "on" state: the same outline, filled with the icon colour. */
+const FILLED = new Set(['browser/themes/shared/icons/bookmark.svg']);
+
+/**
+ * Firefox files whose own paint has a fallback for a place with no context colour (an <img>, a mask), kept so the
+ * icon still shows there: black in a light scheme, white in a dark one.
+ */
+const FALLBACK = new Set([
+  'browser/themes/shared/icons/screenshot.svg',
+  'browser/themes/shared/icons/translations.svg',
+  'toolkit/themes/shared/icons/developer.svg',
+  'toolkit/themes/shared/icons/info.svg',
+  'toolkit/themes/shared/icons/performance.svg',
+  'toolkit/themes/shared/icons/settings.svg',
+  'toolkit/themes/shared/icons/warning.svg',
+]);
 
 /**
  * The Wasl panel's icons (extensions/wasl/), written as <name>.svg in currentColor: the panel draws them as CSS
  * masks in its text colour. Sorted by name.
  */
 const ADDON_ICONS = ['arrow-up', 'file-text', 'info', 'loader', 'log-out', 'paperclip', 'square', 'square-pen', 'x'];
-/** Icons for Sadim's own features (features/), new files in Firefox's tree. Sorted by name. */
+/**
+ * Icons for Sadim's own features (features/) and the main menu's rows (browser.css), new files in Firefox's tree.
+ * None in the menu points a direction, so none mirrors. Sorted by name.
+ */
 for (const name of [
-  'app-window', // Address bar action: end split view
+  'app-window', // Address bar action: end split view; main menu: New window
   'book-open-text', // Address bar action: reader view
+  'bookmark', // Main menu: Bookmarks
   'calendar-days', // Address bar action: Hijri date settings
+  'circle-question-mark', // Main menu: Help
+  'clock', // Main menu: History
   'columns-2', // Address bar action: split view
   'copy-x', // Address bar action: close duplicate tabs
+  'download', // Main menu: Downloads
+  'flag', // Main menu: Report broken site
   'globe', // Address bar action: language settings; the Settings Regional group (#19 and #25)
+  'globe-lock', // Main menu: New Tor window
   'house', // Address bar action: home settings
-  'languages', // Address bar action: translate this page
+  'key-round', // Main menu: Passwords
+  'languages', // Address bar action: translate this page; main menu: Translate page
+  'layers', // Main menu: Tab groups
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
   'panel-top', // Address bar action: tabs above the address bar
+  'plus', // Main menu: New tab
+  'power', // Main menu: Quit
+  'printer', // Main menu: Print
+  'puzzle', // Main menu: Extensions and themes
+  'save', // Main menu: Save page as
   'scan-search', // Address bar action: search open tabs
-  'search', // Address bar action: search settings
+  'search', // Address bar action: search settings; main menu: Find in page
+  'settings', // Main menu: Settings
   'shield', // Address bar action: privacy settings
   'shield-half', // Address bar action: new Tor window
+  'venetian-mask', // Main menu: New private window
+  'wrench', // Main menu: More tools
 ]) {
   ICONS[`${FEATURE_ICONS}/${name}.svg`] = name;
 }
 
 /**
  * The home page's icons (homepage/, the new tab's blocks), in currentColor for CSS masks: the customise button, the
- * privacy card, the weather conditions, the picture's info button and the qibla needle. Sorted by name.
+ * privacy card, the weather conditions, the picture's info button, the qibla needle and the Shortcuts and News
+ * switches' chevron. Sorted by name.
  */
 const HOME_ICONS = [
+  'chevron-down',
   'cloud',
   'cloud-fog',
   'cloud-lightning',
@@ -159,14 +268,16 @@ for (const entry of await readdir(OUTPUT, { recursive: true, withFileTypes: true
 await rm(resolve(OUTPUT, FEATURE_ICONS), { recursive: true, force: true });
 await rm(resolve(OUTPUT, TABS_ICONS), { recursive: true, force: true });
 for (const [path, name] of Object.entries(ICONS)) {
-  const size = path.endsWith('-12.svg') ? 12 : 16;
+  const size = Number(/-(12|16|20|24)\.svg$/.exec(path)?.[1] ?? 16);
+  const paint = FALLBACK.has(path) ? 'context-fill light-dark(black, white)' : 'context-fill';
+  const fill = FILLED.has(path) ? paint : 'none';
   const own = path.startsWith(FEATURE_ICONS) || path.startsWith(TABS_ICONS);
   const role = own ? `for Sadim's ${path}` : `replacing Firefox's ${path}`;
   const out = `<!-- Saqr Icons "${name}" at ${COMMIT.slice(0, 7)}, ${role}.
    - Generated by scripts/sync-icons.mjs. Do not edit by hand.
    - Icons provided by Saqr Icons (https://icons.sqr.workers.dev/), based on Lucide (https://lucide.dev/).
    - Licensed under CC BY 4.0 and ISC. See docs/ICON-LICENSES.md. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">${bodies.get(name).replaceAll('currentColor', 'context-fill')}</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${paint}" stroke-opacity="context-fill-opacity" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">${bodies.get(name).replaceAll('currentColor', 'context-fill')}</svg>
 `;
   const file = resolve(OUTPUT, path);
   await mkdir(dirname(file), { recursive: true });
