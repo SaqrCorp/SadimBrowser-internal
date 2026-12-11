@@ -487,7 +487,7 @@ Sadim column is this repository's `settings/prefs.js` and `patches/` on top of i
 | Reading list | have [C9] | missing: Collections removed in 153 [E12] | have, in the sidebar [B3] | have [S10] | missing: Pocket removed | missing (plan below) |
 | Sync across devices | have [C10] | have [E13] | have [B3] [B7] | have [S6] | have, with a Mozilla account | missing: Mozilla accounts are off (plan below) |
 | Address bar suggestions | have [C11] | have [E14] | UNVERIFIED | have [S11] | have | have |
-| New tab with shortcuts | have [C12] | have [E15] | have, with ads [B8] | have, Start Page [S12] | have, Mozilla's default shortcuts from Remote Settings | have, Sadim's own shortcuts, no weather; one signed sponsored shortcut built and off (`docs/MONETIZATION.md`) |
+| New tab with shortcuts | have [C12] | have [E15] | have, with ads [B8] | have, Start Page [S12] | have, Mozilla's default shortcuts from Remote Settings | have: a photo hero with the clock and Nour's weather, no default tiles, Shortcuts and News behind two switches (2026-12-11, `.agents/memory/new-tab-hero.md`); one signed sponsored shortcut built and off (`docs/MONETIZATION.md`) |
 | Private window | have [C13] | have [E16] | have [B3] | have [S13] | have | have |
 | Import from another browser | have [C14] | have [E17] | have [B3] | have [S14] | have | have |
 | Find in page, downloads list | have [C11] [C15] | UNVERIFIED | UNVERIFIED | have [S15] | have | have |
@@ -1114,7 +1114,7 @@ The features people use in every market, against Chrome, Edge, Brave, Opera, Fir
 | Background image, with credit | Image of the day in the Inspirational layout [ME1] [ME2]; credit UNVERIFIED | A rotating set with the photographer's name and link [BR1] [BR2]; sponsored images every few tabs, off switch [BR3] | Wallpapers and your own image, no daily image [OP1] | Vivaldi: daily Unsplash image [VV1]. Chrome: daily refresh, needs a Google sign-in [CH1]. Firefox: wallpapers from Remote Settings (`firefox.js:1903-1915`) | Off: Firefox's wallpapers are Mozilla's service (#17) | **Build now**: a Sadim set bundled in the build, credit on the page, rotated on the device |
 | Layout presets | Focused, Inspirational, Informational, Custom [ME1] [ME3]; Edge 158 on Linux offered Full page, Partial view, Headings and Content off instead (`edge-layout-*-2026-12-11.webp`) | No; widgets one by one [BR1] | No; columns and toggles [OP1] | None in Chrome or Vivaldi | No | **Build now**: Focused (default), Inspirational, Informational, each a set of existing switches |
 | Customise panel | Page settings [ME4] | Customize dashboard [BR1] | Easy Setup [OP2] | Chrome side panel [CH1]; Vivaldi Quick Settings [VV1]; Firefox panel | Firefox's panel in Sadim's style (#17) | **Have**; presets and regional cards join it |
-| Shortcut tiles | Quick links [ME3] | 6 to 24, add, edit, drag [BR4] | Speed Dial, add, edit, drag [OP2] | Chrome 10 custom (`components/ntp_tiles/constants.cc:11-19`); Vivaldi Speed Dial [VV3] | Wikipedia, YouTube, Al Jazeera, Wasl (#17) | **Have**; the defaults are a `[CONFIRM]` below |
+| Shortcut tiles | Quick links [ME3] | 6 to 24, add, edit, drag [BR4] | Speed Dial, add, edit, drag [OP2] | Chrome 10 custom (`components/ntp_tiles/constants.cc:11-19`); Vivaldi Speed Dial [VV3] | No default tiles since 2026-12-11; #17's Wikipedia, YouTube, Al Jazeera and Wasl are gone (`.agents/memory/new-tab-hero.md`) | **Have**: the user's own shortcuts, behind a switch |
 | Search box | Yes [ME5] | Yes, several engines [BR1] | Yes, with Google Lens [OP4] | All | Nour (#17) | **Have** |
 | Clock and date | UNVERIFIED | Clock only (`clock.tsx:16-28`) | UNVERIFIED | Vivaldi date widget [VV2]; Chrome none; Firefox a clock widget with time zones, behind a Mozilla experiment (`widgets.system.clocks.enabled` false, newtab `lib/ActivityStream.sys.mjs:1389-1403`) | No | **Build now**: Firefox's clock widget turned on, with the Gregorian date; the Hijri line is regional (14.2) |
 | Weather | UNVERIFIED (MSN) | No | No (an extension) [OP20] | Vivaldi yes [VV2]; Firefox in 33 regions from Mozilla's Merino (`firefox.js:1885-1898`) | Off (#17) | **Later**: needs a weather source that allows commercial use on a free tier `[CONFIRM]` |
@@ -1225,7 +1225,9 @@ already exists, so the rebase cost stays small (`patches/README.md`).
 3. **An ad blocker, one click away.** Section 13 ranks a full ad blocker the first ask; 19% of 925 US adults named a
    built-in ad blocker as what their browser lacks [OP13]; Brave has 133.7 million monthly users [BR20]. Base:
    uBlock Origin from addons.mozilla.org, signed by Mozilla and updated by it, offered unticked in first run (#18) and
-   in the site panel (#21). No bundled copy: signing stays on (`AGENTS.md` section 5). Cost: none.
+   in the site panel (#21). No bundled copy: signing stays on (`AGENTS.md` section 5). Cost: none. Superseded
+   2026-12-11: the owner built the blocker into Sadim as SShield, so nothing is offered at first run
+   (`.agents/memory/decisions-2026-12-11.md`, `docs/SHIELD.md`).
 4. **The new tab, as the three do it**: clock and date, privacy stats, layout presets, a bundled wallpaper set with
    credits. Judgement: Edge, Brave and Opera all make it their home page, and the owner asked for it; no usage number
    was found. Base: Firefox's new tab (`browser/extensions/newtab`): its clock widget (on behind a Mozilla experiment,
@@ -1277,8 +1279,8 @@ In order of impact.
    Sadim's multi-locale package carries only `en-US.dic`. Fix: item 10, in the international pull request.
 5. **The new tab is thinner than the three**: no clock, wallpaper, presets or stats. Fix: item 4, in a home page pull
    request (`iiGreenFOXYT/home` `[CONFIRM]`).
-6. **Default shortcuts lean regional.** Al Jazeera is one of three defaults (#17) `[CONFIRM]`: under the international
-   rule, a default set chosen for every market, with regional sites in the Regional section.
+6. **Default shortcuts lean regional.** Al Jazeera was one of #17's defaults. Resolved 2026-12-11: there are no
+   default tiles (`.agents/memory/new-tab-hero.md`).
 7. **Autofill stops at Mozilla's country lists**: no address autofill outside 14 countries, cards outside 10. Fix:
    later, per country after a form test, in the international pull request.
 8. **Translation quality.** Firefox's on-device Arabic models (3.0) score COMET 0.860 from Arabic and 0.860 into

@@ -20,7 +20,7 @@ Sadim Browser and its search engine Nour (with ai powered assistant by wasl)".
 Status: **M1 in progress; nothing is released.** Sadim is a Firefox fork on Mozilla's Gecko engine with an add-ons
 store (decided 2026-12-10, replacing Tauri on the system WebView decided 2026-12-09;
 `.agents/memory/engine-gecko-fork.md`). CI builds it from the signed Firefox ESR 153.9.0 source on Blacksmith
-runners: Windows x64 cross-compiled with English and Arabic installers, and Linux x64 with PGO and LTO. Each pull
+runners: Windows x64 cross-compiled with English and Arabic installers, and Linux x64 (PGO and LTO in releases only). Each pull
 request's packages go on a draft release. Pull requests #13 to #30 were combined into one branch on 2026-12-11
 (`CHANGELOG.md`). The combined code carries the Wasl panel as a built-in add-on, Nour as the default search engine,
 the new tab's home page, two tab layouts (horizontal by default, an Arc-style sidebar one switch away), the Arc
@@ -73,6 +73,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's update files on its GitHub Releases, signed with Sadim's keys; keys never in the repository; a rollback is the next build number (2026-12-10, updated 2026-12-11) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/actionlint.yaml` | Tells actionlint the `blacksmith-*` runner labels | |
+| `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR, hands them to `publish-draft.yml`; callable by `release.yml` | Actions pinned by commit; `ubuntu-24.04` or `blacksmith-8vcpu-ubuntu-2404` (section 2, CI); `permissions: {}` |
 | `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR; crash report symbols for dev, beta and release; hands them to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; `ubuntu-24.04` or `blacksmith-8vcpu-ubuntu-2404` (section 2, CI); `permissions: {}` |
 | `.github/workflows/build-linux.yml` | Linux x64 build (native, sccache; PGO and LTO under Xvfb only with the `optimize` input, which `release.yml` sets; separate `pgo` and `plain` sccache keys; crash report symbols for dev, beta and release), English and Arabic, behind the `build` label on pull requests and never for a fork's; adds the desktop entry and hicolor icons; unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; `ubuntu-24.04` or `blacksmith-8vcpu-ubuntu-2404` (section 2, CI); `permissions: {}` |
 | `.github/workflows/publish-draft.yml` | Puts built packages on the branch's draft release "Test build: `<branch>`" (tag `build-<branch>`); not for forks or release builds | Runs no build code; with `delete-draft.yml` the only writers; no artifacts (storage full) |
@@ -173,6 +174,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/sadim-version.py` | `plan --channel` names a build from `version.txt` (version, display version with `esr`, tag, MAR channel ID, next beta number); `stamp` writes `sadim/config/version*.txt` into the tree for `scripts/apply.sh`; `compare` orders versions as Firefox's `nsVersionComparator` | Standard library only; `tests/update/test_versions.py` |
 | `scripts/crash-summary.py` | Turns a day of crash counts from the Worker into `crashes/YYYY-MM-DD.json`: names functions from the releases' Breakpad symbols, a signature from Sadim's own frames, `<other module>` below `SHOW_MODULE_AT` reports `[CONFIRM]` | Standard library only; `tests/crash/` |
 | `scripts/sponsored-sign.mjs` | Makes the sponsored list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
+| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts; `0152` Sora and IBM Plex Sans Arabic in the global skin, `0153` the new tab's plain-mark tab icon, `0154` `font-src chrome:` on the new tab, `0155` the Wasl mark at 20 px in the sidebar, `0156` a line round the chosen section of Settings | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
 | `mozconfigs/` | `common` (Sadim's names, the version files, the crash reporter to the Worker, debug symbols only with `SADIM_SYMBOLS`, the Google Safe Browsing key file only with `SADIM_SAFEBROWSING_KEYFILE`, which only `release.yml`'s builds set, updater channel from `SADIM_UPDATE_CHANNEL`, default `test`, sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile, no maintenance service), `linux-x86_64` (PGO and LTO only with `SADIM_OPTIMIZE`) | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0035` to `0037` crash reports; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts; `0152` Sora and IBM Plex Sans Arabic in the global skin, `0153` the new tab's plain-mark tab icon, `0154` `font-src chrome:` on the new tab, `0155` the Wasl mark at 20 px in the sidebar, `0156` a line round the chosen section of Settings; `0160` SShield (classifier hook, build, Settings group, exceptions dialog) | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
 | `patches/if-absent/` | Patches `scripts/apply.sh` applies only when an earlier patch has not made the same change: `0137`, the `sadimRegional` group id | Skipped today, because `0093` lists the id |
@@ -197,6 +199,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `components/sadimshield/` | SShield: the C++ service and classifier hook, `rust/core` (the engine set over the adblock crate Firefox vendors, `cargo test`), `rust/ffi`, the updater, rules, store, window actor (hiding, scriptlets), site panel section, Settings group, strings | Copied to `browser/components/sadimshield/`; patch `0160`; `docs/SHIELD.md`; `PINNED_KEYS` stays empty until the owner makes the key |
 | `shield/` | SShield's publishing side: `sources.json` (the lists, categories, licences), `canaries.json`, and `tools/` (`fetch`, `resources`, `build`, `emergency`, `sign`, `feed`; Node only, no packages) | The server job runs them, never the browser; private keys never in this repository |
 | `components/sadimperformance/` | Memory saver (`SadimMemorySaver.sys.mjs`), energy saver (`SadimEnergySaver.sys.mjs`), their rules, the Settings rows, the unloaded-tab look (`content/performance.css`) and strings | Copied to `browser/components/`; started by the category manager, so no Firefox file calls it; `docs/research/performance.md` |
+| `components/sadimwarnings/` | `SadimWarningRules.mjs`, shipped as `chrome://browser/content/sadimwarnings/rules.mjs`: when Settings, Privacy and Security warns (owner, 2026-12-11). The Safe Browsing item only in a build with a Safe Browsing key; the update line for a failed check only after Sadim's update server has answered this profile (`sadim.update.serverAnswered`, set by the update service). `patches/0161` wires it into `config/privacy.mjs`, `security-privacy-card.mjs` and `UpdateService.sys.mjs` | No browser objects, so Node tests it; a warning that is not true for this user never shows |
 | `vpn/` | The VPN handler: `SadimVPN.sys.mjs` (channel filter, kill switch), `SadimVPNConfig.sys.mjs` (parsing), `SadimVPNStore.sys.mjs` (secrets in OSKeyStore), `SadimVPNBridge.sys.mjs` (wireproxy), `SadimVPNUI.sys.mjs`, `content/`, `skin/` | Copied to `browser/components/sadimvpn`; never `direct` in a VPN scope; never logs a key, password or bridge output |
 | `vpn/locales/` | `sadim-vpn.ftl` in `en-US` and `ar`, put in the source and l10n trees by `scripts/apply.sh` | Same ids in both; native Arabic |
 | `vpn/icons/` | Saqr Icons for the VPN button, panel and Settings | Generated by `scripts/sync-vpn-icons.mjs`; never edit by hand |
@@ -226,6 +229,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR and other browsers on one machine (cold and warm start, memory with five sites and at 1, 10 and 50 tabs of `sites.json`, idle CPU, wakeups and disk writes, the new tab's elements, fonts and pictures, Speedometer 3.1, page load, smoke list, console errors; median and IQR; `--set` for a one-pref variant of a Gecko build; OOM kills read from its own cgroup), `test_bench.py` its logic without a browser; `protection_bench.py` with `protection_chart.py`, `protection_rounds.py`, `sites.json` and `PROTECTION.md` measures blocking on 50 sites (SShield with `--shield-bundle`); `ubo_startup.py`; `requirements.txt` | Before calling a build ready: an idle machine, at least 10 rounds (7 for Speedometer); a regression over 5% blocks it, a spread over 5% settles nothing (`docs/PERFORMANCE.md`). Gecko on Linux reads `/proc/meminfo`, not a cgroup limit, so a capped scope cannot test tab unloading |
 | `tests/privacy/` | `blocking.py` (requests, blocking, bytes, memory and breakage per setup over `sites.json`), `startup.py` (an add-on's start-up cost), `site_panel.py` (the site panel's controls on a build, English and Arabic) | Run `blocking.py` three times per setup and compare medians |
 | `tests/performance/` | `rules.test.mjs` (the performance rules under Node) and `test_performance.py` (the memory saver, energy saver and Settings rows in a built Sadim, through selenium) | Run `test_performance.py` on every build that changes `components/sadimperformance/`; not in CI |
+| `tests/warnings/` | `rules.test.mjs` (the warning rules and patch 0161's wiring under Node, in `unit-tests.yml`) and `settings.py` (a built browser against a local update server named by the AppUpdateURL policy: no warning on a fresh profile, the update line after a failure that follows an answer) | Run `settings.py` on a build before calling a warnings change done |
 | `tests/vpn/` | Node tests of `vpn/SadimVPNConfig.sys.mjs`: WireGuard parsing, refusals (no DNS, partial routes), proxy checks, rule precedence | `node --test tests/vpn/*.test.mjs`; not in CI |
 | `tests/arabizi/` | `run.mjs` scores the Franco-Arabic converter on `dev.tsv` and the held-out `heldout.tsv` | Report the held-out number, not the dev one; not in CI |
 | `tests/update/` | Unit tests for `make-update-xml.py`, `sadim-version.py` and `sign-mar.sh`, `respin.py`, `serve.mjs` (a local stand-in for the GitHub releases), `apply_update.py` (a real N to N+1 update over Marionette); `README.md` | Throwaway keys only in temporary folders; run by `updates.yml` and `release.yml` |
@@ -242,8 +246,8 @@ branch's own (owner's decision, 2026-12-10), and restore `~/.mozbuild` and the s
 Actions cache. They run `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked), `scripts/fetch-l10n.sh
 engine ar` and `scripts/apply.sh`, set `MOZ_BUILD_DATE` once for the job, and run `./mach configure`. On a cache
 miss configure bootstraps clang, the sysroot, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`),
-sccache and the other toolchains. The build compiles through sccache; Linux adds PGO (a profiling run under Xvfb)
-and LTO, and the Windows cross-build has neither. `./mach package-multi-locale` packages English and Arabic in one
+sccache and the other toolchains. The build compiles through sccache. A release (`release.yml` with `optimize: true`) adds PGO (a profiling run under
+Xvfb) and LTO on Linux; Windows has neither, and pull request and by-hand builds have neither. `./mach package-multi-locale` packages English and Arabic in one
 package. Windows then runs `scripts/make-installers.sh`, which makes an English and an Arabic installer from the zip
 (Mozilla's NSIS installer with patches `0020` to `0023`: per user in `%LOCALAPPDATA%\Programs\Sadim`, `HKCU` only,
 no telemetry, the uninstaller keeps the profile unless asked), and fails if one is more than 10% larger than
@@ -452,9 +456,11 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).
-- A web page can never call a Sadim feature: no privileged page loads web content, no window actor, message
-  listener or Experiment API answers a page, and the Wasl add-on answers no message from a page
-  (`docs/ARCHITECTURE.md` section 2).
+- A web page can never call a Sadim feature: no privileged page loads web content, no message listener or Experiment
+  API answers a page, and the Wasl add-on answers no message from a page (`docs/ARCHITECTURE.md` section 2). A Sadim
+  window actor's parent may answer only its own child actor, read-only, with every input from the child bounded and
+  the page's address taken from the actor's manager, never from a message; each such actor is listed in
+  `tests/security` `ALLOWED` with its reason (SShield's today, `docs/SECURITY.md` R8.4).
 - The Wasl session token stays in the Wasl add-on and goes only to the Wasl gateway.
 - The Tor window connects only through tor and fails closed: its proxy points at a closed port until tor answers,
   name lookups and UDP are off, and a load made before tor is ready waits on `about:sadim-tor`. Its preferences are
@@ -517,6 +523,8 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 
 Status and branding
 
+- Native Arabic review deferred (owner, 2026-12-11; `.agents/memory/decisions-2026-12-11.md`): the current Arabic
+  stands, and every Arabic string or wording marked `[CONFIRM]` for a native read stays marked until a later review.
 - Builds are behind the `build` label (2026-12-11). In the 30 days to 2026-12-11 the two builds were $67.89 of
   SadimBrowser's $68.77 and of the org's $103.75 on Blacksmith: 67 Linux builds (p50 37 minutes, $0.59) and 75 Windows
   builds (p50 23 minutes, $0.37), on `blacksmith-8vcpu-ubuntu-2404` at $0.016 a minute (blacksmith.sh/pricing and
@@ -862,8 +870,10 @@ Performance
   every link's host on http pages; preloading a page or a click asks for stays (`docs/research/performance.md`
   section 4). Firefox 153 has no Speculation Rules, so pages cannot ask it to prerender. Task Manager
   (`about:processes`, Shift+Esc) is Firefox's own and stays as it is.
-- Linux is built with PGO and LTO like Mozilla's; the Windows cross-build has neither (the training run needs
-  Windows), so Windows may trail stock Firefox on speed until it does. Only Linux is benchmarked (`tests/bench/`).
+- PGO and LTO run only in releases (owner, 2026-12-11): `build-linux.yml`'s `workflow_call` input `optimize`
+  (boolean, false by default) sets `SADIM_OPTIMIZE`, and only `release.yml` passes `optimize: true`. A pull
+  request build is therefore not what ships: benchmark a release build, or say which one was measured. The
+  Windows cross-build has neither (PGO's training run needs Windows); only Linux is benchmarked.
 
 Features
 

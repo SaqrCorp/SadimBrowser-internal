@@ -31,7 +31,7 @@ Setup: python3 -m venv .venv && .venv/bin/pip install -r tests/bench/requirement
        geckodriver 0.37.1 (docs/DEPENDENCIES.md), Node 24, openssl, Xvfb and xdotool.
 Run:   DISPLAY=:73 .venv/bin/python tests/shield/smoke.py --binary engine/obj-dev/dist/bin/sadim
 """
-import argparse, http.server, json, os, shutil, socketserver, ssl, subprocess, sys, tempfile, threading, time
+import argparse, http.server, json, shutil, socketserver, ssl, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options

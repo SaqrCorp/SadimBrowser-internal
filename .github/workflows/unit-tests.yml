@@ -1,8 +1,8 @@
 # Unit tests for Sadim's own modules that need no browser: the VPN handler's
-# helpers, the memory and energy savers' rules, quick actions and dates, the
-# tab spaces model, the Arc import, the Tor configuration, and the Arabizi
-# address bar row's held-out score floor, with Node's own test runner and no
-# packages; and the benchmark's logic (tests/bench), which needs selenium.
+# helpers, the memory and energy savers' rules, Settings' security warnings,
+# quick actions and dates, the tab spaces model, the Arc import, the Tor
+# configuration, and the Arabizi address bar row's held-out score floor, with
+# Node's own test runner and no packages; and the benchmark's logic (tests/bench), which needs selenium.
 name: Unit tests
 
 on:
@@ -12,6 +12,8 @@ on:
       - tests/vpn/**
       - components/**
       - tests/performance/**
+      - tests/warnings/**
+      - patches/0161-sadim-true-warnings.patch
       - features/**
       - tabs/**
       - arcimport/**
@@ -47,6 +49,7 @@ jobs:
           node --test
           tests/vpn/*.test.mjs
           tests/performance/*.test.mjs
+          tests/warnings/*.test.mjs
           features/tests/*.test.mjs
           tabs/tests/*.test.mjs
           arcimport/tests/*.test.mjs

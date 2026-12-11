@@ -166,12 +166,19 @@ test("the search box's resting line is 3:1 or more against the plain page and th
   }
 });
 
-test("the wordmark shows in both languages, plain: Sadim and «سديم» in the mark's one colour, never hidden", () => {
+test("the new tab's wordmark shows in both languages, plain: Sadim and «سديم» in the mark's one colour, never hidden", () => {
   const content = read("theme/toolkit/themes/shared/sadim/content.css");
   assert.match(content, /\.logo-and-wordmark \.wordmark::before \{\s*content: "Sadim";\s*color: var\(--newtab-wordmark-color\);/);
   assert.match(content, /:root:lang\(ar\) body\.activity-stream \.logo-and-wordmark \.wordmark::before \{\s*content: "سديم";/);
   assert.match(content, /--newtab-wordmark-color: light-dark\(#000000, #ffffff\);/);
-  assert.doesNotMatch(content, /\.wordmark \{\s*display: none;/);
+  assert.doesNotMatch(content, /activity-stream[^{]*\.wordmark \{\s*display: none;/);
+});
+
+test("the private window's page has the plain mark and no wordmark (docs/design/IDENTITY.md row I30)", () => {
+  const content = read("theme/toolkit/themes/shared/sadim/content.css");
+  assert.match(content, /:root\.private \.logo-and-wordmark \.wordmark \{\s*display: none;/);
+  const hidden = [...content.matchAll(/([^{}]*)\.wordmark \{\s*display: none;/g)].map((m) => m[1].trim());
+  assert.deepEqual(hidden, [":root.private .logo-and-wordmark"]);
 });
 
 test("the Arabic search box says «ابحث في نور أو أدخل عنوانًا»", () => {

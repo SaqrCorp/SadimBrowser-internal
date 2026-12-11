@@ -109,6 +109,36 @@ class SearchConfig(unittest.TestCase):
         self.assertNotIn("params", urls["search"])
         self.assertEqual(urls["suggestions"]["base"], "https://ac.duckduckgo.com/ac/")
 
+    def test_nour_keeps_its_ids_and_names(self):
+        # Firefox keeps a user's default by engine id, so the ids and names must not change with Nour's host.
+        for ident, name, hl in (("nour", "Nour", "en"), ("nour-ar", "نور", "ar")):
+            engine = self.engines[ident]
+            self.assertEqual(engine["base"]["name"], name)
+            urls = engine["base"]["urls"]
+            self.assertEqual(urls["search"]["base"], NOUR + "/search")
+            self.assertEqual(urls["search"]["params"], [{"name": "hl", "value": hl}])
+            self.assertEqual(urls["suggestions"]["base"], NOUR + "/api/v1/suggest")
+
+
+# Nour's canonical host, on Nour's own Cloudflare account (2026-12-11).
+NOUR = "https://search.nourengine.workers.dev"
+# A host Nour used for part of 2026-12-11; it answers 301 to NOUR, so no runtime file may call it.
+RETIRED_HOST = "nour" + ".sqr" + ".workers.dev"
+
+
+class NourHost(unittest.TestCase):
+    def test_no_runtime_file_references_the_retired_host(self):
+        files = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, check=True, capture_output=True,
+                               text=True).stdout.split("\0")
+        found = []
+        for name in filter(None, files):
+            if name.startswith(("docs/", ".agents/")) or name.endswith(".md"):
+                continue
+            path = REPO / name
+            if path.is_file() and RETIRED_HOST in path.read_text(encoding="utf-8", errors="ignore"):
+                found.append(name)
+        self.assertEqual(found, [])
+
 
 if __name__ == "__main__":
     unittest.main()
