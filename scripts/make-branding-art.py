@@ -9,9 +9,16 @@
    in the interface's colour), the gradient app tile, the light tile, and two
    derived tiles: a small-size tile without the thin second underline, and the
    private-window tile.
+   It also writes sadim-mark-auto.svg, the plain mark that is black on a light
+   page and white on a dark one (prefers-color-scheme inside the SVG).
 2. Renders those SVGs with resvg into every image Firefox's branding needs, at
    the file names and pixel sizes of Mozilla's browser/branding/unofficial, so
-   no Mozilla artwork ships on Windows.
+   no Mozilla artwork ships on Windows. The tile is only the app's icon for the
+   operating system (icons, the taskbar, the installer's shortcut); everything
+   Sadim draws itself (the About logo, the installer's pages, document icons)
+   gets the plain mark, black on paper or white on dark (docs/design/IDENTITY.md
+   row I20). about-logo.svg is the auto mark, which scripts/plain-mark.py points
+   Firefox's in-app uses of the app icon at.
 
 Usage (dependencies in docs/DEPENDENCIES.md):
   python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
@@ -161,10 +168,34 @@ def export():
     files["sadim-mark-plain.svg"] = files["sadim-mark-white.svg"].replace(
         "mark only, white, for dark backgrounds", "mark only, plain, in the colour it is drawn in (context-fill)"
     ).replace('fill="white"', 'fill="context-fill"')
+    files["sadim-mark-auto.svg"] = auto_mark(files["sadim-mark-white.svg"])
     BRAND.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (BRAND / name).write_text(text)
     return files
+
+
+def auto_mark(white_text):
+    """The plain mark on a square with a margin, black on a light page and white on a dark one.
+
+    For the places Firefox shows its logo as an image (Settings, about: pages, dialogs, the
+    address bar, tab icons), where context-fill does not reach: an SVG image follows the colour
+    scheme of the page or window that draws it (owner, 2026-12-11: one colour, no tile).
+    """
+    w, h = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', white_text).groups())
+    side = h * 1.2
+    x, y = (w - side) / 2, (h - side) / 2
+    text = white_text.replace(
+        "mark only, white, for dark backgrounds",
+        "mark only, plain, on a square: black on light and white on dark",
+    )
+    text = text.replace(f'viewBox="0 0 {w:.2f} {h:.2f}"', f'viewBox="{x:.2f} {y:.2f} {side:.2f} {side:.2f}"')
+    text = text.replace('fill="white"', 'class="mark"')
+    style = (
+        "  <style>.mark { fill: #000000 } "
+        "@media (prefers-color-scheme: dark) { .mark { fill: #FFFFFF } }</style>\n"
+    )
+    return text.replace('fill="none">\n', 'fill="none">\n' + style, 1)
 
 
 # Render ---------------------------------------------------------------------
@@ -212,8 +243,22 @@ def main():
         """The mark alone, centred on a transparent square (unplated tiles)."""
         return on(Image.new("RGBA", (size, size)), mark(int(size * 0.8), white))
 
+    def plain(height, colour):
+        """The plain mark in one colour, no tile (owner, 2026-12-11)."""
+        text = svgs["sadim-mark-white.svg"].replace('fill="white"', f'fill="{colour}"')
+        w, h = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', text).groups())
+        return render(text, round(w * height / h), height)
+
+    def plain_square(size, colour):
+        """The plain mark on a transparent square, as sadim-mark-auto.svg frames it."""
+        return on(Image.new("RGBA", (size, size)), plain(round(size / 1.2), colour))
+
+    def paper_scene(width, height, mark_height):
+        """Installer art: the black mark on white, no gradient behind it."""
+        return on(Image.new("RGBA", (width, height), WHITE), plain(mark_height, "#000000"))
+
     def document(size):
-        """A page with a folded corner and the app tile, for file-type icons."""
+        """A page with a folded corner and the black mark, for file-type icons."""
         s = size * 4
         im = Image.new("RGBA", (s, s))
         d = ImageDraw.Draw(im)
@@ -223,7 +268,7 @@ def main():
             fill=PAPER, outline=INK,
         )
         d.polygon([(right - fold, top), (right - fold, top + fold), (right, top + fold)], fill=PURPLE)
-        t = tile(size if size <= 24 else 256).resize((int(s * 0.46),) * 2, Image.LANCZOS)
+        t = plain_square(256, "#000000").resize((int(s * 0.46),) * 2, Image.LANCZOS)
         im.alpha_composite(t, ((s - t.width) // 2, int(s * 0.38)))
         return im.resize((size, size), Image.LANCZOS)
 
@@ -243,7 +288,8 @@ def main():
     tile(142).save(OUT / "VisualElements_70.png")
     tile(300, private=True).save(OUT / "PrivateBrowsing_150.png")
     tile(142, private=True).save(OUT / "PrivateBrowsing_70.png")
-    scene(1440, 880, 360).save(OUT / "background.png")
+    # The macOS disk image's window: the black mark on white, no gradient (owner, 2026-12-11)
+    paper_scene(1440, 880, 360).save(OUT / "background.png")
 
     save_ico(OUT / "firefox.ico", [tile(n) for n in (16, 24, 32, 48, 256)])
     save_ico(OUT / "firefox64.ico", [tile(n) for n in (16, 24, 32, 48, 64)])
@@ -257,15 +303,16 @@ def main():
     save_icns(OUT / "document.icns", document)
     save_icns(OUT / "disk.icns", tile)
 
-    # NSIS installer art: 24-bit bitmaps. The header is white, the mark at the
-    # inline end (right in English, left in right-to-left languages).
-    header = mark(45, white=False)
+    # NSIS installer art: 24-bit bitmaps on white, the plain black mark with no
+    # gradient or tile (owner, 2026-12-11). The header's mark is at the inline end
+    # (right in English, left in right-to-left languages).
+    header = plain(45, "#000000")
     on(Image.new("RGBA", (150, 57), WHITE), header, x=150 - header.width - 10).convert("RGB").save(
         OUT / "wizHeader.bmp"
     )
     on(Image.new("RGBA", (150, 57), WHITE), header, x=10).convert("RGB").save(OUT / "wizHeaderRTL.bmp")
-    scene(164, 314, 110).convert("RGB").save(OUT / "wizWatermark.bmp")
-    scene(1344, 822, 340).convert("RGB").save(OUT / "stubinstaller" / "bgstub.jpg", quality=92)
+    paper_scene(164, 314, 110).convert("RGB").save(OUT / "wizWatermark.bmp")
+    paper_scene(1344, 822, 340).convert("RGB").save(OUT / "stubinstaller" / "bgstub.jpg", quality=92)
 
     assets = OUT / "msix" / "Assets"
     tile(44).save(assets / "Document44x44.png")
@@ -281,30 +328,40 @@ def main():
     tile(100).save(assets / "StoreLogo.scale-200.png")
     scene(620, 300, 210).save(assets / "Wide310x150Logo.scale-200.png")
 
+    # Inside the browser the mark is plain, never the tile (owner, 2026-12-11).
+    # about-logo.svg colours itself for the page that draws it, and
+    # scripts/plain-mark.py points Firefox's in-app uses of the PNGs at it. The
+    # PNGs left are for what cannot take an SVG: the QR code's centre (black on
+    # white) and the private window's page (always dark, so white).
     content = OUT / "content"
-    scene(300, 236, 150).convert("RGB").save(content / "about.png")
-    tile(192).save(content / "about-logo.png")
-    tile(384).save(content / "about-logo@2x.png")
-    tile(192, private=True).save(content / "about-logo-private.png")
-    tile(384, private=True).save(content / "about-logo-private@2x.png")
-    (content / "about-logo.svg").write_text(svgs["sadim-tile.svg"])
-    (content / "document_pdf.svg").write_text(document_pdf_svg(svgs["sadim-tile-small.svg"]))
+    paper_scene(300, 236, 150).convert("RGB").save(content / "about.png")
+    plain_square(192, "#000000").save(content / "about-logo.png")
+    plain_square(384, "#000000").save(content / "about-logo@2x.png")
+    plain_square(192, WHITE).save(content / "about-logo-private.png")
+    plain_square(384, WHITE).save(content / "about-logo-private@2x.png")
+    (content / "about-logo.svg").write_text(svgs["sadim-mark-auto.svg"])
+    (content / "document_pdf.svg").write_text(document_pdf_svg(svgs["sadim-mark-white.svg"]))
     (content / "about-wordmark.svg").write_text(WORDMARK.format(root_fill="", text_fill=' fill="context-fill"'))
     (content / "firefox-wordmark.svg").write_text(
         WORDMARK.format(root_fill=f' fill="context-fill {INK}"', text_fill="")
     )
 
 
-def document_pdf_svg(tile_text):
-    inner = tile_text[tile_text.index(">", tile_text.index("<svg")) + 1 : tile_text.rindex("</svg>")]
+def document_pdf_svg(mark_text):
+    """A page with a folded corner and the plain mark in ink: the page is always light."""
+    mark_text = mark_text.replace('fill="white"', f'fill="{INK}"')
+    inner = mark_text[mark_text.index(">", mark_text.index("<svg")) + 1 : mark_text.rindex("</svg>")]
+    w, h = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', mark_text).groups())
+    side = h * 1.2
+    view_box = f"{(w - side) / 2:.2f} {(h - side) / 2:.2f} {side:.2f} {side:.2f}"
     return f"""<!-- This Source Code Form is subject to the terms of the Mozilla Public
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
-<!-- PDF document icon drawn by scripts/make-branding-art.py with the Sadim tile. -->
+<!-- PDF document icon drawn by scripts/make-branding-art.py with the plain Sadim mark. -->
 <svg xmlns="{SVG_NS}" width="256" height="256" viewBox="0 0 256 256">
   <path d="M41 10h122l51 51v185H41z" fill="{PAPER}" stroke="{INK}" stroke-width="4"/>
   <path d="M163 10v51h51z" fill="{PURPLE}"/>
-  <svg x="69" y="97" width="118" height="118" viewBox="0 0 {TILE} {TILE}">{inner}</svg>
+  <svg x="69" y="97" width="118" height="118" viewBox="{view_box}">{inner}</svg>
 </svg>
 """
 

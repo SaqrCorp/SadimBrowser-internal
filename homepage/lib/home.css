@@ -45,14 +45,15 @@
   --sadim-control: 32px;
   /* The search box at 1440 px: 584 px, inside the owner's 560 to 600 (docs/design/IDENTITY.md, New tab) */
   --sadim-search: 584px;
-  /* A neutral near-black at 0.62 over the whole picture: white text on it is 5.6:1 even on a white picture
-     (SadimHomeRules.mjs SCRIM) */
-  --sadim-tint: rgb(10 11 14 / 0.62);
+  /* The soft shade behind the mark and the greeting only, a neutral near-black at 0.62 at its core: white on it is
+     5.6:1 even on a white picture (SadimHomeRules.mjs SHADE; docs/design/IDENTITY.md row I22) */
+  --sadim-shade: rgb(10 11 14 / 0.62);
   /*
-   * Each card's own tint under the blur, Nour's --hw-tint: over a pure white picture with no page tint at all, white
-   * text is 5.6:1 and the cards' secondary text 4.6:1; over the page tint, 13.5:1 and 10.4:1 (SadimHomeRules.mjs).
+   * The tint of every block on the picture (the clock and weather cards, the switches, the buttons, the shortcuts, the
+   * blocks and the news), darker than Nour's --hw-tint now that no tint covers the whole picture: over a pure white
+   * picture white text is 7.5:1 and secondary text 6.1:1 (SadimHomeRules.mjs CARD).
    */
-  --sadim-card-tint: rgb(10 11 14 / 0.62);
+  --sadim-card-tint: rgb(10 11 14 / 0.7);
   --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
   --sadim-line: light-dark(#e2e2de, #2e3036);
   --sadim-surface: light-dark(#ffffff, #1b1c20);
@@ -97,7 +98,10 @@
   mask: var(--icon) center / contain no-repeat;
 }
 
-/* The picture: fixed and full-bleed behind the page, never mirrored, under one even tint so text needs no boxes. */
+/*
+ * The picture: fixed and full-bleed behind the page, never mirrored, and not veiled (row I22): the picture shows as it
+ * is. Text on it sits either in the soft shade behind the mark and the greeting, or on a block with the card tint.
+ */
 .sadim-background {
   position: fixed;
   inset: 0;
@@ -105,11 +109,24 @@
   background: center / cover no-repeat;
   pointer-events: none;
 }
-body.sadim-image .sadim-background::after {
+/*
+ * The shade: an ellipse round the mark and round the greeting, at the shade's full strength over the words and
+ * fading to nothing at its edge, so no line or box shows. It is the element's own size plus a margin, so a longer greeting
+ * in Arabic gets a wider shade.
+ */
+body.sadim-image #root .logo-and-wordmark,
+body.sadim-image .sadim-greeting {
+  position: relative;
+  isolation: isolate;
+}
+body.sadim-image #root .logo-and-wordmark::after,
+body.sadim-image .sadim-greeting::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: var(--sadim-tint);
+  inset: calc(-1 * var(--sadim-space-12)) calc(-1 * var(--sadim-space-16) - var(--sadim-space-8));
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--sadim-shade) 70%, transparent);
+  pointer-events: none;
 }
 body.activity-stream.sadim-image {
   background-color: #191929;
@@ -171,7 +188,7 @@ body.activity-stream.sadim-image {
   outline-offset: 2px;
 }
 
-/* On the picture every Sadim text and Firefox's shortcut names are white on the tint. */
+/* On the picture every Sadim text and Firefox's shortcut names are white, on the shade or the card tint. */
 body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news),
 body.sadim-image .sadim-gear,
 body.sadim-image .sadim-credit-button,
@@ -183,9 +200,33 @@ body.sadim-image #root .top-site-outer .sponsored-label,
 body.sadim-image #root .top-site-outer.add-button .title {
   color: #ffffff;
 }
-body.sadim-image :is(.sadim-gear, .sadim-credit-button, .sadim-switch):hover,
+/*
+ * With no tint over the whole picture, every other text and button on it sits on the card tint (row I22): the gear,
+ * the credit's button and text, the switches, the shortcuts, the blocks and the news. White on it is 7.5:1 on a pure
+ * white picture. Small controls take the small radius, the blocks the cards' 16 px.
+ */
+body.sadim-image :is(.sadim-gear, .sadim-credit-button, .sadim-switch, .sadim-credit-text) {
+  background: var(--sadim-card-tint);
+}
+body.sadim-image .sadim-switch {
+  padding-inline: var(--sadim-space-2);
+}
+body.sadim-image .sadim-credit-text {
+  padding: var(--sadim-space-1) var(--sadim-space-2);
+  border-radius: var(--sadim-radius-small);
+}
+body.sadim-image :is(.sadim-cards > .sadim-card, .sadim-news),
+body.sadim-image #root main.content section.top-sites {
+  box-sizing: border-box;
+  padding: var(--sadim-space-4);
+  border-radius: var(--sadim-radius-card);
+  background: var(--sadim-card-tint);
+}
 body.sadim-image #root .top-sites-list:not(.dnd-active) .top-site-outer:is(:hover, :focus-within, .active) {
   background: rgb(255 255 255 / 0.12);
+}
+body.sadim-image :is(.sadim-gear, .sadim-credit-button, .sadim-switch):hover {
+  background: color-mix(in srgb, #ffffff 12%, var(--sadim-card-tint));
 }
 /*
  * On the picture the search box keeps Nour's light box whatever the theme; its focus is the same 1 px line in steel
@@ -195,7 +236,8 @@ body.sadim-image #root .top-sites-list:not(.dnd-active) .top-site-outer:is(:hove
   /* The engine's icon follows the box, not the page: Nour's dark mark on the light box */
   color-scheme: light;
   --content-search-handoff-ui-background-color: #ffffff;
-  --content-search-handoff-ui-unfocused-border-color: #e6e6e2;
+  /* With no tint over the picture the box needs its own edge: 3.77:1 on a white picture (row I22) */
+  --content-search-handoff-ui-unfocused-border-color: #7d848e;
   --content-search-handoff-ui-fakefocus-border-color: #3a5a7a;
   --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
   --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
@@ -234,6 +276,12 @@ body.activity-stream #root main.content > .sadim-switches {
   font-size: var(--sadim-type-display);
   line-height: var(--sadim-type-display-line);
   font-weight: 600;
+}
+/* The greeting as wide as its words, so the shade behind it on a picture follows the words. Firefox makes every
+   block in the content column an inline-size container (.nova-enabled .content > *), which would size it to nothing. */
+body.activity-stream #root main.content > .sadim-greeting {
+  container-type: normal;
+  justify-self: center;
 }
 .sadim-switches {
   display: flex;
@@ -361,8 +409,9 @@ body.activity-stream #root main.content > .sadim-switches {
   text-underline-offset: 0.2em;
 }
 /*
- * On a picture each card is Nour's dark glass: the picture blurred behind it, its own dark tint, a thin light line,
- * white text. The blur is the one exception to "no glass blur", for these two cards only (owner, 2026-12-11).
+ * On a picture each card is Nour's dark glass: the picture blurred behind it, its own dark tint (darker than Nour's,
+ * row I22), a thin light line, white text. The blur is the one exception to "no glass blur", for these two cards only
+ * (owner, 2026-12-11).
  */
 body.sadim-image .sadim-widgets > :is(.sadim-clock, .sadim-weather) {
   border-color: rgb(255 255 255 / 0.22);
@@ -422,7 +471,7 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 /*
  * The picture's credit (title, author, licence and source, as CC BY-SA asks) behind an info button at the bottom
  * inline end: shown on a click or on keyboard focus, hidden again with Escape, a second click or leaving it. It is
- * text on the tint, like everything else on the picture, with no box.
+ * text on the card tint, like everything else on the picture.
  */
 .sadim-credit {
   position: fixed;
@@ -683,7 +732,9 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 }
 
 @media (forced-colors) {
-  .sadim-background {
+  .sadim-background,
+  body.sadim-image #root .logo-and-wordmark::after,
+  body.sadim-image .sadim-greeting::before {
     display: none;
   }
   body.sadim-image #sadim-home,

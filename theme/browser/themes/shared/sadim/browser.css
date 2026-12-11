@@ -43,9 +43,10 @@
     /* The page panel (row I2) */
     --sadim-inset: 6px;
     --sadim-panel-radius: 8px;
-    /* The line around the chosen tab and the address field: half way from the raised tone to the strong line,
-       2.5:1 on the dark frame where the fill alone is 1.24:1 (rows I3 and I6) */
-    --sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 50%, var(--sadim-raised));
+    /* The line around the chosen tab and the address field, 3:1 or more against the frame it sits on (WCAG 1.4.11;
+       rows I24 and I25): 3.07:1 on the light frame and 3.77:1 on the raised fill, 4.31:1 and 3.60:1 in dark.
+       Half way, as before, it was 1.58:1 on the light frame (docs/design/IDENTITY.md section 6). */
+    --sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));
   }
 
   /* Tabs 32 px tall at the default density, 4 px of frame above and below: a 40 px tab row (row I5) */
@@ -62,6 +63,26 @@
     /* Focus is the same 1 px line in steel blue, no 2 px ring and no glow (owner, 2026-12-11; row I10): 5.84:1 on
        the light frame and 7.18:1 on the field, 6.64:1 and 5.55:1 in dark (docs/design/IDENTITY.md section 6) */
     --urlbar-background-outline-focused: none;
+    /* Open, the field and its list are one panel inside the same line, not Firefox's panel border, 1.2:1 on the
+       page (row I25) */
+    --urlbar-background-border-breakout: 1px solid var(--sadim-control-line);
+  }
+  /* The placeholder in the muted text colour, 6.85:1 on the light field and 6.96:1 on the dark one (row I25).
+     Firefox fades the text colour to 69% instead. */
+  :root:not([lwtheme]) :is(.urlbar-input, .searchbar-textbox)::placeholder {
+    color: var(--sadim-text-muted);
+    opacity: 1;
+  }
+
+  /* The address list's rows: 4 px in from the list's edge at a 4 px radius, Firefox's 7 px and 6 px made one step
+     tighter (row I18). The row's line is transparent, so its radius is the gutter plus the 4 px that shows; the
+     icons move 3 px in to stay under the field's icon. */
+  :root:not([lwtheme]) {
+    --urlbarView-results-padding: 4px;
+    --urlbarView-row-padding-inline: calc(var(--urlbar-icon-padding) + 3px);
+  }
+  :root:not([lwtheme]) .urlbarView-row {
+    border-radius: calc(var(--urlbarView-row-gutter) + 4px);
   }
   :root:not([lwtheme]) #urlbar[focused]:not([suppress-focus-border]) > .urlbar-background {
     border-color: var(--sadim-focus);
@@ -88,7 +109,8 @@
     }
   }
 
-  /* The chosen tab is raised and outlined, so it stands apart from the frame in dark mode too (row I3) */
+  /* The chosen tab is raised and outlined, so it stands apart from the frame in dark mode too (row I3), the line
+     at 3:1 or more against the strip (row I24) */
   :root:not([lwtheme]) .tab-background {
     --tab-selected-shadow: none;
     --tab-selected-outline-color: var(--sadim-control-line);

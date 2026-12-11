@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import {
   LAYOUTS,
   CARD,
-  SCRIM,
+  SHADE,
   SETTINGS,
   HERE_CACHE_MS,
   cleanWikimediaURL,
@@ -70,24 +70,19 @@ test("only known settings and allowed values pass", () => {
   assert.ok(!isValidFirefoxSetting("browser.sadim.sponsored.listURL", "https://x"));
 });
 
-test("text on the picture meets 4.5:1 over a white picture", () => {
-  const worst = over(SCRIM.color, SCRIM.alpha, [255, 255, 255]);
+test("the shade behind the mark and the greeting meets 4.5:1 over a white picture", () => {
+  const worst = over(SHADE.color, SHADE.alpha, [255, 255, 255]);
   assert.ok(contrast([255, 255, 255], worst) >= 4.5);
+  assert.equal(contrast([255, 255, 255], worst).toFixed(1), "5.6");
 });
 
-test("the clock and weather cards keep 4.5:1 on a pure white picture, with or without the page's scrim", () => {
+test("every block on the picture keeps 4.5:1 on a pure white picture, with no tint over the picture", () => {
   const white = [255, 255, 255];
-  for (const [under, text, secondary] of [
-    [white, "5.6", "4.6"],
-    [over(SCRIM.color, SCRIM.alpha, white), "13.5", "10.4"],
-  ]) {
-    const card = over(CARD.color, CARD.alpha, under);
-    const muted = over(white, CARD.secondary, card);
-    assert.ok(contrast(white, card) >= 4.5);
-    assert.ok(contrast(muted, card) >= 4.5);
-    assert.equal(contrast(white, card).toFixed(1), text);
-    assert.equal(contrast(muted, card).toFixed(1), secondary);
-  }
+  const card = over(CARD.color, CARD.alpha, white);
+  const muted = over(white, CARD.secondary, card);
+  assert.equal(contrast(white, card).toFixed(1), "7.5");
+  assert.equal(contrast(muted, card).toFixed(1), "6.1");
+  assert.ok(contrast(muted, card) >= 4.5);
 });
 
 const potd = (info, title = "File:Example.jpg") => ({ query: { pages: [{ title, imageinfo: [info] }] } });

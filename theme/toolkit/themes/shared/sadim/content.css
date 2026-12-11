@@ -179,6 +179,18 @@
   }
 }
 
+/*
+ * Settings' and the add-ons manager's section list: the chosen section is marked by a fill alone, Sadim's violet
+ * selection tone, with no bar at its edge (row I21), as the address list and the tab marks a choice. A rule on the
+ * element outranks the :host defaults in moz-page-nav-button.css.
+ */
+@media not ((forced-colors) or (prefers-contrast)) {
+  moz-page-nav-button {
+    --page-nav-button-indicator-width: 0px;
+    --page-nav-button-background-color-selected: var(--sadim-selected);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root body.activity-stream * {
     transition-duration: 0ms !important;

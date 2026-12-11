@@ -178,6 +178,39 @@ class PlainMark(unittest.TestCase):
         self.assertNotIn("icon32.png", added)
         self.assertGreaterEqual(added.count("chrome://global/skin/sadim/sadim-mark-plain.svg"), 8)
 
+    def test_in_app_mark_follows_the_scheme(self):
+        mark = (REPO / "brand/sadim/sadim-mark-auto.svg").read_text(encoding="utf-8")
+        self.assertIn("prefers-color-scheme: dark", mark)
+        self.assertNotIn("Gradient", mark)
+        apply = (REPO / "scripts/apply.sh").read_text(encoding="utf-8")
+        self.assertIn('scripts/plain-mark.py" "$src"', apply)
+
+
+class Critique(unittest.TestCase):
+    """The owner's critique of 2026-12-11, rows I17 to I25 of docs/design/IDENTITY.md."""
+
+    def test_control_line_and_placeholder(self):
+        css = (REPO / "theme/browser/themes/shared/sadim/browser.css").read_text(encoding="utf-8")
+        self.assertIn("--sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));", css)
+        self.assertIn("--urlbar-background-border-breakout: 1px solid var(--sadim-control-line);", css)
+
+    def test_settings_selection_is_fill_only(self):
+        css = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
+        self.assertIn("moz-page-nav-button", css)
+
+    def test_ai_controls_pane_hidden(self):
+        prefs = (REPO / "settings/prefs.js").read_text(encoding="utf-8")
+        self.assertIn('pref("browser.preferences.aiControls", false);', prefs)
+
+    def test_chatbot_entry_has_its_own_icon(self):
+        patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")
+        self.assertIn("chrome://browser/skin/sadim/icons/message-square-text.svg", patch)
+        self.assertTrue((REPO / "theme/browser/themes/shared/sadim/icons/message-square-text.svg").exists())
+
+    def test_arabic_tab_hint(self):
+        ftl = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
+        self.assertIn("press-tab-label = اضغط على مفتاح Tab لتحديد:", ftl)
+
 
 if __name__ == "__main__":
     unittest.main()

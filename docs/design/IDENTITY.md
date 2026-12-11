@@ -74,6 +74,15 @@ Boards (before, after, and Sadim beside the others):
 | I14 | The new tab's mark: the plain one-colour mark (`sadim-mark-plain.svg`, `context-fill`), black on light, white on dark and on the photo, no tile, gradient or background; the wordmark "Sadim" / «سديم» set the same way; the new tab's tab icon is the same plain mark | The new tab showed the gradient tile, and its tab icon the tile too | the owner, 2026-12-11; Chrome, Edge and Brave show a one-colour logo on their new tab | final boards in PR #31 |
 | I15 | Settings: the page takes Sadim's tokens (accent on the selected section and the primary button, raised cards with the 1 px line, the faces of I9); no rule of its own | Settings took Saqr gold as its accent and the system's face | Chrome and Edge settings: one accent, flat cards | final boards in PR #31 |
 | I16 | Colours from Sadim's mark, no Saqr Tech colour (section 6) | The accent, focus, private tile and new tab card were Saqr gold and ink, the company's colours, not the product's | the owner, 2026-12-11 (`.agents/memory/no-saqr-colours.md`) | final boards in PR #31 |
+| I17 | Sidebar: the chatbot entry (Wasl's web app, `viewGenaiChatSidebar`) gets the Saqr Icons chat icon `message-square-text` (`patches/0003`); the Wasl panel add-on keeps the Wasl mark, drawn at 20 px instead of 16 (`patches/0155`) | Both entries showed the same 16 px Wasl mark, which is 90 by 52 and so 9 px high: two identical smudges side by side | Chrome and Edge give each side panel its own icon; the Wasl mark is never redrawn (`.agents/memory/assistant-is-wasl.md`) | boards in PR #31 |
+| I18 | Address list rows: 4 px in from the list's edge, 4 px radius, the icons moved 3 px in to stay under the field's icon | Rows sat 7 px in at a 6 px radius, looser than the menus' 4 px rows (I11) | I11; Chrome and Edge inset their address list rows | boards in PR #31 |
+| I19 | Arabic "press Tab" hint: «اضغط على مفتاح Tab لتحديد:» (`l10n/ar/browser/browser/browser.ftl`) `[CONFIRM]` native review | Mozilla's Arabic said «اضغط على tab لتحديد:», the key's name in lower case, which reads as a stray English word | the key as printed on a keyboard | boards in PR #31 |
+| I20 | The plain mark everywhere Sadim draws itself: about: pages and their tab icons, Settings, dialogs, the address bar's identity, the default browser card, the About dialog, the installer's pages and the document icons; black on light, white on dark (`brand/sadim/sadim-mark-auto.svg`, `prefers-color-scheme` inside the SVG, checked in the built browser in both schemes). The gradient tile stays only where the operating system shows the app: its icons, the taskbar, the Start menu tiles, the installer's shortcut (`scripts/plain-mark.py`, `scripts/make-branding-art.py`) | The tile with its gradient and shadow showed inside the app in about 40 places, next to the plain mark of I14 | the owner, 2026-12-11; Chrome and Edge draw a one-colour logo inside the app | boards in PR #31 |
+| I21 | Settings and the add-ons manager: the chosen section is a fill alone (`--sadim-selected`), no bar at its edge | Firefox drew a 4 px accent bar beside the fill, a second mark for one state | Chrome and Edge settings mark the section by its fill | boards in PR #31 |
+| I22 | New tab picture: no veil over the whole picture; a soft shade (`rgb(10 11 14 / 0.62)` at its core) behind the mark and the greeting only; every other text and button on the picture sits on the card tint, darker at `rgb(10 11 14 / 0.7)`; the search box gets a `#7d848e` edge on a picture (section 5) | The picture was under a 62% veil, so the photo looked grey and dim | the owner, 2026-12-11; Chrome and Edge show the photo as it is and put text on its own surface | boards in PR #31 |
+| I23 | Settings: no "AI controls" section (`browser.preferences.aiControls` false). "VPN" stays: it is Sadim's own pane (`paneSadimVpn`, #20), not Mozilla's VPN, whose promo is already off (`browser.vpn_promo.enabled`) | The AI controls pane showed Mozilla's fox and offered Claude, ChatGPT, Copilot, Gemini and Le Chat, none of which Sadim lists; Wasl is the only chatbot (`browser.ml.chat.providers`) | the owner's critique, 2026-12-11; the pref only hides the pane, the chatbot entry keeps working | boards in PR #31 |
+| I24 | Selected tab's line: `--sadim-control-line` at 90% of `--sadim-line-strong` over the raised tone: `#7d848e` light, `#747986` dark (measured in the built browser: `#7d848f` and `#747986`) | At 50% the line was `#b7bbc1`, 1.58:1 on the light frame, and `#50535c`, 2.44:1 on the dark one, under WCAG's 3:1 | WCAG 2.2 1.4.11 | boards in PR #31 |
+| I25 | Address field: the same line as I24, also round the open list (Firefox used the panel border, `#e2e2e8`, 1.2:1); the placeholder in `--sadim-text-muted` at full opacity | The line was 1.58:1 on the light frame; the placeholder, Firefox's text at 69%, measured `#a7a8aa` on white (2.4:1) and `#6e6e72` on `#222328` (3.09:1) | WCAG 2.2 1.4.11 and 1.4.3 | boards in PR #31 |
 
 Every rule sits under `@media not ((forced-colors) or (prefers-contrast))` and `:root:not([lwtheme])`, so high
 contrast and user themes keep Firefox's own look.
@@ -90,7 +99,7 @@ Nour's home card (`.hw`, `worker/public/home.css` at f594907):
 
 | Property | Nour f594907 | Sadim |
 | --- | --- | --- |
-| Tint on a picture | `--hw-tint: rgb(10 11 14 / 0.62)` | `--sadim-card-tint: rgb(10 11 14 / 0.62)` |
+| Tint on a picture | `--hw-tint: rgb(10 11 14 / 0.62)` | `--sadim-card-tint: rgb(10 11 14 / 0.7)`, darker, since no veil covers the picture (row I22) |
 | Blur | `blur(14px) saturate(1.3)` | the same |
 | Border | 1 px `rgb(255 255 255 / 0.22)` | the same |
 | Radius | `--radius-lg` 16 px | `--sadim-radius-card` 16 px |
@@ -104,15 +113,22 @@ Nour's home card (`.hw`, `worker/public/home.css` at f594907):
 | Line height | 1.6, Arabic 1.8 | `--sadim-card-leading` 1.6, Arabic 1.8 |
 | Plain page | `--surface` `#f7f7f5` / `#111214`, `--border` `#e6e6e2` / `#2e2f35` | the same |
 
-Contrast on a pure white picture (WCAG 2.2), computed in `homepage/tests/rules.test.mjs` and measured on the
-captures:
+Contrast on the picture (WCAG 2.2), with no veil over it (row I22): computed in `homepage/tests/rules.test.mjs`, and
+measured in the built browser (63866be with this pass packed in, 1440 by 900, English and Arabic, light) on a pure
+white picture and on the day's photo, a snowy train with white, grey and magenta areas behind the text. Each figure is
+the worst and the median over the pixels behind the glyphs: the page was captured with the text shown and hidden, and
+the pixels that differ are the glyphs (`measure.py` in the PR's capture notes).
 
-| Case | White text | Secondary text (0.86 white) |
-| --- | --- | --- |
-| The card's tint alone over white (no page scrim; the worst case, computed) | 5.6:1 | 4.6:1 |
-| Over Sadim's page scrim `rgb(10 11 14 / 0.62)`, computed | 13.5:1 | 10.4:1 |
-| Measured on the pure white captures at 5149801, under the earlier scrim `rgb(20 23 29 / 0.62)`, card pixel `#2f3235` (English) and `#2f3135` (Arabic) | 12.9:1 and 13.0:1 | 10.0:1 and 10.1:1 |
-| Measured on the bright photo | 15.2:1 to 15.7:1 | 11.6:1 to 11.9:1 |
+| Text | Computed, white picture | Measured, white picture | Measured, the photo (worst / median) |
+| --- | --- | --- | --- |
+| Mark and wordmark, in the shade | 5.6:1 | 5.58:1 | 5.63:1 / 9.29:1 to 11.9:1 (English), 6.01:1 / 8.52:1 to 9.12:1 (Arabic) |
+| Greeting, in the shade | 5.6:1 | 5.58:1 | 5.60:1 / 14.8:1 (English), 6.21:1 / 12.7:1 (Arabic) |
+| Card text, white | 7.5:1 | 7.58:1 | 9.69:1 / 10.3:1 (English), 10.2:1 / 16.0:1 (Arabic) |
+| Card secondary text, 0.86 white | 6.1:1 | 6.13:1 | 7.60:1 / 8.04:1 (English), 8.04:1 / 9.38:1 (Arabic) |
+| Shortcuts and News switches, the gear | 7.5:1 | 7.58:1 | 8.59:1 / 8.62:1 or more |
+| Search box edge `#7d848e` on white | 3.77:1 | | |
+
+Before this pass a 0.62 veil covered the whole picture: 13.5:1 on the cards, 5.6:1 for the rest, and a grey photo.
 
 **The blur exception.** The brief bans glass blur. The owner approved it for these two cards only (2026-12-11), to
 match Nour's home. A test (`homepage/tests/repo.test.mjs`) allows exactly one `backdrop-filter` with a blur on the
@@ -135,7 +151,7 @@ Captures, English and Arabic, light and dark:
 
 | Element | Before | After | Follows |
 | --- | --- | --- | --- |
-| Search box | 52 px, 8 px radius, `#d6d6d1` line, a gold border on focus | 52 px, fully round (26 px), 1 px `#e6e6e2` / `#2e2f35` line, raised fill; on focus the line turns `--sadim-focus` (steel), 1 px, no ring or shadow (row I10); on a picture the box stays light | Nour's `.search-home .search-field` at f594907; the owner's focus rule, 2026-12-11 |
+| Search box | 52 px, 8 px radius, `#d6d6d1` line, a gold border on focus | 52 px, fully round (26 px), 1 px `#e6e6e2` / `#2e2f35` line, raised fill; on focus the line turns `--sadim-focus` (steel), 1 px, no ring or shadow (row I10); on a picture the box stays light, with a `#7d848e` line (3.77:1 on white, row I22) | Nour's `.search-home .search-field` at f594907; the owner's focus rule, 2026-12-11 |
 | Mark and wordmark | the gradient tile; "Sadim" in English, none in Arabic | the plain mark (row I14) and "Sadim" in Sora SemiBold or «سديم» in IBM Plex Sans Arabic Bold, 40 px on the 64 px mark line, both in the wordmark colour (black on light, white on dark and on the picture), until the owner draws an Arabic wordmark `[CONFIRM]` | the owner, 2026-12-11 |
 | Shortcuts and News | plain words with `aria-pressed` and an underline | Nour's words with a 16 px chevron; real buttons with `aria-expanded` and `aria-controls`; the chevron turns 180 degrees in 150 ms while the section shows, at once with reduced motion, mirrored in Arabic | Nour's `.home-toggle`; WAI-ARIA disclosure pattern |
 | Arabic placeholder | «ابحث بـ نور أو أدخِل عنوانا» | «ابحث في نور أو أدخل عنوانًا» (`l10n/ar/browser/browser/newtab/newtab.ftl`) | the owner, 2026-12-11 |
@@ -144,7 +160,7 @@ Captures, English and Arabic, light and dark:
 
 The owner's rule (2026-12-11): no Saqr Tech colour in a product. Gold (`#DAA842`, `#c0902f`, `#8a6420`) and Saqr ink
 (`#14171D`) as a brand colour are gone from everything Sadim draws; the Wasl panel and the Wasl chatbot entry keep
-Wasl's colours, since they are Wasl. Sadim's colours come from its own mark: steel `#3a5a7a` and violet `#6c4f98`
+Wasl's colours, since they are Wasl, though the chatbot entry's sidebar button is a chat icon (row I17). Sadim's colours come from its own mark: steel `#3a5a7a` and violet `#6c4f98`
 (`scripts/make-branding-art.py`, `INDIGO, PURPLE`). `tests/identity/` fails on a Saqr colour in a shipped file.
 
 | Token | Light | Dark | Contrast (WCAG 2.2) |
@@ -153,9 +169,12 @@ Wasl's colours, since they are Wasl. Sadim's colours come from its own mark: ste
 | Text on the accent | white | `#14151b` | 6.54:1 and 6.69:1 |
 | Focus `--sadim-focus` | `#3a5a7a` steel | `#899caf` | light: 5.84:1 on the frame `#e7e7ee`, 7.18:1 on a white field, 6.38:1 on `#f1f1f5`; dark: 6.64:1 on the frame `#11111b`, 5.55:1 on raised, 6.23:1 on the page; against the box's resting line 5.74:1 (`#e6e6e2`) and 4.73:1 (`#2e2f35`) |
 | Strong line `--sadim-line-strong` | `#6f7682` | `#7d8390` | 3.72:1 on the light frame |
+| Control line `--sadim-control-line` (selected tab, address field) | `#7d848e` | `#747986` | 3.07:1 on the light frame `#e7e7ee`, 3.77:1 on white; 4.31:1 on the dark frame, 3.60:1 on raised `#222328` (rows I24, I25) |
+| Placeholder `--sadim-text-muted` | `#535b68` | `#a8adb6` | 6.85:1 on the white field, 6.96:1 on the dark field (row I25) |
 | New tab wallpaper (no picture) | `#191929` | the same | the mark's midpoint `#535489` at 30% over black; white on it 17.3:1 |
 | Private window tile | `#2B203D` | the same | violet at 40% over black; white mark on it 15.3:1 |
-| Scrim and card tint on a picture | `rgb(10 11 14 / 0.62)` | the same | white text over a pure white picture 5.6:1 under the card alone, 13.5:1 with the scrim (secondary 10.4:1) |
+| Shade behind the mark and greeting on a picture | `rgb(10 11 14 / 0.62)` at its core | the same | white over a pure white picture 5.6:1 (row I22) |
+| Card tint on a picture | `rgb(10 11 14 / 0.7)` | the same | white text over a pure white picture 7.5:1, secondary 6.1:1 (row I22) |
 
 ## 7. Type
 

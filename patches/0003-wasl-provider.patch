@@ -9,7 +9,7 @@
 +    [
 +      "https://wasl.sqr.workers.dev/",
 +      {
-+        iconUrl: "chrome://browser/skin/sadim/wasl.svg",
++        iconUrl: "chrome://browser/skin/sadim/icons/message-square-text.svg",
 +        id: "wasl",
 +        maxLength: 8192,
 +        name: Services.locale.appLocaleAsBCP47.startsWith("ar") ? "وصل" : "Wasl",

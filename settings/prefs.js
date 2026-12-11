@@ -71,6 +71,11 @@ pref("browser.ml.chat.menu", false);
 pref("browser.smartwindow.enabled", false);
 pref("browser.ai.control.smartWindow", "blocked");
 pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
+// No "AI controls" section in Settings (docs/design/IDENTITY.md row I23): it
+// shows Mozilla's fox and offers Claude, ChatGPT, Copilot, Gemini and Le Chat,
+// none of which Sadim lists. The pref only hides the section; the chatbot
+// entry above keeps working and the sidebar's Customize still removes it.
+pref("browser.preferences.aiControls", false);
 
 // Updates: Firefox's updater from Sadim's server with Sadim's keys
 // (docs/RELEASING-UPDATES.md). This file replaces Mozilla's branding prefs,

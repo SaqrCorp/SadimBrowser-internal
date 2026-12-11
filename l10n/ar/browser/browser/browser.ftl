@@ -10,3 +10,8 @@
 trustpanel-header-enabled = { -brand-product-name } يحميك
 trustpanel-etp-description-disabled = شغّل الحماية لحظر المتعقّبات في هذا الموقع.
 trustpanel-description-disabled = الحماية متوقفة في هذا الموقع. أعد تشغيلها لحظر المتعقّبات فيه.
+
+# The address bar's search-mode hint names the key, as Chrome's Arabic does
+# («مفتاح Tab»), where Mozilla's Arabic writes a bare Latin "tab" (IDENTITY.md
+# row I19). [CONFIRM] native review.
+press-tab-label = اضغط على مفتاح Tab لتحديد:

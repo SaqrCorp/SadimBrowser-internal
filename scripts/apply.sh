@@ -279,15 +279,20 @@ for dir in "$repo"/arcimport/locales/*/; do
 done
 # --- end of Arc import --------------------------------------------------------
 
-echo "Illustrations: the Sadim tile for Mozilla's mascot"
+echo "Illustrations: the plain Sadim mark for Mozilla's mascot"
 # Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default
-# browser card and the PDF viewer's promo. The Sadim tile takes its place.
+# browser card and the PDF viewer's promo. The plain mark takes its place, black
+# on light and white on dark, with no tile (docs/design/IDENTITY.md row I20).
 for f in kit-happy kit-concerned kit-in-circle; do
   target="$src/toolkit/themes/shared/illustrations/$f.svg"
   [ -f "$target" ] || { echo "error: Firefox no longer has illustrations/$f.svg" >&2; exit 1; }
-  cp "$repo/brand/sadim/sadim-tile.svg" "$target"
+  cp "$repo/brand/sadim/sadim-mark-auto.svg" "$target"
   echo "  $f.svg"
 done
+echo "Mark: Firefox's in-app uses of the app tile"
+# The address bar, Settings, dialogs and about: pages draw the app icon; they
+# get the plain mark instead (scripts/plain-mark.py, row I20).
+python3 "$repo/scripts/plain-mark.py" "$src"
 # Settings' About and language sections and the sidebar's promo show Firefox's
 # logo as a one-colour icon. The Sadim mark takes its place, in the icon colour.
 target="$src/browser/themes/shared/sidebar/firefox.svg"
