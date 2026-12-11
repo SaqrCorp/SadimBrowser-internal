@@ -17,11 +17,12 @@ on:
       - .github/workflows/release.yml
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   test:
+    permissions:
+      contents: read
     name: Update tools
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15

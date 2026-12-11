@@ -283,7 +283,6 @@ jobs:
             echo "\`$mar\`, $(du -h "$GITHUB_WORKSPACE/out/$mar" | cut -f1), MAR channel sadim-$SADIM_UPDATE_CHANNEL, unsigned."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Hand the zip to the publish job
       - name: Installers
         id: installers
         # A per-user installer in English and one in Arabic, from the zip

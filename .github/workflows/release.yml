@@ -21,8 +21,7 @@ on:
     tags:
       - "v*"
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -30,6 +29,8 @@ concurrency:
 
 jobs:
   check:
+    permissions:
+      contents: read
     name: Tag on main
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
@@ -233,6 +234,8 @@ jobs:
             release/*
 
   update-test-linux:
+    permissions:
+      contents: read
     name: Update test (Linux)
     needs: [check, sign, linux]
     if: needs.sign.outputs.signed == 'true'
@@ -273,6 +276,8 @@ jobs:
             --channel release --target Linux_x86_64-gcc3
 
   update-test-windows:
+    permissions:
+      contents: read
     name: Update test (Windows)
     needs: [check, sign, windows]
     # Release candidates only: Windows minutes cost twice Linux ones.

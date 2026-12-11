@@ -12,7 +12,7 @@
 # Extra curl options go in CURL_OPTS, for example
 #   CURL_OPTS="--resolve search.nourengine.workers.dev:443:<address>" scripts/check-nour.sh
 # Exit status: 0 when every check passes, 1 otherwise.
-set -uo pipefail
+set -euo pipefail
 
 origin="${1:-https://search.nourengine.workers.dev}"
 body="$(mktemp)"

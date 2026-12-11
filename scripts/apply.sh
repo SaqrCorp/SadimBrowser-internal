@@ -53,6 +53,7 @@ for dir in "$repo"/components/tor/locales/*/; do
   cp "$dir/sadimTor.ftl" "$src/l10n-base/$locale/browser/browser/sadimTor.ftl"
   echo "  sadimTor.ftl ($locale)"
 done
+
 # --- VPN handler (docs/research/vpn-handler.md) ------------------------------
 # Sadim's VPN component, new in Firefox's tree as browser/components/sadimvpn
 # and added to the build by patches/0070. It runs before the branding step, so
@@ -103,6 +104,7 @@ for dir in "$repo"/vpn/locales/*/; do
   cp "$dir/sadim-vpn.ftl" "$src/l10n-base/$locale/browser/browser/sadim-vpn.ftl"
 done
 # --- end of VPN handler ------------------------------------------------------
+
 echo "Components: components/"
 # Sadim's own browser components, new folders in Firefox's tree, each listed in
 # browser/components/moz.build by its patch (patches/README.md). A folder Firefox
@@ -164,13 +166,14 @@ EOF
 # file, so its `locked` values win and nobody can change them from the profile.
 # Sadim ships no policies.json: any active policy makes Settings say the
 # browser is managed by an organisation. Every pref name in both files must
-# exist in this Firefox source, or the lock would silently do nothing.
+# exist in this Firefox source, or the lock would silently do nothing; the
+# check runs at the end, once every Sadim module that reads a sadim.* pref is
+# in the tree.
 echo "Locked preferences: settings/locked-prefs.js"
 {
   echo
   cat "$repo/settings/locked-prefs.js"
 } >> "$branding/pref/firefox-branding.js"
-python3 "$repo/scripts/check-prefs.py" "$src" "$repo/settings/prefs.js" "$repo/settings/locked-prefs.js"
 # --- end of locked preferences -----------------------------------------------
 
 echo "Icons: theme/"
@@ -410,6 +413,7 @@ for f in release_primary.der release_secondary.der; do
   cp "$repo/updates/certs/$f" "$target"
   echo "  $f"
 done
+
 echo "Sponsored shortcut: sponsored/"
 # Sadim's sponsored shortcut (docs/MONETIZATION.md). Its modules join the new
 # tab's lib/ (resource://newtab/lib/), where patches/0110 to 0112 load them,
@@ -438,6 +442,7 @@ for dir in "$repo"/sponsored/locales/*/; do
   cat "$dir/newtab.ftl" >> "$target"
   echo "  $locale: newtab.ftl"
 done
+
 echo "International: international/"
 # Sadim's own files for languages and regions (Franco-Arabic help, Settings'
 # Regional group, their strings), new in Firefox's tree at the same paths and
@@ -458,7 +463,10 @@ echo "International: international/"
 done
 # Mozilla's Arabic dictionary in every build (patches/0135).
 hunspell="$src/l10n-base/ar/extensions/spellcheck/hunspell"
-[ -f "$hunspell/ar.aff" ] && [ -f "$hunspell/ar.dic" ] || { echo "error: no Arabic dictionary; run scripts/fetch-l10n.sh $1 ar first" >&2; exit 1; }
+if [ ! -f "$hunspell/ar.aff" ] || [ ! -f "$hunspell/ar.dic" ]; then
+  echo "error: no Arabic dictionary; run scripts/fetch-l10n.sh $1 ar first" >&2
+  exit 1
+fi
 mkdir -p "$src/extensions/spellcheck/locales/sadim"
 cp "$hunspell/ar.aff" "$hunspell/ar.dic" "$src/extensions/spellcheck/locales/sadim/"
 echo "  extensions/spellcheck/locales/sadim/ar.{aff,dic}"
@@ -466,6 +474,11 @@ echo "  extensions/spellcheck/locales/sadim/ar.{aff,dic}"
 mkdir -p "$src/browser/fonts/sadim"
 cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/IBMPlexSansArabic-{Regular,Bold}.ttf "$src/browser/fonts/sadim/"
 echo "  browser/fonts/sadim/IBMPlexSansArabic-{Regular,Bold}.ttf"
+
+echo "Preference names"
+# Every name in settings/prefs.js and settings/locked-prefs.js must be one this
+# Firefox source or a Sadim file copied above reads (docs/SECURITY.md).
+python3 "$repo/scripts/check-prefs.py" "$src" "$repo/settings/prefs.js" "$repo/settings/locked-prefs.js"
 
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"

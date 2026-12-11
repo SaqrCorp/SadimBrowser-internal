@@ -76,7 +76,9 @@ cp "$zip" "$work/ar.zip"
 # Info-ZIP's zip reads default options from $ZIP and $ZIPOPT: a file name
 # there becomes the archive it writes, and ar.zip stays unchanged.
 (cd "$work/ar" && env -u ZIP -u ZIPOPT zip -q -X "$work/ar.zip" sadim/uninstall/helper.exe sadim/distribution/setup.ini)
-unzip -p "$work/ar.zip" sadim/uninstall/helper.exe | cmp -s - "$work/helper-ar.exe" \
-  && unzip -p "$work/ar.zip" sadim/distribution/setup.ini | cmp -s - "$work/ar/sadim/distribution/setup.ini" \
-  || { echo "error: the Arabic package lacks the Arabic helper.exe or setup.ini" >&2; exit 1; }
+if ! unzip -p "$work/ar.zip" sadim/uninstall/helper.exe | cmp -s - "$work/helper-ar.exe" \
+  || ! unzip -p "$work/ar.zip" sadim/distribution/setup.ini | cmp -s - "$work/ar/sadim/distribution/setup.ini"; then
+  echo "error: the Arabic package lacks the Arabic helper.exe or setup.ini" >&2
+  exit 1
+fi
 installer ar "سديم" "$work/ar.zip"

@@ -57,7 +57,8 @@ test("no em or en dashes in what this feature adds", () => {
 
 function prefs() {
   const values = {};
-  for (const m of read("settings/prefs.js").matchAll(/^pref\("([^"]+)",\s*(.+?)\);/gm)) {
+  // The VPN handler's prefs in the same file end in ", locked".
+  for (const m of read("settings/prefs.js").matchAll(/^pref\("([^"]+)",\s*(.+?)(?:,\s*(?:locked|sticky))?\);/gm)) {
     values[m[1]] = JSON.parse(m[2]);
   }
   return values;

@@ -16,8 +16,7 @@ on:
       - .github/workflows/sponsored-tests.yml
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: sponsored-tests-${{ github.ref }}
@@ -25,6 +24,8 @@ concurrency:
 
 jobs:
   test:
+    permissions:
+      contents: read
     name: Rules, strings and preferences
     runs-on: blacksmith-4vcpu-ubuntu-2604
     timeout-minutes: 10

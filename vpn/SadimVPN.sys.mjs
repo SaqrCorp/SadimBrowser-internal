@@ -14,7 +14,7 @@
 // Kill switch: a request in a scope with a VPN always gets that VPN's proxy
 // and never a direct fallback. When the connection is down it gets a loopback
 // port nothing listens on, the load fails with "proxy refused", and the error
-// page shows its VPN state (patches/0071). settings/prefs.js locks the three
+// page shows its VPN state (patches/0071). settings/locked-prefs.js locks the three
 // prefs that could still send such a request direct:
 // network.proxy.failover_direct (Firefox's own requests retry direct after a
 // proxy failure), network.proxy.retry_failed_proxies (a failed proxy is

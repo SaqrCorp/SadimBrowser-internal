@@ -1,13 +1,13 @@
 --- a/browser/components/moz.build
 +++ b/browser/components/moz.build
-@@ -63,6 +63,7 @@
-     "qrcode",
+@@ -64,6 +64,7 @@
      "reportbrokensite",
+     "sadimtor",
      "resistfingerprinting",
 +    "sadimfeatures",
+     "sadimvpn",
      "screenshots",
      "search",
-     "sessionstore",
 --- a/browser/components/BrowserComponents.manifest
 +++ b/browser/components/BrowserComponents.manifest
 @@ -63,6 +63,7 @@
