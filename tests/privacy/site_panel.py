@@ -117,7 +117,7 @@ def english(args, base, other):
         check("forget this site saves the session rule", cookie == 8, cookie)
         check("status is announced", wait(d, "return document.getElementById('sadim-site-status').textContent != '';"))
 
-        chrome(d, "document.getElementById('sadim-site-reset').click();")
+        chrome(d, "document.getElementById('sadim-site-reset').doCommand();")
         check("reset reloads with scripts", wait(d, "return gBrowser.selectedBrowser.contentTitle == 'script ran';"))
         left = chrome(d, """const p = gBrowser.contentPrincipal;
             return ['sadim-javascript', 'cookie'].map(t => Services.perms.testExactPermissionFromPrincipal(p, t));""")

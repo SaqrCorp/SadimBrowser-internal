@@ -193,17 +193,20 @@ Mozilla's program.
 
 Sadim keeps Firefox's trust panel and its order, and changes three things:
 
-1. **The card.** A Saqr Icons shield (`shield-check`, `shield-off`; `triangle-exclamation-point` when the connection
-   is not secure) replaces the fox mascot, on Sadim's neutral surface instead of violet. The headline says what it
-   does: "Sadim is protecting you", «سديم يحميك», instead of "on guard" and "off-duty" (`l10n/*/browser/browser/browser.ftl`).
+1. **No card.** Firefox's violet card with its inset box becomes a plain heading and a separator line, as the
+   protections panel's header is: a 24 px Saqr Icons shield (`shield-check`, `shield-off`;
+   `triangle-exclamation-point` when the connection is not secure) in place of the fox mascot, no fill, border or
+   radius, and "See All" as a plain text button. The headline says what it does: "Sadim is protecting you",
+   «سديم يحميك», instead of "on guard" and "off-duty" (`l10n/*/browser/browser/browser.ftl`).
 2. **"This site", below the tracking protection switch**, only on http and https pages that loaded (not on error
    pages, which have their own buttons):
    - Scripts (on): off stops scripts from this origin after a reload. Frames from other origins follow their own rule.
    - Secure connection only (on): the HTTPS-Only exception. Shown when HTTPS-Only is on.
    - Forget this site when Sadim closes (off): the session cookie rule. Hidden in private windows, which forget
      everything anyway. Saving announces the result in a status line.
-   - Site permissions: "No site permissions", or the count with "Manage", which opens Firefox's permission panel.
-   - Reset this site: back to Sadim's defaults (scripts, HTTPS, the cookie rule, the tracking protection exception
+   - Site permissions: a row with the count that opens Firefox's permission panel, or a dimmed "No site
+     permissions".
+   - Reset this site, a plain row: back to Sadim's defaults (scripts, HTTPS, the cookie rule, the tracking protection exception
      and every site permission), then a reload. The site's cookies and data stay; "Clear cookies and site data" is
      right below.
 3. **"Block more ads with an add-on"** after "Privacy Settings" (section 2).
@@ -213,8 +216,10 @@ Settings), per-site fingerprinting and cookie menus (Strict covers both, and a p
 without knowing it), and the "Shields down" footer (Firefox's switch and its description already say it).
 
 Keyboard and screen readers: the section is a group named by its heading; the switches are Firefox's `moz-toggle`
-(a labelled button with `aria-pressed` and a description); the buttons are `moz-button`; the status line is
-`role="status"`. Text sits in logical properties, so the panel mirrors in Arabic.
+(a labelled button with `aria-pressed` and a description), tinted only by the accent token like every other switch
+in Sadim; the rows are the panel's own `subviewbutton`s; the status line is `role="status"`. Spacing is Firefox's
+panel spacing (`--panel-menuitem-*`), so every row lines up with the tracking protection switch. Text sits in logical
+properties, so the panel mirrors in Arabic.
 
 Limits:
 

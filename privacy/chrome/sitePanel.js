@@ -45,7 +45,7 @@ var gSadimSitePanel = {
       }
     } else if (event.type == "toggle") {
       this._onToggle(event.target);
-    } else if (event.type == "click" || event.type == "command") {
+    } else if (event.type == "command") {
       this._onClick(event);
     }
   },
@@ -76,17 +76,22 @@ var gSadimSitePanel = {
                            data-l10n-attrs="label, description"/>
           <html:moz-toggle id="sadim-site-forget" data-l10n-id="sadim-privacy-forget"
                            data-l10n-attrs="label, description"/>
-          <hbox id="sadim-site-permissions" align="center">
-            <label id="sadim-site-permissions-label" flex="1"/>
-            <html:moz-button id="sadim-site-permissions-manage" size="small"
-                             data-l10n-id="sadim-privacy-permissions-manage"/>
-          </hbox>
-          <hbox id="sadim-site-reset-row" align="center">
-            <html:moz-button id="sadim-site-reset" data-l10n-id="sadim-privacy-reset"/>
-            <label id="sadim-site-status" role="status" aria-live="polite" flex="1"/>
-          </hbox>
+        </vbox>
+        <vbox id="sadim-site-actions">
+          <toolbarbutton id="sadim-site-permissions" class="subviewbutton"/>
+          <toolbarbutton id="sadim-site-reset" class="subviewbutton"
+                         data-l10n-id="sadim-privacy-reset"/>
+          <label id="sadim-site-status" role="status" aria-live="polite"/>
         </vbox>`)
     );
+    // The header ends with a line, as the protections panel's does, instead
+    // of a filled card (theme/browser/themes/shared/sadim/privacy-panel.css).
+    this._el("trustpanel-graphic-section")?.after(
+      MozXULElement.parseXULToFragment(`<toolbarseparator id="sadim-header-separator"/>`)
+    );
+    // Firefox's filled primary button becomes a plain text button, like the
+    // rows below it.
+    this._el("trustpanel-blocker-see-all")?.setAttribute("type", "ghost");
     privacyLink.after(
       MozXULElement.parseXULToFragment(`
         <toolbarbutton id="sadim-site-adblock" class="subviewbutton"
@@ -95,10 +100,9 @@ var gSadimSitePanel = {
     for (let id of ["sadim-site-scripts", "sadim-site-https", "sadim-site-forget"]) {
       this._el(id).addEventListener("toggle", this);
     }
-    for (let id of ["sadim-site-permissions-manage", "sadim-site-reset"]) {
-      this._el(id).addEventListener("click", this);
+    for (let id of ["sadim-site-permissions", "sadim-site-reset", "sadim-site-adblock"]) {
+      this._el(id).addEventListener("command", this);
     }
-    this._el("sadim-site-adblock").addEventListener("command", this);
     this._built = true;
   },
 
@@ -132,6 +136,7 @@ var gSadimSitePanel = {
     let applies = this._applies(browser);
     this._el("sadim-site-separator").hidden = !applies;
     this._el("sadim-site-section").hidden = !applies;
+    this._el("sadim-site-actions").hidden = !applies;
     this._say(null);
     if (!applies) {
       return;
@@ -152,13 +157,13 @@ var gSadimSitePanel = {
     forget.hidden = isPrivate;
     forget.pressed = !isPrivate && this.privacy.forgetOnClose(principal);
 
+    // With permissions, the row opens Firefox's permission panel, which lists
+    // each one with its own remove button; without, it only says so.
     let count = this.privacy.sitePermissions(browser).length;
-    document.l10n.setAttributes(
-      this._el("sadim-site-permissions-label"),
-      "sadim-privacy-permissions",
-      { count }
-    );
-    this._el("sadim-site-permissions-manage").hidden = count == 0;
+    let permissions = this._el("sadim-site-permissions");
+    document.l10n.setAttributes(permissions, "sadim-privacy-permissions", { count });
+    permissions.disabled = count == 0;
+    permissions.classList.toggle("subviewbutton-nav", count > 0);
   },
 
   /** Announce a result in the status line, or clear it. */
@@ -205,8 +210,7 @@ var gSadimSitePanel = {
   _onClick(event) {
     let id = event.currentTarget.id;
     let browser = gBrowser.selectedBrowser;
-    if (id == "sadim-site-permissions-manage") {
-      // Firefox's permission panel lists each one with its own remove button.
+    if (id == "sadim-site-permissions") {
       this._hidePanel();
       gPermissionPanel.openPopup(event);
     } else if (id == "sadim-site-reset") {

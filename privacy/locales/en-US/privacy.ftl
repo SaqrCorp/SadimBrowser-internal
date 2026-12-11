@@ -20,14 +20,15 @@ sadim-privacy-forget =
 # Variables:
 #   $count (Number) - Permissions this site has, such as camera or location.
 sadim-privacy-permissions =
-    { $count ->
-        [0] No site permissions
-        [one] One site permission
-       *[other] { $count } site permissions
-    }
-sadim-privacy-permissions-manage = Manage
+    .label =
+        { $count ->
+            [0] No site permissions
+            [one] One site permission
+           *[other] { $count } site permissions
+        }
 
-sadim-privacy-reset = Reset this site
+sadim-privacy-reset =
+    .label = Reset this site
 sadim-privacy-reset-done = This site is back to { -brand-short-name }’s defaults.
 sadim-privacy-forget-on = { -brand-short-name } will delete this site’s data when it closes.
 sadim-privacy-forget-off = { -brand-short-name } will keep this site’s data.

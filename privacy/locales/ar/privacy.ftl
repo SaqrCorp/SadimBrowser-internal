@@ -21,17 +21,18 @@ sadim-privacy-forget =
 # Variables:
 #   $count (Number) - Permissions this site has, such as camera or location.
 sadim-privacy-permissions =
-    { $count ->
-        [0] لا أذونات لهذا الموقع
-        [one] إذن واحد لهذا الموقع
-        [two] إذنان لهذا الموقع
-        [few] { $count } أذونات لهذا الموقع
-        [many] { $count } إذنًا لهذا الموقع
-       *[other] { $count } إذن لهذا الموقع
-    }
-sadim-privacy-permissions-manage = إدارة
+    .label =
+        { $count ->
+            [0] لا أذونات لهذا الموقع
+            [one] إذن واحد لهذا الموقع
+            [two] إذنان لهذا الموقع
+            [few] { $count } أذونات لهذا الموقع
+            [many] { $count } إذنًا لهذا الموقع
+           *[other] { $count } إذن لهذا الموقع
+        }
 
-sadim-privacy-reset = إعادة ضبط هذا الموقع
+sadim-privacy-reset =
+    .label = إعادة ضبط هذا الموقع
 sadim-privacy-reset-done = عاد هذا الموقع إلى إعدادات { -brand-short-name } الافتراضية.
 sadim-privacy-forget-on = سيحذف { -brand-short-name } بيانات هذا الموقع عند إغلاقه.
 sadim-privacy-forget-off = سيحتفظ { -brand-short-name } ببيانات هذا الموقع.
