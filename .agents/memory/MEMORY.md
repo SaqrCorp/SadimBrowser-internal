@@ -7,3 +7,5 @@ See SAQR_AGENT_INSTRUCTIONS.md §7.1 for the file format.
 - [Sadim is a Firefox fork on Gecko](engine-gecko-fork.md): Gecko, not Chromium or Tauri (2026-12-10); an add-ons store; Mozilla's security releases ship before features; small patch set; signing stays on.
 - [Every interface icon is a Saqr Icons icon](saqr-icons.md): Saqr Icons outline at a pinned commit (2026-12-10); no other set, no emoji; mirror only directional icons.
 - [The assistant panel is Wasl](assistant-is-wasl.md): named Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); never draw a new one; the Zaki mark is not used in Sadim.
+- [Mistakes we won't make](mistakes-we-wont-make.md): no unasked AI, crypto, default ads, default-browser grabs, pre-ticked extras or silent removals; ad blockers keep working; data survives updates; regional features off by default (2026-12-11).
+- [Defaults are international](international-defaults.md): international defaults everywhere (2026-12-11); Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news and regional tiles are optional and off; the UI language follows the system.
