@@ -353,6 +353,13 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
   `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk), the size and image Zen's Windows builds use; 26.04 is
   untested with Mozilla's toolchains. GitHub's hosted runners do not fit: a private repository gets 2 CPUs, 8 GB and
   a 14 GB disk.
+- **When:** a pull request builds only while it carries the `build` label (2026-12-11): request a build with
+  `gh pr edit <n> --add-label build` (or the Labels menu on the pull request); adding it starts both builds and each
+  push while it is on builds again; remove it with `gh pr edit <n> --remove-label build` to stop. A pull request
+  from a fork never builds (`head.repo.full_name` must be this repository). A push to `main`, a run by hand
+  (Actions, Run workflow) and `release.yml` always build. Without the label the build and publish jobs show as
+  skipped, which does not fail a pull request's checks; the branding art and Saqr Icons checks run in the
+  Generated files job either way. `tests/security` (`test_builds_wait_for_the_build_label`) checks both gates.
 - **Windows first.** Linux and macOS join in M5.
 - **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the

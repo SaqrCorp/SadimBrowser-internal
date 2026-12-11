@@ -27,6 +27,33 @@ def prefs(path):
     return found
 
 
+BUILD_GATE = """      (github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'build') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'build'))) &&
+"""
+
+FORK_GATE = """      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+"""
+
+
+def label_gate_problems(text):
+    """Why a build workflow would build a pull request push without the "build" label or from a fork, or cancel a
+    running build."""
+    problems = []
+    if "    types: [opened, synchronize, reopened, labeled]\n" not in text:
+        problems.append("pull_request must also run on labeled, so adding the label starts a build")
+    build = text.split("\n  build:\n", 1)[-1].split("\n    runs-on:", 1)[0]
+    gate = build.split("    if: >-\n", 1)[-1].split("\n    #", 1)[0] + "\n"
+    if BUILD_GATE not in gate:
+        problems.append("the build job must carry the label gate")
+    if FORK_GATE not in gate:
+        problems.append("the build job must never run for a pull request from a fork")
+    if "format('-idle-{0}', github.run_id)" not in text.split("\nconcurrency:\n", 1)[-1].split("\n\n", 1)[0]:
+        problems.append("a run that will not build needs a concurrency group of its own")
+    return problems
+
+
 def added_lines(patch):
     return [l[1:] for l in patch.read_text(encoding="utf-8").splitlines() if l.startswith("+") and not l.startswith("+++")]
 
@@ -349,6 +376,34 @@ class Workflows(unittest.TestCase):
                     continue
                 if in_run:
                     self.assertIsNone(risky.search(line), f"{wf.name}:{n}: {line.strip()}")
+
+    def test_builds_wait_for_the_build_label(self):
+        # Builds were $67.89 of the repository's $68.77 on Blacksmith in the 30 days to 2026-12-11, nearly all from
+        # pull request pushes (docs/ARCHITECTURE.md section 11): a pull request builds only while labelled "build",
+        # and a pull request from a fork never builds (the repository is public since 2026-12-11).
+        for name in ("build-linux.yml", "build-windows.yml"):
+            text = (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
+            self.assertEqual(label_gate_problems(text), [], name)
+            self.assertIn("  push:\n    branches: [main]\n", text, name)
+
+    def test_a_missing_label_gate_is_caught(self):
+        text = (REPO / ".github/workflows/build-linux.yml").read_text(encoding="utf-8")
+        self.assertEqual(len(label_gate_problems(text.replace(BUILD_GATE, ""))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace(FORK_GATE, ""))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace("head.repo.full_name == github.repository)\n    #",
+                                                              "head.repo.full_name != '')\n    #"))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace(", labeled]", "]"))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace("-idle-", "-"))), 1)
+
+    def test_cheap_checks_run_without_the_label(self):
+        # The branding art and Saqr Icons checks are their own small job, outside the gate.
+        text = (REPO / ".github/workflows/build-windows.yml").read_text(encoding="utf-8")
+        generated = text.split("\n  generated:\n", 1)[1].split("\n  build:\n", 1)[0]
+        self.assertIn("runs-on: blacksmith-4vcpu-ubuntu-2404", generated)
+        self.assertNotIn("if:", generated)
+        for step in ("- name: Branding art", "- name: Saqr Icons"):
+            self.assertIn(step, generated)
+        self.assertIn("    needs: generated\n", text)
 
     def test_publish_skips_forks(self):
         for name in ("build-linux.yml", "build-windows.yml"):
