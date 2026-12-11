@@ -54,7 +54,8 @@ Why uBO now, against #21's decision:
    over ten sites (#21). #21's machine had an English system language, so uBO most likely never turned on Liste AR
    (it picks regional lists by interface language, research 15.6); the Arabic news sites that
    "gain least" were tested without the Arabic list. The new benchmark (`docs/research/protection-benchmark.md`)
-   repeats this on 50 sites, also in English; that run is not done yet, and a run with Liste AR on is next.
+   repeated this on 50 sites, also in English: uBO on top of Strict cut requests by another 18% and data by another
+   13% (2.44 to 2.00 MB on Arabic sites), for about 93 MB more memory; a run with Liste AR on is next.
 3. **The start-up cost has a cause and a fix.** uBO writes its saved engine 53 s after any list update and deletes it
    on every update, so short sessions start without it and rebuild the engine while holding the first page. Writing it
    after 5 s keeps the hold and cuts the wait to about 0.3 s once the first session lasted 45 s (measured, benchmark
@@ -135,8 +136,8 @@ share card. The home-page branch's privacy card ("an estimate of the time saved 
 | Number | Kind | How it is made |
 | --- | --- | --- |
 | Ads and trackers blocked | Counted | Every request Firefox's classifier or uBO cancelled, once. The same address blocked again on the same page within 2 seconds counts once, so a page that retries in a loop (YouTube) does not inflate it. Cookie banners refused and HTTPS upgrades are listed separately and not added in |
-| Data not downloaded | **Estimated** | Each blocked request times the median size of its type on the web: script 4.7 KiB, image 7.9, font 22.5, stylesheet 1.7, document 0.2, data 0.2, video 288 (HTTP Archive, Web Almanac 2025, desktop home pages, July 2025 crawl). The table ships with the build and is updated once a year. It counts only the blocked request, not what that script would have loaded next, so it is low; the lab ratio in the benchmark file says by how much |
-| Loading time | **Estimated** | Blocked requests times a lab-measured cost per blocked request: Sadim's benchmark loads 50 sites (25 international, 25 Arabic) with protection on and off, and divides the difference in load time by the number of requests blocked. The figure, its date and its spread ship with the build. Shown only when the lab figure is above 0 |
+| Data not downloaded | **Estimated** | Each blocked request times the median size of its type on the web: script 4.7 KiB, image 7.9, font 22.5, stylesheet 1.7, document 0.2, data 0.2, video 288 (HTTP Archive, Web Almanac 2025, desktop home pages, July 2025 crawl). The table ships with the build and is updated once a year. It counts only the blocked request, not what that script would have loaded next, so it is low. The lab figure is better: 232 KiB per blocked request with Strict plus uBO (IQR 85 to 406; the three rounds 212, 231 and 262), verified under the round rule (`docs/research/protection-benchmark.md` section 4). Proposed: blocked requests times the lab figure, labelled estimated, with the per-type table as the floor `[CONFIRM]` |
+| Loading time | **Estimated** | Blocked requests times a lab-measured cost per blocked request: Sadim's benchmark loads 50 sites (25 international, 25 Arabic) with protection on and off, and divides the difference in load time by the number of requests blocked. **UNVERIFIED and not shown**: the 2026-12-11 run gave 29 ms per blocked request with an IQR of -47 to 75 ms, and 20 of 44 sites were slower with protection, so no saving can be claimed. Network quiet (how long the page keeps fetching) did pass, 300 ms per blocked request, but it is not load time; showing it is `[CONFIRM]` |
 | Memory freed | Measured | When the memory saver unloads a tab, Sadim records that tab's process memory from Firefox's own memory reporter at that moment |
 | Saved by low-data mode | Measured | Bytes of images not fetched at full size and of video not preloaded, from the network layer |
 
@@ -205,8 +206,8 @@ What Sadim publishes:
 
 - `docs/NETWORK.md`: every address a fresh profile contacts, and why.
 - The counting code and the two shipped figures (sizes per type, lab cost per blocked request), with the benchmark
-  that produced them (`docs/research/protection-benchmark.md`; the harness is not committed yet and the 50-site
-  run is not done, so both figures are UNVERIFIED).
+  that produced them (`docs/research/protection-benchmark.md`, harness in `tests/bench/`). The data figure is verified in the lab; the
+  load-time figure is UNVERIFIED and not shown.
 - uBO's exact source next to every download (research 15.6).
 - Reproducible builds as a goal, in steps: pin the toolchains and build image; set `MOZ_BUILD_DATE` and
   `SOURCE_DATE_EPOCH` from the release commit; build releases without sccache; have a second builder compare the
@@ -262,9 +263,9 @@ ships (`l10n/ar/`).
 | Ship uBlock Origin in the build | Yes, option (b): the pinned AMO file in `distribution/extensions/`, removable |
 | Peter Lowe's list | Off, or ask Peter Lowe for permission |
 | Liste AR for every interface language | Yes; Arabic pages are read in English interfaces too |
-| `selfieDelayInSeconds` 5 | Yes, once the benchmark confirms the gain |
+| `selfieDelayInSeconds` 5 | Yes; the start-up test measured the gain (benchmark section 3); confirm in a Sadim build with uBO in `distribution/extensions/` |
 | Count badge on the shield | No |
-| Time figure | Only the lab-measured one, labelled estimated; drop the home-page card's 50 ms |
+| Time figure | None for now: the lab load-time figure did not pass (benchmark section 4). Drop the home-page card's 50 ms. Network quiet as a figure `[CONFIRM]` |
 | Weekly report | Off by default, one line on Mondays |
 | Share card | Yes, a still image, no posting buttons |
 | Memory saver time limit | 30 minutes, only when memory is low |
