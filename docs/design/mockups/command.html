@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: actions list (F2)</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .urlbar.focus {
+    z-index: 11;
+  }
+  .mode {
+    font-size: var(--t-caption);
+    line-height: 20px;
+    padding-inline: var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--active);
+    color: var(--text);
+    font-weight: 700;
+    flex: none;
+  }
+  .view {
+    inset-block-start: 36px;
+    inset-inline-start: 158px;
+    inline-size: 760px;
+    padding-block: var(--s-2) var(--s-3);
+  }
+  .view .row {
+    font-size: var(--t-ui);
+  }
+  .view .row .ic {
+    color: var(--text-muted);
+  }
+  .view .row.hi .ic {
+    color: var(--text);
+  }
+  .view .foot {
+    display: flex;
+    gap: var(--s-5);
+    padding: var(--s-3) var(--s-3) 0;
+    margin-block-start: var(--s-2);
+    border-block-start: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--t-caption);
+  }
+  .typed {
+    color: var(--text);
+  }
+  .caret {
+    display: inline-block;
+    inline-size: 1px;
+    block-size: 16px;
+    background: var(--text);
+    vertical-align: middle;
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame, q } = Mock;
+  const filter = q.get("filter") === "1";
+  const groups = [
+    [t("Tabs", "التبويبات"), [
+      ["text-search", t("Search open tabs", "ابحث في التبويبات المفتوحة"), ""],
+      ["copy", t("Close duplicate tabs", "أغلِق التبويبات المكرّرة"), ""],
+      ["columns-2", t("Open split view", "افتح عرضًا منقسمًا"), ""],
+      ["app-window", t("Move tabs above the address bar", "انقل التبويبات فوق شريط العنوان"), ""],
+    ]],
+    [t("Page", "الصفحة"), [
+      ["file-text", t("Open or close reader view", "افتح وضع القراءة أو أغلقه"), "Ctrl+Alt+R"],
+      ["languages", t("Translate this page", "ترجم هذه الصفحة"), ""],
+      ["wasl", t("Summarise this page with Wasl", "لخّص هذه الصفحة مع وصل"), ""],
+      ["wasl", t("Ask Wasl about this page", "اسأل وصل عن هذه الصفحة"), "Ctrl+Alt+X"],
+      ["wasl", t("Explain the selection with Wasl", "اشرح النص المحدد مع وصل"), "", true],
+    ]],
+    [t("Settings", "الإعدادات"), [
+      ["shield", t("Open privacy settings", "افتح إعدادات الخصوصية"), ""],
+      ["search", t("Open search settings", "افتح إعدادات البحث"), ""],
+      ["globe", t("Open language settings", "افتح إعدادات اللغة"), ""],
+      ["calendar", t("Open Hijri date settings", "افتح إعدادات التاريخ الهجري"), ""],
+    ]],
+  ];
+  const shown = filter
+    ? [[t("Tabs", "التبويبات"), [groups[0][1][1]]]]
+    : groups;
+  const row = ([ic, label, key, off], hi) =>
+    `<div class="row ${hi ? "hi" : ""} ${off ? "off" : ""}">${ic === "wasl" ? `<img class="fav" src="assets/sites/wasl.png" alt="">` : icon(ic)}<span>${label}</span>${off ? `<span class="k">${t("Select text first", "حدّد نصًا أولًا")}</span>` : key ? `<span class="k ltr">${key}</span>` : ""}</div>`;
+  let first = true;
+  const list = shown
+    .map(([h, rows]) => `<div class="head">${h}</div>` + rows.map((r) => { const x = row(r, first); first = false; return x; }).join(""))
+    .join("");
+  const typed = filter ? t("dupl", "مكررة") : "";
+  const urlHtml = `<span class="mode">${t("Actions", "الإجراءات")}</span><span class="typed">${typed}</span><span class="caret"></span>`;
+  const view = `<div class="menu view" role="listbox">${list}
+    <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> ${t("to move", "للتنقل")}</span><span><span class="kbd">Enter</span> ${t("to run", "للتشغيل")}</span><span><span class="kbd">Esc</span> ${t("to close", "للإغلاق")}</span></div></div>`;
+  Mock.render(frame({ layout: "vertical", sel: 0, tb: { urlFocus: true, urlHtml }, sb: { count: 16 } }));
+  document.querySelector(".window").insertAdjacentHTML("beforeend", view);
+</script>
+</body>

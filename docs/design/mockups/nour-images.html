@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nour mockup: image results (proposal)</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="nour.css">
+<style>
+  .grid { padding: var(--s-5) var(--s-7); padding-inline-start: calc(var(--s-7) + 28px + var(--s-6)); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-5) var(--s-4); }
+  .img img { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-md); display: block; background: var(--muted); }
+  .img .cap { font-size: var(--t-ui); line-height: var(--l-ui); margin-block-start: var(--s-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .img .lic { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-caption); line-height: var(--l-caption); color: var(--text-muted); }
+  .img.sel img { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+  .note { padding-inline-start: calc(var(--s-7) + 28px + var(--s-6)); padding-block-start: var(--s-4); color: var(--text-muted); font-size: var(--t-ui); }
+</style>
+<body class="nour">
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script src="nour.js"></script>
+<script>
+  const { t } = Mock;
+  const caps = [["The Treasury, Petra, Jordan1", "Diego Delso", "CC BY-SA 3.0"], ["The Treasury, Petra, Jordan5", "Diego Delso", "CC BY-SA 3.0"], ["The Treasury, Petra, Jordan6", "Diego Delso", "CC BY-SA 3.0"], ["The Petra Treasury in Jordan", "Chloekwak", "CC BY-SA 4.0"], ["Nabatean Treasury in Petra, Jordan (4053809982)", "David Berkowitz from New York, NY, USA", "CC BY 2.0"], ["Al-Khazneh (The Treasury), Petra, Jordan", "Vyacheslav Argenberg", "CC BY 4.0"], ["Treasury from Siq, Petra, Jordan (16044613195)", "Esin Üstün from Istanbul, Turkey", "CC BY 2.0"], ["Camel in front of the Treasury, Petra, Jordan, 2018", "Middle East Minorities", "CC BY 4.0"], ["Al-Khazneh (The Treasury) 2, Petra, Jordan", "Vyacheslav Argenberg", "CC BY 4.0"], ["Petra, Jordan -The Treasury", "Davidchocron", "CC BY-SA 4.0"], ["Petra Treasury (2007-06-105)", "Vyacheslav Argenberg", "CC BY 2.0"], ["Petra Jordan trail to the Treasury overlook", "Boris Debic", "CC BY-SA 4.0"]];
+  const imgs = caps.map(([c, who, lic], i) => `<div class="img ${i === 5 ? "sel" : ""}"><img src="assets/images/petra-${String(i + 1).padStart(2, "0")}.jpg" alt="${c}"><div class="cap" dir="ltr">${c}</div><div class="lic" dir="ltr">${who} · ${lic}</div></div>`).join("");
+  Mock.render(`<div class="npage">${Nour.header(t("Petra Jordan", "البتراء"), "images")}
+    <div class="note">${t("Images from Wikimedia Commons with their licence. Nour has no image index yet; this page is a proposal.", "صور من ويكيميديا كومنز مع رخصها. لا يملك نور فهرسًا للصور بعد، وهذه الصفحة مقترح.")}</div>
+    <div class="grid">${imgs}</div></div>`);
+</script>
+</body>

@@ -1,0 +1,172 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: Wasl panel</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .wp-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+    font-weight: 700;
+    font-size: var(--t-body);
+  }
+  .wp-head img {
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: var(--r-sm);
+  }
+  .wp-head .sp {
+    flex: 1;
+  }
+  .wp-head .note {
+    font-weight: 400;
+    font-size: var(--t-caption);
+    color: var(--text-muted);
+  }
+  .chat {
+    flex: 1;
+    overflow: hidden;
+    padding: var(--s-3) var(--s-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .you {
+    align-self: flex-end;
+    max-inline-size: 85%;
+    background: var(--active);
+    border-radius: var(--r-md);
+    padding: var(--s-3) var(--s-4);
+  }
+  .answer p {
+    margin: 0 0 var(--s-3);
+  }
+  .cite {
+    font-size: var(--t-caption);
+    color: var(--gold-text);
+    vertical-align: super;
+    line-height: 0;
+    padding-inline-start: 2px;
+  }
+  .sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    font-size: var(--t-ui);
+    color: var(--text-muted);
+  }
+  .sources span {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: var(--s-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    font-size: var(--t-ui);
+    line-height: var(--l-ui);
+  }
+  .card .what {
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .card ul {
+    margin: 0;
+    padding-inline-start: var(--s-5);
+    color: var(--text-muted);
+  }
+  .card .acts {
+    display: flex;
+    gap: var(--s-3);
+    justify-content: flex-end;
+  }
+  .composer {
+    margin: var(--s-3) var(--s-4) var(--s-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--raised);
+    padding: var(--s-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--muted);
+    font-size: var(--t-ui);
+  }
+  .chip .h {
+    color: var(--text-muted);
+  }
+  .chip .x {
+    margin-inline-start: auto;
+    --icon: 14px;
+    color: var(--text-muted);
+  }
+  .composer .ph {
+    color: var(--text-muted);
+    font-size: var(--t-body);
+    min-block-size: 48px;
+  }
+  .composer .row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .composer .row .grow {
+    flex: 1;
+    color: var(--text-muted);
+    font-size: var(--t-caption);
+  }
+  .send {
+    inline-size: 32px;
+    block-size: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--r-md);
+    background: var(--gold);
+    color: var(--ink);
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame } = Mock;
+  const ar = Mock.lang === "ar";
+  const panel = `
+    <div class="wp-head"><img src="assets/sites/wasl.png" alt="">${t("Wasl", "وصل")}<span class="note">${t("Temporary chat", "محادثة مؤقتة")}</span><span class="sp"></span>
+      <button class="tb" title="${t("New chat", "محادثة جديدة")}">${icon("plus")}</button><button class="tb" title="${t("Close", "أغلق")}">${icon("x")}</button></div>
+    <div class="chat">
+      <div class="you">${t("Summarise this page in three points.", "لخّص هذه الصفحة في ثلاث نقاط.")}</div>
+      <div class="answer">${ar
+        ? `<p>١. مترو القاهرة شبكة النقل السريع في القاهرة الكبرى، افتُتح خطه الأول عام 1987.<span class="cite">١</span></p><p>٢. تعمل ثلاثة خطوط اليوم، والخط الرابع قيد الإنشاء.<span class="cite">١</span></p><p>٣. تديره الشركة المصرية لإدارة وتشغيل المترو، وينقل ملايين الركاب يوميًا.<span class="cite">١</span></p>`
+        : `<p>1. The Cairo Metro is Greater Cairo's rapid transit system; its first line opened in 1987.<span class="cite">1</span></p><p>2. Three lines run today and a fourth is under construction.<span class="cite">1</span></p><p>3. It is run by the Egyptian Company for Metro Management and Operation and carries millions of passengers a day.<span class="cite">1</span></p>`}
+        <div class="sources"><span>${t("Sources", "المصادر")}</span><span><span class="cite">${t("1", "١")}</span><img class="fav" src="assets/sites/wikipedia.png" alt=""><span dir="auto">${t("Cairo Metro - Wikipedia", "مترو القاهرة - ويكيبيديا")}</span></span></div>
+      </div>
+      <div class="you">${t("Close the tabs I have not used today.", "أغلق التبويبات التي لم أستخدمها اليوم.")}</div>
+      <div class="card" role="group" aria-label="${t("Proposed action", "إجراء مقترح")}">
+        <div class="what">${t("Close 4 tabs:", "أغلق ٤ تبويبات:")}</div>
+        <ul><li dir="auto">World News | Latest Top Stories | Reuters</li><li dir="auto">The New York Times - Breaking News, US News, World News and Videos</li><li dir="auto">Feed | LinkedIn</li><li dir="auto">Google Maps</li></ul>
+        <div class="acts"><button class="btn">${t("Dismiss", "تجاهل")}</button><button class="btn primary">${t("Run", "شغّل")}</button></div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="chip"><img class="fav" src="assets/sites/wikipedia.png" alt=""><span dir="auto">${t("Cairo Metro - Wikipedia", "مترو القاهرة - ويكيبيديا")}</span><span class="h ltr">${t("en", "ar")}.wikipedia.org</span>${icon("x", "x")}</div>
+      <div class="ph">${t("Ask about this page", "اسأل عن هذه الصفحة")}</div>
+      <div class="row"><button class="tb" title="${t("Attach this page", "أرفق هذه الصفحة")}">${icon("paperclip")}</button><span class="grow">${t("Only the attached page is sent", "تُرسل الصفحة المرفقة فقط")}</span><span class="send" title="${t("Send", "أرسل")}">${icon("send")}</span></div>
+    </div>`;
+  Mock.render(frame({ layout: "vertical", sel: 0, end: panel, tb: { wasl: true }, sb: { count: 12 } }));
+</script>
+</body>

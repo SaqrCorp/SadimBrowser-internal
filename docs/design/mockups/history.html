@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: history search</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .hs {
+    max-inline-size: 840px;
+    margin: 0 auto;
+    padding: var(--s-7) var(--s-6);
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .hs h1 {
+    font-size: var(--t-heading);
+    line-height: var(--l-heading);
+    margin: 0 0 var(--s-5);
+  }
+  .hs .field {
+    block-size: 44px;
+    font-size: var(--t-body);
+  }
+  .hs .field .typed {
+    color: var(--text);
+  }
+  .filters {
+    display: flex;
+    gap: var(--s-5);
+    align-items: center;
+    margin-block: var(--s-4) var(--s-2);
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+  }
+  .filters label {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .filters .sel {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text);
+  }
+  .filters .sel .ic {
+    --icon: 14px;
+  }
+  .count {
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+    margin-block-end: var(--s-2);
+  }
+  .hs h2 {
+    font-size: var(--t-ui);
+    line-height: var(--l-ui);
+    color: var(--text-muted);
+    margin: var(--s-6) 0 var(--s-2);
+  }
+  .hit {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    gap: var(--s-1) var(--s-4);
+    padding: var(--s-4) var(--s-3);
+    border-radius: var(--r-md);
+    margin-inline: calc(-1 * var(--s-3));
+  }
+  .hit img {
+    margin-block-start: 4px;
+  }
+  .hit .ti {
+    font-weight: 700;
+  }
+  .hit .when {
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+  }
+  .hit .host {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+  }
+  .hit .snip {
+    grid-column: 2;
+    color: var(--text);
+  }
+  .hit .snip b {
+    font-weight: 700;
+  }
+  .hit.hover {
+    background: var(--hover);
+  }
+  .privacy {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+    margin-block-start: var(--s-6);
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, n, icon, frame } = Mock;
+  const ar = Mock.lang === "ar";
+  const hits = ar
+    ? [
+        ["اليوم", [
+          ["wikipedia", "مترو القاهرة - ويكيبيديا", "ar.wikipedia.org/wiki/مترو_القاهرة", "٠٩:١٢", "... والخط الثالث بين عدلي منصور والكيت كات، أما <b>الخط الرابع</b> فيربط مدينة 6 أكتوبر بالقاهرة الجديدة وهو قيد الإنشاء ..."],
+          ["aljazeera", "مصر تعلن جدول تشغيل المرحلة الأولى من الخط الرابع للمترو", "www.aljazeera.net/ebusiness", "٠٨:٤٠", "... قالت الهيئة القومية للأنفاق إن المرحلة الأولى من <b>الخط الرابع</b> تضم ١٦ محطة من حي الأشجار حتى المتحف المصري الكبير ..."],
+        ]],
+        ["الثلاثاء ٨ ديسمبر", [
+          ["skynewsarabia", "ما الذي نعرفه عن الخط الرابع لمترو القاهرة؟", "www.skynewsarabia.com/business", "٢١:٠٥", "... يمتد <b>الخط الرابع</b> بطول ٤٢ كيلومترًا، ويتقاطع مع الخطين الثاني والثالث في محطتي الجيزة والفسطاط ..."],
+          ["youtube", "جولة داخل محطات مترو القاهرة الجديدة", "www.youtube.com/watch", "١٨:٣٠", "<span class=\"muted\">لا نص محفوظ لهذه الصفحة. تطابق العنوان فقط.</span>"],
+        ]],
+      ]
+    : [
+        ["Today", [
+          ["wikipedia", "Cairo Metro - Wikipedia", "en.wikipedia.org/wiki/Cairo_Metro", "09:12", "... Line 3 runs between Adly Mansour and Kit Kat. <b>Line 4</b> will link 6th of October City with New Cairo and is under construction ..."],
+          ["reuters", "Egypt sets timetable for first phase of Cairo metro line 4", "www.reuters.com/world/africa", "08:40", "... the National Authority for Tunnels said the first phase of <b>line 4</b> has 16 stations, from El Ashgar to the Grand Egyptian Museum ..."],
+        ]],
+        ["Tuesday, December 8", [
+          ["bbc", "What we know about Cairo's fourth metro line", "www.bbc.com/news/world-middle-east", "21:05", "... <b>Line 4</b> runs for 42 kilometres and crosses lines 2 and 3 at Giza and El Fustat ..."],
+          ["youtube", "Inside the new Cairo Metro stations", "www.youtube.com/watch", "18:30", "<span class=\"muted\">No saved text for this page. The title matched.</span>"],
+        ]],
+      ];
+  const body = hits
+    .map(([day, rows], d) => `<h2>${day}</h2>` + rows.map(([s, ti, host, when, snip], i) => `<div class="hit ${d === 0 && i === 0 ? "hover" : ""}"><img class="fav" src="assets/sites/${s}.png" alt=""><span class="ti">${ti}</span><span class="when">${when}</span><span class="host ltr">${host}</span><span class="snip">${snip}</span></div>`).join(""))
+    .join("");
+  const content = `<div class="hs">
+    <h1>${t("History", "السجل")}</h1>
+    <div class="field focus">${icon("search")}<span class="typed">${t("line 4", "الخط الرابع")}</span></div>
+    <div class="filters">
+      <label><span class="check on">${icon("check")}</span>${t("Search the text of pages I read", "ابحث في نصوص الصفحات التي قرأتها")}</label>
+      <span class="sel">${t("Any time", "أي وقت")}${icon("chevron-down")}</span>
+      <span class="sel">${t("All sites", "كل المواقع")}${icon("chevron-down")}</span>
+    </div>
+    <div class="count" role="status">${t("4 pages", "٤ صفحات")}</div>
+    ${body}
+    <div class="privacy">${icon("lock")}${t("Page text is kept on this device only and is deleted with your history.", "يُحفظ نص الصفحات على هذا الجهاز فقط، ويُحذف مع السجل.")}</div>
+  </div>`;
+  Mock.render(frame({ layout: "vertical", sel: -1, content, tb: { url: `<span class="addr ltr"><b>about:history</b></span>` }, sb: { count: 8, groups: false } }));
+</script>
+</body>

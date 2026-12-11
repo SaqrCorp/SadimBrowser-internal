@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: first run</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .fr {
+    block-size: 100%;
+    display: grid;
+    place-items: center;
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .fr .box {
+    inline-size: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+  .fr .tile {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .fr .step {
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+  }
+  .fr h1 {
+    font-size: var(--t-display);
+    line-height: var(--l-display);
+    margin: 0;
+  }
+  .fr p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .langs {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-5);
+  }
+  .opt + .opt {
+    border-block-start: 1px solid var(--line);
+  }
+  .opt .name {
+    font-weight: 700;
+  }
+  .opt .sub {
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+    margin-inline-start: auto;
+  }
+  .acts {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+  }
+  .acts .sp {
+    flex: 1;
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame } = Mock;
+  const ar = Mock.lang === "ar";
+  // Each language is shown in its own script, so a reader of either finds it; the system language is preselected.
+  const content = `<div class="fr"><div class="box">
+    <img class="tile" src="../../../brand/sadim/sadim-tile.svg" alt="">
+    <div class="step">${t("Step 1 of 3", "الخطوة ١ من ٣")}</div>
+    <h1>${t("Choose Sadim's language", "اختر لغة سديم")}</h1>
+    <p>${t("Menus, settings and Sadim's own pages use it. Websites keep their own language.", "تظهر بها القوائم والإعدادات وصفحات سديم، وتبقى المواقع بلغتها.")}</p>
+    <div class="langs" role="radiogroup">
+      <label class="opt"><span class="radio ${ar ? "on" : ""}"></span><span class="name" lang="ar" dir="rtl">العربية</span><span class="sub">${t("Arabic", "العربية")}</span></label>
+      <label class="opt"><span class="radio ${ar ? "" : "on"}"></span><span class="name" lang="en" dir="ltr">English</span><span class="sub">${t("English", "الإنجليزية")}</span></label>
+    </div>
+    <p>${t("Next: bring bookmarks from another browser, then choose a search engine. You can skip both.", "التالي: انقل الإشارات المرجعية من متصفح آخر، ثم اختر محرك البحث. يمكنك تخطي الخطوتين.")}</p>
+    <div class="acts"><button class="btn quiet">${t("Skip", "تخطَّ")}</button><span class="sp"></span><button class="btn primary focusring">${t("Continue", "تابع")}</button></div>
+  </div></div>`;
+  Mock.render(frame({ layout: "vertical", sel: -1, content, tb: { url: `<span class="addr ltr"><b>about:welcome</b></span>` }, sb: { count: 0, pins: false, groups: false } }));
+  document.querySelector(".vtab.sel .t").textContent = t("Welcome to Sadim", "مرحبًا بك في سديم");
+</script>
+</body>

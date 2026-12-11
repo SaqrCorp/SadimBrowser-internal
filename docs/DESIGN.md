@@ -4,7 +4,9 @@ Sadim follows Wasl's interface rules and writing voice: `docs/UI_PRINCIPLES.md` 
 type, Arabic reading, line length, direction, motion, one primary action, streaming, contrast, rails, errors,
 reflow) and `docs/VOICE.md` (answer first, plain words, the error pattern, the English and Arabic word list) in
 `SaqrCorp/Wasl`. This page adds only what a browser needs. Where this page and those two disagree, those two win
-and this page is corrected. The palette and contrast contract are in `SAQR_AGENT_INSTRUCTIONS.md` section 2.
+and this page is corrected. The palette and contrast contract are in `SAQR_AGENT_INSTRUCTIONS.md` section 2. Tokens,
+type, density, states and every allowed motion are in `docs/design/SYSTEM.md` (2026-12-11), with mockups, a reference
+board and before and after pages beside it.
 
 ## The feeling
 
@@ -37,10 +39,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
   (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
-- **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
+- **Gold marks one thing at a time:** keyboard focus (the focused address bar) and the Wasl send button. The selected
+  tab is marked by tone, not a gold indicator (`docs/design/SYSTEM.md` section 1).
   Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
   is `#8A6420`).
-- **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
+- **Radii:** 4 px small controls, 8 px buttons, fields, rows, tabs and menus, 12 px at most; no pills (owner,
+  2026-12-11; `docs/design/SYSTEM.md` section 3).
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
   (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
@@ -85,7 +89,7 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 ## New tab
 
 A search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed, no news, no
-weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
+weather, no sponsored tiles. The search box is a raised field with an 8 px radius; shortcuts are 8 px tiles with
 "Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
 photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
 surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.
@@ -131,6 +135,6 @@ logos in it are placeholders and never ship.
 2. Every control at least 24 px (44 px on touch), with a visible 2 px focus ring.
 3. Text contrast 4.5:1, control edges 3:1.
 4. Arabic: right to left throughout, imperative buttons, Arabic punctuation, 13 px smallest step, no italics.
-5. Motion from the token steps (100, 150 to 200, 300 ms), zero with reduced motion, transform and opacity only.
+5. Motion only from the table in `docs/design/SYSTEM.md` section 5.3; instant with reduced motion.
 6. Errors say what happened, what to do, and offer the way out (Wasl `docs/VOICE.md`, "Writing errors").
 7. Nothing from the "Not allowed" list.

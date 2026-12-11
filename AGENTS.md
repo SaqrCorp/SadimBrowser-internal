@@ -60,6 +60,12 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
+| `docs/design/SYSTEM.md` | The design system for Sadim and Nour: colour with measured contrast, type, space, density, icons, the motion rules and the table of every animation, Firefox motion to remove, the open PR motion audit, states, right to left, focus | A proposal until the owner confirms; any motion not in its section 5.3 table does not ship |
+| `docs/design/BEFORE_AFTER.md` | Sadim's screens before (builds of main and open PRs, each with branch and short SHA) beside the mockups after | Before captures name their build; never edit a capture |
+| `docs/design/NOUR.md` | Nour's pages before (the live site) and after (mockups), for `SaqrCorp/NourSearch` | Moves to NourSearch once the owner agrees |
+| `docs/design/inspiration/` | The reference board: shipped products, search engines and their motion, credited in its `README.md` | For internal study; every file keeps its credit |
+| `docs/design/before/` | Captures and motion recordings of Sadim builds and the live Nour site, 2026-12-11 | Dated; replaced only by a new dated capture |
+| `docs/design/mockups/` | HTML and CSS mockups on SYSTEM.md's tokens, their WebP renders, `motion.html` and `motion/` recordings, `tools/` to render, record and time them | Not built into Sadim; every screen in English and Arabic, light and dark |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |

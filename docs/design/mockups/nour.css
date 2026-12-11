@@ -1,0 +1,202 @@
+/* Nour pages on Sadim's tokens (system.css). No pills, no badges, no motion once results show. */
+body.nour {
+  background: var(--page);
+  font-size: var(--t-body);
+  line-height: var(--l-body);
+}
+.npage {
+  inline-size: 1440px;
+  block-size: 900px;
+  overflow: hidden;
+  position: relative;
+}
+.nmark {
+  block-size: 28px;
+}
+.nhead {
+  padding: var(--s-5) var(--s-7) 0;
+  border-block-end: 1px solid var(--line);
+}
+.nrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+}
+.nrow .sp,
+.ntabs .sp {
+  flex: 1;
+}
+.nbox {
+  inline-size: 640px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  block-size: 44px;
+  padding-inline: var(--s-5) var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--raised);
+}
+.nbox .q {
+  flex: 1;
+}
+.nbox > .ic {
+  color: var(--text-muted);
+  --icon: 18px;
+}
+.nlang {
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--t-ui);
+}
+.ntabs {
+  display: flex;
+  align-items: end;
+  gap: var(--s-6);
+  margin-block-start: var(--s-4);
+  padding-inline-start: calc(28px + var(--s-6));
+}
+.ntab {
+  padding-block: var(--s-3);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: var(--t-ui);
+  border-block-end: 2px solid transparent;
+}
+.ntab.cur {
+  color: var(--text);
+  font-weight: 700;
+  border-block-end-color: var(--text);
+}
+.nfilter {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  padding-block: var(--s-3);
+}
+.nfilter .ic {
+  --icon: 14px;
+}
+.nbody {
+  display: grid;
+  grid-template-columns: 680px 360px;
+  gap: var(--s-8);
+  padding: var(--s-5) var(--s-7);
+  padding-inline-start: calc(var(--s-7) + 28px + var(--s-6));
+}
+.nmeta {
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  margin-block-end: var(--s-4);
+}
+.res {
+  margin-block-end: var(--s-6);
+}
+.src {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-ui);
+  line-height: var(--l-ui);
+}
+.src .site {
+  color: var(--text);
+}
+.src .crumb {
+  color: var(--text-muted);
+}
+.lt {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: var(--r-sm);
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--muted);
+}
+.res h3 {
+  margin: var(--s-2) 0 var(--s-1);
+  font-size: var(--t-title);
+  line-height: var(--l-title);
+  font-weight: 400;
+}
+.res h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.res h3 a:hover,
+.res.hover h3 a {
+  text-decoration: underline;
+}
+.res .snip {
+  margin: 0;
+  color: var(--text-muted);
+}
+.res .snip b {
+  color: var(--text);
+}
+.res .when {
+  color: var(--text-muted);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+.wiki {
+  padding-block-start: var(--s-2);
+}
+.wiki h2 {
+  margin: 0;
+  font-size: var(--t-heading);
+  line-height: var(--l-heading);
+}
+.wiki .en {
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+}
+.wiki p {
+  margin: var(--s-3) 0;
+}
+.wiki .lic {
+  color: var(--text-muted);
+  font-size: var(--t-caption);
+}
+.wiki a,
+.related a {
+  color: var(--gold-text);
+}
+.related h2 {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-ui);
+  color: var(--text-muted);
+}
+.related a {
+  display: block;
+  padding-block: var(--s-1);
+  text-decoration: none;
+}
+.pager {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.pager span {
+  min-inline-size: 32px;
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  font-size: var(--t-ui);
+}
+.pager span.cur {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-weight: 700;
+}
