@@ -4,8 +4,8 @@
 
 /**
  * Just enough of Firefox for the Arc import modules to run in Node 24:
- * `resource:///` and `moz-src:///` imports resolve to arcimport/ or to the
- * stubs in stubs/, lazy getters read `stubs`, and IOUtils, PathUtils,
+ * `resource:///` and `moz-src:///` imports resolve to arcimport/, tabs/ or to
+ * the stubs in stubs/, lazy getters read `stubs`, and IOUtils, PathUtils,
  * Services and Localization are small stand-ins over Node's fs and the
  * en-US Fluent file.
  */
@@ -23,6 +23,7 @@ const kMap = {
   "resource:///modules/ChromeProfileMigrator.sys.mjs": path.join(here, "stubs", "ChromeProfileMigrator.sys.mjs"),
 };
 const kMozSrc = "moz-src:///browser/components/migration/sadim/";
+const kTabsSrc = "moz-src:///browser/components/sadimtabs/";
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -31,6 +32,10 @@ registerHooks({
     }
     if (specifier.startsWith(kMozSrc)) {
       return { url: pathToFileURL(path.join(arcimport, specifier.slice(kMozSrc.length))).href, shortCircuit: true };
+    }
+    if (specifier.startsWith(kTabsSrc)) {
+      const tabs = path.join(path.dirname(arcimport), "tabs");
+      return { url: pathToFileURL(path.join(tabs, specifier.slice(kTabsSrc.length))).href, shortCircuit: true };
     }
     return next(specifier, context);
   },

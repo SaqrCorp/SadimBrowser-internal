@@ -15,7 +15,8 @@
  * no animation. Spaces apply only with vertical tabs and sadim.spaces.enabled;
  * otherwise every tab shows.
  *
- * Other code (the Arc importer, #26) uses the profile-wide functions:
+ * Other code uses the profile-wide functions; the Arc importer
+ * (arcimport/SadimArcWorkspaces.sys.mjs) calls adopt:
  *   SadimSpaces.add({ name, icon, color }) -> userContextId   a new space
  *   SadimSpaces.adopt(userContextId)                          an existing container becomes a space
  *   SadimSpaces.switchTo(window, userContextId)               show a space in a window
@@ -262,7 +263,6 @@ export const SadimSpaces = {
     ) {
       return;
     }
-    const doc = win.document;
     const gBrowser = win.gBrowser;
     const state = { switching: false };
     gWindows.set(win, state);
@@ -359,7 +359,6 @@ export const SadimSpaces = {
     );
 
     this.apply(win);
-    void doc;
   },
 
   /**
@@ -385,7 +384,7 @@ export const SadimSpaces = {
           return;
         }
         if (button.id == "sadim-spaces-add") {
-          this.addFromSwitcher(win);
+          this.addFromSwitcher(win).catch(console.error);
         } else {
           this.switchTo(win, Number(button.dataset.userContextId));
         }

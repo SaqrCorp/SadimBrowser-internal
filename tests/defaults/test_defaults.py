@@ -94,6 +94,11 @@ class FreshProfile(unittest.TestCase):
         self.assertEqual(self.prefs["browser.region.network.url"], "")
         self.assertIs(self.prefs["browser.region.update.enabled"], False)
 
+    def test_unloaded_tabs_and_compact_density(self):
+        # docs/research/browser-ux-feedback.md, A4 and B1.
+        self.assertIs(self.prefs["browser.tabs.fadeOutUnloadedTabs"], True)
+        self.assertIs(self.prefs["browser.compactmode.show"], True)
+
 
 if __name__ == "__main__":
     unittest.main()

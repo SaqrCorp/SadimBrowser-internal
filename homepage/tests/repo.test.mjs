@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CARD, SETTINGS, SHADE } from "../lib/SadimHomeRules.mjs";
+import { CARD, SETTINGS, SHADE, contrast } from "../lib/SadimHomeRules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const ids = ftl => new Set([...ftl.matchAll(/^([a-zA-Z][a-zA-Z0-9_-]*) *=/gm)].map(m => m[1]));
@@ -125,7 +125,6 @@ test("the cards' sizes are Nour's home cards at f594907, and together they are t
     "card-sub": "14px",
     "card-gap": "2px",
     "card-icon": "24px",
-    field: "52px",
   };
   for (const [name, value] of Object.entries(tokens)) {
     assert.match(css, new RegExp(`--sadim-${name}: ${value};`), name);
@@ -151,6 +150,22 @@ test("the search box is Nour's: 52 px, fully round, focus a 1 px steel line with
   assert.match(css, /--content-search-handoff-ui-fakefocus-border-color: #3a5a7a;/);
 });
 
+test("the search box's resting line is 3:1 or more against the plain page and the box, light and dark", () => {
+  const content = read("theme/toolkit/themes/shared/sadim/content.css");
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const [light, dark] = content
+    .match(/--content-search-handoff-ui-unfocused-border-color: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/)
+    .slice(1)
+    .map(rgb);
+  for (const [line, page, box] of [
+    [light, "#ffffff", "#ffffff"],
+    [dark, "#18191c", "#222328"],
+  ]) {
+    assert.ok(contrast(line, rgb(page)) >= 3);
+    assert.ok(contrast(line, rgb(box)) >= 3);
+  }
+});
+
 test("the wordmark shows in both languages, plain: Sadim and «سديم» in the mark's one colour, never hidden", () => {
   const content = read("theme/toolkit/themes/shared/sadim/content.css");
   assert.match(content, /\.logo-and-wordmark \.wordmark::before \{\s*content: "Sadim";\s*color: var\(--newtab-wordmark-color\);/);
@@ -174,7 +189,7 @@ test("Shortcuts and News are buttons that say open or closed, name their section
   assert.match(page, /shortcuts\.id = SHORTCUTS_ID;/);
   assert.doesNotMatch(page, /aria-pressed/);
   assert.match(css, /\.sadim-switch\[aria-expanded="true"\] \{\s*--sadim-turn: 180deg;/);
-  assert.match(css, /\.sadim-switch:dir\(rtl\) \.sadim-icon \{\s*scale: -1 1;/);
+  assert.doesNotMatch(css, /\.sadim-switch:dir\(rtl\) \.sadim-icon/);
 });
 
 test("the design system: sizes and spaces from the tokens on a 4 px grid, one type scale, no pills", () => {

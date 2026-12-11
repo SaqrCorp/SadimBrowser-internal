@@ -52,19 +52,37 @@ test('hook finds a window hook only when it has the method', () => {
   const run = () => {};
   assert.equal(hook({ SadimWasl: { run } }, 'SadimWasl', 'run').run, run);
   assert.equal(hook({ SadimWasl: {} }, 'SadimWasl', 'run'), null);
-  assert.equal(hook({}, 'SadimTor', 'openWindow'), null);
-  assert.equal(hook(null, 'SadimTor', 'openWindow'), null);
+  assert.equal(hook({}, 'SadimWasl', 'run'), null);
+  assert.equal(hook(null, 'SadimWasl', 'run'), null);
 });
 
-test('Wasl and Tor actions appear only once a window has their hook', () => {
+test('Wasl actions appear only once a window has their hook', () => {
   const base = availableActions([{}]);
-  assert.ok(!base.some((key) => key.startsWith('sadim-wasl-') || key == 'sadim-tor'));
+  assert.ok(!base.some((key) => key.startsWith('sadim-wasl-')));
   const withWasl = availableActions([{}, { SadimWasl: { run() {} } }]);
   assert.deepEqual(
     withWasl.filter((key) => key.startsWith('sadim-wasl-')),
     ['sadim-wasl-summarise', 'sadim-wasl-translate-selection', 'sadim-wasl-explain', 'sadim-wasl-ask'],
   );
-  assert.ok(availableActions([{ SadimTor: { openWindow() {} } }]).includes('sadim-tor'));
+});
+
+test('the Tor action runs the Tor window command and shows only while it is enabled', () => {
+  assert.ok(availableActions([{}]).includes('sadim-tor'));
+  const commands = new Map();
+  const calls = [];
+  const win = { document: { getElementById: (id) => commands.get(id) ?? null } };
+  stubs.BrowserWindowTracker = { orderedWindows: [win], getTopWindow: () => win };
+  assert.equal(ACTIONS['sadim-tor'].isVisible(), false, 'a window without the command');
+  const disabled = new Set(['disabled']);
+  commands.set('Tools:SadimTorWindow', {
+    hasAttribute: (name) => disabled.has(name),
+    doCommand: () => calls.push('Tools:SadimTorWindow'),
+  });
+  assert.equal(ACTIONS['sadim-tor'].isVisible(), false, 'a build without tor disables the command');
+  disabled.clear();
+  assert.equal(ACTIONS['sadim-tor'].isVisible(), true);
+  ACTIONS['sadim-tor'].onPick(null, { browserWindow: win });
+  assert.deepEqual(calls, ['Tools:SadimTorWindow']);
 });
 
 test('Wasl actions pass the agreed action names to SadimWasl.run', () => {

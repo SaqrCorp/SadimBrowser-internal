@@ -78,6 +78,7 @@ export async function streamChat(fetchFn, server, token, params, onEvent, signal
     timer = setTimeout(() => stop('timeout', 'The server sent nothing for 120 seconds.'), IDLE_TIMEOUT_MS);
   };
 
+  let drained = false;
   try {
     let response;
     try {
@@ -108,7 +109,10 @@ export async function streamChat(fetchFn, server, token, params, onEvent, signal
       } catch (error) {
         throw reason ?? waslError('incomplete', `The connection closed: ${error?.message ?? error}`);
       }
-      if (next.done) break;
+      if (next.done) {
+        drained = true;
+        break;
+      }
       idle();
       received += next.value.byteLength;
       if (received > MAX_STREAM_BYTES) throw waslError('bad_response', 'The answer stream is larger than the panel accepts.');
@@ -120,5 +124,7 @@ export async function streamChat(fetchFn, server, token, params, onEvent, signal
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
+    // A run that stopped before the server closed the stream closes the connection.
+    if (!drained) controller.abort();
   }
 }

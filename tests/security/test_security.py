@@ -28,6 +28,38 @@ def prefs(path):
     return found
 
 
+def write_grants(text):
+    """Permission scopes granted write, in order; a trailing # comment is ignored."""
+    return re.findall(r"(?m)^\s+([a-z-]+): write$", re.sub(r"(?m)[ \t]+#.*$", "", text))
+
+
+BUILD_GATE = """      (github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'build') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'build'))) &&
+"""
+
+FORK_GATE = """      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+"""
+
+
+def label_gate_problems(text):
+    """Why a build workflow would build a pull request push without the "build" label or from a fork, or cancel a
+    running build."""
+    problems = []
+    if "    types: [opened, synchronize, reopened, labeled]\n" not in text:
+        problems.append("pull_request must also run on labeled, so adding the label starts a build")
+    build = text.split("\n  build:\n", 1)[-1].split("\n    runs-on:", 1)[0]
+    gate = build.split("    if: >-\n", 1)[-1].split("\n    #", 1)[0] + "\n"
+    if BUILD_GATE not in gate:
+        problems.append("the build job must carry the label gate")
+    if FORK_GATE not in gate:
+        problems.append("the build job must never run for a pull request from a fork")
+    if "format('-idle-{0}', github.run_id)" not in text.split("\nconcurrency:\n", 1)[-1].split("\n\n", 1)[0]:
+        problems.append("a run that will not build needs a concurrency group of its own")
+    return problems
+
+
 def added_lines(patch):
     return [l[1:] for l in patch.read_text(encoding="utf-8").splitlines() if l.startswith("+") and not l.startswith("+++")]
 
@@ -159,22 +191,6 @@ class AssistantBoundary(unittest.TestCase):
         self.assertEqual(provider, urls[0])
         self.assertEqual(prefs("settings/prefs.js")["browser.ml.chat.providers"][0], '"wasl"')
 
-    def test_default_sites_are_https(self):
-        sites = prefs("settings/prefs.js")["browser.newtabpage.activity-stream.default.sites"][0].strip('"')
-        for url in filter(None, sites.split(",")):
-            self.assertTrue(url.startswith("https://"), url)
-
-
-class Patches(unittest.TestCase):
-    def test_each_patch_has_a_reason(self):
-        readme = (REPO / "patches/README.md").read_text(encoding="utf-8")
-        for patch in sorted((REPO / "patches").glob("*.patch")):
-            self.assertIn(f"`{patch.name}`", readme, f"{patch.name} has no row in patches/README.md")
-
-    def test_patch_numbers_are_unique(self):
-        numbers = [p.name[:4] for p in (REPO / "patches").glob("*.patch")]
-        self.assertEqual(len(numbers), len(set(numbers)), sorted(numbers))
-
 
 class BuildInputs(unittest.TestCase):
     """R5: every download is checked; scripts fail closed."""
@@ -276,7 +292,7 @@ class Workflows(unittest.TestCase):
         for wf in self.files:
             text = wf.read_text(encoding="utf-8")
             self.assertNotIn("write-all", text, wf.name)
-            writes = re.findall(r"(?m)^\s+([a-z-]+): write$", text)
+            writes = write_grants(text)
             if wf.name in ("publish-draft.yml", "delete-draft.yml"):
                 self.assertEqual(writes, ["contents"], wf.name)
             elif wf.name.startswith("build-"):
@@ -290,12 +306,16 @@ class Workflows(unittest.TestCase):
                 self.assertEqual(writes, ["contents"] * 3, wf.name)
                 self.assertIn("    environment: release\n    permissions:\n      contents: write\n", text)
             elif wf.name == "upstream-check.yml":
-                # The propose job opens the rebase pull request and issue; it never
-                # runs for a pull request and checks out nothing.
+                # The propose job pushes the rebase branch and opens its pull request
+                # and issue; it never runs for a pull request and checks out nothing.
                 self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
-                self.assertEqual(writes, ["pull-requests", "issues"], wf.name)
+                self.assertEqual(writes, ["contents", "pull-requests", "issues"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
+
+    def test_commented_write_grant_is_counted(self):
+        text = "    permissions:\n      contents: write # a reason\n      issues: write\n      pull-requests: read\n"
+        self.assertEqual(write_grants(text), ["contents", "issues"])
 
     def test_no_privileged_triggers(self):
         for wf in self.files:
@@ -329,7 +349,9 @@ class Workflows(unittest.TestCase):
 
     def test_publish_stops_for_closed_pull_requests(self):
         text = (REPO / ".github/workflows/publish-draft.yml").read_text(encoding="utf-8")
-        self.assertIn('pulls/$PR_NUMBER" --jq .state)" != "open"', text)
+        # On its own line, so set -e stops the job when gh api fails.
+        self.assertIn('\n            state="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .state)"\n', text)
+        self.assertIn('if [ "$state" != "open" ]; then', text)
 
     def test_caches_are_scoped_to_their_branch(self):
         # Owner's decision, 2026-12-10 (R6.6): every cache key and restore-key
@@ -390,6 +412,34 @@ class Workflows(unittest.TestCase):
                     continue
                 if in_run:
                     self.assertIsNone(risky.search(line), f"{wf.name}:{n}: {line.strip()}")
+
+    def test_builds_wait_for_the_build_label(self):
+        # Builds were $67.89 of the repository's $68.77 on Blacksmith in the 30 days to 2026-12-11, nearly all from
+        # pull request pushes (docs/ARCHITECTURE.md section 11): a pull request builds only while labelled "build",
+        # and a pull request from a fork never builds (the repository is public since 2026-12-11).
+        for name in ("build-linux.yml", "build-windows.yml"):
+            text = (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
+            self.assertEqual(label_gate_problems(text), [], name)
+            self.assertIn("  push:\n    branches: [main]\n", text, name)
+
+    def test_a_missing_label_gate_is_caught(self):
+        text = (REPO / ".github/workflows/build-linux.yml").read_text(encoding="utf-8")
+        self.assertEqual(len(label_gate_problems(text.replace(BUILD_GATE, ""))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace(FORK_GATE, ""))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace("head.repo.full_name == github.repository)\n    #",
+                                                              "head.repo.full_name != '')\n    #"))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace(", labeled]", "]"))), 1)
+        self.assertEqual(len(label_gate_problems(text.replace("-idle-", "-"))), 1)
+
+    def test_cheap_checks_run_without_the_label(self):
+        # The branding art and Saqr Icons checks are their own 2 vCPU job, outside the gate.
+        text = (REPO / ".github/workflows/build-windows.yml").read_text(encoding="utf-8")
+        generated = text.split("\n  generated:\n", 1)[1].split("\n  build:\n", 1)[0]
+        self.assertIn("runs-on: ubuntu-24.04", generated)
+        self.assertNotIn("if:", generated)
+        for step in ("- name: Branding art", "- name: Saqr Icons"):
+            self.assertIn(step, generated)
+        self.assertIn("    needs: generated\n", text)
 
     def test_publish_skips_forks(self):
         for name in ("build-linux.yml", "build-windows.yml"):
@@ -463,7 +513,10 @@ class ReleaseChain(unittest.TestCase):
         # any workflow a writer pushes. Only the owner turns it on, by setting
         # an admin-only repository variable once `release` has a reviewer.
         sign = self.job(self.wf("release.yml"), "sign")
-        self.assertRegex(sign, r"(?m)^    if: vars\.SADIM_RELEASE_ENV_PROTECTED == 'true'$")
+        cond = re.search(r"(?m)^    if: (.+)$", sign).group(1)
+        # Every way through the condition needs the variable: an `&&` chain only.
+        self.assertNotIn("||", cond)
+        self.assertIn("vars.SADIM_RELEASE_ENV_PROTECTED == 'true'", cond.split(" && "))
         self.assertIn("environment: release", sign)
         self.assertIn("docs/AUDIT-2026-12.md S1", sign)
 

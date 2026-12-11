@@ -93,7 +93,10 @@ export const SadimMemorySaver = {
 
   _update() {
     if (this.enabled) {
-      this._timer ??= lazy.setInterval(() => this.check(), MEMORY_SAVER_CHECK_MS);
+      this._timer ??= lazy.setInterval(
+        () => this.check().catch(console.error),
+        MEMORY_SAVER_CHECK_MS
+      );
     } else {
       this._stop();
     }
@@ -154,9 +157,6 @@ export const SadimMemorySaver = {
       }
     } finally {
       this._checking = false;
-    }
-    if (count) {
-      Services.obs.notifyObservers(null, "sadim-memory-saver-unloaded", String(count));
     }
     return count;
   },

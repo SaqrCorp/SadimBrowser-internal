@@ -66,8 +66,7 @@ export const SadimTabs = {
     const root = doc.documentElement;
     const sidebar = doc.getElementById("sidebar-container");
     const toolbox = doc.getElementById("navigator-toolbox");
-    const navbar = doc.getElementById("nav-bar");
-    if (!sidebar || !toolbox || !navbar) {
+    if (!sidebar || !toolbox) {
       return;
     }
     const observer = new win.ResizeObserver(() => {

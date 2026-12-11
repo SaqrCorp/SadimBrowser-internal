@@ -6,57 +6,29 @@
  * How an Arc space becomes a Sadim workspace. Pure functions with no Firefox
  * dependency, so Node can test them (arcimport/tests/).
  *
- * Sadim has no workspace object of its own: #19 deferred workspaces and left
- * separate sets of tabs to Firefox's tab groups and profiles. A space becomes a
- * container (a separate cookie jar, named, coloured and with an icon, like an
- * Arc space with its own profile), its top-level pinned tabs become pinned tabs
- * in that container, and each top-level pinned folder becomes a collapsed tab
- * group of the space's colour. The full folder tree, at any depth, is also
- * imported as bookmarks by ArcMigrationUtils.convertSidebarToBookmarks.
+ * An Arc space becomes a Sadim space (tabs/SadimSpaces.sys.mjs): a container
+ * (a separate cookie jar, named, coloured and with an icon, like an Arc space
+ * with its own profile), its top-level pinned tabs become pinned tabs in that
+ * container, and each top-level pinned folder becomes a collapsed tab group of
+ * the space's colour. The full folder tree, at any depth, is also imported as
+ * bookmarks by ArcMigrationUtils.convertSidebarToBookmarks.
  * Reasons: docs/research/arc-import.md, section 6.
  */
 
-/**
- * The colours that are both container colours and tab group colours in
- * Firefox ESR 153, with the container colour Firefox draws for each
- * (`codeNova`, toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs,
- * CONTAINER_COLORS; tab groups: browser/components/tabbrowser/content/tabgroup-menu.js,
- * MozTabbrowserTabGroupMenu.COLORS). Sadim's theme keeps Firefox's values for
- * both, so these are the tokens a space's colour can land on. "violet" is a
- * container colour only and is left out so one name fits both.
- */
-export const WORKSPACE_COLORS = Object.freeze({
-  yellow: "#f3a81e",
-  orange: "#ff9565",
-  red: "#ff8998",
-  pink: "#f585d3",
-  purple: "#d490ff",
-  blue: "#7bb2ff",
-  cyan: "#4cc4e1",
-  green: "#4acca6",
-  gray: "#b7b6ba",
-});
+import {
+  SPACE_COLOR_VALUES,
+  SPACE_ICONS,
+} from "moz-src:///browser/components/sadimtabs/SadimTabsModel.sys.mjs";
+
+/** The colours a space's colour can land on, with their values: the spaces' own. */
+export const WORKSPACE_COLORS = SPACE_COLOR_VALUES;
 
 /** A colour with less saturation or value than this is gray. */
 const kGraySaturation = 0.18;
 const kGrayValue = 0.15;
 
-/** Firefox's container icons (CONTAINER_ICONS in ContextualIdentityService). */
-export const CONTAINER_ICONS = Object.freeze([
-  "fingerprint",
-  "briefcase",
-  "dollar",
-  "cart",
-  "vacation",
-  "gift",
-  "food",
-  "fruit",
-  "pet",
-  "tree",
-  "chill",
-  "circle",
-  "fence",
-]);
+/** Firefox's container icons (CONTAINER_ICONS in ContextualIdentityService), as the spaces draw them. */
+export const CONTAINER_ICONS = Object.freeze(Object.keys(SPACE_ICONS));
 
 /**
  * Arc space icons to Firefox container icons. An emoji matches by its code

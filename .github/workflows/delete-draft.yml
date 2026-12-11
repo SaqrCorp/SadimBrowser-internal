@@ -22,7 +22,7 @@ jobs:
     name: Delete the branch's draft build
     # A fork's branch never had a draft here; its name could match one of ours.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write

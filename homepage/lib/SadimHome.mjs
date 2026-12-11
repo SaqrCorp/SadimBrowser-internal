@@ -18,7 +18,7 @@
  * and 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, greetingOf, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, greetingOf, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -427,7 +427,7 @@ function place() {
     return;
   }
   const search = content.querySelector(":scope > .sticky-search-sentinel");
-  const box = content.querySelector(":scope > .search-wrapper, :scope > .search-wrapper-container, :scope > div:has(.search-handoff-button, .search-inner-wrapper)");
+  const box = content.querySelector(":scope > .search-wrapper, :scope > div:has(.search-handoff-button, .search-inner-wrapper)");
   if (search && greeting.nextElementSibling !== search) {
     search.before(greeting);
   }
@@ -719,12 +719,14 @@ async function start() {
   // The clock moves on the minute; the dates and prayer times follow.
   const tick = () => {
     if (state.settings) {
-      renderClock();
-      renderGreeting();
-      if (state.settings.prayer) {
-        renderCards();
-        place();
-      }
+      keepFocus(document, [clock, cards, news], () => {
+        renderClock();
+        renderGreeting();
+        if (state.settings.prayer) {
+          renderCards();
+          place();
+        }
+      });
     }
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
   };

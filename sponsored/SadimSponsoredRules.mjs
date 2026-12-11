@@ -90,6 +90,42 @@ export function addDays(day, n) {
 }
 
 /**
+ * A list response's body as text, read no further than `maxBytes`. A body
+ * that says or turns out to be larger throws, and the rest of it is not
+ * downloaded: a server can leave out content-length or send more than it says.
+ *
+ * @param {Response} response
+ * @param {number} [maxBytes]
+ * @returns {Promise<string>}
+ */
+export async function readCapped(response, maxBytes = MAX_LIST_BYTES) {
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length > maxBytes) {
+    await response.body?.cancel();
+    throw new Error("the list is too large");
+  }
+  if (!response.body) {
+    return "";
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return text + decoder.decode();
+    }
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new Error("the list is too large");
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/**
  * Check the envelope's Ed25519 signature over the payload's bytes with any of
  * the given keys, then parse the payload.
  *

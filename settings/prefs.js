@@ -6,7 +6,8 @@
 // browser/branding/sadim/pref/firefox-branding.js. Firefox loads that file
 // after browser/app/profile/firefox.js, so a value set here wins over
 // Firefox's default. These are defaults, not locks: a user can still change
-// them in about:config. Every name here exists in the pinned ESR source.
+// them in about:config. Every name here is read by the pinned source or
+// Sadim's own code.
 
 // Language: follow the system's (English on an English system, Arabic on an
 // Arabic one). An empty value means the system's locales
@@ -50,6 +51,13 @@ pref("browser.tabs.splitView.enabled", true);
 // Unload unused tabs when memory runs low on every platform (Firefox does it
 // on Windows and macOS only).
 pref("browser.tabs.unloadOnLowMemory", true);
+// A tab that is not loaded shows a grey, faded icon, whether Sadim or the
+// user unloaded it or a restored session has not loaded it yet; its title keeps
+// full contrast (docs/research/browser-ux-feedback.md, A4).
+pref("browser.tabs.fadeOutUnloadedTabs", true);
+// Compact density one click away in Customize, as before Proton
+// (docs/research/browser-ux-feedback.md, B1).
+pref("browser.compactmode.show", true);
 
 // Wasl in the sidebar (docs/ARCHITECTURE.md section 5). Firefox's chatbot
 // sidebar shows the Wasl web app: patches/0003 adds Wasl to Firefox's provider
@@ -92,8 +100,11 @@ pref("app.update.badgeWaitTime", 345600);
 // Windows installs are per user with no maintenance service, so background
 // updates need this (firefox.js:197; firefox-engineering.md section 4.7).
 pref("app.update.background.allowUpdatesForUnelevatedInstallations", true);
-// System add-ons update from Mozilla's server and need Mozilla's signature;
-// Sadim's built-in add-ons ship inside the browser and update with it.
+// System add-ons update from Mozilla's server (aus5.mozilla.org,
+// archive.mozilla.org) and need Mozilla's signature; Sadim's built-in add-ons
+// ship inside the browser and update with it. Widevine and OpenH264 updates
+// stay on: video and calls need them (docs/research/usable-browser-checklist.md
+// row 59).
 pref("extensions.systemAddon.update.enabled", false);
 pref("extensions.systemAddon.update.url", "");
 // No location lookup through Google: Sadim has no Google location key, so
@@ -222,18 +233,6 @@ pref("browser.startup.page", 3);
 pref("browser.preferences.experimental.hidden", true);
 pref("sadim.labs.enabled", false);
 
-
-// No requests to Mozilla at start that Sadim does not need: the region lookup
-// (location.services.mozilla.com; the search configuration and the new tab
-// fall back to the system locale's region) and system add-on updates
-// (aus5.mozilla.org, archive.mozilla.org). Widevine and OpenH264 updates stay
-// on: video and calls need them (docs/research/usable-browser-checklist.md
-// row 59).
-pref("browser.region.network.url", "");
-pref("browser.region.update.enabled", false);
-pref("extensions.systemAddon.update.enabled", false);
-pref("extensions.systemAddon.update.url", "");
-
 // ---- Private window with Tor (components/tor/, docs/research/tor-window.md) ----
 // The Tor window runs as its own Sadim process on its own profile; its
 // preferences are components/tor/profile/tor-window-prefs.js, written to that
@@ -299,7 +298,7 @@ pref("browser.translations.quickAction.enabled", true);
 // Hijri dates (Umm al-Qura) in history, downloads, page details and the reader
 // view: a regional feature, off for every user and every interface language,
 // Arabic included, until the user turns it on in Settings, Regional (owner,
-// 2026-12-11, .agents/memory/international-defaults.md on #13). Sadim's own
+// 2026-12-11, .agents/memory/international-defaults.md). Sadim's own
 // preference, read by patches/0092 and features/SadimDates.sys.mjs.
 pref("sadim.regional.hijri.enabled", false);
 
@@ -374,17 +373,16 @@ pref("sadim.home.here.endpoint", "https://search.nourengine.workers.dev/api/v1/h
 pref("sadim.home.here.cache", "");
 pref("sadim.home.here.testFile", "");
 // Regional blocks, in the sadim.regional. branch that Settings, Regional uses
-// (#25): off for everyone. Digits are Western unless the user picks
-// Arabic-Indic, whatever the interface language: the home page reads
-// sadim.regional.arabicIndicDigits, set in the international block below
-// (decided when #25 and #27 were combined, 2026-12-11; #27's own
-// sadim.regional.digits is gone, so one switch is one pref).
+// (international/.../regional.mjs): off for everyone. Digits are Western unless
+// the user picks Arabic-Indic, whatever the interface language: the home page
+// reads sadim.regional.arabicIndicDigits, set in the international block below,
+// so one switch is one pref (2026-12-11).
 pref("sadim.regional.prayer.enabled", false);
 pref("sadim.regional.prayer.method", "auto");
 pref("sadim.regional.prayer.madhab", "shafi");
 pref("sadim.regional.ramadan.enabled", false);
 // The Hijri date block reads sadim.regional.hijri.enabled, set once above in
-// the features block (#19), so one switch turns it on everywhere.
+// the features block, so one switch turns it on everywhere.
 // Where the news comes from when it is on (docs/research/home-page.md,
 // section 7): Nour's search API, until Nour has a news address [CONFIRM]. The
 // contact goes in the User-Agent Wikimedia asks for [CONFIRM] a public address
@@ -402,8 +400,9 @@ pref("sadim.home.contact", "https://github.com/SaqrCorp/SadimBrowser");
 // demand because all 103 built in would add about 16.7 MB. Sadim's names
 // replace Mozilla's in them (patches/0130-sadim-langpack-branding.patch).
 pref("intl.multilingual.downloadEnabled", true);
-// The search region follows the system's locale (patches/0131), with no
-// request to Mozilla's location service.
+// The search region follows the system's locale (patches/0131), and the new
+// tab falls back to it too, with no request to Mozilla's location service
+// (location.services.mozilla.com).
 pref("browser.region.network.url", "");
 pref("browser.region.update.enabled", false);
 // Arabic-Indic digits (١٢٣): off, so an Arabic interface shows Western digits
@@ -437,16 +436,16 @@ pref("sadim.arcImport.maxTabs", 500);
 // 2026-12-11: "Make sure Sadim has both the normal tab placement and the
 // vertical one like in that browser that will shut down (Arc)." Tabs start
 // above the address bar; the Arc-style sidebar is one switch away (Settings,
-// Tabs and browsing; the tab context menu; the toolbar context menu). This
-// replaces the vertical default above, and the toolbar layout another branch
-// gives with vertical tabs (iiGreenFOXYT/product-ui): with horizontal tabs that
-// layout would start with the tab list in the empty sidebar.
+// Tabs and browsing; the tab context menu; the toolbar context menu). This is
+// the only place the tab position and the toolbar layout are set
+// (tests/defaults): a layout made for vertical tabs would start a horizontal
+// profile with the tab list in the empty sidebar.
 pref("sidebar.verticalTabs", false);
 // The toolbar on a fresh profile: the tab list, new tab and all tabs above;
 // below them sidebar, back, forward, reload, the address bar between Firefox's
 // two springs, downloads (shown once there is one) and extensions, the main
 // menu beside them. The springs keep the address bar and its list over the
-// page, clear of a tab column (#17's checklist row 70); in the Arc-style
+// page, clear of a tab column (docs/research/usable-browser-checklist.md row 70); in the Arc-style
 // sidebar tabs/tabs.css hides them, since the address field has its own row. Firefox ESR 153
 // builds a broken toolbar when it has none to start from (see the AGENTS.md
 // note on toolbar order), so it is given here; a user's own layout replaces

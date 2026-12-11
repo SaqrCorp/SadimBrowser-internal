@@ -60,11 +60,22 @@ export const TorPreferences = {
     Preferences.addSetting({
       id: "sadimTorStatus",
       setup(emit) {
-        let off = watch(emit);
-        let timer = window.setInterval(async () => {
-          status = await TorWindow.status();
+        // Polls only in a build with tor. load() can set `bundled` after
+        // setup has run, so its emitAll() starts the poll then.
+        let timer = null;
+        let poll = () => {
+          if (bundled && !timer) {
+            timer = window.setInterval(async () => {
+              status = await TorWindow.status();
+              emit();
+            }, 3000);
+          }
+        };
+        let off = watch(() => {
+          poll();
           emit();
-        }, 3000);
+        });
+        poll();
         return () => {
           off();
           window.clearInterval(timer);

@@ -4,9 +4,6 @@
 
 /* The dialog follows the system's theme, with the plain mark (about-logo.svg),
  * black on light and white on dark (docs/design/IDENTITY.md row I20). */
-#bottomBox {
-  background-color: color-mix(in srgb, currentColor 6%, transparent);
-}
 
 #rightBox {
   background-size: auto 44px;
@@ -16,4 +13,5 @@
 
 #bottomBox {
   padding: 15px 10px;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
 }

@@ -12,6 +12,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   CATEGORIES,
+  MAX_LIST_BYTES,
   PINNED_KEYS,
   SENSITIVE_TOPICS,
   TEST_PUBLIC_KEY,
@@ -23,6 +24,7 @@ import {
   parseList,
   pick,
   position,
+  readCapped,
   verifyEnvelope,
   whyScope,
 } from "../SadimSponsoredRules.mjs";
@@ -234,4 +236,46 @@ test("why this ad names what it was matched on", () => {
   assert.equal(whyScope(c({ countries: ["SA"] })), "country");
   assert.equal(whyScope(c({ languages: ["ar"] })), "language");
   assert.equal(whyScope(c()), "none");
+});
+
+/** A response whose body arrives in the given chunks (text or bytes), with a content-length only when given. */
+function chunkedResponse(chunks, headers = {}) {
+  const state = { cancelled: false, pulled: 0 };
+  const body = new ReadableStream({
+    pull(controller) {
+      if (state.pulled == chunks.length) {
+        controller.close();
+        return;
+      }
+      const chunk = chunks[state.pulled++];
+      controller.enqueue(typeof chunk == "string" ? new TextEncoder().encode(chunk) : chunk);
+    },
+    cancel() {
+      state.cancelled = true;
+    },
+  });
+  return { response: new Response(body, { headers }), state };
+}
+
+test("the list is read whole up to the cap, Arabic split across chunks included", async () => {
+  const bytes = new TextEncoder().encode("{\"name\":\"إعلان\"}");
+  const { response } = chunkedResponse([bytes.slice(0, 10), bytes.slice(10)]);
+  assert.equal(await readCapped(response), "{\"name\":\"إعلان\"}");
+  const exact = chunkedResponse(["a".repeat(MAX_LIST_BYTES)]);
+  assert.equal((await readCapped(exact.response)).length, MAX_LIST_BYTES);
+});
+
+test("a list past the cap stops downloading, with or without content-length", async () => {
+  const half = "a".repeat(MAX_LIST_BYTES / 2);
+  const unsized = chunkedResponse([half, half, "a", half]);
+  await assert.rejects(readCapped(unsized.response), /too large/);
+  assert.equal(unsized.state.cancelled, true);
+
+  const declared = chunkedResponse([half], { "content-length": String(MAX_LIST_BYTES + 1) });
+  await assert.rejects(readCapped(declared.response), /too large/);
+  assert.equal(declared.state.cancelled, true);
+
+  const understated = chunkedResponse([half, half, half], { "content-length": "10" });
+  await assert.rejects(readCapped(understated.response), /too large/);
+  assert.equal(understated.state.cancelled, true);
 });

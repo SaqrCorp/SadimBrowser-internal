@@ -14,12 +14,13 @@
  * separated list. The Arabic words also list the English ones, so either
  * language finds an action.
  *
- * Other Sadim features offer actions through a hook object they put on the
- * browser window: SadimWasl.run(action, window), with action one of
- * "summarise", "translate", "explain-selection" or "ask-page", and
- * SadimTor.openWindow(window). Each action is added once a window has its
- * hook: refresh() runs for every new window, and a feature that sets its hook
- * later calls SadimQuickActions.refresh() itself.
+ * The Wasl add-on offers actions through a hook object it puts on the browser
+ * window: SadimWasl.run(action, window), with action one of "summarise",
+ * "translate", "explain-selection" or "ask-page". Each action is added once a
+ * window has its hook: refresh() runs for every new window, and a feature that
+ * sets its hook later calls SadimQuickActions.refresh() itself. The Tor window
+ * action runs the Tools:SadimTorWindow command (patches/0061), which
+ * TorStartup.onWindow disables in a build without tor.
  *
  * Wasl's selection actions (explain, translate) show only when the page has
  * selected text, as Wasl's own menu does; a whole page is translated by the
@@ -42,6 +43,8 @@ ChromeUtils.defineLazyGetter(
 
 const ICONS = "chrome://browser/skin/sadim/icons/";
 const WASL_ICON = "chrome://browser/skin/sadim/wasl.svg";
+/** Opens the private window with Tor (patches/0061, components/tor/modules/TorStartup.sys.mjs). */
+const TOR_WINDOW_COMMAND = "Tools:SadimTorWindow";
 
 /** Firefox's actions Sadim drops: both open Mozilla's pages (its help site and Firefox Labs). */
 export const REMOVED_ACTIONS = ["help", "labs"];
@@ -250,12 +253,11 @@ export const ACTIONS = {
   "sadim-tor": {
     name: "tor",
     icon: ICONS + "shield-half.svg",
-    hook: ["SadimTor", "openWindow"],
-    isVisible: () => !!hook(topWindow(), "SadimTor", "openWindow"),
-    onPick: (_queryContext, controller) => {
-      let win = controller.browserWindow;
-      hook(win, "SadimTor", "openWindow")?.openWindow(win);
+    isVisible: () => {
+      let cmd = topWindow()?.document.getElementById(TOR_WINDOW_COMMAND);
+      return !!cmd && !cmd.hasAttribute("disabled");
     },
+    onPick: command(TOR_WINDOW_COMMAND),
   },
   "sadim-wasl-summarise": { name: "wasl-summarise", ...wasl("summarise") },
   "sadim-wasl-translate-selection": {

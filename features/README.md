@@ -22,14 +22,15 @@ The styles and icons live with the theme: `theme/browser/themes/shared/sadim/fea
 
 ## Hooks for other features
 
-Two groups of actions appear only when another Sadim feature puts its hook on the browser window:
+The Wasl actions appear only when the Wasl add-on puts its hook on the browser window:
+`window.SadimWasl.run(action, window)`, with `action` one of `"summarise"`, `"translate"`, `"explain-selection"`,
+`"ask-page"`. Translate and Explain work on a selection and show only when the page's top frame has selected text
+(`pageHasSelection`, checked when the address bar gets focus and on F2); the full list (">" or F2) leaves out every
+action that cannot run now. A whole page is translated by "Translate this page", which is Firefox Translations,
+never Wasl.
 
-- `window.SadimWasl.run(action, window)`, with `action` one of `"summarise"`, `"translate"`,
-  `"explain-selection"`, `"ask-page"`. Shows four Wasl actions. Translate and Explain work on a selection and show
-  only when the page's top frame has selected text (`pageHasSelection`, checked when the address bar gets focus and
-  on F2); the full list (">" or F2) leaves out every action that cannot run now. A whole page is translated by
-  "Translate this page", which is Firefox Translations, never Wasl.
-- `window.SadimTor.openWindow(window)`. Shows the Tor window action.
+The Tor window action runs the `Tools:SadimTorWindow` command (`patches/0061-sadim-tor-menu.patch`) and shows only
+while it is enabled: `components/tor/modules/TorStartup.sys.mjs` disables it in a build without tor.
 
 `SadimQuickActions.refresh()` runs for every new window. A feature that sets its hook later in a window's life
 calls `SadimQuickActions.refresh()` itself. An action's `isVisible` checks for the hook on the top window, so a build

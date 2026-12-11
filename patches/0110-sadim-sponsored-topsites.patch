@@ -65,7 +65,7 @@
          this._contile.refresh();
          break;
 +      case at.SADIM_SPONSORED:
-+        lazy.SadimSponsored.onAction(action, this);
++        lazy.SadimSponsored.onAction(action, this).catch(console.error);
 +        break;
        case at.UNINIT:
          this.uninit();

@@ -58,9 +58,6 @@ export function mayUnloadTab(tab, now, timeoutMinutes) {
   );
 }
 
-/** Energy saver modes, the values of sadim.energysaver.mode. */
-export const ENERGY_MODES = ["lowbattery", "unplugged"];
-
 /**
  * Whether the energy saver should be on. `battery` is what Gecko's battery
  * API reports: {charging, level} with level from 0 to 1. A computer without a

@@ -88,6 +88,22 @@ function fakeContainers(defaults = []) {
   };
 }
 
+/** SadimSpaces' profile-wide list of spaces, as adopt() keeps it: each container once, in order. */
+function fakeSpaces() {
+  const ids = [];
+  return {
+    ids,
+    adopt(userContextId) {
+      if (!stubs.ContextualIdentityService.identities.some(identity => identity.userContextId === userContextId)) {
+        throw new Error(`No container ${userContextId}`);
+      }
+      if (!ids.includes(userContextId)) {
+        ids.push(userContextId);
+      }
+    },
+  };
+}
+
 const parse = sidebar => SadimArcMigrationUtils.parseArcSidebar(sidebar);
 const titles = items => items.map(item => item.title);
 
@@ -99,6 +115,7 @@ beforeEach(() => {
   chromeStub.resources = [];
   chromeStub.realDataPath = null;
   stubs.ContextualIdentityService = fakeContainers();
+  stubs.SadimSpaces = fakeSpaces();
   stubs.BrowserWindowTracker = { getTopWindow: () => null };
 });
 
@@ -322,6 +339,8 @@ test("opens each space as a container with pinned tabs and collapsed tab groups"
     containers.map(c => [c.userContextId, c.name, c.color, c.icon]),
     [[5, "البحث", "blue", "briefcase"], [6, "Home", "pink", "fingerprint"], [7, "Empty", "gray", "circle"], [8, "Space 5", "orange", "circle"]]
   );
+  // Every space's container, the reused Work container too, becomes a Sadim space, in sidebar order.
+  assert.deepEqual(stubs.SadimSpaces.ids, [2, 5, 6, 7, 8]);
   // Pinned, lazy, in sidebar order, before the window's own tab.
   const pinned = win.tabs.filter(t => t.pinned);
   assert.deepEqual(
@@ -341,6 +360,7 @@ test("opens each space as a container with pinned tabs and collapsed tab groups"
   let again;
   await session.migrate((ok, details) => (again = details));
   assert.equal(stubs.ContextualIdentityService.identities.length, 8);
+  assert.deepEqual(stubs.SadimSpaces.ids, [2, 5, 6, 7, 8], "a second import adds no space twice");
   assert.deepEqual(again.created, { containers: 0, reusedContainers: 5, pinnedTabs: 0, groups: 1, tabs: 1, alreadyOpen: 13 });
   assert.equal(win.tabs.length, 15);
 });

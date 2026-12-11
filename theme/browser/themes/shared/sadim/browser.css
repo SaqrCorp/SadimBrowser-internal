@@ -28,13 +28,12 @@
 }
 
 /*
- * Sadim's identity, direction A "Inset" (docs/design/IDENTITY.md, .agents/memory/identity-inset.md). Every rule
- * below has a row in IDENTITY.md section 4 with the problem it fixes and the browser or guideline it follows; a rule
- * with no row does not ship. Firefox's own look returns under a user theme, forced colours and high contrast.
+ * Sadim's identity, direction A "Inset" (docs/design/IDENTITY.md). Every rule below has a row in IDENTITY.md
+ * section 4 with the problem it fixes and the browser or guideline it follows; a rule with no row does not ship. Firefox's own look returns under a user theme, forced colours and high contrast.
  */
 @media not ((forced-colors) or (prefers-contrast)) {
   :root:not([lwtheme]) {
-    /* One frame tone behind the tabs and the toolbar (row I1) */
+    /* One frame tone behind the tabs and the toolbar (row I1); repeated here, after the platform's browser.css */
     --toolbar-background-color: var(--sadim-frame);
     /* Controls 6 px, popups 8 px, the page panel 8 px: an inner radius never larger than its container (row I4) */
     --toolbarbutton-border-radius: 6px;
@@ -114,6 +113,7 @@
   :root:not([lwtheme]) .tab-background {
     --tab-selected-shadow: none;
     --tab-selected-outline-color: var(--sadim-control-line);
+    /* On the element, so macOS's native-theme value on :root does not win */
     --tab-background-color-selected: var(--sadim-raised);
 
     &:is([selected], [multiselected]) {

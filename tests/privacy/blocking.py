@@ -25,7 +25,7 @@ Run:   .venv/bin/python tests/privacy/blocking.py --binary /path/to/firefox \\
        Setups: standard, strict, sadim (Sadim's preferences on stock Firefox),
        defaults (the binary's own preferences, for a Sadim build).
 """
-import argparse, json, os, re, subprocess, time
+import argparse, json, os, re, subprocess
 from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options

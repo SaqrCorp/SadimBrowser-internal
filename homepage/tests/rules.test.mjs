@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  keepFocus,
   LAYOUTS,
   CARD,
   SHADE,
@@ -25,6 +26,8 @@ import {
   placeName,
   plainText,
   potdDates,
+  potdQueryURL,
+  potdWidth,
   searchCities,
   weatherPlan,
 } from "../lib/SadimHomeRules.mjs";
@@ -216,4 +219,44 @@ test("city search folds accents and Arabic letter forms, larger cities first", (
   assert.deepEqual(searchCities(rows, "al").map(c => c.en), ["Alexandria"]);
   assert.deepEqual(searchCities(rows, "paul").map(c => c.en), ["São Paulo", "Saint Paul"]);
   assert.deepEqual(searchCities(rows, "s"), []);
+});
+
+test("the minute's redraw puts focus back on the same control, and leaves focus alone outside the redrawn parts", () => {
+  const part = items => {
+    const node = { items, contains: el => node.items.includes(el), querySelectorAll: () => node.items };
+    return node;
+  };
+  const control = name => ({ name, focused: false, focus() { this.focused = true; } });
+  const clock = part([control("city"), control("open")]);
+  const outside = control("search");
+  const doc = { activeElement: clock.items[1] };
+  keepFocus(doc, [clock], () => {
+    clock.items = [control("city"), control("open")];
+  });
+  assert.equal(clock.items[1].focused, true);
+  assert.equal(clock.items[0].focused, false);
+
+  doc.activeElement = outside;
+  keepFocus(doc, [clock], () => {
+    clock.items = [control("city")];
+  });
+  assert.equal(clock.items[0].focused, false);
+
+  doc.activeElement = clock.items[0];
+  keepFocus(doc, [clock], () => {
+    clock.items = [];
+  });
+});
+
+test("the picture of the day is asked for at the screen's width, never wider than 1920", () => {
+  assert.equal(potdWidth(1366), 1280);
+  assert.equal(potdWidth(1408), 1280);
+  assert.equal(potdWidth(1409), 1920);
+  assert.equal(potdWidth(1920), 1920);
+  assert.equal(potdWidth(1440 * 2), 1920);
+  for (const unknown of [0, NaN, undefined, -1]) {
+    assert.equal(potdWidth(unknown), 1920, String(unknown));
+  }
+  assert.equal(new URL(potdQueryURL("2026-12-11", potdWidth(1366))).searchParams.get("iiurlwidth"), "1280");
+  assert.equal(new URL(potdQueryURL("2026-12-11")).searchParams.get("iiurlwidth"), "1920");
 });

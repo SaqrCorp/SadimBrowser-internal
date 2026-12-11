@@ -77,7 +77,7 @@ const WATCH_MS = 15000;
 const EXIT_CHECK_EVERY_MS = 5 * 60 * 1000;
 const RECONNECT_GAP_MS = 3000;
 const ACTIVE_PREF = "sadim.vpn.active";
-const CHANGED_TOPIC = "sadim-vpn-changed";
+export const CHANGED_TOPIC = "sadim-vpn-changed";
 
 class Connection {
   status = Status.OFF;
@@ -163,10 +163,13 @@ class SadimVPNService extends EventTarget {
       .load()
       .catch(e => console.error("Sadim VPN: settings did not load", e))
       .then(() => lazy.removeBridgeFiles())
+      .catch(e => console.error("Sadim VPN: left-over bridge configs were not checked", e))
       .then(() => {
+        // Whatever failed above, requests held at startup are answered now, never left to time out and be blocked.
         this.#loadDone = true;
         return this.#sync();
-      });
+      })
+      .catch(e => console.error("Sadim VPN: rules did not apply at startup", e));
   }
 
   uninit() {

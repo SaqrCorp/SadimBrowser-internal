@@ -40,8 +40,8 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | Test | `python3 -m unittest discover -s tests/security`; `python3 -m unittest discover -s tests/rebase`; `node --test tests/*.test.mjs` in `extensions/wasl/`; `node --test homepage/tests/*.test.mjs` (a bare directory argument fails); `node --test sponsored/tests/*.test.mjs`; `tests/update/` (Python unittest and the Worker's `node --test`); `node --test tabs/tests/*.test.mjs`, `features/tests/`, `tests/vpn/`, `tests/performance/rules.test.mjs`, `components/tor/tests/`, `arcimport/tests/` and `node tests/arabizi/run.mjs` (not in CI). Built-browser checks: `tabs/tests/check_browser.py`, `tests/performance/test_performance.py`, `tests/privacy/site_panel.py`, `tests/update/apply_update.py`. Benchmarks: `tests/bench/` |
 | Lint | `scripts/check-names.sh`, shellcheck and actionlint in `security.yml`; no JavaScript or Python linter |
 | Deploy | Firefox's updater on the `dev` (pull request builds) and `release` (tags) channels, from Sadim's update Worker, with MARs signed by Sadim's key in `release.yml` (`docs/RELEASING-UPDATES.md`, `docs/RELEASING.md`). Nothing released: the keys, the Worker deploy, public MAR hosting and Sadim's own Safe Browsing key wait on the owner `[CONFIRM]` |
-| CI | `build-windows.yml` and `build-linux.yml`: on a pull request that changes anything but documentation, by hand (Actions, Run workflow, with sccache `on`, `cold` or `off`), or called by `release.yml`. They put the Windows zip and the English and Arabic installers, or the Linux tar.xz, on the branch's draft release, and make an unsigned complete MAR. `security.yml` runs the static security checks in about a minute; `addon-tests.yml`, `home-tests.yml`, `sponsored-tests.yml` (about half a minute) and `updates.yml` run their folder's tests; `upstream-check.yml` runs daily and on patch changes; `release.yml` builds, signs and stages a release on a `v*` tag; `delete-draft.yml` deletes a closed pull request's draft. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more, `blacksmith-2vcpu-ubuntu-2404` for small jobs), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11) |
-| Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). `extensions/wasl/` is Apache-2.0 with its `NOTICE` |
+| CI | `build-windows.yml` and `build-linux.yml`: on a pull request that changes anything but documentation only while it carries the `build` label (add it to request a build; each push with it on builds again), on a push to `main`, by hand (Actions, Run workflow, with sccache `on`, `cold` or `off`), or called by `release.yml`. They put the Windows zip and the English and Arabic installers, or the Linux tar.xz, on the branch's draft release, and make an unsigned complete MAR. `security.yml` runs the static security checks in about a minute; `addon-tests.yml`, `home-tests.yml`, `sponsored-tests.yml` (about half a minute) and `updates.yml` run their folder's tests; `upstream-check.yml` runs daily and on patch changes; `release.yml` builds, signs and stages a release on a `v*` tag; `delete-draft.yml` deletes a closed pull request's draft. The repository is public since 2026-12-11, so every job runs on GitHub's free `ubuntu-24.04` (the release's Windows update test on `windows-2025`), with actions pinned by commit. The browser builds take a `runner` choice (`github` by default, or `blacksmith` for `blacksmith-8vcpu-ubuntu-2404`) from the run-by-hand input, `release.yml`'s input or the repository variable `SADIM_RUNNER`; a pull request from a fork never builds (`docs/ARCHITECTURE.md` section 11) |
+| Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is public since 2026-12-11 (owner's decision). An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). `extensions/wasl/` is Apache-2.0 with its `NOTICE` |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
 ## 3. Repository map
@@ -72,22 +72,24 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's host, signed with Sadim's keys; keys never in the repository; rollbacks are newer build IDs (2026-12-10) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/actionlint.yaml` | Tells actionlint the `blacksmith-*` runner labels | |
-| `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic): checks branding art and icons, makes the installers (10% size budget against Mozilla's) and an unsigned MAR, hands them to `publish-draft.yml`; callable by `release.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404`; `permissions: {}` |
-| `.github/workflows/build-linux.yml` | Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; adds the desktop entry and hicolor icons; unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404`; `permissions: {}` |
+| `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR, hands them to `publish-draft.yml`; callable by `release.yml` | Actions pinned by commit; `ubuntu-24.04` or `blacksmith-8vcpu-ubuntu-2404` (section 2, CI); `permissions: {}` |
+| `.github/workflows/build-linux.yml` | Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic, behind the `build` label on pull requests and never for a fork's; adds the desktop entry and hicolor icons; unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml` | Actions pinned by commit; `ubuntu-24.04` or `blacksmith-8vcpu-ubuntu-2404` (section 2, CI); `permissions: {}` |
 | `.github/workflows/publish-draft.yml` | Puts built packages on the branch's draft release "Test build: `<branch>`" (tag `build-<branch>`); not for forks or release builds | Runs no build code; with `delete-draft.yml` the only writers; no artifacts (storage full) |
 | `.github/workflows/delete-draft.yml` | When a pull request from this repository closes, deletes its draft and the tag if no release uses it (owner's decision, 2026-12-10) | `pull_request_target`, so it runs as on `main`; checks out nothing, uses no action; `contents: write` in its one job only |
-| `.github/workflows/security.yml` | Security checks on pull requests: `tests/security`, `scripts/check-names.sh`, shellcheck, actionlint (pinned by sha256) | `permissions: {}` plus read; `blacksmith-4vcpu-ubuntu-2604`; no build |
-| `.github/workflows/addon-tests.yml` | Runs the Wasl add-on's tests on Node 24 for changes under `extensions/` | Actions pinned by commit; `blacksmith-4vcpu-ubuntu-2604` |
-| `.github/workflows/home-tests.yml` | Runs the home page's tests on Node 24 for changes under `homepage/` | Actions pinned by commit; `blacksmith-4vcpu-ubuntu-2604` |
-| `.github/workflows/sponsored-tests.yml` | The sponsored shortcut's Node tests and the test list's signature, on pull requests that touch them | `blacksmith-4vcpu-ubuntu-2604`; actions pinned by commit |
-| `.github/workflows/updates.yml` | On changes to the update files: no private key committed, the certificates' fingerprints, the scripts parse, Worker and Python tests | `blacksmith-2vcpu-ubuntu-2404`; actions pinned by commit |
+| `.github/workflows/security.yml` | Security checks on pull requests: `tests/security`, `scripts/check-names.sh`, shellcheck, actionlint (pinned by sha256) | `permissions: {}` plus read; `ubuntu-24.04`; no build |
+| `.github/workflows/addon-tests.yml` | Runs the Wasl add-on's tests on Node 24 for changes under `extensions/` | Actions pinned by commit; `ubuntu-24.04` |
+| `.github/workflows/home-tests.yml` | Runs the home page's tests on Node 24 for changes under `homepage/` | Actions pinned by commit; `ubuntu-24.04` |
+| `.github/workflows/sponsored-tests.yml` | The sponsored shortcut's Node tests and the test list's signature, on pull requests that touch them | `ubuntu-24.04`; actions pinned by commit |
+| `.github/workflows/updates.yml` | On changes to the update files: no private key committed, the certificates' fingerprints, the scripts parse, Worker and Python tests | `ubuntu-24.04`; actions pinned by commit |
 | `.github/workflows/release.yml` | On a `v*` tag on `main`: both builds on `release`, signing in the `release` environment, update files, a draft release, N to N+1 update tests | Fails without `SADIM_SAFEBROWSING_KEY` or until `mozconfigs/common` passes its key file; refuses placeholder certificates; its sign job is off until `release` is a protected environment (`docs/AUDIT-2026-12.md` S1), and release builds use no build cache (S2) |
-| `.github/workflows/upstream-check.yml` | Daily: on a newer ESR, runs `scripts/rebase.sh` and opens an issue and a pull request from `upstream/<version>`; on patch, overlay or pref changes: the same dry run, `scripts/check-patches.py` and `tests/rebase/` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job writes, and it runs no downloaded code |
+| `.github/workflows/upstream-check.yml` | Daily: on a newer ESR, runs `scripts/rebase.sh` and opens an issue and a pull request from `upstream/<version>`; on every pull request that changes anything but documentation: the same dry run (p50 62 s), `scripts/check-patches.py` and `tests/rebase/` | `ubuntu-24.04`, no build; only the propose job writes, and it runs no downloaded code |
+| `.github/workflows/unit-tests.yml` | The Node tests of `tests/vpn`, `tests/performance`, `features/tests`, `tabs/tests`, `arcimport/tests` and `components/tor/tests`, the Arabizi held-out score floor (`tests/arabizi/run.mjs`) and `tests/bench/test_bench.py`, on a pull request that changes them or what they read | `ubuntu-24.04`, seconds, no build |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
 | `docs/RESEARCH.md` | Sourced research: AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, signing, updates, free limits; the feature matrix (9); international and regional use (10); likes and hates (11); mistakes Sadim won't make (12); user requests (13); parity with Edge, Brave and Opera (14); how Brave won, uBlock Origin, PrivacyTests.org (15) | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks; ranked proposals from user feedback (the Arc importer is rank 1, owner 2026-12-11) and the paid wishes with estimates | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md`, including Frame, Words and Motion | Wasl's two documents win on conflict |
+| `docs/PERFORMANCE.md` | Sadim against Brave on one machine (d2236a1, 2026-12-11): method and its cgroup limit, start, memory at 1 and 10 tabs, Speedometer, page load, the new tab's contents, idle CPU, wakeups and disk writes, picture of the day and package sizes, what was measured but not changed | Re-measure with `tests/bench/bench.py` before a build is called ready; numbers only from a run, with its build and machine |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `docs/ENGINEERING.md` | For a new engineer: repository tour, the build step by step, measured build minutes and sccache, how to add a preference, a patch, a string in both languages and an icon, how to debug CI and run the benchmark | Update with the build or the workflows |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
@@ -119,6 +121,8 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `docs/research/privacy-security.md` | What other browsers ship, the measurement of Firefox's levels against an ad blocker add-on on ten Arabic and English sites, Sadim's defaults, DNS resolvers, the site panel design, owner decisions | Numbers come from `tests/privacy/`; re-measure before changing a default |
 | `docs/research/protection-benchmark.md` | The protection lab benchmark (2026-12-11): five setups, 50 sites, three rounds, uBlock Origin's start-up; data saved (232 KiB median per blocked request) verified, time saved UNVERIFIED | Harness in `tests/bench/`; rerun before changing a figure |
 | `docs/research/performance.md` | How Chrome, Edge, Brave, Vivaldi, Opera, Zen, Floorp and Firefox unload tabs, save energy and preload, Firefox 153's own machinery, Sadim's choices, and the benchmark against ESR 153.9.0, Firefox 162.0 and Brave 1.101.63 (section 6) | Cite it from every performance change; re-measure before quoting numbers |
+| `docs/research/performance-sources.md` | Sources for the old-machine round (2026-12-11): Firefox's own tools, every process, unloading, timer, preload, session, cache, image and font pref with its ESR 153 default and Searchfox line, other browsers' thresholds, outside benchmarks, user quotes, how to emulate an old machine, and seven candidate changes | Re-read a default on Searchfox before relying on it; each candidate is `[CONFIRM]` until measured |
+| `docs/research/browser-ux-feedback.md` | What users praise and complain about in Zen, Arc, Brave, Vivaldi, Floorp, LibreWolf and Firefox's redesigns, and in Arabic and right to left, with dated links; every IDENTITY row against it and the changes it implies | Quote with a link and date; mark search-result-only sources |
 | `docs/research/tor-window.md` | The Private window with Tor: what Brave and Tor Browser do; why a second process and profile; every preference with its reason (section 4); tor, bridges, circuits, onion sites; the leak test and its numbers; what it does not do | Re-measure on a built Sadim before M1 is done; mark UNVERIFIED claims |
 | `docs/research/vpn-handler.md` | Research behind the VPN handler: other browsers' VPNs with sources, Firefox's proxy code, leak classes, costs, hands-on captures and bridge tests, upkeep | Re-check vendor pages before relying on it |
 | `docs/research/sponsored.md` | How Firefox, Brave, DuckDuckGo, Startpage and Kagi handle ads, with sources | Research may name products; Sadim's interface never does |
@@ -126,7 +130,8 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `docs/research/tab-layouts.md` | The two tab layouts: what Firefox ESR 153 ships (with source lines), Arc, Zen, Chrome, Edge, Vivaldi and Firefox 162, what Sadim adds, the spaces model, the design system check | Update with every change to `tabs/` |
 | `docs/research/unique-features.md` | Address bar actions, tab search, split view, Arabic reader view, Hijri dates, Arabic defaults, workspaces and spell check: how others do them, threats, cost, licence, Sadim's choice, rebase cost | Cite a URL, a source path or a dated run; mark the rest UNVERIFIED; other browsers' names stay out of the interface |
 | `docs/research/usable-browser-checklist.md` | 67 checks a build must pass before it is called usable | Replace "to test in Sadim" with date, commit and result as checks run |
-| `scripts/fetch-source.sh` | Downloads the pinned version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
+| `scripts/fetch-source.sh` | Downloads the pinned version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it into an emptied folder (which may be a mount point) | Keep the pinned key fingerprint; never skip a check |
+| `scripts/ci-disk.sh` | On a GitHub-hosted runner: deletes the SDKs a build never uses and Docker's images, prints `df -h` before and after, and puts the source, `~/.mozbuild` and sccache on the larger of `/` and `/mnt` | Called by both build workflows' Runner step; deletes only the four folders it names |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
 | `scripts/keys/tor-browser-developers.asc` | The Tor Browser Developers signing key (primary `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`) | Replace only with the Tor Project's published key; the signing subkey expires 2028-11-28 |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
@@ -157,8 +162,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/make-update-xml.py` | `info` prints a MAR's product, version, channel and build ID; `write` makes `update.xml` and updates `channels.json` (current moves to previous, no downgrade) | Output byte for byte the same as the Worker's; standard library only |
 | `scripts/sponsored-sign.mjs` | Makes the sponsored list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
 | `mozconfigs/` | `common` (Sadim's names, no crash reporter, updater channel from `SADIM_UPDATE_CHANNEL`, sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile, no maintenance service), `linux-x86_64` (PGO and LTO) | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts; `0152` Sora and IBM Plex Sans Arabic in the global skin, `0153` the new tab's plain-mark tab icon, `0154` `font-src chrome:` on the new tab, `0155` the Wasl mark at 20 px in the sidebar | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
-| `patches/if-absent/` | Patches `scripts/apply.sh` applies only when an earlier patch has not made the same change: `0137`, the `sadimRegional` group id | Skipped today, because `0093` lists the id |
+| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts; `0152` Sora and IBM Plex Sans Arabic in the global skin, `0153` the new tab's plain-mark tab icon, `0154` `font-src chrome:` on the new tab, `0155` the Wasl mark at 20 px in the sidebar, `0156` a line round the chosen section of Settings | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences, in blocks: language follows the system; first run without Mozilla's pages or motion; tab groups and split view on; Wasl in Firefox's chatbot sidebar (until the add-on signs in) and Mozilla's other AI features blocked; updates every 6 hours; telemetry, studies, Mozilla's sponsored content, weather, Suggest, Sync, Safe Browsing, Labs, the region lookup and system add-on updates off; Wasl pinned among four named shortcuts (`sadim.newtab.siteLabels`); session restore; then the Tor, VPN, Privacy (HTTPS-Only, cookie banners, GPC; DNS over HTTPS off, Quad9 offered), features, performance, sponsored, home page, international, Arc import and, last, tab layout blocks (`sidebar.verticalTabs` false, the toolbar in `browser.uiCustomization.state`, `sadim.tabs.*`, `sadim.spaces.*`) | Becomes the branding prefs file, loaded after `firefox.js`; a later block wins over an earlier one; only names the pinned source or Sadim's own code reads |
 | `settings/locked-prefs.js` | Locked prefs: add-on and language pack signing, no Experiment APIs, no data upload, no studies or system add-on updates, the chatbot sidebar's page, menu and selection shortcuts off, Mozilla's blocked-URI list | Appended by `scripts/apply.sh`; lock only what protects the user; no `policies.json` |
@@ -201,7 +205,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `tests/security/` | `test_security.py`: static checks of `docs/SECURITY.md`'s requirements (locks, patches, downloads, workflows); standard library only | Run in `security.yml`; a new forbidden pattern needs a reason in the test |
 | `tests/identity/` | `test_identity.py`: no Saqr Tech colour in a shipped file (Wasl's files excepted), the bundled faces and their registration, no network font, `font-src chrome:` on the new tab, `@import` before any rule, the 1 px focus line, the plain mark and its tab icon; standard library only | Runs in `security.yml`; keep it in step with `docs/design/IDENTITY.md` |
 | `tests/rebase/` | `test_rebase_check.py`: the l10n and preference rules of `scripts/rebase-check.py` on small fake Firefox trees | Runs in `upstream-check.yml`; add a case with every new rule |
-| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR and other browsers on one machine (start, memory, Speedometer 3.1, page load, smoke list, console errors; median and IQR); `protection_bench.py` with `protection_chart.py`, `protection_rounds.py`, `sites.json` and `PROTECTION.md` measures blocking on 50 sites; `ubo_startup.py`; `requirements.txt` | Before calling a build ready: an idle machine, at least 10 rounds (7 for Speedometer); a regression over 5% blocks it, a spread over 5% settles nothing (`docs/research/performance.md` section 6) |
+| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR and other browsers on one machine (cold and warm start, memory with five sites and at 1, 10 and 50 tabs of `sites.json`, idle CPU, wakeups and disk writes, the new tab's elements, fonts and pictures, Speedometer 3.1, page load, smoke list, console errors; median and IQR; `--set` for a one-pref variant of a Gecko build; OOM kills read from its own cgroup), `test_bench.py` its logic without a browser; `protection_bench.py` with `protection_chart.py`, `protection_rounds.py`, `sites.json` and `PROTECTION.md` measures blocking on 50 sites; `ubo_startup.py`; `requirements.txt` | Before calling a build ready: an idle machine, at least 10 rounds (7 for Speedometer); a regression over 5% blocks it, a spread over 5% settles nothing (`docs/PERFORMANCE.md`). Gecko on Linux reads `/proc/meminfo`, not a cgroup limit, so a capped scope cannot test tab unloading |
 | `tests/privacy/` | `blocking.py` (requests, blocking, bytes, memory and breakage per setup over `sites.json`), `startup.py` (an add-on's start-up cost), `site_panel.py` (the site panel's controls on a build, English and Arabic) | Run `blocking.py` three times per setup and compare medians |
 | `tests/performance/` | `rules.test.mjs` (the performance rules under Node) and `test_performance.py` (the memory saver, energy saver and Settings rows in a built Sadim, through selenium) | Run `test_performance.py` on every build that changes `components/sadimperformance/`; not in CI |
 | `tests/vpn/` | Node tests of `vpn/SadimVPNConfig.sys.mjs`: WireGuard parsing, refusals (no DNS, partial routes), proxy checks, rule precedence | `node --test tests/vpn/*.test.mjs`; not in CI |
@@ -210,7 +214,8 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 
 ## 4. How the system actually works
 
-Build (M1). `build-windows.yml` and `build-linux.yml` run the same steps on `blacksmith-8vcpu-ubuntu-2404`. The
+Build (M1). `build-windows.yml` and `build-linux.yml` run the same steps on `ubuntu-24.04` (after `scripts/ci-disk.sh`
+makes room) or `blacksmith-8vcpu-ubuntu-2404`. The
 Windows job first reruns `scripts/make-branding-art.py` and `scripts/sync-icons.mjs` and fails if `brand/sadim/`,
 `branding/sadim/`, `theme/` or the add-on's and home page's icons differ from what is committed; it then installs
 `msitools`. Both install Rust, hash the branch name into `CACHE_SCOPE` so every cache key and restore-key is the
@@ -230,8 +235,7 @@ its files to `publish-draft.yml` through the Actions cache, and that job, the on
 on the branch's draft release "Test build: `<branch>`" (Releases page, write access only). Pull requests from forks
 build but never publish. When the pull request closes, `delete-draft.yml` deletes its draft.
 
-`scripts/apply.sh <source> <platform>` changes the tree in this order. Patches in name order, then
-`patches/if-absent/0137` only when no earlier patch listed `sadimRegional`. The Private window with Tor:
+`scripts/apply.sh <source> <platform>` changes the tree in this order. Patches in name order. The Private window with Tor:
 `components/tor/` to `browser/components/sadimtor`, tor from `scripts/fetch-tor.sh`, `sadimTor.ftl` per locale. The
 VPN: `vpn/` to `browser/components/sadimvpn`, with wireproxy downloaded and checked against the sha256 in
 `vpn/wireproxy.json`. The other `components/` folders, their strings as `browser/sadim/*.ftl`. Branding: Mozilla's
@@ -358,8 +362,9 @@ Features (`features/`, `patches/0090` to `0096`). At each window's delayed start
 Labs. F2 runs `gURLBar.search(">")`, Firefox's Actions mode, whose provider (`patches/0095`) lists only the actions
 that can run now, ordered and headed by `SadimActionsList` (Tabs, Page, Sadim, Settings), each with the shortcut of
 its Firefox `<key>`; `features.css` draws them as one row each, about eight visible, the rest scrolling. The split
-view picker (`about:opentabs`, `patches/0096`) sits on the neutral surface in a flat panel. The Wasl and Tor actions
-show only when `window.SadimWasl.run(action, window)` or `window.SadimTor.openWindow(window)` exists. Reader view
+view picker (`about:opentabs`, `patches/0096`) sits on the neutral surface in a flat panel. The Wasl action shows
+only when `window.SadimWasl.run(action, window)` exists, the Tor action only while the `Tools:SadimTorWindow` command
+(`patches/0061`) is enabled, which it is only when tor is bundled. Reader view
 links `reader.css` and calls `SadimDates.showReaderDate` after the reading time. With `sadim.regional.hijri.enabled`
 on (off by default), mozIntl's `DateTimeFormat` writes dates in the Umm al-Qura calendar and the reader adds the
 Hijri date; the Settings, Languages, Regional group («إقليمي», `sadimRegional`) sets it.
@@ -476,6 +481,29 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 
 Status and branding
 
+- Builds are behind the `build` label (2026-12-11). In the 30 days to 2026-12-11 the two builds were $67.89 of
+  SadimBrowser's $68.77 and of the org's $103.75 on Blacksmith: 67 Linux builds (p50 37 minutes, $0.59) and 75 Windows
+  builds (p50 23 minutes, $0.37), on `blacksmith-8vcpu-ubuntu-2404` at $0.016 a minute (blacksmith.sh/pricing and
+  Blacksmith's runner list, read 2026-12-11). A pull request now builds only while labelled: `gh pr edit <n>
+  --add-label build`, then remove the label once the build you need has run. A push to `main` and a run by hand always
+  build. A pull request from a fork never builds. A run that will not build gets its own concurrency group, so an
+  unlabelled event never cancels a labelled build. Details: `docs/ARCHITECTURE.md` section 11.
+- The repository is public since 2026-12-11. Builds default to GitHub's `ubuntu-24.04`; their fit there (disk, memory,
+  6 hours) is an estimate from the Blacksmith runs until one run by hand per platform (`docs/ARCHITECTURE.md` section
+  11). GitHub's Actions cache is 10 GB per repository and one branch's build caches were 9.8 GB, so older caches are
+  evicted. Set the repository variable `SADIM_RUNNER` to `blacksmith` to build on Blacksmith again. Public review
+  (2026-12-11): no workflow checks out a pull request's code under `pull_request_target`; the two secrets are read
+  only by `release.yml` on a `v*` tag; two old commits carry a personal email address as author, which a public
+  history keeps; the `research-gallery-2026-12-11` prerelease (third-party screenshots and designers' pages) and
+  `docs/design/mockups/assets/` are now public `[CONFIRM]`.
+- Review of pull request #31 (2026-12-11), found and not fixed in it: Settings' Regional group is built by two modules
+  (`features/sadim-regional.mjs` adds the Hijri row, `international/browser/components/preferences/sadim/regional.mjs`
+  the rest); patches 0047, 0095, 0122, 0123 and 0131 carry logic that no unit test reaches (16 to 68 added lines
+  each); shipped code reads two test hooks, `sadim.home.here.testFile` and `browser.sadim.sponsored.testFile`, that
+  replace a network answer with a local file; `scripts/sync-icons.mjs`, `sync-privacy-icons.mjs` and
+  `sync-vpn-icons.mjs` repeat the same fetch and write; `release.yml` refuses to run without
+  `SADIM_SAFEBROWSING_KEY` while Safe Browsing stays off until the owner decides (below), so no release can run yet;
+  the Arabic-Indic digits switch also sets `bidi.numeral`, which changes digits in every web page `[CONFIRM]`.
 - The first code is the M1 build (2026-12-10). Nothing has been released. Pull requests #13 to #30 were combined on
   2026-12-11 (`CHANGELOG.md`).
 - Under WebDriver (geckodriver, selenium) the new tab is blank: WebDriver's recommended preferences set
@@ -592,9 +620,9 @@ Wasl
   The narrow layout is a 390 px panel in a 640 px window, the narrowest Firefox allows.
 - The panel carries its own copy of IBM Plex Sans Arabic (about 480 KB), because an add-on page cannot load the
   theme's `chrome://` fonts. Firefox's duplicate-file check runs only under `MOZ_AUTOMATION`, which CI does not set.
-- The Wasl and Tor address bar actions wait on hooks those features put on the window: `SadimWasl.run(action,
-  window)` with "summarise", "translate", "explain-selection" or "ask-page", and `SadimTor.openWindow(window)`. A hook
-  set after the window opens calls `SadimQuickActions.refresh()`. Wasl translates and explains only a selection, and
+- The Wasl address bar actions wait on the hook the Wasl panel puts on the window: `SadimWasl.run(action, window)`
+  with "summarise", "translate", "explain-selection" or "ask-page"; the Tor action runs the `Tools:SadimTorWindow`
+  command. A hook set after the window opens calls `SadimQuickActions.refresh()`. Wasl translates and explains only a selection, and
   those two actions show only when the page has one; a whole page is translated by Firefox Translations
   (`cmd_translate`).
 - Ctrl/Cmd+Shift+J, the old plan's attach shortcut, opens Firefox's Browser Console. Pick another `[CONFIRM]`.
@@ -726,9 +754,9 @@ Privacy and Protection
 
 VPN
 
-- Preferences in `settings/prefs.js` are defaults, except the VPN's three proxy prefs (`retry_failed_proxies`,
-  `failover_direct`, `allow_bypass`), locked with the default-prefs `locked` attribute. The locks that protect the
-  user are in `settings/locked-prefs.js` (2026-12-10), not in `policies.json`, because any active policy makes
+- Preferences in `settings/prefs.js` are defaults. The locks are in `settings/locked-prefs.js`, among them the VPN's
+  three proxy prefs (`retry_failed_proxies`, `failover_direct`, `allow_bypass`), set with the default-prefs `locked`
+  attribute. The locks that protect the user are there (2026-12-10), not in `policies.json`, because any active policy makes
   Settings say the browser is managed by an organisation. Enterprise policies still apply from
   `distribution/policies.json`, `/etc/sadim/policies/` and `Software\Policies\Mozilla\Sadim` (Firefox's registry key
   is `Mozilla\<app name>`).
@@ -919,8 +947,8 @@ Updates and release
   refuses to sign until then. The `release` environment and its `SADIM_MAR_KEY_PRIMARY` secret do not exist yet.
 - The update host `sadim-updates.sqr.workers.dev` `[CONFIRM]` is inferred from Wasl's `wasl.sqr.workers.dev`; the
   Worker is written but not deployed, so dev builds' update checks fail quietly today.
-- MARs are served from GitHub Releases, which a private repository serves only to signed-in members: the repository
-  goes public before the first release, or the MARs move to Cloudflare R2 `[CONFIRM]`.
+- MARs are served from GitHub Releases. The repository is public since 2026-12-11, so clients can download them;
+  if it goes private again, the MARs move to Cloudflare R2 `[CONFIRM]`.
 - A `dev` build's internal name is `sadim-dev` (Firefox's `MOZ_APP_REMOTINGNAME` adds non-release channels), so the
   Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
 - The update tests in `release.yml` have not run: they need a tag and the key. The N to N+1 harness ran only in a

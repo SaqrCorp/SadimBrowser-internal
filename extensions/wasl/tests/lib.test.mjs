@@ -144,6 +144,41 @@ test('stopping a stream ends it as aborted', async () => {
   await assert.rejects(run, { code: 'aborted' });
 });
 
+test('a run that ends before the stream does closes the connection', async () => {
+  const signals = [];
+  const openStream = (chunks) => async (url, init) => {
+    signals.push(init.signal);
+    return new Response(
+      new ReadableStream({
+        start(c) {
+          for (const chunk of chunks) c.enqueue(new TextEncoder().encode(chunk));
+        },
+      }),
+      { status: 200 },
+    );
+  };
+  const failing = () => {
+    throw new Error('the panel failed');
+  };
+  await assert.rejects(
+    streamChat(openStream(['data: {"type":"delta","text":"a"}\n\n']), 'https://w', 't', params(), failing),
+    /the panel failed/,
+  );
+  assert.equal(signals[0].aborted, true);
+
+  await streamChat(
+    async (url, init) => {
+      signals.push(init.signal);
+      return streamResponse(['data: {"type":"done"}\n\n']);
+    },
+    'https://w',
+    't',
+    params(),
+    () => {},
+  );
+  assert.equal(signals[1].aborted, false, 'a stream the server closed needs no abort');
+});
+
 test('sign-in tries Firebase, then the Wasl password, and never asks for a security check token', async () => {
   const calls = [];
   const fetchFn = async (url, init) => {

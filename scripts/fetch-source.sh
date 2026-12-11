@@ -60,7 +60,9 @@ if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
 fi
 echo "sha256 matches SHA256SUMS: $actual"
 
-rm -rf "$dest"
+# Emptied rather than removed: on a GitHub-hosted runner the folder is a
+# mount point (scripts/ci-disk.sh).
 mkdir -p "$dest"
+find "$dest" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -xJf "$work/$tarball" -C "$dest" --strip-components=1
 echo "Extracted to $dest"

@@ -161,13 +161,13 @@ for (const name of [
   'copy-x', // Address bar action: close duplicate tabs
   'download', // Main menu: Downloads
   'flag', // Main menu: Report broken site
-  'globe', // Address bar action: language settings; the Settings Regional group (#19 and #25)
+  'globe', // Address bar action: language settings; the Settings Regional group
   'globe-lock', // Main menu: New Tor window
   'house', // Address bar action: home settings
   'key-round', // Main menu: Passwords
   'languages', // Address bar action: translate this page; main menu: Translate page
-  'message-square-text', // Sidebar: the chatbot entry (Wasl's web app), set apart from the Wasl panel's mark (row I17)
   'layers', // Main menu: Tab groups
+  'message-square-text', // Sidebar: the chatbot entry (Wasl's web app), set apart from the Wasl panel's mark (row I17)
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
   'panel-top', // Address bar action: tabs above the address bar
   'plus', // Main menu: New tab
