@@ -272,14 +272,20 @@ Tool descriptions are written for the model and stay English in every interface 
 | Sadim telemetry | None; later an opt-in daily count (Wasl's `insights/consent.ts` pattern) | `[CONFIRM]` |
 | Default search | Nour, with its suggestions; «نور» with Arabic results when Sadim is in Arabic. Firefox's engines stay in the list, so the user can pick another in Settings | Owner, 2026-12-10. A built-in add-on cannot add an engine (`SearchService.addEngineFromExtension` refuses app-provided add-ons) and an enterprise policy makes Settings say "managed by your organisation", so `patches/0043` renames the three search collections Firefox reads from Remote Settings to `sadim-*`. Mozilla's server has no collections by those names, so they never sync and only the copies in the build are read; `scripts/make-search-config.py` writes them from Mozilla's records plus `search/nour.json`. The cost: Mozilla's engine updates arrive only with a Sadim release. Checked with Firefox's own engine selector on stock ESR 153.9.0: Nour is the default for en-US, de, zh-CN in China and en-GB, and «نور» for Arabic in Saudi Arabia and Egypt. A first-run choice screen is not built `[CONFIRM]` |
 | Trending searches | Off | They are chosen by a server; top sites and the user's own recent searches stay (`docs/research/content-and-ranking.md` section 2.3) |
-| Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
-| HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
-| Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
+| Tracking protection | Firefox's Enhanced Tracking Protection on Strict, set once per profile by `privacy/chrome/SadimPrivacy.sys.mjs` | Measured against Standard and an ad blocker add-on in `docs/research/privacy-security.md` section 2 |
+| HTTPS | HTTPS-Only Mode in every window (`dom.security.https_only_mode`) | Per-site exception in the site panel |
+| Cookie banners | Rejected where Firefox has a rule (`cookiebanners.service.mode` 1) | Mozilla may stop updating the rules |
+| Global Privacy Control | On | |
+| DNS | DNS over HTTPS first, system resolver as fallback (`network.trr.mode` 2), Quad9 | `[CONFIRM]` the resolver; `docs/research/privacy-security.md` section 5 |
+| Per-site controls | "This site" in the site panel: scripts, secure connection only, forget on close, permissions, reset | `docs/research/privacy-security.md` section 6 |
+| Clear on exit | Off; per site through "Forget this site" | `[CONFIRM]` |
+| Content blocking beyond tracking protection | uBlock Origin from addons.mozilla.org, linked from the site panel, not bundled | Decided against bundling on the measurement, `docs/research/privacy-security.md` section 2; the link `[CONFIRM]` |
 | Safe Browsing | Off in test builds; on in releases with Sadim's own key, which no release ships without (owner's decision, 2026-12-10) | Section 3, `docs/SECURITY.md` section 6 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
+| Requests to the DNS resolver | Every site name, over HTTPS, to Quad9 unless the user picks another | `[CONFIRM]` |
 | Requests to Saqr Tech without the assistant | The update check; searches and suggestions to Nour | The update check sends what Firefox's update URL carries (version, build target, locale, channel, OS version); Nour gets what is typed in the address bar after the second character, as any default engine does. Listed exactly in M2 |
-| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist (Remote Settings), web push | Listed on the privacy page in Settings |
+| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist and cookie banner rules (Remote Settings), tracking protection lists, web push | Listed on the privacy page in Settings |
 
 ## 9. Arabic and right to left
 

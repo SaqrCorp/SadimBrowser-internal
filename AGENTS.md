@@ -74,6 +74,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>-<date>.png`; build pull requests cite the section they follow |
 | `docs/SECURITY.md` | Threat model, assets, trust boundaries, the testable requirements R1 to R7 (attach-only, no page to chrome, add-on signing, no data upload, checked build inputs, CI least privilege, names), locked defaults and the audit's findings by severity | Update with every finding, lock or boundary change; `.github/SECURITY.md` stays the reporting policy |
 | `docs/research/tor-window.md` | The Private window with Tor: what Brave and Tor Browser do, with sources; why a second process and profile; every preference with its reason (section 4); tor, bridges, circuits, onion sites; the leak test and its numbers; what it does not do | Re-measure on a built Sadim before M1 is done; mark UNVERIFIED claims |
+| `docs/research/privacy-security.md` | Privacy research: what other browsers ship, the measurement of Firefox's levels against an ad blocker add-on on ten Arabic and English sites, Sadim's defaults, DNS resolvers, the site panel design, owner decisions | Numbers come from `tests/privacy/`; re-measure before changing a default |
+| `docs/research/img/` | Captures the privacy research cites, named `<product>-<subject>-<locale>-<date>.png` | Never reuse a name |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks; ranked proposals from user feedback and the paid wishes with estimates (2026-12-11) | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
@@ -117,6 +119,14 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
 | `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette as Firefox's design tokens, light and dark, unlayered so they win; radii, shadows and controls stay Firefox's; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the flat new tab with the Sadim mark; long shortcut names end in an ellipsis, with Firefox's two-line clamp turned off), `fonts/` (IBM Plex Sans Arabic and its OFL). `scripts/apply.sh` also copies `brand/sadim/sadim-mark*.svg` here (`patches/0048`) | Hand-written; every colour from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach; hides Firefox's "Ask" chatbot menu items), `wasl.svg` (the Wasl mark at 16 px for the sidebar's provider icon, from Wasl's `WaslMark.tsx`, in the icon colour through `context-fill`) | Hand-written; the Wasl mark is never redrawn, only recoloured |
+| `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
+| `scripts/sync-privacy-icons.mjs` | Fetches the site panel's three shields from Saqr Icons at the same pinned commit into `theme/browser/themes/shared/sadim/privacy/` | Rerun and commit the folder together; CI does not rerun it yet |
+| `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
+| `theme/browser/themes/shared/sadim/privacy-panel.css`, `privacy/` | The site panel's shields in place of the fox mascot, Firefox's card flattened to a plain heading and a line, and the "This site" section on Firefox's panel spacing (no Sadim toggle or button styles) | Hand-written CSS, generated icons; registered by `patches/0080-sadim-privacy-panel.patch` |
+| `privacy/chrome/` | `SadimPrivacy.sys.mjs` (Strict once per profile, the per-site rules for scripts, HTTPS-Only and forget on close, reset) and `sitePanel.js` (the "This site" section of the site panel, built at run time) | Copied to `browser/base/content/sadim/privacy/` by `scripts/apply.sh`; per-site rules are Firefox permissions, so Firefox's permission UI lists and clears them |
+| `privacy/locales/` | The site panel's strings, `privacy.ftl` in English and Arabic | Copied to `browser/sadim/privacy.ftl` in each locale; Arabic `[CONFIRM]` native review |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
@@ -162,7 +172,11 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `tests/vpn/` | Node tests of `vpn/SadimVPNConfig.sys.mjs`: WireGuard parsing, refusals (no DNS, partial routes), proxy checks, rule precedence | `node --test tests/vpn/*.test.mjs` |
 | `docs/research/vpn-handler.md`, `docs/research/img/` | Research behind the VPN handler: other browsers' VPNs with sources, Firefox's proxy code, leak classes, costs, hands-on captures and bridge tests, upkeep | Re-check vendor pages before relying on it; images are dated captures |
 | `l10n/*/toolkit/toolkit/neterror/netError.ftl` | The VPN error page's title and text, naming no product | Same ids in both languages |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; HTTPS-Only, cookie banner rejection, Global Privacy Control and DNS over HTTPS through Quad9 on (the "Privacy" block) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
+| `l10n/en-US/` | English string overlays, at their firefox-l10n paths; `browser/browser/browser.ftl` says what the site panel's header does instead of "on guard" | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
+| `tests/privacy/` | `blocking.py` (requests, blocking, bytes, memory and breakage per setup over `sites.json`), `startup.py` (an add-on's start-up cost), `site_panel.py` (the site panel's controls on a build, English and Arabic) | Run `blocking.py` three times per setup and compare medians |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/security.yml` | Security checks on pull requests: `tests/security`, `scripts/check-names.sh`, shellcheck, actionlint (pinned by sha256) | `permissions: {}` plus read; `blacksmith-4vcpu-ubuntu-2604`; no build |
@@ -293,6 +307,19 @@ picks the rule (window, then container, then private, then profile), skips local
 answers with the connection's proxy. A WireGuard connection starts a wireproxy bridge on a loopback port with random
 credentials. A connection that is down answers with a closed loopback port that resolves names itself, so nothing is
 looked up locally (the kill switch), and pages show the VPN error page (`patches/0071`); a reload reconnects. An exit check through the connection shows the exit's country.
+Privacy (`docs/research/privacy-security.md`): `settings/prefs.js` turns on HTTPS-Only, cookie banner rejection, Global
+Privacy Control and DNS over HTTPS through Quad9. Tracking protection's level only sticks as a user value, so
+`SadimPrivacy.init()` (called by `sitePanel.js` in each window, runs once per session) sets Strict once per profile and marks it done in
+`sadim.privacy.etpDefaultApplied`. The site panel's "This site" section stores each rule as a Firefox permission:
+`sadim-javascript` deny (fed to the script security manager's domain policy, which every content process applies),
+`https-only-load-insecure` on the http:// origin, and `cookie` session (cleared by Firefox's sanitizer at shutdown).
+
+The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
+built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
+tab, the add-on reads it with `scripting.executeScript` and sends the text to the Wasl gateway's `POST /api/chat`
+with Sadim's app tools; Wasl hands a proposed action back as a `client_tool` event, Sadim shows a card, and runs it
+through WebExtension APIs only after the user presses Run. Add-ons come from addons.mozilla.org, signed by Mozilla.
+Replace this paragraph with the real flow when code lands.
 
 ## 5. Invariants
 
@@ -489,6 +516,17 @@ looked up locally (the kill switch), and pages show the VPN error page (`patches
   request needs `TRANSPARENT_PROXY_RESOLVES_HOST`, or Firefox resolves its name locally (a DNS leak).
 - The VPN error page reuses Firefox's IP Protection page and ids; when a manual system proxy fails while a Sadim VPN
   is on elsewhere, that page shows the VPN wording too.
+- The site panel's script switch uses the script security manager's domain policy, which has no window scope: a rule
+  set in a private window applies to that origin in every window until the private session ends, and container tabs
+  share one rule per origin. Only one consumer may hold the domain policy; nothing else in Firefox 153 uses it.
+- uBlock Origin is not bundled: on the ten-site measurement it saved 6% of bytes over Strict, none on the Arabic news
+  sites, for 6% more memory and about two seconds on the first page after each start. The site panel links to it on
+  addons.mozilla.org; naming it `[CONFIRM]`.
+- Mozilla says its cookie banner blocker is no longer offered; ESR 153 still ships it with 558 rules. If the rules
+  stop updating, the rejection fades out.
+- Quad9, the default DNS over HTTPS resolver `[CONFIRM]`, is not in Mozilla's trusted resolver program; Cloudflare
+  and NextDNS, the other two in Settings, are. Mullvad's public resolver closed on 2026-11-02.
+- `docs/research/README.md` (from #13) needs a row for `privacy-security.md` once both are merged.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - Both builds compile through sccache, its directory kept in Blacksmith's Actions cache, not sccache's Actions
   backend, so Mozilla's build code never holds the Actions runtime token (owner's decision, 2026-12-10;

@@ -159,6 +159,30 @@ for f in sadim-mark.svg sadim-mark-white.svg; do
   echo "  toolkit/themes/shared/sadim/$f (brand/sadim/)"
 done
 
+# --- Privacy: the site panel's controls and their strings (privacy/) --------
+# The window script and module that patches/0080 packages, and their Fluent
+# file in each built-in locale. Every target is new, so a Firefox file with the
+# same name fails here. Arabic needs scripts/fetch-l10n.sh first.
+echo "Privacy: privacy/"
+privacy_chrome="$src/browser/base/content/sadim/privacy"
+[ ! -e "$privacy_chrome" ] || { echo "error: browser/base/content/sadim/privacy already exists" >&2; exit 1; }
+mkdir -p "$privacy_chrome"
+cp "$repo"/privacy/chrome/* "$privacy_chrome/"
+for dir in "$repo"/privacy/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    target="$src/browser/locales/en-US/browser/sadim"
+  else
+    [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+    target="$src/l10n-base/$locale/browser/browser/sadim"
+  fi
+  [ ! -e "$target/privacy.ftl" ] || { echo "error: $locale already has browser/sadim/privacy.ftl" >&2; exit 1; }
+  mkdir -p "$target"
+  cp "$dir/privacy.ftl" "$target/privacy.ftl"
+  echo "  $locale: browser/sadim/privacy.ftl"
+done
+# --- end of privacy --------------------------------------------------------
+
 echo "Illustrations: the Sadim tile for Mozilla's mascot"
 # Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default
 # browser card and the PDF viewer's promo. The Sadim tile takes its place.
