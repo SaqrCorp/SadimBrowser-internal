@@ -155,6 +155,9 @@ class AssistantBoundary(unittest.TestCase):
             "about:newtab's own page hears its feed's SADIM_HOME_STATE; the page is privileged and loads no web content",
         ("extensions/wasl/extension/manifest.json", "experiment_apis"):
             "window.SadimWasl in the parent; it answers the built-in add-on only (docs/SECURITY.md R2)",
+        ("components/sadimshield/SadimShield.sys.mjs", "registerWindowActor"):
+            "SShield's actor: its parent answers only its own child, read-only, for the frame's own document address, "
+            "names clipped to 1,000 (docs/SECURITY.md R8.4)",
     }
     # Sadim's own code copied into the tree by scripts/apply.sh, beside the patches.
     CODE = ("arcimport", "components", "extensions", "features", "homepage", "international", "privacy",
