@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CARD, SETTINGS, SHADE, contrast } from "../lib/SadimHomeRules.mjs";
+import { CARD, SETTINGS, contrast } from "../lib/SadimHomeRules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const ids = ftl => new Set([...ftl.matchAll(/^([a-zA-Z][a-zA-Z0-9_-]*) *=/gm)].map(m => m[1]));
@@ -63,8 +63,7 @@ test("every icon the page names is a generated Saqr Icon", () => {
 });
 
 test("no animation but the panel's 150 ms opening and the switches' 150 ms chevron, none with reduced motion", () => {
-  // One gradient only: the soft shade behind the mark and the greeting (owner, 2026-12-11; row I22)
-  assert.doesNotMatch(css.replace("radial-gradient(closest-side, var(--sadim-shade) 70%, transparent)", ""), /@keyframes|animation|box-shadow:\s*[^n]|gradient|scale\(/);
+  assert.doesNotMatch(css, /@keyframes|animation|box-shadow:\s*[^n]|gradient|scale\(/);
   const transitions = [...css.matchAll(/transition:([^;]+);/g)].map(m => m[1].trim());
   assert.deepEqual(transitions.filter(t => t !== "none"), ["rotate 150ms ease-out", "opacity 150ms ease-out, translate 150ms ease-out"]);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.sadim-switch \.sadim-icon \{\s*transition: rotate 150ms/);
@@ -99,10 +98,13 @@ test("the hello says whether the tab is visible, so a preloaded hidden tab never
   assert.match(read("components/tor/profile/tor-window-prefs.js"), /^user_pref\("sadim\.home\.weather", false\);$/m);
 });
 
-test("the style sheet's shade is the one the contrast test checks, and no tint covers the whole picture", () => {
-  assert.match(css, new RegExp(`--sadim-shade: rgb\\(${SHADE.color.join(" ")} / ${SHADE.alpha}\\);`));
+test("the mark and the greeting sit on the card tint on a picture, no shade, and no tint covers the whole picture", () => {
+  assert.doesNotMatch(css, /--sadim-shade|radial-gradient/);
   assert.doesNotMatch(css, /\.sadim-background::(before|after)/);
-  assert.match(css, /background: radial-gradient\(closest-side, var\(--sadim-shade\) 70%, transparent\);/);
+  const block = css.match(/body\.sadim-image #root main\.content > :is\(\.logo-and-wordmark-wrapper, \.sadim-greeting\) \{([^}]+)\}/);
+  assert.ok(block, "the tinted block round the mark and the greeting");
+  assert.match(block[1], /background: var\(--sadim-card-tint\);/);
+  assert.doesNotMatch(block[1], /backdrop-filter/);
 });
 
 test("the clock and weather cards: the tints the contrast test checks, blur on the picture only, under the search box", () => {

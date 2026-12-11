@@ -43,9 +43,6 @@
   --sadim-control: 32px;
   /* The search box at 1440 px: 584 px, inside the owner's 560 to 600 (docs/design/IDENTITY.md, New tab) */
   --sadim-search: 584px;
-  /* The soft shade behind the mark and the greeting only, a neutral near-black at 0.62 at its core: white on it is
-     5.6:1 even on a white picture (SadimHomeRules.mjs SHADE; docs/design/IDENTITY.md row I22) */
-  --sadim-shade: rgb(10 11 14 / 0.62);
   /*
    * The tint of every block on the picture (the clock and weather cards, the switches, the buttons, the shortcuts, the
    * blocks and the news), darker than Nour's --hw-tint now that no tint covers the whole picture: over a pure white
@@ -98,7 +95,7 @@
 
 /*
  * The picture: fixed and full-bleed behind the page, never mirrored, and not veiled (row I22): the picture shows as it
- * is. Text on it sits either in the soft shade behind the mark and the greeting, or on a block with the card tint.
+ * is. Text on it sits on a block with the card tint.
  */
 .sadim-background {
   position: fixed;
@@ -108,23 +105,34 @@
   pointer-events: none;
 }
 /*
- * The shade: an ellipse round the mark and round the greeting, at the shade's full strength over the words and
- * fading to nothing at its edge, so no line or box shows. It is the element's own size plus a margin, so a longer greeting
- * in Arabic gets a wider shade.
+ * The mark and the greeting on a picture: one block with the card tint, as wide as the search box and the cards
+ * under it, so every word on the picture sits on the same tint (row I22). The soft shade it replaces read as a dark
+ * smudge on the picture. No blur: that stays the two cards' one exception. The mark's wrapper is the block's top
+ * and the greeting its bottom, pulled up over the content grid's gap; either alone is the whole block.
  */
-body.sadim-image #root .logo-and-wordmark,
-body.sadim-image .sadim-greeting {
-  position: relative;
-  isolation: isolate;
+body.sadim-image #root main.content > :is(.logo-and-wordmark-wrapper, .sadim-greeting) {
+  justify-self: center;
+  box-sizing: border-box;
+  inline-size: min(var(--sadim-search), 100%);
+  max-inline-size: none;
+  margin-inline: auto;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--sadim-radius-card);
+  background: var(--sadim-card-tint);
 }
-body.sadim-image #root .logo-and-wordmark::after,
-body.sadim-image .sadim-greeting::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--sadim-space-12)) calc(-1 * var(--sadim-space-16) - var(--sadim-space-8));
-  z-index: -1;
-  background: radial-gradient(closest-side, var(--sadim-shade) 70%, transparent);
-  pointer-events: none;
+body.sadim-image #root main.content > .logo-and-wordmark-wrapper:has(+ .sadim-greeting:not([hidden])) {
+  margin-block-end: 0;
+  padding-block: var(--sadim-space-6) var(--sadim-space-1);
+  border-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+body.sadim-image #root main.content > .logo-and-wordmark-wrapper + .sadim-greeting {
+  margin-block-start: calc(-1 * var(--space-medium));
+  padding-block: var(--sadim-space-1) var(--sadim-space-6);
+  border-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
 }
 body.activity-stream.sadim-image {
   background-color: #191929;
@@ -186,7 +194,7 @@ body.activity-stream.sadim-image {
   outline-offset: 2px;
 }
 
-/* On the picture every Sadim text and Firefox's shortcut names are white, on the shade or the card tint. */
+/* On the picture every Sadim text and Firefox's shortcut names are white, on the card tint. */
 body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news),
 body.sadim-image .sadim-gear,
 body.sadim-image .sadim-credit-button,
@@ -275,7 +283,7 @@ body.activity-stream #root main.content > .sadim-switches {
   line-height: var(--sadim-type-display-line);
   font-weight: 600;
 }
-/* The greeting as wide as its words, so the shade behind it on a picture follows the words. Firefox makes every
+/* The greeting as wide as its words on the plain page (on a picture it is the tinted block's lower half). Firefox makes every
    block in the content column an inline-size container (.nova-enabled .content > *), which would size it to nothing. */
 body.activity-stream #root main.content > .sadim-greeting {
   container-type: normal;
@@ -722,9 +730,7 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 }
 
 @media (forced-colors) {
-  .sadim-background,
-  body.sadim-image #root .logo-and-wordmark::after,
-  body.sadim-image .sadim-greeting::before {
+  .sadim-background {
     display: none;
   }
   body.sadim-image #sadim-home,

@@ -96,3 +96,9 @@
     display: none;
   }
 }
+
+/* Arabic lines need more room than Sora's line box, which Plex keeps for one-line rows (tokens.css): the panel's
+   two-line descriptions touched at 17 px */
+:root:-moz-locale-dir(rtl) #trustpanel-popup :is(description, label) {
+  line-height: 1.5;
+}

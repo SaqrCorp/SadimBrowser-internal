@@ -86,6 +86,7 @@ const ICONS = {
   'browser/themes/shared/identity-block/tracking-protection-disabled.svg': 'shield-off', // Protection off for a site
   'browser/themes/shared/identity-block/tracking-protection.svg': 'shield', // Tracking protection
   'browser/themes/shared/migration/progress-mask.svg': 'clock', // Import wizard: the still icon while a resource imports (patches/0145)
+  'browser/themes/shared/privatebrowsing/favicon.svg': 'venetian-mask', // A private window's new tab, in its tab
   'layout/style/res/close-12.svg': 'x', // Close tab
   'toolkit/themes/shared/extensions/extension.svg': 'puzzle', // Extensions button
   'toolkit/themes/shared/icons/arrow-down.svg': 'arrow-down', // Panel and list arrows
@@ -106,6 +107,7 @@ const ICONS = {
   'toolkit/themes/shared/icons/eye.svg': 'eye', // Show
   'toolkit/themes/shared/icons/folder.svg': 'folder', // A bookmark folder
   'toolkit/themes/shared/icons/help.svg': 'circle-question-mark', // Help
+  'toolkit/themes/shared/icons/indicator-private-browsing.svg': 'venetian-mask', // The private window's frame mark
   'toolkit/themes/shared/icons/info.svg': 'info', // Information
   'toolkit/themes/shared/icons/link.svg': 'link', // Copy link
   'toolkit/themes/shared/icons/minus.svg': 'minus', // Zoom out
@@ -132,9 +134,11 @@ const FILLED = new Set(['browser/themes/shared/icons/bookmark.svg']);
  * icon still shows there: black in a light scheme, white in a dark one.
  */
 const FALLBACK = new Set([
+  'browser/themes/shared/privatebrowsing/favicon.svg',
   'browser/themes/shared/icons/screenshot.svg',
   'browser/themes/shared/icons/translations.svg',
   'toolkit/themes/shared/icons/developer.svg',
+  'toolkit/themes/shared/icons/indicator-private-browsing.svg',
   'toolkit/themes/shared/icons/info.svg',
   'toolkit/themes/shared/icons/performance.svg',
   'toolkit/themes/shared/icons/settings.svg',

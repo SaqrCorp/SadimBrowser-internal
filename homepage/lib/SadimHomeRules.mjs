@@ -422,14 +422,6 @@ export function over(top, alpha, bottom) {
 }
 
 /**
- * The soft shade behind the Sadim mark and the greeting on the picture, the only shade on it (no tint covers the whole
- * picture, docs/design/IDENTITY.md row I22): a neutral near-black, at this opacity at its core, with white text only
- * (no Saqr Tech colour, .agents/memory/no-saqr-colours.md). The worst case is a white picture: 0.62 over white gives
- * 5.6:1, above WCAG's 4.5:1 (homepage/tests/rules.test.mjs).
- */
-export const SHADE = { color: [10, 11, 14], alpha: 0.62 };
-
-/**
  * Every block on the picture (the clock and weather cards, after Nour's home cards at SaqrCorp/NourSearch f594907, the
  * switches, the buttons, the shortcuts, the blocks and the news) lays this dark ink under its white text, with
  * secondary text at `secondary` white. Darker than Nour's 0.62 because nothing else darkens the picture: over a pure

@@ -199,3 +199,46 @@
 :root body.activity-stream .personalizeButtonWrapper {
   display: none;
 }
+
+/*
+ * The private window's page (about:privatebrowsing) on Sadim's dark page, raised surface and lines in place of
+ * Firefox's violet gradient, its violet info box with a glow round it and its violet search field (row I23). The
+ * page is dark in both schemes, as Firefox's is; the window's dark frame and the mask icon say it is private.
+ * `:root.private` outranks Firefox's `html.private`.
+ */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root.private {
+    --background-color-canvas: var(--sadim-page);
+    --link-color: var(--sadim-accent);
+    --link-color-hover: var(--sadim-accent-hover);
+    --link-color-active: var(--sadim-accent-active);
+    background: var(--sadim-page);
+    color: var(--sadim-text);
+  }
+
+  :root.private .info-border {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  :root.private :is(.info, .promo.below-search.promo-visible) {
+    border: 1px solid var(--sadim-line);
+    border-radius: var(--border-radius-medium);
+    background-color: var(--sadim-raised);
+    box-shadow: none;
+    color: var(--sadim-text);
+  }
+
+  :root.private content-search-handoff-ui {
+    --content-search-handoff-ui-background-color: var(--sadim-raised);
+    --content-search-handoff-ui-color: var(--sadim-text);
+    --content-search-handoff-ui-fill: var(--sadim-text);
+    --content-search-handoff-ui-caret-color: var(--sadim-text);
+    --content-search-handoff-ui-border-width: 1px;
+    --content-search-handoff-ui-unfocused-border-color: var(--sadim-line-strong);
+    --content-search-handoff-ui-fakefocus-border-color: var(--sadim-focus);
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
+  }
+}

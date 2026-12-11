@@ -70,7 +70,7 @@
   font-family: "IBM Plex Sans Arabic";
   font-weight: 400;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  unicode-range: U+0020, U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
   size-adjust: 130%;
   ascent-override: 75%;
   descent-override: 22%;
@@ -80,7 +80,7 @@
   font-family: "IBM Plex Sans Arabic";
   font-weight: 500;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  unicode-range: U+0020, U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
   size-adjust: 130%;
   ascent-override: 75%;
   descent-override: 22%;
@@ -90,7 +90,7 @@
   font-family: "IBM Plex Sans Arabic";
   font-weight: 600 700;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  unicode-range: U+0020, U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
   size-adjust: 130%;
   ascent-override: 75%;
   descent-override: 22%;
@@ -107,6 +107,14 @@
   --sadim-weight-medium: 500;
   --font-weight-heading: var(--sadim-weight-medium);
   --button-font-weight: var(--sadim-weight-medium);
+}
+/*
+ * Arabic: Plex comes first, so the space between two Arabic words is Plex's (0.31 of the size after the 130%, 4 px
+ * at 13 px) and not Sora's (0.23, 3 px), which after a final alef read as no space at all ("إذا كان" as one word).
+ * Plex's range adds only the space, so Latin letters and digits stay Sora's.
+ */
+:root:is(:-moz-locale-dir(rtl), :dir(rtl)) {
+  --sadim-font: "IBM Plex Sans Arabic", "Sora", system-ui, sans-serif;
 }
 /* Firefox's pages size their text from --font-size-root (15 px); the new tab keeps its own scale (homepage/lib/home.css) */
 :root:not(:has(> body.activity-stream)),

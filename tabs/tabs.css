@@ -81,6 +81,13 @@
       min-width: 0;
     }
 
+    /* At rest the field gives its width to the address: the bookmark star shows once the page is bookmarked or the
+     * field is focused, when it moves over the page at full width. Ctrl+D and the main menu still bookmark. In a
+     * 248 px column that gives the address 28 px more, about a fifth of its width. [CONFIRM] */
+    #urlbar:not([focused]) #star-button-box:not(:has(> #star-button[starred])) {
+      display: none;
+    }
+
     /* Only the buttons and the address field: the spacer that centres the address bar has nothing to centre. */
     #nav-bar-customization-target > toolbarspring,
     #vertical-spacer {

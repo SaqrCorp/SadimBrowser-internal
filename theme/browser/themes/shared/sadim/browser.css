@@ -199,3 +199,12 @@
 #context_askChat {
   display: none !important;
 }
+
+/*
+ * The private window's mark in the tab strip: Saqr Icons' mask (scripts/sync-icons.mjs) in the frame's text colour,
+ * in place of Firefox's violet disc. Firefox's rule draws the file without context paint.
+ */
+.private-browsing-indicator-icon {
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+}
