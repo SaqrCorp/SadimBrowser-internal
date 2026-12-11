@@ -18,8 +18,10 @@
 }
 
 /*
- * The new tab (docs/DESIGN.md, "New tab"): the search box first, the shortcuts under it, on a quiet surface.
- * The page's dark mode is the lwt-newtab-brighttext attribute, which sets color-scheme, so light-dark() follows it.
+ * The new tab (docs/DESIGN.md, "New tab"): the Sadim mark, the search box, the shortcuts under it, all flat on a
+ * quiet surface. Firefox's own layout and spacing are kept; only the colours, the tile size, the radii and the
+ * shadows change. The page's dark mode is the lwt-newtab-brighttext attribute, which sets color-scheme, so
+ * light-dark() follows it.
  */
 @media not (forced-colors) {
   :root body.activity-stream {
@@ -35,45 +37,115 @@
     --newtab-element-active-color: light-dark(rgb(20 23 29 / 0.09), rgb(255 255 255 / 0.1));
     --newtab-button-focus-border: light-dark(#8a6420, #daa842);
     --newtab-wordmark-color: light-dark(#14171d, #ececee);
-    --newtab-section-card-box-shadow-color: light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.5));
+    --newtab-section-card-box-shadow-color: transparent;
+    /* A shortcut's square: a flat step of tone off the page, no line and no shadow */
+    --sadim-tile-background: light-dark(#ebebe8, #222328);
     background-color: var(--newtab-background-color);
   }
 
-  /* The search box: a raised pill, gold only when focused */
+  /* The Sadim mark (brand/sadim/, copied in by scripts/apply.sh): the gradient mark on light, the white on dark */
+  :root body.activity-stream .logo-and-wordmark .logo {
+    background: url("chrome://global/skin/sadim/sadim-mark.svg") no-repeat center / contain;
+    inline-size: 41px;
+    block-size: 64px;
+  }
+  :root[lwt-newtab-brighttext] body.activity-stream .logo-and-wordmark .logo {
+    background-image: url("chrome://global/skin/sadim/sadim-mark-white.svg");
+  }
+  /* The wordmark is Latin "Sadim"; an Arabic page shows the mark alone until the owner draws «سديم» [CONFIRM] */
+  :root:dir(rtl) body.activity-stream .logo-and-wordmark .wordmark {
+    display: none;
+  }
+
+  /* The search box: Firefox's 52 px field, flat, an 8 px radius, a 1 px line; gold only when focused */
   :root body.activity-stream .search-wrapper content-search-handoff-ui {
-    --content-search-handoff-ui-border-radius: 999px;
+    --box-shadow-level-3: none;
+    --content-search-handoff-ui-border-radius: var(--border-radius-medium);
     --content-search-handoff-ui-border-width: 1px;
-    --content-search-handoff-ui-unfocused-border-color: light-dark(rgb(20 23 29 / 0.06), rgb(255 255 255 / 0.06));
+    --content-search-handoff-ui-unfocused-border-color: light-dark(#d6d6d1, #3a3b41);
     --content-search-handoff-ui-fakefocus-border-color: light-dark(#8a6420, #daa842);
-    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
-    --content-search-handoff-ui-fakefocus-box-shadow-outer: light-dark(rgb(218 168 66 / 0.18), rgb(218 168 66 / 0.22));
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: light-dark(#8a6420, #daa842);
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
   }
   :root body.activity-stream .search-wrapper .search-inner-wrapper {
-    border-radius: 999px;
-    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
-      0 8px 24px -6px light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.4));
+    box-shadow: none;
   }
 
-  /* Shortcuts: raised tiles on Wasl's 16 px card radius, no heavy shadow */
-  :root body.activity-stream .top-site-outer .tile {
-    background: var(--newtab-background-card);
-    border-radius: 16px;
-    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.06), rgb(0 0 0 / 0.3));
+  /*
+   * Shortcuts: a 48 px square at an 8 px radius. A site's bundled icon fills the square; a small favicon sits at
+   * 24 px on a flat tone. The name is under it on one line in Firefox's caption font. Hover tints the whole
+   * shortcut, flat; the square never grows.
+   */
+  :root body.activity-stream .top-site-outer {
+    inline-size: 88px;
   }
-  :root body.activity-stream .top-site-outer .tile .icon-wrapper {
+  /* One column as wide as the shortcut, so a long name stays inside it and ends in an ellipsis */
+  :root body.activity-stream .top-site-outer .top-site-button {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 64px auto;
+    padding-block-end: var(--space-small);
+  }
+  :root body.activity-stream .top-site-outer .tile,
+  :root body.activity-stream .top-site-outer:is(:hover, :focus-within, .active) .tile {
+    inline-size: 48px;
+    block-size: 48px;
+    align-self: center;
+    background: var(--sadim-tile-background);
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    transition: none;
+  }
+  :root body.activity-stream .top-site-outer .tile .icon-wrapper,
+  :root body.activity-stream .top-site-outer .tile .default-icon {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 4px;
+  }
+  :root body.activity-stream .top-site-outer .tile .top-site-icon {
+    border-radius: 4px;
+  }
+  :root body.activity-stream .top-site-outer .tile .icon-wrapper:has(> .rich-icon) {
+    inline-size: 48px;
+    block-size: 48px;
     border-radius: 8px;
   }
-  /* The customize button: a quiet round button, no accent ring */
-  :root body.activity-stream .open-customization-button {
-    --button-border: var(--border-width) solid transparent;
+  :root body.activity-stream .top-site-outer .tile .rich-icon {
+    border-radius: 8px;
   }
-  :root body.activity-stream .personalize-button {
-    border-radius: 999px;
+  :root body.activity-stream .top-site-outer .tile .default-icon {
+    background-size: 24px;
   }
-
-  :root body.activity-stream .top-site-outer:is(:hover, :focus-within) .tile {
-    box-shadow: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
-      0 8px 24px -6px light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.4));
+  /* A site with no icon yet shows its first letter as plain text, never a coloured disc */
+  :root body.activity-stream .top-site-outer .tile .icon-wrapper.letter-fallback {
+    background-color: transparent !important;
+    border-radius: 4px;
+    color: var(--newtab-text-primary-color);
+  }
+  :root body.activity-stream .top-sites-list:not(.dnd-active) .top-site-outer:is(:hover, :focus-within, .active) {
+    background: var(--newtab-element-hover-color);
+    border-radius: 8px;
+  }
+  :root body.activity-stream .top-site-outer .title {
+    color: var(--newtab-text-primary-color);
+  }
+  :root body.activity-stream .top-site-outer .title .title-label {
+    display: block;
+    inline-size: auto;
+    padding-inline: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* Firefox's two-line clamp (_TopSites.scss) cuts a one-line name without its ellipsis */
+    -webkit-line-clamp: none;
+  }
+  :root:dir(rtl) body.activity-stream .top-site-outer .title {
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+  /* The menu button appears at once on hover or focus; Firefox fades it in after a delay */
+  :root body.activity-stream .top-site-outer .context-menu-button {
+    border-radius: 4px;
+    transition: none;
   }
 }
 
@@ -83,3 +155,12 @@
     animation-duration: 0ms !important;
   }
 }
+
+/*
+ * No customize button on the new tab: its choices (shortcuts, sections, wallpaper) are rows in Settings, Home and
+ * startup, and Settings opens only from the main menu (docs/research/README.md, Settings) [CONFIRM].
+ */
+:root body.activity-stream .personalizeButtonWrapper {
+  display: none;
+}
+

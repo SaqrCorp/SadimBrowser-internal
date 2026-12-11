@@ -15,7 +15,8 @@ icons used are listed in `scripts/sync-icons.mjs`. This follows Wasl's `docs/ICO
 - Before writing anything, the script checks every name against the catalogue (`metadata/icons.json` at the
   pinned commit, outline style). An unknown name, a missing file or an SVG containing script stops the run; no
   placeholder is ever written.
-- CI reruns the script before the Windows build and fails if `theme/` differs from what is committed.
+- CI reruns the script before the Windows build and fails if `theme/` or the Wasl panel's icons differ from what is
+  committed.
 
 ## Names and geometry
 
@@ -31,10 +32,13 @@ direction (back, forward).
 
 1. Find the icon on https://icons.sqr.workers.dev/ and copy its name.
 2. Add the Firefox path it replaces and the name to `ICONS` in `scripts/sync-icons.mjs`, keeping the list sorted.
-   Icons for Sadim's own pages (new tab, search choice, settings, the Wasl panel, the catalogue) get their own
-   output when those pages land.
+   An icon for the Wasl panel goes in `ADDON_ICONS` instead: it is written to `extensions/wasl/extension/icons/` in
+   `currentColor` (the panel draws it as a CSS mask), with the same three notices beside it. Icons for Sadim's other
+   pages (search choice, the catalogue) get their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
-4. Commit the script and the regenerated `theme/` files together. Never edit `theme/` by hand.
+4. Commit the script and the regenerated `theme/` and `extensions/wasl/extension/icons/` files together. Never edit
+   them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and `wasl-16.svg`, a copy of the theme's one-colour
+   16 px mark).
 
 To move to a newer Saqr Icons release, change `COMMIT` in the script, re-run it, and check that every name still
 exists.
@@ -59,3 +63,17 @@ IBM Plex Sans Arabic, in `theme/toolkit/themes/shared/sadim/fonts/`, is a font, 
 
 The Sadim mark (`brand/sadim/`, `branding/sadim/`) and the Wasl mark are Saqr Tech brand marks and are not covered
 by these licences.
+
+## Site icons on the new tab and in search
+
+`newtab/tippytop/` and `search/nour.svg` are not interface icons: they are sites' own marks, shown where Firefox shows
+a site's icon (a new tab shortcut, the search engine). They are bundled so that no default tile is a letter, a host
+name or a screenshot, and so Firefox never loads a site in a hidden tab to picture it (`docs/research/content-and-ranking.md`
+section 3).
+
+| File | Site | Taken from (2026-12-10) | Owner |
+| --- | --- | --- | --- |
+| `newtab/tippytop/images/wasl@2x.png`, `favicons/wasl.png` | Wasl | `https://wasl.sqr.workers.dev/icon-192.png`, byte for byte Wasl's `apps/web/public/icon-192.png` in SaqrCorp/Wasl (blob `ff6fd9bc`, checked 2026-12-11 at Wasl `45d93e3`); the 32 px favicon resized from it | Saqr Tech |
+| `newtab/tippytop/images/nour@2x.png`, `favicons/nour.png` | Nour | `https://search.nourengine.workers.dev/apple-touch-icon.png` (resized to 192 px) and `favicon-32.png` | Saqr Tech |
+| `search/nour.svg` | Nour | `https://search.nourengine.workers.dev/favicon.svg`, Nour's mark from `docs/design/Branding.svg` row 3 | Saqr Tech |
+| `newtab/tippytop/images/aljazeera-net@2x.png`, `favicons/aljazeera-net.ico` | Al Jazeera | `https://www.aljazeera.net/apple-touch-icon.png` (resized to 192 px) and `favicon_aja-v2.ico` | Al Jazeera Media Network; a site's icon on a shortcut to that site, as Firefox ships for Wikipedia and YouTube `[CONFIRM]` |

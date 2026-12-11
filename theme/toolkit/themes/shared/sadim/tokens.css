@@ -14,8 +14,12 @@
  *
  * Values come from Wasl's apps/web/src/styles/tokens.css (SaqrCorp/Wasl), the Saqr Tech source of truth:
  * neutral surfaces a step of tone apart instead of lines, gold #DAA842 as the one accent, ink primary
- * buttons, pill buttons, Wasl's radius scale, and IBM Plex Sans Arabic for Arabic. Gold is never text on a
- * light surface: light themes use gold text #8A6420 (SAQR_AGENT_INSTRUCTIONS.md 2.1).
+ * buttons, and IBM Plex Sans Arabic for Arabic. Gold is never text on a light surface: light themes use gold
+ * text #8A6420 (SAQR_AGENT_INSTRUCTIONS.md 2.1).
+ *
+ * Only colours change. Radii, shadows, spacing, type sizes and controls stay Firefox's own, so Sadim's sections
+ * and Firefox's sit side by side without a seam (docs/DESIGN.md, "Firefox's controls"): no pill buttons, no
+ * card shadows, Firefox's moz-toggle tinted only through --color-accent-primary.
  */
 
 @font-face {
@@ -39,7 +43,6 @@
     --sadim-gold-text: light-dark(#8a6420, #daa842);
     --sadim-gold-text-hover: light-dark(#735318, #e4bb66);
     --sadim-gold-text-active: light-dark(#5e4413, #ecca85);
-    --sadim-gold-dim: light-dark(rgb(218 168 66 / 0.16), rgb(218 168 66 / 0.18));
     --sadim-ink: #14171d;
     --sadim-page: light-dark(#ffffff, #18191c);
     --sadim-frame: light-dark(#ececea, #0b0c0e);
@@ -55,11 +58,6 @@
     --sadim-line-strong: light-dark(#8b919c, #6b7280);
     --sadim-danger: light-dark(#b42318, #f97066);
     --sadim-success: light-dark(#0f7b47, #32d583);
-    --sadim-elevation-1: 0 1px 2px light-dark(rgb(20 23 29 / 0.06), rgb(0 0 0 / 0.3));
-    --sadim-elevation-2: 0 1px 2px light-dark(rgb(20 23 29 / 0.04), rgb(0 0 0 / 0.3)),
-      0 8px 24px -6px light-dark(rgb(20 23 29 / 0.1), rgb(0 0 0 / 0.4));
-    --sadim-elevation-3: 0 12px 32px -6px light-dark(rgb(20 23 29 / 0.16), rgb(0 0 0 / 0.55)),
-      0 2px 6px light-dark(rgb(20 23 29 / 0.06), rgb(0 0 0 / 0.3));
 
     /* Accent: gold for the few things that act or are chosen */
     --color-accent-primary: var(--sadim-gold-text);
@@ -86,8 +84,7 @@
     --border-color-selected: var(--sadim-gold-text);
     --icon-color: var(--sadim-text-muted);
 
-    /* Buttons: ink primary, quiet tonal secondary, all pills */
-    --button-border-radius: 999px;
+    /* Buttons: ink primary, quiet tonal secondary, on Firefox's own radius */
     --button-background-color: var(--sadim-muted);
     --button-background-color-hover: color-mix(in srgb, var(--sadim-muted), currentColor 8%);
     --button-background-color-active: color-mix(in srgb, var(--sadim-muted), currentColor 14%);
@@ -106,15 +103,9 @@
     --input-border-color: var(--sadim-line-strong);
     --card-background-color: var(--sadim-raised);
     --card-border-color: var(--sadim-line-subtle);
-    --card-border-radius: 16px;
-    --card-box-shadow: var(--sadim-elevation-1);
     --panel-background-color: var(--sadim-raised);
     --panel-text-color: var(--sadim-text);
     --panel-border-color: var(--sadim-line-subtle);
-    --panel-border-radius: 12px;
-    --panel-box-shadow: var(--sadim-elevation-3);
-    --panel-menuitem-border-radius: 8px;
-    --menuitem-border-radius: 8px;
 
     /* The frame: the tab strip on the frame tone, the toolbar a step lighter, the chosen tab on the page */
     --toolbox-background-color: var(--sadim-frame);
@@ -136,14 +127,11 @@
     --sidebar-text-color: var(--sadim-text);
     --sidebar-border-color: transparent;
 
-    --tab-border-radius: 8px;
     --tab-background-color-selected: var(--sadim-page);
-    --tab-box-shadow: var(--sadim-elevation-1);
     --tab-selected-textcolor: var(--sadim-text);
     --tab-loading-fill: var(--sadim-gold);
     --tab-attention-dot-color: var(--sadim-gold);
 
-    --urlbar-border-radius: 18px;
     --urlbar-box-background-color: var(--sadim-active);
   }
 }
@@ -154,10 +142,4 @@
 }
 :root:-moz-locale-dir(rtl) :is(input, textarea, button, select, menupopup, panel, tooltip) {
   font-family: inherit;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --sadim-duration: 0ms;
-  }
 }

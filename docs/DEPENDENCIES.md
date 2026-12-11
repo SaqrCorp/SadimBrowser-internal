@@ -12,6 +12,8 @@ listed here.
 | selenium | 4.54.0 (`tests/bench/requirements.txt`) | `tests/bench/bench.py` | Drives Sadim and stock Firefox for the benchmark; test-only | Apache-2.0 |
 | geckodriver | 0.37.1 (downloaded beside `tests/bench/bench.py`) | `tests/bench/bench.py` | Mozilla's WebDriver bridge for selenium; test-only | MPL-2.0 |
 | IBM Plex Sans Arabic | Regular and Bold, from SaqrCorp/Wasl `apps/web/public/fonts` | `theme/toolkit/themes/shared/sadim/fonts/`, packaged with the theme | Saqr Tech's Arabic typeface (Wasl's `docs/UI_PRINCIPLES.md`); Linux has no Arabic interface font of this quality by default | OFL-1.1, © 2017 IBM, licence beside the files |
+| TWLM Playground's Wasl client and panel | SaqrCorp/twlm-playground at `main`, 2026-12-10 | `extensions/wasl/` (ported to JavaScript) | The Wasl client Sadim's architecture names for reuse (`docs/ARCHITECTURE.md` section 4); its `NOTICE` and the Apache licence ship inside the add-on | Apache-2.0 |
+| actions/setup-node | v7.2.0, pinned by commit (`.github/workflows/addon-tests.yml`) | the add-on tests | Node 24 for `node --test`; CI only | MIT |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
 | rustup | 1.29.3, sha256 in `scripts/install-rustup.sh` | `build-linux.yml`, `build-windows.yml` when the runner has no rustup | Installs the Rust toolchain Mozilla builds Firefox 153 with, from a checked file instead of a piped script | MIT or Apache-2.0 |
 | actionlint | 1.7.12, sha256 in `.github/workflows/security.yml` | `security.yml` | Checks the workflows, including shellcheck on every `run:` block; CI only | MIT |
@@ -24,8 +26,11 @@ listed here.
 | cffi | 2.1.1 (`scripts/requirements-updates.txt`) | cryptography | Required by cryptography | MIT-0 |
 | pycparser | 3.12 (`scripts/requirements-updates.txt`) | cffi | Required by cffi | BSD-3-Clause |
 | wrangler | 4 (`npx wrangler@4`, run by the owner, not installed) | `updates/worker/` | Cloudflare's tool to deploy the update Worker; the Worker itself has no dependencies and its tests use Node 24's `node --test` | MIT OR Apache-2.0 |
+| Site icons | Taken 2026-12-10; Wasl's checked against SaqrCorp/Wasl `apps/web/public/icon-192.png` on 2026-12-11 (`docs/ICON-LICENSES.md`, Site icons) | `newtab/tippytop/`, `search/nour.svg`, added to Firefox's bundled site icons and search icons by `scripts/apply.sh` | Every default new tab shortcut and Nour show the site's own icon, with no network request | Each site's own mark |
 
 Every Python package is pinned by sha256. The two in `scripts/requirements.txt` run only when the branding art is
 regenerated, and the ones in `scripts/requirements-updates.txt` only in update tests and the release's signing job;
 none is in the build or in Sadim.
-`scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`.
+`scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`, and the add-on tests only Node 24's built-in test
+runner. The Wasl add-on has no npm dependencies and no build step. It carries its own copy of IBM Plex Sans Arabic
+(copied in by `scripts/apply.sh`), because an add-on page cannot load the theme's `chrome://` files.

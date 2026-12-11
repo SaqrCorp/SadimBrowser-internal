@@ -32,6 +32,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | --- | --- |
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Security checks: `python3 -m unittest discover -s tests/security`, `scripts/check-names.sh`, shellcheck and actionlint (`security.yml`); benchmarks in `tests/bench/` |
+| Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Tests: `node --test tests/*.test.mjs` in `extensions/wasl/` (Node 24, no packages; `addon-tests.yml`). No lint yet |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
 | CI | `build-windows.yml`: on a pull request that changes anything but documentation, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `security.yml` runs the static security checks (`docs/SECURITY.md`) in about a minute. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); puts `sadim-<version>.en-US.win64.zip` and the English and Arabic installers on the branch's draft release; `build-linux.yml` adds the tar.xz. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
@@ -66,6 +67,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>[-<light or dark>]-<date>.png`; build pull requests cite the section they follow |
 | `docs/research/behaviour.md` | Hands-on comparison of Firefox ESR 153, Firefox 162, Chrome, Brave, Edge and Vivaldi (Safari and Arc from their guides): address bar, new tab, tabs, menus, settings, prompts, sessions, first run, shortcuts, with Sadim today and Sadim's decision per row | Rule: keep Firefox's tested behaviour; change the look, and behaviour only where research shows a better convention |
 | `docs/research/content-and-ranking.md` | Frecency, top sites, tile icons, fresh-profile network calls, Nour as the search engine, the Wasl panel and the curated empty state | Update when a ranking, tile or network default changes |
+| `docs/research/ai-page-actions.md` | How Brave, Edge, Opera and Firefox ESR offer AI page and selection actions, what each sends and their English and Arabic labels, beside Sadim's Wasl page actions | Research only; re-test before relying on vendor behaviour |
 | `docs/research/usable-browser-checklist.md` | 67 checks a build must pass before it is called usable | Replace "to test in Sadim" with date, commit and result as checks run |
 | `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>-<date>.png`; build pull requests cite the section they follow |
@@ -90,11 +92,18 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files; last, puts a right-to-left mark after the closing punctuation of the Arabic installer strings (`rtl_marks`) | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
 | `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, the search configuration, the new tab's site icons, the built-in add-ons, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
+| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/`, and adds a message Mozilla's translators have not translated yet when en-US has its id | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
-| `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
+| `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`, and those in `ADDON_ICONS` into `extensions/wasl/extension/icons/`; fails on a missing name | Rerun and commit `theme/` and the add-on icons together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
+| `scripts/check-nour.sh` | Checks that Nour's results page and suggestions answer in English and Arabic, the two addresses `search/nour.json` uses; `CURL_OPTS` passes curl options such as `--resolve` | Not Nour's health address, which says `degraded` while its news index has no feeds |
+| `scripts/make-search-config.py` | Writes Sadim's search configuration into the source tree: Mozilla's engines plus `search/nour.json` as `sadim-search-config-*` Remote Settings dumps, with Nour's icon, listed in the dumps' `moz.build` | Run by `scripts/apply.sh`; read by `patches/0043`; fails on a fresh-tree conflict or an engine id Firefox already has |
+| `search/` | `nour.json` (Nour's two engines, `nour` and `nour-ar`, the default and the order) and `nour.svg` (Nour's mark) | The engine definitions use Firefox's search-config-v2 schema; check a change with Firefox's own selector |
+| `newtab/tippytop/` | Bundled icons for new tab shortcuts (Wasl, Nour, Al Jazeera) and `sites.json`, merged into Firefox's `top_sites.json` by `scripts/apply.sh` | Each source in `docs/ICON-LICENSES.md`; a domain or file Firefox already has fails the apply |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
-| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
-| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette as Firefox's design tokens, light and dark, unlayered so they win; radii, shadows and controls stay Firefox's; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the flat new tab with the Sadim mark; long shortcut names end in an ellipsis, with Firefox's two-line clamp turned off), `fonts/` (IBM Plex Sans Arabic and its OFL). `scripts/apply.sh` also copies `brand/sadim/sadim-mark*.svg` here (`patches/0048`) | Hand-written; every colour from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach; hides Firefox's "Ask" chatbot menu items), `wasl.svg` (the Wasl mark at 16 px for the sidebar's provider icon, from Wasl's `WaslMark.tsx`, in the icon colour through `context-fill`) | Hand-written; the Wasl mark is never redrawn, only recoloured |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
@@ -105,6 +114,14 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/security/` | `test_security.py`: static checks of `docs/SECURITY.md`'s requirements (locks, patches, downloads, workflows); stdlib only | Run in `security.yml`; a new forbidden pattern needs a reason in the test |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0040` the About dialog's links, `0041` the Wasl add-on in the build, `0042` the data collection section without reporting switches, `0043` Sadim's own search collections, `0044` the default browser question at most twice, `0045` Settings' General section without the account card, `0046` Labs off, `0047` default shortcuts named in the interface language, `0048` the Sadim mark on the new tab, `0049` Firefox Suggest off in every region | Keep the set small |
+| `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, trending searches, wallpapers, Firefox Labs, Safe Browsing, Sync, Mozilla's AI features, weather, search shortcut tiles, the region lookup, system add-on updates and Mozilla's product cards in the private window off; vertical tabs, tab groups and split view on; the toolbar layout; the session restored on start; the four default shortcuts with Wasl pinned and their names in English and Arabic (`sadim.newtab.siteLabels`); Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
+| `l10n/en-US/` | English string overlays, at their firefox-l10n paths, including the About dialog's privacy link, Settings' data collection section and General, the crash restore page, `about:glean` and `about:third-party` | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports, Glean, third-party module signers) |
+| `extensions/wasl/` | The Wasl panel, a built-in WebExtension (`wasl@sadim`) in Firefox's sidebar: sign-in, attach with preview, streamed answers, Stop, and the page actions (context menu, and `window.SadimWasl` for the frame through its one experiment API, `extension/api/`); a JavaScript port of twlm-playground's Wasl client and panel; `README.md` explains it | Apache-2.0 with its `NOTICE`, not MPL; answers only its own panel; reads a page only on Attach or a page action the user picked; tests in `tests/` must pass |
+| `extensions/wasl/extension/icons/` | The panel's Saqr Icons, generated by `scripts/sync-icons.mjs`; `wasl.svg`, the gold Wasl mark for the panel and the add-on's icon; `wasl-16.svg`, a copy of the theme's 16 px mark for the sidebar entry | Never edit the generated icons by hand |
+| `.github/workflows/addon-tests.yml` | Runs the Wasl add-on's tests on Node 24 for changes under `extensions/` | Actions pinned by commit; `blacksmith-4vcpu-ubuntu-2604` |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
@@ -190,12 +207,28 @@ A `v*` tag runs `release.yml`: the same two builds on the `release` channel, the
 an unpacked build to a respin of itself. The owner publishes the draft, merges `channels.json` and deploys
 `updates/worker/` (`docs/RELEASING-UPDATES.md`).
 
-The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
-built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
-tab, the add-on reads it with `scripting.executeScript` and sends the text to the Wasl gateway's `POST /api/chat`
-with Sadim's app tools; Wasl hands a proposed action back as a `client_tool` event, Sadim shows a card, and runs it
-through WebExtension APIs only after the user presses Run. Add-ons come from addons.mozilla.org, signed by Mozilla.
-Replace this paragraph with the real flow when code lands.
+The Wasl panel (product UI, in review): `scripts/apply.sh` copies `extensions/wasl/` into `browser/extensions/` with
+the fonts, and `patches/0041-wasl-builtin-addon.patch` packages it as a built-in add-on. In the browser, pages run in
+Gecko's sandboxed content processes; the frame runs in the parent process; the add-on runs in the extension process
+and shows its panel in Firefox's sidebar. The panel has no network access and talks to the background script over a
+`runtime.onConnect` port, which the background accepts only from its own panel (`lib/guard.js`). The background holds
+the session token. When the user presses Attach, it reads the active `http` or `https` tab with
+`scripting.executeScript`, trims it to 24,000 characters and shows a preview; on Send it posts the question and the
+attachment to the Wasl gateway's `POST /api/chat` as a temporary chat and streams the answer back to the panel.
+The page actions take the same path: a click in the page's Wasl submenu (or `window.SadimWasl.run()` from the frame,
+set by the add-on's experiment API in the parent process) opens the panel, the background reads that tab's page or
+selection, and hands it to that window's panel, which sends Summarise, Explain and Translate at once and waits for
+the question on Ask.
+
+Search (product UI, in review): `patches/0043` points Firefox's search service at `sadim-search-config-*`
+collections that only exist as dumps in the build. `scripts/apply.sh` runs `scripts/make-search-config.py`, which
+copies Mozilla's engines and icons and adds Nour from `search/nour.json`, so Firefox's own selector makes Nour the
+default («نور» in Arabic) and its suggestions come from Nour. The new tab's default shortcuts come from
+`settings/prefs.js`, their icons from `newtab/tippytop/`.
+
+The planned rest (`docs/ARCHITECTURE.md`): the chat carries Sadim's app tools; Wasl hands a proposed action back as a
+`client_tool` event, Sadim shows a card, and runs it through WebExtension APIs only after the user presses Run.
+Add-ons come from addons.mozilla.org, signed by Mozilla.
 
 ## 5. Invariants
 
@@ -211,6 +244,9 @@ Replace this paragraph with the real flow when code lands.
 - Every interface icon Sadim adds or replaces is a Saqr Icons outline icon (24 grid, 1.75 stroke, square caps),
   fetched by `scripts/sync-icons.mjs` at its pinned commit. No other icon set, no emoji as icons. Icons mirror right
   to left only when they point a direction (`.agents/memory/saqr-icons.md`).
+- No animation by default: something moves only to show where it came from or went (opening and closing, 150 to
+  250 ms); hover, focus and press change colour only; reduced motion makes every change instant (`docs/DESIGN.md`,
+  Motion; owner rule, 2026-12-11).
 - No hype words. See SAQR_AGENT_INSTRUCTIONS.md §1.5 and brand/SAQR_TECH.md.
 - Every dependency gets a one-line reason in the dependency record,
   `docs/DEPENDENCIES.md`.
@@ -288,6 +324,9 @@ Replace this paragraph with the real flow when code lands.
   of two in a row, which a slow machine can hit. The fix belongs in Wasl (`docs/SECURITY.md` finding L13): measure the
   gap against the window's own sidebar width, or require two stalls in a row as on a plain browser.
 - The new tab's wordmark is the Latin "Sadim" image in Arabic too; an Arabic wordmark «سديم» `[CONFIRM]`.
+  of two in a row, which a slow machine can hit. The fix belongs in Wasl.
+- The new tab shows the Sadim mark (`brand/sadim/`), with the Latin wordmark beside it in English on a wide page and
+  the mark alone in Arabic: there is no Arabic wordmark «سديم» yet `[CONFIRM]`.
 - A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size a
   window below that. Phones are the Android milestone.
 - Wasl's address in the sidebar is `https://wasl.sqr.workers.dev/` `[CONFIRM]`; it changes in `settings/prefs.js`,
@@ -342,7 +381,23 @@ Replace this paragraph with the real flow when code lands.
 - A release with only Mozilla's fixes (an ESR bump, no Sadim change) goes to 100 at once once its dev build passes;
   any Sadim change keeps 25 then 100 after 48 hours (owner's decision, 2026-12-10; `docs/RELEASING-UPDATES.md`
   section 7). `make-update-xml.py` never changes `rollout`; the `channels.json` pull request sets it.
+  the quarantined-sites, abuse-report and Mozilla-sites strings; the product UI branch also fixes Settings' data
+  collection section (`patches/0042`: it says Sadim sends nothing and drops the reporting switches), `about:glean`
+  and `about:third-party`, which trusts modules signed by "Mozilla Corporation" (`ModuleEvaluator.cpp`). The
+  English and Arabic overlays for those pages must be checked again on each rebase.
+- The About dialog has no terms link (Sadim has no terms yet `[CONFIRM]`), and its privacy link opens Sadim's privacy
+  settings (`patches/0040`). A privacy notice of Sadim's own replaces it when one exists.
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
+- With `browser.startup.page` 3 the session comes back after every crash and Firefox's restore page never appears
+  (`SessionStartup.sys.mjs` reports a resumed session before it counts crashes; checklist row 54) `[CONFIRM]`.
+- Remote Settings still syncs `nimbus-desktop-experiments`, `newtab-frecency-boosted-sponsors`, `ai-window-prompts`
+  and the unused `search-config-*` collections, because Firefox ships local copies of them; the requests fetch public
+  records and enrol nothing (checklist row 60). The sponsored shortcuts work (PR #24) owns the frecency collection.
+- "Report Broken Site" sends the report to Mozilla's webcompat service when the user clicks it `[CONFIRM]`.
+- Nour's suggestions are dropped when Nour answers after 500 ms (`browser.search.suggest.timeout`); one query took
+  527 ms on 2026-12-11.
+- Settings' privacy section warns "Sadim recommends some security improvements" on a fresh profile, because Safe
+  Browsing is off until the owner decides.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
@@ -374,6 +429,44 @@ Replace this paragraph with the real flow when code lands.
   a separate agreement. Owner's decision, 2026-12-10: no release ships without it; `release.yml` fails before building
   when the `SADIM_SAFEBROWSING_KEY` repository secret is missing. Getting the key and compiling it in is
   `docs/SECURITY.md` H1 (pull request #15); until that lands, the check only proves the secret exists.
+- Safe Browsing is off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use
+  without a separate agreement.
+- Wasl requires a Cloudflare Turnstile token for every sign-in and guest session (`turnstile_required` on
+  `/api/auth/login`, `/api/auth/firebase` and `/api/guest/session`, checked 2026-12-10). An add-on page cannot run
+  Turnstile, so the Wasl panel cannot sign in to Wasl yet; it shows a notice that opens Wasl's website. The fix belongs
+  in Wasl (a session handed over from its website, or a desktop allowance).
+- There are two Wasl entries in the sidebar launcher: the chatbot sidebar's (`patches/0003`) and the built-in add-on's.
+  Firefox does not filter hidden add-ons out of the sidebar. Remove the chatbot entry once the panel can sign in.
+- The panel carries its own copy of IBM Plex Sans Arabic (about 480 KB), because an add-on page cannot load the
+  theme's `chrome://` fonts. Firefox's duplicate-file check runs only under `MOZ_AUTOMATION`, which CI does not set.
+- Nour cannot be a built-in add-on: Firefox refuses search engines from built-in and system add-ons
+  (`SearchService.addEngineFromExtension`), and a policy makes Settings say "managed by your organisation". Sadim's
+  search collections (`patches/0043`) never sync, so Mozilla's engine changes arrive only with a rebase. Nour's
+  health address says `degraded` (no news feeds); search and suggestions answer. The build machine's DNS could not
+  resolve `search.nourengine.workers.dev` on 2026-12-10 while public DNS could; checks there use `--resolve`.
+  Nour's suggestion time from the region Sadim's users are in is not measured yet.
+- Firefox ESR 153 with vertical tabs on from the first start drops reload, the sidebar button and downloads from the
+  toolbar (seen on stock ESR 153.9.0). `settings/prefs.js` gives the layout as a default `browser.uiCustomization.state`
+  with `browser.proton.toolbar.version` 3, without which an old migration moves the sidebar button to the end.
+- The toolbar layout in `settings/prefs.js` keeps Firefox's two springs around the address bar. Without them the bar
+  fills the toolbar, which runs over the tab column, and its list covered the column by 107 px at 1440 px
+  (checklist row 70). With them the list stays in the content area while the tab column is at its 250 px default; a
+  tab column dragged wider than about 265 px brings the overlap back, as in Firefox, because no CSS value tracks the
+  column's width. A layout override (the horizontal tabs pull request) must keep both springs.
+- The sidebar's two Wasl entries (the chatbot provider and the Wasl add-on) draw the 16 px mark in one colour
+  through `context-fill`; the gold mark showed as two gold squares at that size. Built-in add-ons get context paint
+  because Firefox treats them as privileged. The owner keeps both entries.
+- Firefox builds the "Ask Wasl" items in the page, selection and tab context menus without reading
+  `browser.ml.chat.menu`; `browser.css` hides them, so the Wasl page actions are the only Wasl items there.
+- The Wasl page actions hook (`window.SadimWasl`) is what pull request 19's address bar actions call. That pull
+  request labels its Arabic translate action «ترجم هذه الصفحة مع وصل» (the whole page), while the add-on translates
+  only a selection and leaves whole pages to Firefox Translations `[CONFIRM]`; the two must agree before both merge.
+- `l10n/ar/browser/browser/aboutSessionRestore.ftl` uses «الإنعاش» for a refresh, following Mozilla's «أنعش»
+  `[CONFIRM]` native review.
+- The Wasl mark in `theme/browser/themes/shared/sadim/wasl.svg` had `--` inside an XML comment, which made the file
+  invalid, so the chatbot sidebar's Wasl icon was broken from M1 until the product UI branch fixed it.
+- The panel attaches only `http` and `https` pages; Firefox's own pages, files and PDFs in the viewer are refused.
+- The narrow layout is a 390 px panel in a 640 px window, the narrowest Firefox allows.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are locked off. The context menu's "Ask Wasl" on a selection still
   sends the selected text in the address (`?q=`) when the user picks it (`docs/SECURITY.md` L6); no pref hides it. Mozilla's other AI features are blocked

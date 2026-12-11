@@ -32,43 +32,87 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
-- **One toolbar row** on desktop: back, forward, reload, the address bar, extensions, the menu. Tabs are vertical, in
-  Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the owner's concept
-  (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical by default.
+- **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar, downloads (once there
+  is one), extensions, the menu (`browser.uiCustomization.state` in `settings/prefs.js`; Firefox ESR 153 drops reload
+  and the sidebar button when vertical tabs are on from the first start). Settings opens from the main menu only.
+  Tabs are vertical, in Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the
+  owner's concept (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical
+  by default.
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
   Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
   is `#8A6420`).
-- **Radii** from Wasl's scale: 8 px rows and inputs, 12 px menus, 24 px dialogs, pills for buttons and chips.
+- **Firefox's controls (owner, 2026-12-11).** Radii, shadows, spacing, type sizes and controls stay Firefox's own:
+  moz-button, moz-toggle, moz-card and the plain section heading as about:preferences uses them, and the panel
+  padding and row heights of the protections panel and app menu. Sadim changes colours only, so its sections sit
+  beside Firefox's without a seam. One toggle style everywhere, Firefox's, tinted only by the accent token. No pill
+  buttons, no card shadows, no glow rings.
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
   (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
   tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
   contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
-  frame rules tokens cannot reach (separators, the focused address bar's halo, menu radii). Arabic text uses IBM Plex
+  frame rules tokens cannot reach (separators). Radii and shadows are Firefox's (2026-12-11). Arabic text uses IBM Plex
   Sans Arabic (OFL-1.1), packaged with the theme.
+
+## Motion
+
+Owner rule, 2026-12-11: no animation by default. Something moves only when the motion shows where it came from or
+went (a panel opening from its button, a tab closing, a menu dropping from its trigger), as Chrome, Safari or macOS
+move the same element. Openings and closings are short opacity and position changes (150 to 250 ms, ease-out in,
+ease-in out); hover, focus and press change colour only (100 ms or instant); progress is a determinate bar where
+there is real progress. No entrance animations, staggered lists, fades on text being read, shimmer, glows, pulses,
+bounces, overshooting springs, parallax, gradient motion, animated icons, hover lifts, shadows or scaling, count-ups,
+typing effects or confetti. With reduced motion (`prefers-reduced-motion`, `ui.prefersReducedMotion`) every change
+is instant. Firefox's own motion stays where it follows this rule. The full table lives in `docs/design/SYSTEM.md`
+(design-system work).
+
+What Sadim's own code does now: on hover or focus a new tab shortcut only takes the hover colour, at once; its tile
+does not grow, lift or gain a shadow (Firefox's hover shadow and Nova growth are removed), and its menu button
+appears at once instead of Firefox's delayed fade. The Wasl panel has no motion (its loading icon is still, beside
+the words). Firefox's panels and menus open as Firefox opens them.
 
 ## Address bar
 
 - Shows the host in full ink and the rest of the address muted; the full address on focus.
 - Always left to right and isolated, in both interface languages.
 - A connection problem is words ("Not secure", «غير آمن») beside an icon, never colour alone.
-- Suggestions: history and bookmarks on the device first, then Nour suggestions only when the user allows them
-  (they send typed text) `[CONFIRM]`.
+- Suggestions: Firefox's order and rules (history and bookmarks on the device, then the engine's suggestions after
+  the second character). The engine is Nour, so typed text goes to Saqr Tech's search, as it would to any default
+  engine; the switch is in Settings, Search. No trending searches in an empty address bar.
 
 ## Wasl panel
 
-- Opens at the inline end (right in English, left in Arabic), 360 to 480 px wide, resizable; a bottom sheet on a phone.
+- Opens in the sidebar, on the sidebar's side: the inline start by default (left in English, right in Arabic), or
+  wherever the user moved the sidebar (owner, 2026-12-10). 360 to 480 px wide, resizable; a bottom sheet on a phone.
   It is Firefox's sidebar showing the built-in Wasl add-on (`docs/ARCHITECTURE.md` section 5).
-- Uses Wasl's chat view as is: answer as plain text in one column, citations as small numbered pills, actions on
-  hover, the composer as a rounded box.
+- Uses Wasl's chat view: answer as plain text in one column, actions on hover. Flat, like Firefox's own sidebar
+  panels (owner, 2026-12-11): buttons on Firefox's 4 px radius, never pills; no shadows; the user's message on a
+  flat tinted block at 8 px; the composer a 1 px box at 4 px with a square-ish send button; keyboard focus a 2 px
+  gold outline, the composer's a gold border.
 - **The page chip** is the one new element: the page's title and host, a remove button, and a preview of the exact
   text that will be sent. No chip, no page context.
 - **Action cards** follow the playground's `ActionCard`: one sentence that says what will happen with the real
   values ("Close 4 tabs: …", «أغلق ٤ تبويبات: …»), then Run and Dismiss. Arabic buttons are imperative verbs
   («شغّل», «تجاهل»). After it runs, the card says what happened and offers Undo when it can.
 - Work in progress is an icon and words ("Reading the page", «جارٍ قراءة الصفحة»), never a spinner alone.
+- **Page actions** sit in the page's context menu under one Wasl submenu: "Summarise this page" «لخّص هذه الصفحة» and
+  "Ask about this page" «اسأل عن هذه الصفحة» on a page; "Explain the selection" «اشرح النص المحدد» and "Translate the
+  selection" «ترجم النص المحدد» on selected text. Each opens the panel. Summarise, Explain and Translate send at once
+  with a short request in the user's language; Ask attaches the page and puts the cursor in the box. The message
+  says what went with it: "Page sent" «أُرسلت الصفحة» or "Selection sent" «أُرسل النص المحدد», with the page's
+  title. Firefox's "Ask Wasl" chatbot items are hidden, so Wasl appears once in the menu.
+
+What ships now (`extensions/wasl/`, 2026-12-10): sign-in (email and password, a second factor, guest), an empty
+chat that says Wasl sees only what the user writes and attaches, the page chip with a Preview of the exact text,
+"Waiting for Wasl" and "Wasl is writing" as icon and words, Stop, New chat, and notices that follow Wasl's error
+sentences: calm ones (busy, allowance spent, stopped) in the text colour, errors in the danger colour, always with
+the info icon, never an alarm icon. A failed question goes back into the box with its page, ready to send again.
+The panel's own bar names only who is signed in and "Temporary chat": Firefox's sidebar header already says
+Wasl. Action cards wait for the app tools (M4). The panel sits wherever the sidebar is (inline start by default,
+so right in Arabic) and keeps its content usable at 390 px; the browser window cannot be narrower than about
+640 px.
 
 ## Add-ons catalogue
 
@@ -84,11 +128,34 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-A search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed, no news, no
-weather, no sponsored tiles. The search box is a raised pill; shortcuts are tiles on Wasl's 16 px card radius with
-"Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
-photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
-surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.
+The Sadim mark, a search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed,
+no news, no weather, no search shortcut tiles, no sponsored tiles. The default shortcuts are Wikipedia, YouTube, Wasl
+and Al Jazeera `[CONFIRM]` the news site; the sites the user visits most fill the other places, ranked by Firefox's
+frecency. Every default tile has the site's own icon, bundled (`newtab/tippytop/`), so none is a letter, a host name
+or a screenshot. Each is named in the interface language: Wikipedia «ويكيبيديا», YouTube «يوتيوب», Wasl «وصل», Al
+Jazeera «الجزيرة» (`sadim.newtab.siteLabels`, `patches/0047`).
+
+Flat and typographic, on Firefox's layout and spacing (owner, 2026-12-11). The sponsored shortcuts (PR #24) follow
+the same spec:
+
+| Part | Spec |
+| --- | --- |
+| Mark | `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
+| Search box | Firefox's 52 px field, 8 px radius (`--border-radius-medium`), page-raised fill, a 1 px line (`#d6d6d1` light, `#3a3b41` dark), no shadow. Focus: a gold border and a 2 px gold ring, no glow |
+| Shortcut | 88 px wide. A 48 px square at 8 px radius: a bundled icon fills it; a small favicon sits at 24 px on a flat tone (`#ebebe8` light, `#222328` dark); a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover |
+| Label | Firefox's `caption` font (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
+| Hover and focus | The whole shortcut takes a flat tint (`rgb(20 23 29 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is Firefox's focus outline in gold | The concept's nebula photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients,
+so the page is a plain tonal surface (Wasl's sidebar tone, `#f7f7f5` light and `#111214` dark). The owner chose the
+quiet palette as the default (2026-12-10). The page has no customize button and no wallpapers: shortcuts and
+sections are rows in Settings, Home and startup `[CONFIRM]`.
+
+## Settings
+
+Firefox's Settings, with Sadim's sections: the first is General (default browser, import, backup, profiles), not
+"Account and sync", because Sadim has no accounts; no Mozilla account card and no Firefox Labs (`patches/0046`).
+Each section is Firefox's own config, with Firefox's controls (see "Firefox's controls" above). The default browser
+line is plain: "Sadim is not your default browser." «سديم ليس متصفحك المبدئي.» The default browser question appears
+at most twice, with "always check" unticked.
 
 ## Words
 
@@ -124,6 +191,17 @@ frame with a sidebar, cards, search suggestions and an assistant panel. Its "Zak
 the panel is Wasl, with the Wasl mark from `SaqrCorp/Wasl` (owner, 2026-12-10;
 `.agents/memory/assistant-is-wasl.md`), and the Zaki mark is not used in Sadim. It is a concept: the third-party
 logos in it are placeholders and never ship.
+
+### Where the product departs from the concepts
+
+| Concept | What ships | Why |
+| --- | --- | --- |
+| Nebula and road photo behind the new tab | A plain tonal surface; the customize panel offers colours and the user's own picture | The photo's licence is unknown; no gradients (Saqr rule) |
+| Nour logo and "Search in Nour or write a question" | Firefox's search box with the default engine's name | Nour is not deployed, and a built-in add-on cannot add an engine (`docs/ARCHITECTURE.md` section 8) |
+| A profile picture at the bottom of the tab sidebar | Firefox's sidebar tools (Wasl, history, bookmarks) | Sadim has no accounts or Sync yet |
+| Assistant header with a "..." menu and a history icon | One line: who is signed in and "Temporary chat", then New chat and Sign out | Chats are temporary by default; nothing to list |
+| "Creative Mode" switch, messenger icons, weather widget | Not shipped | No such Wasl feature; third-party logos never ship; the weather card calls Mozilla's servers |
+| Square tiles | 48 px squares at an 8 px radius, flat, no shadow | Flat and typographic on Firefox's layout (owner, 2026-12-11) |
 
 ## Checklist for a screen
 
