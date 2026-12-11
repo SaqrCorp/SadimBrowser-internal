@@ -22,6 +22,8 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | Add-on integrity | Mozilla's signature on every add-on | An add-on can read every site it has permission for (R3) |
 | The build and its inputs | Mozilla's source tarball, toolchains, this repository, CI caches | Everything users run comes from here (R5, R6) |
 | The release and update keys (M2) | GitHub secrets, an offline key | Whoever holds them can ship code to every user (updater work, `docs/ARCHITECTURE.md` section 12) |
+| The update files and releases | The `updates` prerelease and each version's release on this repository; `updates/channels.json` | Whoever can write releases can stop updates or offer a MAR, but the updater applies only MARs signed with Sadim's key (R4.3) |
+| A crash summary the user chose to send | The Worker `sadimbrowser`, its D1 database, the public `crash-data` branch | Holds frames from the crashed process; never the dump, page address or an identifier (R4.5) |
 
 ## 2. Threat model
 
@@ -44,6 +46,8 @@ flowchart LR
   X[Wasl web app in the sidebar, content process] -- "its own origin only" --> G
   A[Signed add-on, extension process] -- "WebExtension APIs, its permissions" --> P
   R[Mozilla services: AMO, Remote Settings, push] -- "signed data" --> P
+  U[GitHub Releases: update files, MARs] -- "MARs signed with Sadim's key (R4.3)" --> P
+  P -- "after a crash, only when the user ticks send (R4.5)" --> C[Worker sadimbrowser: crash counts]
   CI[CI: source tarball, toolchains, caches] -- "checked downloads (R5, R6)" --> B[Sadim package]
 ```
 
@@ -58,6 +62,14 @@ flowchart LR
 - **Built-in branding prefs.** `browser/branding/sadim/pref/firefox-branding.js` (Sadim's defaults followed by the
   locks) loads after Firefox's own defaults. A locked value ignores user values from `prefs.js`, `user.js` and
   experiments.
+- **Updates.** The update files are static files on this repository's `updates` prerelease (`patches/0030`). Anyone
+  with write access to releases can change them, so the files are not trusted for integrity: the updater applies
+  only a MAR whose signature verifies against `updates/certs/` and whose MAR channel ID the build accepts, and never
+  an older version. `release.yml` signs only in the protected `release` environment, from `main`.
+- **Crash summaries.** The crash reporter posts to the Worker only after the user ticks "send" (unticked by default),
+  with Sadim's annotation list and no minidump (`patches/0035`, `0036`). The Worker accepts posts from anyone, keeps
+  only daily counts per stack, and is read by `crash-summary.yml` with `CRASH_READ_TOKEN`; the published record has
+  signatures, versions, channels, systems and counts.
 - **CI.** The build job has a read-only token and no secrets; only the publish job, which runs no build code, can write,
   and only to a draft release. `delete-draft.yml` deletes that draft when the pull request closes and runs no code
   from it. Each branch's caches are its own (R6.6).
@@ -99,7 +111,8 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | --- | --- | --- |
 | R4.1 | Telemetry upload, usage pings, coverage, user-characteristics and attribution submissions locked off; telemetry reporting compiled out (`MOZILLA_OFFICIAL` unset) | `LockedPrefs.test_required_locks` |
 | R4.2 | Studies, Normandy, Nimbus rollouts and add-on discovery locked off, so no remote experiment can flip a pref (Firefox's chatbot code sets `browser.ml.chat.*` from a Nimbus feature, `GenAI.sys.mjs` `onUpdate`) | `LockedPrefs.test_required_locks` |
-| R4.3 | System add-on updates from Mozilla's update service locked off. The app updater is built and on in every build since #16 (checks every 6 hours from `sadim-updates.sqr.workers.dev`, `patches/0030`); it accepts only MAR files signed with a certificate in `updates/certs/` (`patches/0031`), and its channel is fixed at build time. A built Linux updater refused an unsigned MAR with error 19 (2026-12-11, `docs/AUDIT-2026-12.md`); CI does not check it yet (S11) | `LockedPrefs.test_required_locks`; `tests/update/` |
+| R4.3 | System add-on updates from Mozilla's update service locked off. The app updater is built and on in every build (`docs/AUDIT-2026-12.md` S5): it checks every 6 hours, reads only Sadim's update files on this repository's `updates` prerelease (`patches/0030`), accepts only MAR files signed with Sadim's key (`patches/0031`), and its channel and accepted MAR channel IDs are fixed at build time (`mozconfigs/common`); no pull request build gets the key (`docs/research/README.md`, Security and correctness). A built Linux updater refused an unsigned MAR with error 19 (2026-12-11, `docs/AUDIT-2026-12.md`); CI does not check it yet (S11) | `LockedPrefs.test_required_locks`; `tests/update/test_sign_mar.py`; the "Update file" step in both build workflows |
+| R4.5 | Crash reports only with the user's consent, unticked by default; no minidump, memory report, page address, comment or heap; only Sadim's annotation list; nothing to Mozilla's crash or telemetry servers (`patches/0035` to `0037`) | `LockedPrefs.test_required_locks` for the address, heap and on-demand locks; `worker/test/crash.test.js` for what the Worker keeps |
 | R4.4 | Every locked or default pref name exists in the pinned source | `scripts/check-prefs.py`, run by `scripts/apply.sh` |
 
 ### R5. Build inputs are checked
@@ -182,17 +195,27 @@ secret is missing. The owner's steps:
 4. Create an API key (APIs and Services, Credentials) and restrict it to the Safe Browsing API only. The key ships
    inside the browser, as every browser's does, so it is not a secret from users; keeping it out of the repository
    stops other builds from spending Sadim's quota.
-5. Add it as the secret `SADIM_SAFEBROWSING_KEY` in the repository's protected `release` environment (Settings,
-   Environments, `release`: required reviewers, `main` only), never as a repository-wide secret that pull request
-   builds could reach.
-6. The release build writes the secret to a file and passes it with `--with-google-safebrowsing-api-keyfile`
+5. Add it as the repository secret `SADIM_SAFEBROWSING_KEY` (Settings, Secrets and variables, Actions, Repository
+   secrets; or `gh secret set`, `docs/RELEASING-UPDATES.md` section 4), not a `release` environment secret: the build
+   jobs that compile it in run outside the `release` environment, and only the signing job runs inside it. A
+   repository secret is readable by any workflow on a branch of this repository that names it, never by a fork's.
+   Only `release.yml` names it (`tests/security/test_security.py` checks this) and hands it to its two builds as
+   `safebrowsing_key`; a build reads that only when it has a version, which only `release.yml` gives, so pull request
+   builds never get it. The key ships inside the browser anyway; the secret keeps it out of the repository and other
+   builds off Sadim's quota. Never create a repository secret named `SAFEBROWSING_KEY`: a pull request build would see
+   it under the same name.
+6. The release build writes the secret to a file (`SADIM_SAFEBROWSING_KEYFILE`, the "Safe Browsing key" step in both
+   build workflows), and `mozconfigs/common` passes it with `--with-google-safebrowsing-api-keyfile`
    (`toolkit/moz.configure`, `simple_keyfile("Google Safebrowsing API")`). Firefox puts it in place of
    `%GOOGLE_SAFEBROWSING_API_KEY%` in `browser.safebrowsing.provider.google4.updateURL`, `.gethashURL` and
    `.dataSharingURL`, `browser.safebrowsing.provider.google5.updateURL` and `.gethashURL`, and
-   `browser.safebrowsing.downloads.remote.url`. The release build then sets `browser.safebrowsing.malware.enabled`,
-   `browser.safebrowsing.phishing.enabled`, `browser.safebrowsing.downloads.enabled` and
-   `browser.safebrowsing.downloads.remote.enabled` to true; `browser.safebrowsing.provider.google4.dataSharing.enabled`
-   stays false. Draft test builds keep all of them off and have no key.
+   `browser.safebrowsing.downloads.remote.url`. With the key file set, `scripts/apply.sh` sets
+   `browser.safebrowsing.malware.enabled`, `browser.safebrowsing.phishing.enabled`,
+   `browser.safebrowsing.downloads.enabled` and `browser.safebrowsing.downloads.remote.enabled` to true;
+   `browser.safebrowsing.provider.google4.dataSharing.enabled` stays false. Draft test builds keep all of them off and
+   have no key. `release.yml` refuses to start when the secret is missing or `mozconfigs/common` lacks the option
+   (`docs/AUDIT-2026-12.md` S4). Not yet run: no build has had a key, so a release build's warnings are untested
+   (UNVERIFIED).
 
 ## 7. Findings
 
@@ -207,9 +230,9 @@ No Critical finding.
 
 | ID | Finding | Status and fix |
 | --- | --- | --- |
-| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open**, release blocker. Owner's decision, 2026-12-10: no public release until Sadim has its own key and Google's agreement for commercial use; `release.yml` (#16) fails without `SADIM_SAFEBROWSING_KEY`, and since `docs/AUDIT-2026-12.md` also until `mozconfigs/common` passes the key file to configure: the secret alone never reached the build. The owner's steps are in section 6 |
+| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open**, release blocker. Owner's decision, 2026-12-10: no public release until Sadim has its own key and Google's agreement for commercial use. `release.yml` (#16) fails without the `SADIM_SAFEBROWSING_KEY` repository secret, and since `docs/AUDIT-2026-12.md` S4 also when `mozconfigs/common` does not pass the key file to configure. Its builds now write the secret to that file and turn Safe Browsing on (section 6 step 6); untested until the key exists. The owner's steps are in section 6 |
 | H2 | Add-on signing was only a default. Sadim's ESR build does not compile in `MOZ_REQUIRE_SIGNING`, so a `user.js` line, an about:config change or an experiment could turn off `xpinstall.signatures.required`; and without `MOZ_REQUIRE_SIGNING`, `extensions.experiments.enabled` lets an add-on use Experiment APIs, which run with the browser's full rights (`AddonSettings.sys.mjs`) | **Fixed**: both locked, with language-pack signing and the blocklist (`settings/locked-prefs.js`, R3.1) |
-| H3 | The release workflow's signing job named `environment: release`, but the repository had no environments, so the MAR key would have been a repository secret any pushed workflow could read, and the tag-on-main check runs from the tagged commit's own file (`docs/AUDIT-2026-12.md` S1) | **Fixed** by turning the job off (R6.7). The owner's step: create `release` with a required reviewer and tags `v*` only, then set the variable; until then sign offline with `scripts/sign-mar.sh` |
+| H3 | The release workflow's signing job named `environment: release`, but the repository had no environments, so the MAR key would have been a repository secret any pushed workflow could read, and the tag-on-main check runs from the tagged commit's own file (`docs/AUDIT-2026-12.md` S1) | **Fixed** by turning the job off (R6.7). The owner's step: create `release` with a required reviewer and the branch `main` only (`release.yml` runs by hand on `main`), then set the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true` (`docs/RELEASING-UPDATES.md` section 4, step 6); until then sign offline with `scripts/sign-mar.sh` |
 
 ### Medium
 
@@ -263,6 +286,12 @@ No Critical finding.
 - `scripts/apply.sh`, `scripts/apply-l10n.py`, `scripts/make-branding-art.py`, `scripts/sync-icons.mjs`: no network
   except the icon fetch at a pinned commit, whose output CI compares with the committed `theme/`; quoting passes
   shellcheck; `sync-icons.mjs` refuses SVGs with script or event handlers.
+- `patches/0035` to `0037`: remove the crash ping, unset the consent defaults, drop the dump from both submitters and
+  filter the annotations on the device; no new code path a page can reach. Not run on a built Sadim yet
+  (`docs/RELEASE_ENGINEERING.md` section 10).
+- `worker/src/crash.js`: parses `multipart/form-data` with `Request.formData()` after a size check, accepts only the
+  `extra` part, validates every kept field against a pattern, and compares `CRASH_READ_TOKEN` in constant time; no
+  dependency.
 - Compiler hardening is Firefox's default (`--enable-hardening` is implied, `build/moz.configure/toolchain.configure`);
   the content sandbox is unchanged.
 - The pinned actions match their tags: `actions/checkout` v7.0.1 is `3d3c42e5`, `actions/cache` v6.1.0 is `55cc8345`.

@@ -26,6 +26,12 @@ on:
       - '!brand/**'
       - '!.agents/**'
       - '!LICENSE'
+      # The website, the crash report Worker and the update data are not in
+      # the browser: they deploy with deploy-site.yml and publish-updates.yml
+      # and test in updates.yml.
+      - '!site/**'
+      - '!worker/**'
+      - '!updates/channels.json'
       - docs/design/Branding.svg
       - brand/sadim/**
   push:
@@ -37,6 +43,9 @@ on:
       - '!brand/**'
       - '!.agents/**'
       - '!LICENSE'
+      - '!site/**'
+      - '!worker/**'
+      - '!updates/channels.json'
       - docs/design/Branding.svg
       - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
@@ -52,17 +61,28 @@ on:
         type: choice
         options: ["github", "blacksmith"]
         default: "github"
-  # release.yml builds the release channel with it on a tag from main.
+  # release.yml builds the dev, beta and release channels with it, by hand on main.
   workflow_call:
     inputs:
       channel:
-        description: Update channel to build (dev or release)
+        description: Update channel to build (test, dev, beta or release)
         type: string
-        default: dev
+        default: test
       runner:
         description: "Runner: github or blacksmith; empty uses the SADIM_RUNNER variable, else github"
         type: string
         default: ""
+      version:
+        description: Version from scripts/sadim-version.py plan; empty for a test build
+        type: string
+        default: ""
+    secrets:
+      safebrowsing_key:
+        # release.yml passes its Safe Browsing repository secret under this
+        # name. Only a build with a version reads it, and no repository secret
+        # has this name, so a pull request build gets nothing.
+        description: Google Safe Browsing API key, for release.yml's builds only
+        required: false
     outputs:
       file:
         description: Package file name in the handed-over out/ folder
@@ -70,6 +90,12 @@ on:
       mar:
         description: Unsigned complete MAR file name in out/
         value: ${{ jobs.build.outputs.mar }}
+      files:
+        description: The zip and the two installers in out/, separated by spaces
+        value: ${{ jobs.build.outputs.files }}
+      symbols:
+        description: Crash report symbols zip in out/ (dev, beta and release builds); empty for a test build
+        value: ${{ jobs.build.outputs.symbols }}
       cache-key:
         description: Actions cache key the build job saved out/ under
         value: ${{ jobs.build.outputs.cache-key }}
@@ -88,8 +114,16 @@ env:
   # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
   RUST_VERSION: 1.94.1
   # Read by mozconfigs/common: the update channel and MAR channel ID
-  # (sadim-dev or sadim-release). Pull request builds are dev.
-  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'dev' }}
+  # (sadim-<channel>). Pull request and hand builds are test builds, whose
+  # update file is always empty, so they never replace themselves.
+  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'test' }}
+  # Read by scripts/apply.sh: the version stamped into the build
+  # (scripts/sadim-version.py); empty means version.txt plus a0.
+  SADIM_VERSION: ${{ inputs.version }}
+  # Read by mozconfigs/common: debug symbols for the builds users get, so a
+  # crash summary can be read (docs/RELEASE_ENGINEERING.md, Crash reports).
+  # Test builds skip them.
+  SADIM_SYMBOLS: ${{ (inputs.channel || 'test') != 'test' && '1' || '' }}
 
 jobs:
   generated:
@@ -149,6 +183,7 @@ jobs:
       cache-key: ${{ steps.handoff.outputs.key }}
       file: ${{ steps.package.outputs.file }}
       mar: ${{ steps.mar.outputs.file }}
+      symbols: ${{ steps.symbols.outputs.file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -204,10 +239,11 @@ jobs:
         run: echo "CACHE_SCOPE=$(printf '%s' "$BRANCH" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
 
       - name: Restore toolchains
-        # A release compiles from nothing: no toolchain or object a branch's
+        # A build for release.yml (dev, beta or release, the only builds with
+        # a version) compiles from nothing: no toolchain or object a branch's
         # build could have saved reaches the signed package (docs/SECURITY.md
         # M6; docs/AUDIT-2026-12.md S2).
-        if: inputs.channel != 'release'
+        if: inputs.version == ''
         id: toolchains
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -219,7 +255,7 @@ jobs:
         # between runs in the Actions cache. On by default; run by hand
         # with sccache "cold" or "off" to time a build (docs/ENGINEERING.md,
         # "Build minutes and sccache").
-        if: inputs.sccache != 'off' && inputs.channel != 'release'
+        if: inputs.sccache != 'off' && inputs.version == ''
         run: |
           {
             echo "SADIM_SCCACHE=1"
@@ -229,7 +265,7 @@ jobs:
           mkdir -p "$SADIM_SPACE/.cache/sccache"
 
       - name: Restore sccache
-        if: inputs.sccache != 'off' && inputs.sccache != 'cold' && inputs.channel != 'release'
+        if: inputs.sccache != 'off' && inputs.sccache != 'cold' && inputs.version == ''
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
@@ -242,6 +278,23 @@ jobs:
 
       - name: Fetch Mozilla's Arabic translation
         run: scripts/fetch-l10n.sh engine ar
+
+      - name: Safe Browsing key
+        # release.yml's builds only: mozconfigs/common passes this file to
+        # configure and scripts/apply.sh turns Safe Browsing on
+        # (docs/SECURITY.md H1, section 6). The key ships in the browser, as in
+        # every browser; the secret keeps it out of the repository.
+        if: inputs.version != ''
+        env:
+          KEY: ${{ secrets.safebrowsing_key }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error title=Safe Browsing key missing::release.yml passed no safebrowsing_key, so this build would ship without phishing, malware and download warnings (docs/SECURITY.md H1)."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sb-gapi.data"
+          echo "SADIM_SAFEBROWSING_KEYFILE=$RUNNER_TEMP/sb-gapi.data" >> "$GITHUB_ENV"
 
       - name: Apply Sadim's files
         run: scripts/apply.sh engine windows-x86_64
@@ -264,7 +317,7 @@ jobs:
 
       - name: Save toolchains
         # Saved right after configure, so a failed compile still keeps them.
-        if: inputs.channel != 'release' && steps.toolchains.outputs.cache-hit != 'true'
+        if: inputs.version == '' && steps.toolchains.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MOZBUILD_STATE_PATH }}
@@ -277,7 +330,7 @@ jobs:
       - name: sccache stats
         # Hits and misses in the log and the step summary;
         # stopping the server also flushes the cache before it is saved.
-        if: always() && inputs.sccache != 'off' && inputs.channel != 'release'
+        if: always() && inputs.sccache != 'off' && inputs.version == ''
         run: |
           sccache="$MOZBUILD_STATE_PATH/sccache/sccache"
           [ -x "$sccache" ] || exit 0
@@ -292,7 +345,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save sccache
-        if: always() && inputs.sccache != 'off' && inputs.channel != 'release' && steps.toolchains.outcome == 'success'
+        if: always() && inputs.sccache != 'off' && inputs.version == '' && steps.toolchains.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
@@ -323,7 +376,7 @@ jobs:
       - name: Update file
         # A complete MAR of the package for Firefox's updater, stamped with this
         # build's MAR channel ID. Builds never hold the signing key: release.yml
-        # signs it on a tag from main (docs/RELEASING-UPDATES.md).
+        # signs it in a run by hand on main (docs/RELEASING-UPDATES.md).
         id: mar
         working-directory: engine
         env:
@@ -347,7 +400,7 @@ jobs:
             exit 1
           fi
           echo "file=$mar" >> "$GITHUB_OUTPUT"
-          echo "::notice title=Update file not signed::Signing skipped: $mar is unsigned because builds never get the MAR signing key. release.yml signs on a tag from main once the SADIM_MAR_KEY_PRIMARY secret exists."
+          echo "::notice title=Update file not signed::Signing skipped: $mar is unsigned because builds never get the MAR signing key. release.yml signs in a run on main once the SADIM_MAR_KEY_PRIMARY secret exists."
           {
             echo
             echo "### Update file"
@@ -409,6 +462,21 @@ jobs:
             echo "| Peak memory of the job's cgroup (bytes) | $peak |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Crash report symbols
+        # Dev, beta and release builds only (SADIM_SYMBOLS): Breakpad symbols
+        # for every binary, which release.yml attaches to the release so the
+        # daily crash summary can name functions (crash-summary.yml). The
+        # device never gets them and sends none.
+        id: symbols
+        if: env.SADIM_SYMBOLS == '1'
+        working-directory: engine
+        run: |
+          ./mach buildsymbols
+          zip="$(ls obj-sadim/dist/*.crashreporter-symbols.zip)"
+          cp "$zip" "$GITHUB_WORKSPACE/out/"
+          echo "file=$(basename "$zip")" >> "$GITHUB_OUTPUT"
+          echo "Symbols: \`$(basename "$zip")\`, $(du -h "$zip" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Key for the handoff
         id: handoff
         run: echo "key=sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
@@ -422,9 +490,9 @@ jobs:
   publish:
     needs: build
     # Only this repository's branches get a draft release: a pull request from
-    # a fork never receives a token that can write. Release builds go to
-    # release.yml's signing job instead of a test draft.
-    if: inputs.channel != 'release' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # a fork never receives a token that can write. Beta and release builds go
+    # to release.yml's signing job instead of a test draft.
+    if: (inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write

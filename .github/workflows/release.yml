@@ -1,46 +1,74 @@
 name: Release
 
-# Builds the release channel from a tag on main, signs every MAR with Sadim's
-# key in the protected `release` environment, verifies each signature against
-# the committed certificate, writes update.xml and the channels.json change,
-# and stages it all on a draft release for the owner to publish
-# (docs/RELEASING-UPDATES.md; docs/research/firefox-engineering.md 7.2 to 7.5).
+# Builds Sadim from main for one channel, signs every MAR with Sadim's key in
+# the protected `release` environment, verifies each signature against the
+# committed certificate, and writes the update files
+# (docs/RELEASING-UPDATES.md, docs/RELEASE_ENGINEERING.md;
+# docs/research/firefox-engineering.md 7.2 to 7.5).
 #
-# Tags: v<ESR version>-<Sadim build>, for example v153.9.0-1. A release
-# candidate adds -rc<n>, for example v153.9.0-1-rc1; only candidates run the
-# Windows update test, which costs Windows runner minutes.
+# Run it by hand: Actions, Release, Run workflow, on main, with a channel.
+# scripts/sadim-version.py names the build from version.txt:
+#
+#   dev      153.9.0.1a1   replaces the rolling `dev` prerelease and its
+#                          update files at once
+#   beta     153.9.0.1b<n> a draft prerelease v153.9.0.1b<n>; n is the next
+#                          free number
+#   release  153.9.0.1     a draft release v153.9.0.1; refused if it exists
+#
+# Every channel's Linux build has profile-guided and link-time optimisation,
+# and both builds make crash report symbols, which go on the release.
+# A beta or release draft holds release/channels.json: the owner publishes
+# the draft, then merges that file into updates/channels.json, and
+# publish-updates.yml puts the update files on the `updates` prerelease. Only
+# beta runs the Windows update test, which costs Windows runner minutes.
 #
 # Until the SADIM_MAR_KEY_PRIMARY secret exists, the signing job says so and
 # stops: nothing is signed or staged, and no other key is ever used.
 #
-# The SADIM_SAFEBROWSING_KEY repository secret is required: without it the
-# first job fails before anything is built, signed or published (owner's
-# decision, 2026-12-10; docs/SECURITY.md H1).
+# The SADIM_SAFEBROWSING_KEY repository secret (not a `release` environment
+# secret: the builds that compile it in run outside that environment, and only
+# the sign job runs inside it) is required: without it, or when
+# mozconfigs/common does not pass the key file, the first job fails before
+# anything is built, signed or published (owner's decision, 2026-12-10;
+# docs/SECURITY.md H1; docs/AUDIT-2026-12.md S4). Only this workflow names it;
+# it hands it to both builds as safebrowsing_key.
+#
+# The sign job runs only when the repository variable
+# SADIM_RELEASE_ENV_PROTECTED is true, which the owner sets after giving the
+# `release` environment a required reviewer (docs/AUDIT-2026-12.md S1).
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel: dev (rolling), beta (prerelease) or release"
+        type: choice
+        options: [dev, beta, release]
+        default: beta
 
 permissions: {}
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   check:
     permissions:
       contents: read
-    name: Tag on main
+    name: Plan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      version: ${{ steps.tag.outputs.version }}
-      candidate: ${{ steps.tag.outputs.candidate }}
+      channel: ${{ steps.plan.outputs.channel }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      mar_channel_id: ${{ steps.plan.outputs.mar_channel_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
 
       # Owner's decision, 2026-12-10: no release ships without Safe Browsing
@@ -51,38 +79,38 @@ jobs:
           SAFEBROWSING_KEY: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
         run: |
           if [ -z "$SAFEBROWSING_KEY" ]; then
-            echo "::error title=Safe Browsing key missing::The SADIM_SAFEBROWSING_KEY repository secret is not set, so this release would ship without phishing, malware and download warnings. Nothing was built, signed or published. Add the key as docs/SECURITY.md H1 describes (docs/RELEASING-UPDATES.md section 4) and push the tag again."
+            echo "::error title=Safe Browsing key missing::The SADIM_SAFEBROWSING_KEY repository secret is not set, so this release would ship without phishing, malware and download warnings. Nothing was built, signed or published. Add the key as docs/SECURITY.md H1 describes (docs/RELEASING-UPDATES.md section 4) and run the release again."
             exit 1
           fi
           echo "SADIM_SAFEBROWSING_KEY is set."
-          # A set secret is not enough: the build must read it. Until
-          # mozconfigs/common passes the key file to configure, the release
-          # would ship with Safe Browsing off (docs/AUDIT-2026-12.md S4).
+          # A set secret is not enough: the build must read it. Both builds
+          # get it as safebrowsing_key and write it to the file that
+          # mozconfigs/common passes to configure; without that option the
+          # release would ship with Safe Browsing off (docs/AUDIT-2026-12.md S4).
           if ! grep -q -- '--with-google-safebrowsing-api-keyfile' mozconfigs/common; then
             echo "::error title=Safe Browsing not built in::mozconfigs/common does not pass --with-google-safebrowsing-api-keyfile, so the key never reaches the build and Safe Browsing stays off. Nothing was built, signed or published (docs/AUDIT-2026-12.md S4)."
             exit 1
           fi
 
-      - name: Tag
-        id: tag
+      - name: Plan
+        id: plan
+        env:
+          CHANNEL: ${{ inputs.channel }}
         run: |
-          tag="$GITHUB_REF_NAME"
-          if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+(\.[0-9]+)?)-([0-9]+)(-rc([0-9]+))?$ ]]; then
-            echo "::error::$tag is not v<ESR version>-<build>[-rc<n>], for example v153.9.0-1 or v153.9.0-1-rc1"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run the release on main; this run is on $GITHUB_REF."
             exit 1
           fi
-          esr="${BASH_REMATCH[1]}"
-          pinned="$(tr -d '[:space:]' < upstream.txt)"
-          if [ "$esr" != "${pinned%esr}" ]; then
-            echo "::error::$tag names ESR $esr but upstream.txt pins $pinned"
-            exit 1
-          fi
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$tag points at $GITHUB_SHA, which is not on main. Releases are tagged on main only."
-            exit 1
-          fi
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-          echo "candidate=$([ -n "${BASH_REMATCH[4]}" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          git tag -l > "$RUNNER_TEMP/tags.txt"
+          python3 scripts/sadim-version.py plan --channel "$CHANNEL" --tags "$RUNNER_TEMP/tags.txt" | tee -a "$GITHUB_OUTPUT"
+          {
+            echo "### Release plan"
+            echo
+            echo '```'
+            python3 scripts/sadim-version.py plan --channel "$CHANNEL" --tags "$RUNNER_TEMP/tags.txt"
+            echo "commit=$GITHUB_SHA"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   windows:
     needs: check
@@ -92,7 +120,10 @@ jobs:
     permissions:
       contents: write
     with:
-      channel: release
+      channel: ${{ needs.check.outputs.channel }}
+      version: ${{ needs.check.outputs.version }}
+    secrets:
+      safebrowsing_key: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
 
   linux:
     needs: check
@@ -100,7 +131,11 @@ jobs:
     permissions:
       contents: write
     with:
-      channel: release
+      channel: ${{ needs.check.outputs.channel }}
+      version: ${{ needs.check.outputs.version }}
+      optimize: true
+    secrets:
+      safebrowsing_key: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
 
   sign:
     name: Sign and stage
@@ -109,15 +144,15 @@ jobs:
     # repository has no environments (checked 2026-12-11), so
     # `environment: release` below protects nothing: the key would be a
     # repository secret any workflow on any pushed branch can read, and the
-    # tag-on-main check runs from the tagged commit's own copy of this file.
+    # main-only check runs from the run's own copy of this file.
     # Sign offline with scripts/sign-mar.sh until a required reviewer guards the
     # environment. Then an admin sets the repository variable
     # SADIM_RELEASE_ENV_PROTECTED to true (only admins can set variables)
     # (docs/AUDIT-2026-12.md S1; docs/SECURITY.md R6.7).
-    if: startsWith(github.ref, 'refs/tags/v') && vars.SADIM_RELEASE_ENV_PROTECTED == 'true'
+    if: vars.SADIM_RELEASE_ENV_PROTECTED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # Protected environment: required reviewer and tags v* only
+    # Protected environment: required reviewer, main only
     # (docs/RELEASING-UPDATES.md). The key exists only here.
     environment: release
     permissions:
@@ -126,10 +161,15 @@ jobs:
       signed: ${{ steps.key.outputs.present }}
     env:
       VERSION: ${{ needs.check.outputs.version }}
-      WIN_FILE: ${{ needs.windows.outputs.file }}
+      CHANNEL: ${{ needs.check.outputs.channel }}
+      TAG: ${{ needs.check.outputs.tag }}
+      MAR_CHANNEL_ID: ${{ needs.check.outputs.mar_channel_id }}
+      WIN_FILES: ${{ needs.windows.outputs.files }}
       WIN_MAR: ${{ needs.windows.outputs.mar }}
       LINUX_FILE: ${{ needs.linux.outputs.file }}
       LINUX_MAR: ${{ needs.linux.outputs.mar }}
+      WIN_SYMBOLS: ${{ needs.windows.outputs.symbols }}
+      LINUX_SYMBOLS: ${{ needs.linux.outputs.symbols }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,7 +181,7 @@ jobs:
           KEY: ${{ secrets.SADIM_MAR_KEY_PRIMARY }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::warning title=Signing skipped::The SADIM_MAR_KEY_PRIMARY secret is not set in the release environment, so nothing is signed or staged. No other key is used. Add the key as docs/RELEASING-UPDATES.md describes and push the tag again."
+            echo "::warning title=Signing skipped::The SADIM_MAR_KEY_PRIMARY secret is not set in the release environment, so nothing is signed or staged. No other key is used. Add the key as docs/RELEASING-UPDATES.md describes and run the release again."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -181,43 +221,81 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --no-deps --only-binary=:all: -r scripts/requirements-updates.txt
 
-      - name: Sign, verify, write update.xml
+      - name: Sign, verify, write the update files
         if: steps.key.outputs.present == 'true'
         env:
           KEY: ${{ secrets.SADIM_MAR_KEY_PRIMARY }}
-          CANDIDATE: ${{ needs.check.outputs.candidate }}
         run: |
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/mar-key.pem"
           export SADIM_MAR_KEY_FILE="$RUNNER_TEMP/mar-key.pem"
           export PYTHON="$RUNNER_TEMP/venv/bin/python"
           umask 022
-          mkdir -p release update-test
-          cp updates/channels.json release/channels.json
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          notes="https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+          mkdir -p release manifests update-test
+          read -r -a win_files <<<"$WIN_FILES"
+          cp "${win_files[@]/#/out/}" "out/$LINUX_FILE" release/
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          site="https://sadimbrowser.sqr.workers.dev/update-log"
+          details="$site/$VERSION/"
+          # Dev builds go straight to the dev update files. A beta goes to
+          # beta; a release to beta and release, so beta users move on to it
+          # (mozconfigs/common accepts both MAR IDs on beta). Both are
+          # recorded in release/channels.json for the owner to merge.
+          record=()
+          if [ "$CHANNEL" = dev ]; then
+            details="$site/"
+          else
+            cp updates/channels.json release/channels.json
+            record=(--channels release/channels.json --channel beta)
+            if [ "$CHANNEL" = release ]; then record+=(--channel release); fi
+          fi
           respin_id="$(date -u +%Y%m%d%H%M%S)"
-          for pair in "WINNT_x86_64-msvc-x64:$WIN_MAR" "Linux_x86_64-gcc3:$LINUX_MAR"; do
-            target="${pair%%:*}"
-            mar="${pair#*:}"
+          # Firefox opens the update log once after the update, and fills
+          # %OLD_VERSION% with the version the profile last ran. Only a beta
+          # or release with its own published notes (site/releases/<version>.json)
+          # opens it: a release with nothing but Mozilla's security fixes opens
+          # nothing (docs/RELEASE_ENGINEERING.md, section 5).
+          open_page=()
+          notes="site/releases/$VERSION.json"
+          if [ "$CHANNEL" != dev ] && [ -f "$notes" ] && [ "$(jq -r .draft "$notes")" = false ]; then
+            open_page=(--open-url "$details?from=%OLD_VERSION%")
+          fi
+          for target in WINNT_x86_64-msvc-x64 Linux_x86_64-gcc3; do
+            if [ "$target" = Linux_x86_64-gcc3 ]; then
+              mar="$LINUX_MAR"; downloads=(--download "release/$LINUX_FILE")
+            else
+              mar="$WIN_MAR"; downloads=()
+              for f in "${win_files[@]}"; do downloads+=(--download "release/$f"); done
+            fi
+            target_args=()
+            if [ "${#record[@]}" -gt 0 ]; then target_args=(--target "$target"); fi
             scripts/sign-mar.sh sign "out/$mar" "release/$mar"
             # Every MAR must verify against the committed primary certificate.
             scripts/sign-mar.sh verify "release/$mar" updates/certs/release_primary.der
-            "$PYTHON" scripts/make-update-xml.py write --mar "release/$mar" --channel-id sadim-release \
-              --url "$base/$mar" --display-version "$VERSION" --details-url "$notes" \
-              --output "release/update-$target.xml" \
-              --channels release/channels.json --channel release --target "$target"
+            "$PYTHON" scripts/make-update-xml.py write --mar "release/$mar" --channel-id "$MAR_CHANNEL_ID" \
+              --url "$base/$mar" --display-version "$VERSION" --details-url "$details" \
+              "${open_page[@]}" "${downloads[@]}" \
+              --output "manifests/$CHANNEL-$target.xml" "${record[@]}" "${target_args[@]}"
             # The update tests' N+1: this build with a newer build ID, signed
             # the same way. Kept in the Actions cache only, never published.
             "$PYTHON" tests/update/respin.py "out/$mar" "update-test/unsigned-$mar" "$respin_id"
             scripts/sign-mar.sh sign "update-test/unsigned-$mar" "update-test/respin-$mar"
             rm "update-test/unsigned-$mar"
           done
-          cp "out/$WIN_FILE" "out/$LINUX_FILE" release/
-          cp "out/$WIN_FILE" "out/$LINUX_FILE" update-test/
+          cp "out/${win_files[0]}" "out/$LINUX_FILE" update-test/
+          # The crash report symbols go on the release, where crash-summary.yml
+          # reads them to name the functions in a crash summary
+          # (docs/RELEASE_ENGINEERING.md, Crash reports).
+          for f in "$WIN_SYMBOLS" "$LINUX_SYMBOLS"; do
+            if [ -z "$f" ] || [ ! -f "out/$f" ]; then
+              echo "::error title=No symbols::A build handed over no crash report symbols ('$f'); crash summaries for $VERSION could not be read."
+              exit 1
+            fi
+            cp "out/$f" release/
+          done
           (cd release && sha256sum -- * > SHA256SUMS)
           {
-            echo "### Signed $VERSION"
+            echo "### Signed $VERSION ($CHANNEL)"
             echo
             echo '```'
             cat release/SHA256SUMS
@@ -237,17 +315,35 @@ jobs:
           enableCrossOsArchive: true
 
       - name: Stage a draft release
-        if: steps.key.outputs.present == 'true'
+        # Beta and release: a draft for the owner to publish after the update
+        # tests pass. GitHub makes the tag on this commit when it is published.
+        if: steps.key.outputs.present == 'true' && env.CHANNEL != 'dev'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          CANDIDATE: ${{ needs.check.outputs.candidate }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
         run: |
-          flags=(--draft --verify-tag --title "Sadim $VERSION")
-          [ "$CANDIDATE" = true ] && flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
-            --notes "Signed build of $GITHUB_REF_NAME ($GITHUB_SHA). Publish only after the update tests pass, then merge release/channels.json into updates/channels.json and deploy the Worker (docs/RELEASING-UPDATES.md)." \
+          flags=(--draft --target "$GITHUB_SHA" --title "Sadim $VERSION")
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          gh release create "$TAG" "${flags[@]}" \
+            --notes "Signed $CHANNEL build $VERSION of $GITHUB_REPOSITORY@$GITHUB_SHA. Publish only after the update tests pass, then merge channels.json into updates/channels.json; publish-updates.yml puts the update files online (docs/RELEASING-UPDATES.md)." \
             release/*
+
+      - name: Publish the dev build
+        # Dev: the rolling `dev` prerelease is replaced, then its update files.
+        # Clients that check in between download nothing and try again later.
+        if: steps.key.outputs.present == 'true' && env.CHANNEL == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete dev --yes --cleanup-tag 2>/dev/null || true
+          gh release create dev --prerelease --target "$GITHUB_SHA" --title "Sadim dev $VERSION" \
+            --notes "Dev build $VERSION of $GITHUB_SHA. Replaced by every dev release; not for everyday use." \
+            release/*
+          gh release view updates >/dev/null 2>&1 || gh release create updates --prerelease --target "$GITHUB_SHA" \
+            --title "Update files" --notes "Read by Sadim's updater (patches/0030). Written by release.yml and publish-updates.yml only."
+          gh release upload updates manifests/*.xml --clobber
 
   update-test-linux:
     permissions:
@@ -282,6 +378,8 @@ jobs:
         env:
           FILE: ${{ needs.linux.outputs.file }}
           MAR: ${{ needs.linux.outputs.mar }}
+          CHANNEL: ${{ needs.check.outputs.channel }}
+          MAR_CHANNEL_ID: ${{ needs.check.outputs.mar_channel_id }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --no-deps --only-binary=:all: -r scripts/requirements-updates.txt
@@ -289,15 +387,15 @@ jobs:
           tar -xf "update-test/$FILE" -C "$RUNNER_TEMP/n"
           xvfb-run --auto-servernum "$RUNNER_TEMP/venv/bin/python" tests/update/apply_update.py \
             --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
-            --channel release --target Linux_x86_64-gcc3
+            --channel "$CHANNEL" --target Linux_x86_64-gcc3
 
   update-test-windows:
     permissions:
       contents: read
     name: Update test (Windows)
     needs: [check, sign, windows]
-    # Release candidates only, to keep a release's run short.
-    if: needs.check.outputs.candidate == 'true' && needs.sign.outputs.signed == 'true'
+    # Beta only: Windows minutes cost twice Linux ones.
+    if: needs.check.outputs.channel == 'beta' && needs.sign.outputs.signed == 'true'
     runs-on: windows-2025
     timeout-minutes: 30
     defaults:
@@ -323,9 +421,10 @@ jobs:
         env:
           FILE: ${{ needs.windows.outputs.file }}
           MAR: ${{ needs.windows.outputs.mar }}
+          CHANNEL: ${{ needs.check.outputs.channel }}
         run: |
           python -m pip install --quiet --require-hashes --no-deps --only-binary=:all: -r scripts/requirements-updates.txt
           python -m zipfile -e "update-test/$FILE" "$RUNNER_TEMP/n"
           python tests/update/apply_update.py --headless \
             --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
-            --channel release --target WINNT_x86_64-msvc-x64
+            --channel "$CHANNEL" --target WINNT_x86_64-msvc-x64

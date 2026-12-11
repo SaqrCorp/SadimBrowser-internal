@@ -152,6 +152,28 @@ print("// Sadim's first-run screens, from settings/firstrun.json (scripts/apply.
 print(f"pref(\"browser.aboutwelcome.screens\", {json.dumps(value)});")
 EOF
 
+# --- Safe Browsing (docs/SECURITY.md H1, section 6) --------------------------
+# Only with the key file that release.yml's builds write, which
+# mozconfigs/common passes to configure: turn on the checks settings/prefs.js
+# leaves off for builds without a key. Sharing data with Google stays off.
+if [ -n "${SADIM_SAFEBROWSING_KEYFILE:-}" ]; then
+  if [ ! -s "$SADIM_SAFEBROWSING_KEYFILE" ]; then
+    echo "SADIM_SAFEBROWSING_KEYFILE names a missing or empty file" >&2
+    exit 1
+  fi
+  echo "Safe Browsing: on (key file set)"
+  cat >> "$branding/pref/firefox-branding.js" <<'EOF'
+
+// Safe Browsing, on in builds with Sadim's key (scripts/apply.sh, docs/SECURITY.md H1).
+pref("browser.safebrowsing.malware.enabled", true);
+pref("browser.safebrowsing.phishing.enabled", true);
+pref("browser.safebrowsing.downloads.enabled", true);
+pref("browser.safebrowsing.downloads.remote.enabled", true);
+pref("browser.safebrowsing.provider.google4.dataSharing.enabled", false);
+EOF
+fi
+# --- end of Safe Browsing ------------------------------------------------------
+
 # --- Locked preferences (docs/SECURITY.md, "Locked defaults") ---------------
 # settings/locked-prefs.js goes after the defaults in the same branding prefs
 # file, so its `locked` values win and nobody can change them from the profile.
@@ -478,6 +500,13 @@ echo "Preference names"
 # Every name in settings/prefs.js and settings/locked-prefs.js must be one this
 # Firefox source or a Sadim file copied above reads (docs/SECURITY.md).
 python3 "$repo/scripts/check-prefs.py" "$src" "$repo/settings/prefs.js" "$repo/settings/locked-prefs.js"
+
+# Sadim's version (scripts/sadim-version.py): version.txt with the channel's
+# suffix, written where mozconfigs/common's --with-version-file-path reads it.
+# The build workflows set SADIM_VERSION; without it a build is a test build.
+sadim_version="${SADIM_VERSION:-$(python3 "$repo/scripts/sadim-version.py" plan --channel test | sed -n 's/^version=//p')}"
+echo "version: $sadim_version"
+python3 "$repo/scripts/sadim-version.py" stamp --source "$src" --version "$sadim_version"
 
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"

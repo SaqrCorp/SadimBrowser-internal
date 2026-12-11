@@ -55,7 +55,13 @@ pref("toolkit.telemetry.user_characteristics_ping.opt-out", true, locked);
 pref("toolkit.telemetry.dap_enabled", false, locked);
 pref("dom.private-attribution.submission.enabled", false, locked);
 pref("browser.newtabpage.activity-stream.telemetry", false, locked);
-pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false, locked);
+
+// Crash reports: never the page address, never a heap in the dump, and no
+// report requests from Mozilla's Remote Settings (crash-reports-ondemand).
+// Whether to send at all is the user's choice (settings/prefs.js).
+pref("browser.tabs.crashReporting.includeURL", false, locked);
+pref("toolkit.crashreporter.include_context_heap", false, locked);
+pref("browser.crashReports.onDemand", false, locked);
 
 // No studies, experiments or remote rollouts that could change these prefs.
 pref("app.shield.optoutstudies.enabled", false, locked);

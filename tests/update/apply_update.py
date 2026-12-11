@@ -2,8 +2,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""A real N to N+1 update: an unpacked Sadim N checks a local copy of the
-update Worker, downloads the signed MAR for N+1, stages it with Sadim's own
+"""A real N to N+1 update: an unpacked Sadim N checks a local copy of its
+update file, downloads the signed MAR for N+1, stages it with Sadim's own
 updater, restarts, and must come back as N+1 with the same profile.
 
 Adapted from Mozilla's testing/update/test_apply_update.py (MPL-2.0), which
@@ -39,7 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from updatetools import REPO, mux, replace_certs  # noqa: E402
 
-COMPILED_HOST = "https://sadim-updates.sqr.workers.dev/update/6/"
+COMPILED_HOST = "https://github.com/SaqrCorp/SadimBrowser/releases/download/updates/"
 WINDOWS = platform.system() == "Windows"
 
 
@@ -111,9 +111,9 @@ def free_port():
         return s.getsockname()[1]
 
 
-def start_server(config_path, mar_dir):
+def start_server(folder):
     proc = subprocess.Popen(
-        ["node", str(REPO / "tests" / "update" / "serve.mjs"), str(config_path), str(mar_dir)],
+        ["node", str(REPO / "tests" / "update" / "serve.mjs"), str(folder)],
         stdout=subprocess.PIPE, text=True,
     )
     first = proc.stdout.readline().split()
@@ -181,24 +181,22 @@ def main():
         log(f"local run: {updater.name} now trusts the throwaway test certificate")
 
     work = Path(tempfile.mkdtemp(prefix="sadim-update-"))
-    mar_dir = work / "mar"
-    mar_dir.mkdir()
-    shutil.copy(args.mar, mar_dir / args.mar.name)
-    config_path = work / "channels.json"
-    server, port, requests = start_server(config_path, mar_dir)
+    files = work / "files"
+    files.mkdir()
+    shutil.copy(args.mar, files / args.mar.name)
+    server, port, requests = start_server(files)
     release = {
         "appVersion": facts["appVersion"], "displayVersion": facts["appVersion"], "buildID": facts["buildID"],
-        "detailsURL": "https://example.invalid/%LOCALE%", "url": f"http://127.0.0.1:{port}/mar/{args.mar.name}",
+        "detailsURL": "https://example.invalid/", "url": f"http://127.0.0.1:{port}/{args.mar.name}",
         "size": facts["size"], "hashFunction": "sha512", "hashValue": facts["hashValue"],
     }
-    # Rollout 25: only "Check for updates" (force=1) is sure to be offered it.
-    config = {"product": "Sadim", "channels": {args.channel: {"rollout": 25, "targets": {args.target: {"current": release, "previous": None}}}}}
-    config_path.write_text(json.dumps(config))
+    # The same file the `updates` release would hold for this channel and target.
+    (files / f"{args.channel}-{args.target}.xml").write_text(mux.update_xml(release))
 
     # The test points the client at the local server with the AppUpdateURL
-    # policy, keeping the compiled path format.
+    # policy, keeping the compiled file name format (patches/0030).
     (install / "distribution").mkdir(exist_ok=True)
-    template = "/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%SYSTEM_CAPABILITIES%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml"
+    template = "/%CHANNEL%-%BUILD_TARGET%.xml"
     (install / "distribution" / "policies.json").write_text(json.dumps({"policies": {"AppUpdateURL": f"http://127.0.0.1:{port}{template}"}}))
 
     profile = work / "profile"
@@ -223,7 +221,7 @@ def main():
         m.start()
         before = m.run(FACTS)
         log(f"compiled update URL: {before['url']}")
-        assert before["url"].startswith(COMPILED_HOST), "the update URL is not Sadim's host (patches/0030)"
+        assert before["url"] == COMPILED_HOST + "%CHANNEL%-%BUILD_TARGET%.xml", "the update URL is not Sadim's (patches/0030)"
         assert before["channel"] == args.channel, f"channel is {before['channel']}"
         assert before["unelevated"] is True, "allowUpdatesForUnelevatedInstallations is not true"
         assert before["systemAddons"] is False, "system add-on updates are on"

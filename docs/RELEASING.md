@@ -1,8 +1,8 @@
 # Releasing Sadim
 
-How a Firefox ESR point release becomes a Sadim release. Status, 2026-12-10: nothing is released yet. Builds go to a
-draft release per branch; the updater, the installer and signing are still being built (`docs/ROADMAP.md` M2 and
-M9), and the steps that need them say so. The method follows `docs/research/firefox-forks.md` ("What Sadim takes,
+How a Firefox ESR point release becomes a Sadim release. Status, 2026-12-11: nothing is released yet. Pull request
+builds go to a draft release per branch; the updater and the release workflow are built and wait on the owner's keys
+(`docs/RELEASING-UPDATES.md`), and Authenticode signing on M9 (`docs/ROADMAP.md`). The method follows `docs/research/firefox-forks.md` ("What Sadim takes,
 adapts and leaves out": rebase procedure, patch-set discipline) and `docs/research/firefox-engineering.md` sections
 5 and 7.4.
 
@@ -116,32 +116,30 @@ With a fresh profile, in Arabic and in English (`intl.locale.requested` `ar` or 
 1. A person merges the pull request. Feature pull requests merge `main` into themselves after it.
 2. Release notes in Arabic and English, each written natively: what Mozilla fixed (link the advisory) and what Sadim
    changed. No claim that was not measured.
-3. Publishing waits for the release workflow and the updater (M2): it builds from the merge commit, signs the update
-   file in a protected environment and writes the channel's `update.xml`
-   (`docs/research/firefox-engineering.md` 7.2 and 7.3).
+3. Set `version.txt` in the same pull request: an ESR bump resets the last number (`153.10.0.1`), a Sadim change
+   raises it.
+4. Run Release on `main` (`docs/RELEASING-UPDATES.md` section 5). It builds from `main`, signs the MARs in the
+   protected `release` environment, and stages the update files and `channels.json` for review.
 
-## 4. Staged rollout (once the updater lands)
+## 4. Beta, then release
 
-`docs/research/firefox-engineering.md` 7.4: the update server offers a new release to a share of update checks;
-"Check for updates" always gets it.
-
-1. **dev channel first**: the owner and testers update an installed build from N to N+1 and run the smoke list on it.
-2. **release channel, a point release with only Mozilla's fixes**: to everyone (100%) once the dev channel passes.
-   Holding a security fix back for 48 hours would break the two-day rule. Owner's decision, 2026-12-10; the
-   updater's rollout notes record the same (updater pull request #16).
-3. **release channel, a release with Sadim's own changes**: 25%, then 100% after 48 hours with no regression report.
-   At four checks a day, 25% leaves about 32% of running installs not offered after one day and about 10% after
-   two. Sadim has no crash reporter (compiled out), so the signals are issue reports and the owner's own use.
+1. **dev channel any time**: Release with channel `dev` updates the owner's and testers' installs at once.
+2. **A point release with only Mozilla's fixes**: straight to `release` once the pull request's builds and checks pass
+   and the smoke list passes on its build. Holding a security fix back for 48 hours would break the two-day rule.
+   Owner's decision, 2026-12-10.
+3. **A release with Sadim's own changes**: `beta` first, then `release` after 48 hours with no regression report. The
+   signals are issue reports, the owner's own use and the daily crash record (`docs/RELEASE_ENGINEERING.md`
+   section 10), which counts only reports users chose to send.
 
 ## 5. Rollback
 
-1. Stop the rollout: set the channel's rate to 0 in one pull request (once the updater lands).
-2. Installs already on the bad build need a newer build: the previous good source with the **same version and a
-   newer build ID**, or a higher version. Never publish an older version: the updater refuses it and profiles
-   refuse to downgrade (`docs/research/firefox-engineering.md` 4.3 and 7.4).
+1. Stop the channel: Actions, Publish update files, Run workflow, with `halt` (`docs/RELEASING-UPDATES.md`
+   section 7). Its update files become empty within a minute.
+2. Installs already on the bad build need a newer build: the previous good source as the **next build number**
+   (`153.9.0.2` after a bad `153.9.0.1`). Never publish an older version: the updater refuses it and profiles refuse
+   to downgrade (`docs/research/firefox-engineering.md` 4.3 and 7.4).
 3. Never roll back a Mozilla security fix. If the bad change is Mozilla's, wait for Mozilla's dot release or carry
    its fix as a patch with a reason in `patches/README.md`.
-4. Before the updater exists: tell testers which earlier draft to download.
 
 ## 6. The yearly move to a new ESR
 

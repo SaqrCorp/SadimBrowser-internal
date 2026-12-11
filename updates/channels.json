@@ -1,12 +1,12 @@
 {
   "product": "Sadim",
   "channels": {
-    "dev": {
-      "rollout": 100,
+    "beta": {
+      "halt": false,
       "targets": {}
     },
     "release": {
-      "rollout": 25,
+      "halt": false,
       "targets": {}
     }
   }

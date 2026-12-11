@@ -315,8 +315,8 @@ two-week releases (https://developer.chrome.com/blog/chrome-two-week-release ); 
 | Android developer verification | Partly | From 2026-09-30 in Brazil, Indonesia, Singapore, Thailand; global in 2027; a free limited account reaches 50 devices; ADB unchanged | $25 full account | https://developer.android.com/developer-verification , https://support.google.com/android-developer-console/answer/16561738 |
 | F-Droid | Yes | Free software only, built from public source | Free | https://f-droid.org/en/docs/Inclusion_Policy/ |
 | Firefox updater with Sadim's own keys | Yes | Update files (MAR) signed with Sadim's key; the certificates are compiled in, so losing the key strands installs | Free | section 3.4 |
-| GitHub Releases | Yes | 1,000 files per release, each under 2 GiB, no bandwidth limit; a private repository's releases are not public | Free | https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases |
-| Cloudflare R2 (update files if the repository stays private) | Yes | 10 GB-month, 1M Class A and 10M Class B operations a month, free egress | $0.015/GB-month, $0.0185 from 2027-01-01 | https://developers.cloudflare.com/r2/pricing/ |
+| GitHub Releases | Yes | 1,000 files per release, each under 2 GiB, no bandwidth limit; a private repository's releases are not public. Sadim's repository is public and its update files and MARs live there (owner, 2026-12-11); a request limit on release downloads is not documented, UNVERIFIED | Free | https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases |
+| Cloudflare R2 (update files if GitHub limits downloads) | Yes | 10 GB-month, 1M Class A and 10M Class B operations a month, free egress | $0.015/GB-month, $0.0185 from 2027-01-01 | https://developers.cloudflare.com/r2/pricing/ |
 
 ## 5. Services Sadim would use, with free limits
 
@@ -326,7 +326,8 @@ two-week releases (https://developer.chrome.com/blog/chrome-two-week-release ); 
 | Groq (Wasl's first backup models) | Model calls behind Wasl | Free plan, organization-wide: `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD | Developer plan; per-token prices not re-checked here (Wasl `docs/BUSINESS_PLAN.md`) | https://console.groq.com/docs/rate-limits |
 | Workers AI | Wasl's last backup | 10,000 neurons/day | $0.011 per 1,000 neurons, Paid plan only | https://developers.cloudflare.com/workers-ai/platform/pricing/ |
 | Blacksmith runners (CI) | Build Sadim | 3,000 free 2-vCPU minutes a month; 8 vCPU counts four times; cache 25 GB per repository per week | Linux 8 vCPU $0.016/min, Windows $0.008/min at 2 vCPU, macOS M4 $0.08/min | section 3.5 |
-| Cloudflare Workers and static assets | Add-ons catalogue | Static asset requests "free and unlimited"; Workers 100,000 requests a day, 10 ms CPU each; KV 100,000 reads a day | Workers Paid | https://developers.cloudflare.com/workers/platform/pricing/ |
+| Cloudflare Workers and static assets | Sadim's website and crash summary intake (`worker/`); add-ons catalogue | Static asset requests "free and unlimited"; Workers 100,000 requests a day, 10 ms CPU each; KV 100,000 reads a day | Workers Paid | https://developers.cloudflare.com/workers/platform/pricing/ |
+| Cloudflare D1 | Crash summary counts (`worker/schema.sql`) | 10 databases of 500 MB; 5 million rows read and 100,000 rows written a day, reset at 00:00 UTC | Workers Paid | https://developers.cloudflare.com/d1/platform/limits/ , https://developers.cloudflare.com/d1/platform/pricing/ (opened 2026-12-11, `docs/research/release-engineering/crash-reports.md` D) |
 | addons.mozilla.org API | Add-ons catalogue | No key; CORS open to any origin; throttled, limits not published | None known | section 6 |
 | Nour (`SaqrCorp/NourSearch`) | Default search | Nour's own Cloudflare free plan | See Nour's `docs/ROADMAP.md` | NourSearch repository |
 

@@ -1,8 +1,9 @@
 # Releasing Sadim updates
 
-How Sadim updates itself, how the signing keys are made and kept, how a release is signed and staged, and how a
-staged rollout, a rollback and a key rotation work. Status, 2026-12-10: the updater is built into every Sadim build;
-nothing has been released, no real key exists yet, and the update server is written but not deployed.
+How Sadim updates itself, how the signing keys are made and kept, how a release is signed and published, and how a
+stop, a rollback and a key rotation work. Status, 2026-12-11: the updater is built into every Sadim build; nothing has
+been released and no real key exists yet. The design, versions, channels, build cost and research:
+`docs/RELEASE_ENGINEERING.md`. Deploying the website and the crash Worker: `docs/DEPLOYMENT.md`.
 
 Research behind every choice here: `docs/research/firefox-engineering.md` sections 3.2 (MAR signing), 4 (updates),
 7.2 (Sadim's key), 7.3 (update.xml and channels), 7.4 (rollout and rollback) and 7.5 (tests), and the "Auto updater"
@@ -13,31 +14,36 @@ table in `docs/research/README.md`.
 ```mermaid
 sequenceDiagram
     participant S as Sadim
-    participant W as Update Worker
-    participant G as GitHub Releases
-    S->>W: GET /update/6/Sadim/153.9.0/BUILD_ID/TARGET/LOCALE/CHANNEL/.../update.xml
-    W-->>S: update.xml from updates/channels.json, or an empty updates element
-    S->>G: download the complete MAR named in update.xml
+    participant U as updates prerelease
+    participant G as The version's release
+    S->>U: GET release-WINNT_x86_64-msvc-x64.xml (its channel and platform)
+    U-->>S: update.xml from updates/channels.json, or an empty updates element
+    S->>G: download the complete MAR named in it
     S->>S: check the size, then the updater checks the signature and the MAR channel ID
     S->>S: stage the update, apply it on the next restart
+    S->>S: once, if the file carried openURL: the update log on the website
 ```
 
-- **The URL** is compiled into `application.ini`. `patches/0030-sadim-update-host.patch` changes the host in
-  `build/moz.build` from Mozilla's to `sadim-updates.sqr.workers.dev` `[CONFIRM]`; the path keeps Mozilla's format
-  (firefox-engineering.md 4.1). No pref can change it, and the `AppUpdateURL` policy is for tests only: it makes
-  Settings say the browser is managed by an organisation.
-- **The server** is a Cloudflare Worker (`updates/worker/`) that reads `updates/channels.json`, bundled at deploy time.
-  It answers an empty `<updates/>` for an unknown product, channel or build target, for the current build and for
-  anything newer.
-- **The files** are complete MARs on the release's GitHub Releases page. There are no partial updates
+- **The URL** is compiled into `application.ini`. `patches/0030-sadim-update-host.patch` sets the host to
+  `github.com` and the path to `/SaqrCorp/SadimBrowser/releases/download/updates/%CHANNEL%-%BUILD_TARGET%.xml`
+  (owner, 2026-12-11). No pref can change it, and the `AppUpdateURL` policy is for tests only: it makes Settings say
+  the browser is managed by an organisation.
+- **The update files** are static files on the prerelease tagged `updates`, one per channel and platform.
+  `publish-updates.yml` writes the `beta` and `release` files from `updates/channels.json`; `release.yml` writes the
+  `dev` files. A channel with no release, a halted channel and the `test` channel (no file at all) offer nothing. No
+  server runs code for an update check.
+- **The files** are complete MARs on each version's GitHub release. There are no partial updates
   (firefox-engineering.md 7.3: about 98 MB each is fine at Sadim's scale).
 - **The client** checks every 6 hours (`app.update.interval` in `settings/prefs.js`), checks the download's exact
   size, and hands it to Sadim's updater. The updater refuses the MAR unless it verifies against one of the two
-  certificates compiled into it, carries this build's MAR channel ID, and is not an older version
+  certificates compiled into it, carries an accepted MAR channel ID, and is not an older version
   (firefox-engineering.md 4.3).
 - **Per-user Windows installs** update in the background without the maintenance service because
   `app.update.background.allowUpdatesForUnelevatedInstallations` is true (`settings/prefs.js`; firefox-engineering.md
   4.7). System add-on updates are off: they come from Mozilla's server and need Mozilla's signature.
+- **About and the manual download** link to the website: `app.update.url.details` is
+  `https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%` and `app.update.url.manual` is
+  `.../download/?lang=%LOCALE%`.
 
 `settings/prefs.js` becomes `firefox-branding.js`, which Firefox reads after `firefox.js`, so its values win: Firefox
 sorts `defaults/preferences/*.js` and reads them in reverse order (`modules/libpref/Preferences.cpp:5328` to `5331`
@@ -46,16 +52,21 @@ firefox-engineering.md 7.3, so no patch to `firefox.js` is needed.
 
 ## 2. Channels
 
-| Channel | Who | Built by | MAR channel ID | Rollout |
+| Channel | Who | Built by | Version | MAR channel ID |
 | --- | --- | --- | --- | --- |
-| `dev` | The owner and testers | Every pull request build (`build-windows.yml`, `build-linux.yml`) | `sadim-dev` | 100 |
-| `release` | Everyone | `release.yml`, on a tag from `main` | `sadim-release` | 25, then 100 after 48 hours |
+| `test` | Reviewers | Pull request and hand builds (`build-windows.yml`, `build-linux.yml`) | `153.9.0.1a0` | `sadim-test`; no update file, so never updated |
+| `dev` | The owner and testers | `release.yml`, channel `dev`: replaces the rolling `dev` prerelease | `153.9.0.1a1` | `sadim-dev` |
+| `beta` | People who want releases early | `release.yml`, channel `beta`; final releases are recorded here too | `153.9.0.1b<n>` | `sadim-beta` (accepts `sadim-release` as well) |
+| `release` | Everyone | `release.yml`, channel `release` | `153.9.0.1` | `sadim-release` |
 
-`mozconfigs/common` reads `SADIM_UPDATE_CHANNEL` (default `dev`) and sets `--enable-update-channel`, `MAR_CHANNEL_ID`
-and `ACCEPTED_MAR_CHANNEL_IDS` from it, so a release build never applies a dev MAR and the reverse. Mozilla's
-convention follows: a dev build's internal name is `sadim-dev` (the Linux window class and the remote name), a release
-build's is `sadim`, so both can run at once. A dev build's About dialog names its channel ("dev"); a release build's
-does not.
+The versions come from `version.txt` through `scripts/sadim-version.py` (`docs/RELEASE_ENGINEERING.md` section 2). A
+build on `beta` has not been made yet (`docs/RELEASE_ENGINEERING.md` section 3, UNVERIFIED).
+
+`mozconfigs/common` reads `SADIM_UPDATE_CHANNEL` (default `test`) and sets `--enable-update-channel`,
+`MAR_CHANNEL_ID` and `ACCEPTED_MAR_CHANNEL_IDS` from it, so a release build never applies a dev or beta MAR. Mozilla's
+convention follows: a build's internal name carries its channel (`sadim-dev`, the Linux window class and the remote
+name) except on `release`, where it is `sadim`, so builds from different channels can run at once. A non-release
+build's About dialog names its channel; a release build's does not.
 
 `patches/0031-sadim-mar-certificates.patch` makes every channel compile `release_primary.der` and
 `release_secondary.der`, which `scripts/apply.sh` copies from `updates/certs/`. Without it any channel name other than
@@ -90,13 +101,14 @@ The primary private key lives only in an environment secret, so only a job in th
 
 **Paused (`docs/AUDIT-2026-12.md` S1).** The repository has no `release` environment yet (checked 2026-12-11), so
 there is nowhere safe to put this secret: a repository secret is readable by any workflow a writer pushes.
-`release.yml`'s sign job is off until the steps below are done (the repository is public, so environments are free), and an
-admin sets the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true`. Until then, do not add the key to GitHub. Sign each MAR offline with `scripts/sign-mar.sh sign` and
-`verify`, then upload the signed files to the draft release by hand.
+`release.yml`'s sign job is off until the steps below are done (the repository is public, so environments are free),
+the last of which sets the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true`. Until then, do not add the key
+to GitHub. Sign each MAR offline with `scripts/sign-mar.sh sign` and `verify`, then upload the signed files to the
+draft release by hand.
 
 1. Repository Settings, Environments, New environment, name it `release`.
 2. Deployment protection: tick Required reviewers and add yourself; under Deployment branches and tags choose Selected
-   branches and tags and add the tag rule `v*`. Do this before adding the secret: GitHub creates an environment with
+   branches and tags and add the branch `main`. Do this before adding the secret: GitHub creates an environment with
    no protection if a workflow names one that does not exist.
 3. In the `release` environment, Environment secrets, Add secret: name `SADIM_MAR_KEY_PRIMARY`, value the whole
    contents of `release_primary.key.pem`, including the BEGIN and END lines. From a terminal instead:
@@ -107,14 +119,25 @@ admin sets the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true`. Unti
 
 4. Delete the key file from the computer you used for this step.
 5. The secondary private key never goes to GitHub. It stays offline for rotation and recovery (section 9).
+6. Turn signing in CI on: Settings, Secrets and variables, Actions, Variables, New repository variable, name
+   `SADIM_RELEASE_ENV_PROTECTED`, value `true`. Only an admin can set it. Set it only after step 2, since it tells
+   `release.yml` that the `release` environment has a required reviewer (`docs/AUDIT-2026-12.md` S1,
+   `docs/SECURITY.md` R6.7). From a terminal instead:
+
+   ```sh
+   gh variable set SADIM_RELEASE_ENV_PROTECTED --body true --repo SaqrCorp/SadimBrowser
+   ```
 
 ### The Safe Browsing key (required)
 
 Owner's decision, 2026-12-10: no release ships without Safe Browsing (phishing, malware and download warnings).
 `release.yml`'s first job checks for the repository secret `SADIM_SAFEBROWSING_KEY` and fails with "Safe Browsing
-key missing" when it is not set, before anything is built, signed or published. It is a repository secret, not a
-`release` environment secret, because the build jobs compile it in, and they run outside the environment. How to get
-the key and add it: `docs/SECURITY.md`, finding H1 (pull request #15).
+key missing" when it is not set, or when `mozconfigs/common` does not pass the key file (`docs/AUDIT-2026-12.md`
+S4), before anything is built, signed or published. It is a repository secret, not a `release` environment secret:
+the check runs in the first job and the build jobs that compile it in run outside the environment; only the signing
+job runs inside it. Only `release.yml` names the secret and hands it to its two builds, which write it to the file
+`mozconfigs/common` passes to configure and turn Safe Browsing on (`docs/SECURITY.md` section 6 step 6); pull request
+builds never get it. How to get the key and add it: `docs/SECURITY.md`, finding H1 (pull request #15).
 
 ```sh
 gh secret set SADIM_SAFEBROWSING_KEY --repo SaqrCorp/SadimBrowser < sb-gapi.data
@@ -122,49 +145,47 @@ gh secret set SADIM_SAFEBROWSING_KEY --repo SaqrCorp/SadimBrowser < sb-gapi.data
 
 ### Until the MAR key exists
 
-Until the MAR key secret exists, `release.yml` builds, then its signing job prints "Signing skipped: the
-SADIM_MAR_KEY_PRIMARY secret is not set" and stops. Nothing is signed or staged, and no other key is used. Pull
-request builds never get the key: they make an unsigned MAR, check it, and say "Signing skipped" in their summary.
+Until `SADIM_RELEASE_ENV_PROTECTED` is `true`, `release.yml` builds and its signing job is skipped. After that, until
+the MAR key secret exists, the signing job warns "Signing skipped" and stops.
+Nothing is signed, staged or published, and no other key is used. Pull request builds never get the key: they make
+an unsigned MAR, check it, and say "Signing skipped" in their summary.
 
 ## 5. Release a version
 
-Tags are `v<ESR version>-<Sadim build>`, for example `v153.9.0-1`; a release candidate adds `-rc<n>`, for example
-`v153.9.0-1-rc1`. The ESR part must match `upstream.txt`. A Sadim-only respin of the same ESR raises the Sadim build
-number; the version Firefox sees stays the ESR's, so add-ons and security advisories line up (firefox-engineering.md
-7.4).
+Releases run from `main` by hand: Actions, Release, Run workflow, with a channel. There are no tags to push; the
+version comes from `version.txt` (section 2), and GitHub makes the tag when a draft is published.
 
-1. Tag the commit on `main` and push the tag: `git tag v153.9.0-1-rc1 <commit> && git push origin v153.9.0-1-rc1`.
-2. `release.yml` checks the Safe Browsing key is set and the tag is on `main`, builds Windows and Linux on the `release` channel, and waits for your
-   approval of the `release` environment.
-3. Approve it. The signing job writes the key to a file only it can read, signs each MAR (`scripts/sign-mar.sh sign`),
-   verifies each against the committed `release_primary.der` (`scripts/sign-mar.sh verify`), writes
-   `update-<target>.xml` and the new `channels.json` (`scripts/make-update-xml.py write`), deletes the key file, and
-   stages a draft release with the packages, signed MARs, update files and `SHA256SUMS`.
-4. The update tests run (section 8): Linux on every tag, Windows on release candidates.
-5. When they pass, run the smoke list on the Windows build (ten sites, an add-on install, the Wasl panel), then tag the
-   same commit without `-rc` and repeat steps 2 to 4, or publish the candidate's draft if nothing changed.
-6. Publish the draft release. The MAR addresses in `update.xml` work from this moment.
-7. Open a pull request that copies the draft's `channels.json` over `updates/channels.json`. The review is the
-   second sign-off. Merge it, then deploy the Worker (section 6).
+1. Set `version.txt`: Mozilla's next point release resets the last number (`153.10.0.1`, with `upstream.txt` moved in
+   the same pull request), a Sadim change raises it (`153.9.0.2`). Merge it.
+2. For a release with Sadim changes, write `site/releases/<version>.json` (at most three steps, Arabic and English)
+   with `draft` false, the `date` and the `advisory`, and merge it first: its presence makes the update open the
+   update log once (`docs/RELEASE_ENGINEERING.md` section 6). A release with only Mozilla's fixes needs no notes file
+   and opens nothing.
+3. Run Release with channel `beta`. It checks the Safe Browsing key, plans the version with
+   `scripts/sadim-version.py plan` (`153.9.0.1b1`, or the next free beta number), builds Windows and Linux on `beta`
+   with optimisation and crash report symbols, and waits for your approval of the `release` environment.
+4. Approve it. The signing job writes the key to a file only it can read, signs each MAR (`scripts/sign-mar.sh sign`),
+   verifies each against the committed `release_primary.der` (`scripts/sign-mar.sh verify`), writes the update files
+   and `release/channels.json` (`scripts/make-update-xml.py write`), deletes the key file, and stages a draft
+   prerelease `v153.9.0.1b1` with the installers, signed MARs, symbols, `channels.json` and `SHA256SUMS`.
+5. The update tests run (section 8): Linux and Windows on a beta.
+6. When they pass, publish the draft. The MAR addresses work from this moment.
+7. Open a pull request that copies the draft's `channels.json` over `updates/channels.json`. The review is the second
+   sign-off. Merging it runs `publish-updates.yml`, which puts the new `beta-*.xml` files on the `updates` prerelease.
+8. After 48 hours with nothing wrong, run Release with channel `release` and repeat steps 4, 6 and 7. The release is
+   recorded on both `beta` and `release`, so beta installs move on to it. A release with only Mozilla's fixes skips
+   the beta and goes to `release` at once (owner, 2026-12-10), as soon as the pull request moving `upstream.txt`
+   passes its builds and checks and the smoke list passes on its build (ten sites, an add-on install, the Wasl panel).
 
-**The repository is public (since 2026-12-11).** Clients can download MARs from its releases. If it goes private
-again, GitHub serves release files only to signed-in members, and the MARs move to Cloudflare R2 (10 GB free, no egress fees; `docs/RESEARCH.md` section 4) and `--url` points there
-`[CONFIRM]`.
+**Dev builds**: run Release with channel `dev`. After the approval it replaces the rolling `dev` prerelease
+(`153.9.0.1a1`) and uploads `dev-*.xml` to `updates` at once, with no pull request. Installs check in between find no
+file and try again later.
 
-## 6. The update server
+**The repository is public (since 2026-12-11).** Clients can download update files and MARs from its releases. If it
+goes private again, GitHub serves release files only to signed-in members, and both move to Cloudflare R2 (10 GB
+free, no egress fees; `docs/RESEARCH.md` section 4) `[CONFIRM]`.
 
-`updates/worker/` is a Cloudflare Worker on the free plan. Nothing is deployed. To deploy once the account and host
-are confirmed:
-
-```sh
-cd updates/worker
-node --test                 # the Worker's unit tests
-npx wrangler@4 deploy       # asks to log in to Cloudflare the first time
-```
-
-`wrangler.toml` names the Worker `sadim-updates`, which `workers.dev` serves at `sadim-updates.<account>.workers.dev`.
-Wasl is on the `sqr` account subdomain, so the compiled host is `sadim-updates.sqr.workers.dev` `[CONFIRM]`. A custom
-domain later needs a new `patches/0030` and a release that ships it before the old host goes away.
+## 6. The update files
 
 `updates/channels.json`:
 
@@ -173,12 +194,16 @@ domain later needs a new `patches/0030` and a release that ships it before the o
   "product": "Sadim",
   "channels": {
     "release": {
-      "rollout": 25,
+      "halt": false,
       "targets": {
         "WINNT_x86_64-msvc-x64": {
-          "current": { "appVersion": "153.9.0", "displayVersion": "153.9.0-1", "buildID": "20261202012535",
-                       "detailsURL": "https://...", "url": "https://.../sadim-153.9.0.en-US.win64.complete.mar",
-                       "size": 97775940, "hashFunction": "sha512", "hashValue": "..." },
+          "current": { "appVersion": "153.9.0.1", "displayVersion": "153.9.0.1", "buildID": "20261211130633",
+                       "detailsURL": "https://sadimbrowser.sqr.workers.dev/update-log/153.9.0.1/",
+                       "openURL": "https://sadimbrowser.sqr.workers.dev/update-log/153.9.0.1/?from=%OLD_VERSION%",
+                       "url": "https://github.com/SaqrCorp/SadimBrowser/releases/download/v153.9.0.1/sadim-153.9.0.1.en-US.win64.complete.mar",
+                       "size": 97775940, "hashFunction": "sha512", "hashValue": "...",
+                       "downloads": [{ "name": "sadim-153.9.0.1.ar.win64.installer.exe", "url": "https://...",
+                                       "size": 81234567, "sha256": "..." }] },
           "previous": null
         }
       }
@@ -188,72 +213,47 @@ domain later needs a new `patches/0030` and a release that ships it before the o
 ```
 
 `scripts/make-update-xml.py write --channels` fills a target's `current` from the signed MAR and moves the old one to
-`previous`; it refuses a release that is not newer. It never changes `rollout`. `%LOCALE%` in `detailsURL` becomes
-`ar` or `en-US`, so release notes can be Arabic and English.
+`previous`; it refuses a release that is not newer. `manifests` writes `<channel>-<target>.xml` for every channel and
+target, `<updates/>` for a halted channel and for each `--halt` given; `halt --channel <channel> on|off` sets a
+channel's `halt` in the file; `info` prints a MAR's product, version, channel and build ID. `openURL` makes Firefox
+open the update log once after the update; `downloads` lists the installers the website's Download page offers.
 
-Capacity: the free plan allows 100,000 requests a day. At four checks a day per running install that is about 25,000
-daily installs (firefox-engineering.md 7.3). The Worker keeps no logs and no state.
+The update files cost nothing on Cloudflare: checks go to github.com. GitHub's limits on release downloads are
+UNVERIFIED (`docs/RELEASE_ENGINEERING.md` section 4).
 
-## 7. Staged rollout and rollback
+## 7. Stop, pace and roll back
 
-`rollout` is the share of background checks offered the current release, rolled per check like Balrog's
-`backgroundRate` (firefox-engineering.md 4.6 and 7.4):
+**Pace**: a release goes to `beta` first and to `release` after 48 hours if nothing is wrong (section 5). There is no
+staged share: a static file answers every install the same way.
 
-| `rollout` | Background check | Check for updates (`force=1`) |
-| --- | --- | --- |
-| 100 | Current release | Current release |
-| 1 to 99 | Current release for that share of checks, else the previous release if it is newer than the client, else nothing | Current release |
-| 0 | Previous release if newer than the client, else nothing | Same: stopped for everyone |
+**Mozilla's fixes only: at once** (owner's decision, 2026-12-10). A release that changes nothing but the ESR version
+(`upstream.txt` moved to Mozilla's next point release, no Sadim change since the last release) goes straight to
+`release`. Holding back Mozilla's security fixes helps no one. A release with any Sadim change of its own, even
+alongside Mozilla's fixes, goes through beta.
 
-Rollout 0 is stricter than Balrog, where `force=1` still gets the release: Sadim's 0 is the stop switch.
+**Stop a bad release**: Actions, Publish update files, Run workflow, with `halt` set to the channel (`release`,
+`beta`, `dev` or `all`). That channel's files become `<updates/>` within a minute, with no review. Then open a pull
+request that sets `"halt": true` for it in `updates/channels.json` (`scripts/make-update-xml.py halt`), or the next
+merge that changes the file publishes the release again. Lift the stop by a pull request that sets `halt` back to
+false.
 
-**Schedule**: 25 at publication, 100 after 48 hours if nothing is wrong. The exception is below.
-
-**Mozilla's fixes only: 100 at once** (owner's decision, 2026-12-10). A release that changes nothing but the ESR
-version (`upstream.txt` moved to Mozilla's next point release, no Sadim change since the last release) goes to
-everyone as soon as the `dev` build of that bump passes: its pull request's builds and checks are green, it installs
-and updates from the previous release, and the smoke list passes on it. Holding back Mozilla's security fixes helps
-no one. The `channels.json` pull request for such a release sets `rollout` to 100:
-
-```json
-{
-  "product": "Sadim",
-  "channels": {
-    "release": {
-      "rollout": 100,
-      "targets": {
-        "WINNT_x86_64-msvc-x64": {
-          "current": { "appVersion": "153.10.0", "displayVersion": "153.10.0-1", "buildID": "20261216090000", "...": "..." },
-          "previous": { "appVersion": "153.9.0", "displayVersion": "153.9.0-1", "buildID": "20261202012535", "...": "..." }
-        }
-      }
-    }
-  }
-}
-```
-
-A release with any Sadim change of its own, even alongside Mozilla's fixes, keeps the 25 then 100 schedule. With four checks a day, 25% leaves about 32%
-of running installs not yet offered after one day ((0.75)^4) and about 10% after two ((0.75)^8).
-
-**Stop a bad release**: set `rollout` to 0 in a pull request, merge, deploy. New offers stop at once.
-
-**Roll back** the users already on the bad build: build the last good source again as the **same version with a
-newer build ID** and release it with the next Sadim build number. The client offers the same version when the build
-ID differs (`UpdateService.sys.mjs:1956` to `1964`) and the updater refuses only a lower version
-(`archivereader.cpp:164`); profiles also refuse to go back to an older version. Never publish an older version, and
-never roll back past a Mozilla security fix: if the bad change is Mozilla's, wait for or backport Mozilla's dot
-release. `tests/update/respin.py` makes exactly such a MAR (same files, newer build ID), which is also what the
-update tests install. The running build ID is compiled into the binaries, so a respin changes it there too, and every
-build sets `MOZ_BUILD_DATE` so that `application.ini`, which `update.xml` is written from, carries the same ID.
+**Roll back** the users already on the bad build: release the last good source as the **next build number**
+(`153.9.0.2` after a bad `153.9.0.1`), through beta unless the stop is urgent. The updater refuses only a lower
+version (`archivereader.cpp:164`) and profiles refuse to go back to an older version, so a higher number is the only
+way back. Never publish an older version, and never roll back past a Mozilla security fix: if the bad change is
+Mozilla's, wait for or backport Mozilla's dot release. `tests/update/respin.py` makes a MAR of the same files with a
+newer build ID, which is what the update tests install. Every build sets `MOZ_BUILD_DATE` so that `application.ini`,
+which the update file is written from, carries the build ID compiled into the binaries.
 
 ## 8. Tests
 
 | What | Where | When | Ran on this change |
 | --- | --- | --- | --- |
-| update.xml from a MAR, channels.json rules, the Worker and the script agree byte for byte, sign and verify, refusals (no key, wrong key, small key, tampered or unsigned MAR, placeholder certificates) | `tests/update/test_*.py`, `updates/worker/test/` | Every pull request that touches them (`updates.yml`), a few minutes | Yes |
+| Update files from a MAR, channels.json rules, halt, versions and Firefox's version order, sign and verify, refusals (no key, wrong key, small key, tampered or unsigned MAR, placeholder certificates) | `tests/update/test_*.py` | Every pull request that touches them (`updates.yml`), a few minutes | Yes |
+| The Worker's crash intake and 404 page | `worker/test/` | Every pull request that touches `worker/` or `site/` (`updates.yml`) | Yes |
 | The build makes an unsigned complete MAR with its channel ID and reads it back | "Update file" step in both build workflows | Every build | Yes |
-| N to N+1 on Linux: unpack N, check a local copy of the Worker, download, stage, restart, come back as N+1 with the same profile | `tests/update/apply_update.py`, `release.yml` | Every release tag | In the sandbox only, on this branch's Linux build with a throwaway key (see the pull request) |
-| N to N+1 on Windows | `tests/update/apply_update.py`, `release.yml` | Release candidates only (Windows minutes cost twice Linux ones) | No: needs the key and a candidate tag |
+| N to N+1 on Linux: unpack N, check a local copy of its update file (`tests/update/serve.mjs`), download, stage, restart, come back as N+1 with the same profile | `tests/update/apply_update.py`, `release.yml` | Every release run | In the sandbox only, on a Linux test build with a throwaway key |
+| N to N+1 on Windows | `tests/update/apply_update.py`, `release.yml` | Beta runs only (Windows minutes cost twice Linux ones) | No: needs the key and a beta run |
 
 On a release the update tests use the real signed MARs and the committed certificates. A local run uses
 `--replace-certs`, which swaps a throwaway test certificate into the copy's updater, as Mozilla's update-verify does
@@ -276,9 +276,9 @@ The updater accepts a MAR that verifies against the primary or the secondary cer
 
 ## 10. Open decisions
 
-- `[CONFIRM]` The update host: `sadim-updates.sqr.workers.dev` (recommended: free, beside Wasl, no domain to buy).
-- `[CONFIRM]` Where MARs live while the repository is private: make it public before the first release (recommended,
-  and needed for SignPath anyway, `docs/RESEARCH.md` section 4), or Cloudflare R2.
-- `[CONFIRM]` The manual download page (`app.update.url.manual`): the Releases page for now, a Sadim page once there
-  is a site.
-- `[CONFIRM]` Tag format `v<ESR>-<n>` and the display version `153.9.0-1`.
+- Decided 2026-12-11: updates come from GitHub Releases on this repository, which is public, so clients download
+  MARs without signing in; the website and the crash intake are the Worker `sadimbrowser` on the `kimo` account
+  (`sadimbrowser.sqr.workers.dev`).
+- Decided 2026-12-11: versions and channels as in section 2, after twlm-playground's scheme.
+- `[CONFIRM]` If GitHub limits release downloads at scale, move the update files to R2 or the Worker's static assets
+  with a new `patches/0030`, shipped before the move.

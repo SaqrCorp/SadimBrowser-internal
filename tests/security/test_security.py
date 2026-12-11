@@ -81,6 +81,11 @@ class LockedPrefs(unittest.TestCase):
         "app.normandy.enabled": "false",
         "nimbus.rollouts.enabled": "false",
         "extensions.systemAddon.update.enabled": "false",
+        # R4.5: a crash report never carries the page address or a heap, and
+        # Mozilla's Remote Settings cannot ask for reports
+        "browser.tabs.crashReporting.includeURL": "false",
+        "toolkit.crashreporter.include_context_heap": "false",
+        "browser.crashReports.onDemand": "false",
         # R1: attach-only, Firefox's chatbot sidebar sends no page by itself
         "browser.ml.chat.page": "false",
         "browser.ml.chat.menu": "false",
@@ -299,10 +304,13 @@ class Workflows(unittest.TestCase):
                 # The call to publish-draft.yml grants what that job needs.
                 self.assertEqual(writes, ["contents"], wf.name)
             elif wf.name == "release.yml":
-                # Runs only on a v* tag: the two build calls (their publish job
-                # is skipped for release) and the signing job, which stages the
-                # draft release behind the protected release environment.
-                self.assertIn('on:\n  push:\n    tags:\n      - "v*"\n', text)
+                # Started by hand on main only (the plan job refuses another
+                # ref): the two build calls (their publish job is skipped for
+                # release channels) and the signing job, which stages the
+                # release behind the protected release environment.
+                self.assertRegex(text, r"(?m)^on:\n  workflow_dispatch:\n")
+                self.assertNotRegex(text, r"(?m)^  (push|pull_request|schedule):")
+                self.assertIn('if [ "$GITHUB_REF" != refs/heads/main ]; then', text)
                 self.assertEqual(writes, ["contents"] * 3, wf.name)
                 self.assertIn("    environment: release\n    permissions:\n      contents: write\n", text)
             elif wf.name == "upstream-check.yml":
@@ -310,6 +318,23 @@ class Workflows(unittest.TestCase):
                 # and issue; it never runs for a pull request and checks out nothing.
                 self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
                 self.assertEqual(writes, ["contents", "pull-requests", "issues"], wf.name)
+            elif wf.name == "publish-updates.yml":
+                # Uploads update files made from updates/channels.json on main
+                # (a reviewed pull request) to the `updates` prerelease, or
+                # empties a channel by hand. It runs no pull request code.
+                self.assertRegex(text, r"(?m)^on:\n  push:\n    branches: \[main\]\n")
+                self.assertNotRegex(text, r"(?m)^  (pull_request|schedule):")
+                self.assertIn('if [ "$GITHUB_REF" != refs/heads/main ]; then', text)
+                self.assertEqual(writes, ["contents"], wf.name)
+            elif wf.name == "crash-summary.yml":
+                # Daily or by hand: commits the public crash record to the
+                # crash-data branch, from main's scripts only.
+                self.assertRegex(text, r"(?m)^on:\n  schedule:\n")
+                self.assertNotRegex(text, r"(?m)^  (push|pull_request):")
+                self.assertIn("ref: main", text)
+                self.assertIn("git push --quiet origin crash-data", text)
+                self.assertEqual(text.count("git push"), 1)
+                self.assertEqual(writes, ["contents"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
 
@@ -440,6 +465,13 @@ class Workflows(unittest.TestCase):
         for step in ("- name: Branding art", "- name: Saqr Icons"):
             self.assertIn(step, generated)
         self.assertIn("    needs: generated\n", text)
+    def test_safe_browsing_key_only_in_release(self):
+        # H1: a repository secret is readable by any workflow that names it, so
+        # only release.yml may, and pull request builds never get the key
+        for wf in self.files:
+            if wf.name != "release.yml":
+                # (SADIM_SAFEBROWSING_KEYFILE, the path the builds write, is not the secret)
+                self.assertNotRegex(wf.read_text(encoding="utf-8"), r"SADIM_SAFEBROWSING_KEY\b", wf.name)
 
     def test_publish_skips_forks(self):
         for name in ("build-linux.yml", "build-windows.yml"):
@@ -521,8 +553,9 @@ class ReleaseChain(unittest.TestCase):
         self.assertIn("docs/AUDIT-2026-12.md S1", sign)
 
     def test_release_builds_use_no_cache(self):
-        # S2: a release compiles from nothing, so no branch can plant an object
-        # or a toolchain in the signed package.
+        # S2: a build for release.yml (dev, beta or release; the only builds
+        # with a version) compiles from nothing, so no branch can plant an
+        # object or a toolchain in a signed package.
         for name in ("build-linux.yml", "build-windows.yml"):
             lines = self.wf(name).splitlines()
             steps = [i for i, l in enumerate(lines) if re.match(r"^      - (name|uses):", l)]
@@ -530,14 +563,31 @@ class ReleaseChain(unittest.TestCase):
                 block = "\n".join(lines[start:end])
                 caches_build = ("SCCACHE_DIR" in block or "MOZBUILD_STATE_PATH" in block) and "actions/cache/" in block
                 if caches_build or "SADIM_SCCACHE=1" in block or "--stop-server" in block:
-                    self.assertIn("inputs.channel != 'release'", block, f"{name}: {lines[start].strip()}")
+                    self.assertIn("inputs.version == ''", block, f"{name}: {lines[start].strip()}")
 
     def test_release_needs_safe_browsing_built_in(self):
         # S4: a set secret that the build never reads ships Safe Browsing off.
-        check = self.job(self.wf("release.yml"), "check")
+        release = self.wf("release.yml")
+        check = self.job(release, "check")
         self.assertIn("SADIM_SAFEBROWSING_KEY", check)
         self.assertIn("--with-google-safebrowsing-api-keyfile", check)
         self.assertIn("mozconfigs/common", check)
+        # ...and the build does read it: release.yml hands the secret to both
+        # builds, which write it to the file mozconfigs/common passes on.
+        for job in ("windows", "linux"):
+            self.assertIn("    secrets:\n      safebrowsing_key: ${{ secrets.SADIM_SAFEBROWSING_KEY }}\n",
+                          self.job(release, job), job)
+        common = (REPO / "mozconfigs/common").read_text(encoding="utf-8")
+        self.assertIn('if [ -n "$SADIM_SAFEBROWSING_KEYFILE" ]; then\n'
+                      '  ac_add_options --with-google-safebrowsing-api-keyfile="$SADIM_SAFEBROWSING_KEYFILE"\nfi', common)
+        apply = (REPO / "scripts/apply.sh").read_text(encoding="utf-8")
+        self.assertIn('pref("browser.safebrowsing.phishing.enabled", true);', apply)
+        for name in ("build-linux.yml", "build-windows.yml"):
+            text = self.wf(name)
+            step = text.split("      - name: Safe Browsing key\n", 1)[1].split("\n      - name:", 1)[0]
+            self.assertIn("if: inputs.version != ''", step, name)
+            self.assertIn("KEY: ${{ secrets.safebrowsing_key }}", step, name)
+            self.assertIn("SADIM_SAFEBROWSING_KEYFILE=", step, name)
 
 
 class VpnBridge(unittest.TestCase):
