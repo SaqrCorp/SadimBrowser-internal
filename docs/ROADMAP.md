@@ -73,9 +73,9 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   slower background timers, no frame animations), and two preloads turned off that tell a server about a page the
   user has not chosen (`docs/research/performance.md`). Budgets against the same ESR on the same machine stay as
   above: no regression over 5% in cold start, memory with five sites or Speedometer 3.1; page load on five Arabic and
-  English sites is now measured too. Measured 2026-12-11 (`docs/research/performance.md` section 6, medians
-  with interquartile ranges): cold start and memory are within the budget; for Speedometer and page load the sandbox's
-  spread is wider than 5%, so a dedicated machine has to check them.
+  English sites is now measured too. Measured 2026-12-11 on `e00dc01` (`docs/research/performance.md` section 6, 10
+  pinned rounds, medians with interquartile ranges): cold start 8% faster, memory 1% lower and Speedometer 3.4% lower,
+  all within the budget; page load cannot be judged in the sandbox.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
   `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
