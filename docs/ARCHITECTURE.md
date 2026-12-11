@@ -108,7 +108,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Telemetry, studies | Sent only when `MOZ_TELEMETRY_REPORTING` and `MOZILLA_OFFICIAL` are defined | Built without them; `datareporting.*`, studies and Normandy prefs locked off |
 | Crash reporter | Sends to Mozilla | Built without it |
 | Mozilla accounts and Sync | Mozilla's servers | Off. Mozilla's Sync terms for other clients ask for a privacy policy, encrypted data and no implied endorsement; whether a fork may use it by default is UNVERIFIED. Zen and Floorp use it; LibreWolf turns it off by default `[CONFIRM]` later |
-| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Without it there are no phishing or malware warnings `[CONFIRM]` |
+| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off in test builds. Owner's decision, 2026-12-10: no public release until Sadim has its own Google key and Google's agreement for commercial use; the release build reads the key from the `SADIM_SAFEBROWSING_KEY` secret and turns Safe Browsing on (`docs/SECURITY.md` section 6) |
 | Region lookup | Mozilla's classify-client | A key of the form `firefox-downstream-<id>`, which Mozilla accepts from downstream builds |
 | Geolocation | Mozilla Location Service is retired (third-party keys removed 2024-06-12) | Provider without a key: UNVERIFIED; test in M2 |
 | Pocket, sponsored content | Pocket shut down 2025-07-08 | Removed; the new tab is a search box (`docs/DESIGN.md`) |
@@ -246,7 +246,7 @@ Tool descriptions are written for the model and stay English in every interface 
 | Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
 | HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
 | Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
-| Safe Browsing | Off until decided | Section 3 |
+| Safe Browsing | Off in test builds; on in releases with Sadim's own key, which no release ships without (owner's decision, 2026-12-10) | Section 3, `docs/SECURITY.md` section 6 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
 | Requests to Saqr Tech without the assistant | The update check only | Sends what Firefox's update URL carries (version, build target, locale, channel, OS version); listed exactly in M2 |
@@ -298,8 +298,8 @@ How option c works:
    permission, so the user sees only the normal add-on permission prompt.
 4. **Signing stays required.** Gecko compiles in Mozilla's add-ons root, so AMO-signed files verify. ESR builds do
    not compile in the signing requirement (`MOZ_REQUIRE_SIGNING` is set only for release and beta, not ESR), so the
-   `xpinstall.signatures.required` pref decides: Sadim keeps it true. Lock it, or let advanced users turn it off
-   `[CONFIRM]`.
+   `xpinstall.signatures.required` pref decides: Sadim keeps it true and locks it (`settings/locked-prefs.js`,
+   `docs/SECURITY.md` R3).
 5. `extensions.getAddons.link.url` ("Find more add-ons" in `about:addons`) points to the catalogue.
 
 What it needs from the owner: accept AMO as the source of every add-on; ask Mozilla's add-ons team for written
@@ -404,7 +404,7 @@ theme/              Saqr Icons at the paths of the Firefox icons they replace (s
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art
-settings/           prefs.js (defaults, M1); later sadim.cfg locks and distribution/policies.json
+settings/           prefs.js (defaults) and locked-prefs.js (locks); no policies.json (docs/SECURITY.md section 5)
 l10n/en-US/, l10n/ar/  Sadim's Fluent string overlays, at their firefox-l10n paths
 extensions/wasl/    built-in Wasl add-on: background (Wasl client), sidebar (React panel), i18n
 catalogue/          the add-ons catalogue site, Arabic and English `[CONFIRM]` here or its own repository

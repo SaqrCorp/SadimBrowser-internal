@@ -3,28 +3,28 @@ name: Build Windows
 # Cross-compiles Sadim for Windows x64 on Linux from the Firefox ESR source in
 # upstream.txt, and puts the zip on the branch's draft release
 # (publish-draft.yml).
-# Every run is billed Blacksmith minutes: it starts only when a pull request
-# changes what goes into the build, or by hand.
+# Every run is billed Blacksmith minutes: it starts when a pull request
+# changes anything but documentation, or by hand.
 on:
   pull_request:
+    # Every path except documentation, so a new code folder (vpn/, privacy/,
+    # ...) builds without editing this list. Later patterns win: the branding
+    # art's source in docs/design/ and brand/sadim/ goes back in, since the
+    # build checks it.
     paths:
-      - upstream.txt
-      - scripts/**
-      - mozconfigs/**
-      - patches/**
-      - branding/**
-      - brand/sadim/**
-      - theme/**
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      - '!brand/**'
+      - '!.agents/**'
+      - '!LICENSE'
       - docs/design/Branding.svg
-      - settings/**
-      - l10n/**
-      - .github/workflows/build-windows.yml
-      - .github/workflows/publish-draft.yml
+      - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs (docs/SECURITY.md, CI).
+permissions: {}
 
 concurrency:
   group: build-windows-${{ github.ref }}
@@ -41,8 +41,13 @@ jobs:
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 300
+    permissions:
+      contents: read
     outputs:
       file: ${{ steps.package.outputs.file }}
+      # The run attempt is in the key, so a full rerun hands over its own
+      # package, while rerunning only a failed publish reuses this output.
+      cache-key: ${{ steps.handoff.outputs.key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,24 +90,32 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 install -y msitools
 
       - name: Rust
+        # rustup from a pinned, sha256-checked rustup-init when the runner has
+        # none; never a script piped into a shell.
         run: |
-          if ! command -v rustup >/dev/null; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain none
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            export PATH="$HOME/.cargo/bin:$PATH"
-          fi
+          scripts/install-rustup.sh
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
           rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-pc-windows-msvc
           rustup default "$RUST_VERSION"
           rustc --version
           cargo --version
+
+      - name: Cache scope
+        # Every cache key below starts with a hash of the branch name, so a
+        # branch restores only caches its own builds saved, never main's or
+        # another pull request's (owner's decision, 2026-12-10; docs/SECURITY.md
+        # R6.6). A fixed-length hash, so no branch name is a prefix of another.
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: echo "CACHE_SCOPE=$(printf '%s' "$BRANCH" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
 
       - name: Restore toolchains
         id: toolchains
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MOZBUILD_STATE_PATH }}
-          key: mozbuild-win64-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
+          key: mozbuild-win64-${{ env.CACHE_SCOPE }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
 
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
@@ -155,17 +168,25 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Key for the handoff
+        id: handoff
+        run: echo "key=sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
       - name: Hand the zip to the publish job
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out
-          key: sadim-win64-${{ github.run_id }}
+          key: ${{ steps.handoff.outputs.key }}
 
   publish:
     needs: build
+    # Only this repository's branches get a draft release: a pull request from
+    # a fork never receives a token that can write.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write
+      pull-requests: read
     with:
-      cache-key: sadim-win64-${{ github.run_id }}
+      cache-key: ${{ needs.build.outputs.cache-key }}
       file: ${{ needs.build.outputs.file }}

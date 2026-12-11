@@ -31,6 +31,20 @@ cp -R "$src/browser/branding/unofficial" "$branding"
 cp -R "$repo/branding/sadim/." "$branding/"
 cp "$repo/settings/prefs.js" "$branding/pref/firefox-branding.js"
 
+# --- Locked preferences (docs/SECURITY.md, "Locked defaults") ---------------
+# settings/locked-prefs.js goes after the defaults in the same branding prefs
+# file, so its `locked` values win and nobody can change them from the profile.
+# Sadim ships no policies.json: any active policy makes Settings say the
+# browser is managed by an organisation. Every pref name in both files must
+# exist in this Firefox source, or the lock would silently do nothing.
+echo "Locked preferences: settings/locked-prefs.js"
+{
+  echo
+  cat "$repo/settings/locked-prefs.js"
+} >> "$branding/pref/firefox-branding.js"
+python3 "$repo/scripts/check-prefs.py" "$src" "$repo/settings/prefs.js" "$repo/settings/locked-prefs.js"
+# --- end of locked preferences -----------------------------------------------
+
 echo "Icons: theme/"
 # Saqr Icons over the Firefox files they replace (scripts/sync-icons.mjs). Each
 # target must exist, so a file Firefox renames fails here, not silently.

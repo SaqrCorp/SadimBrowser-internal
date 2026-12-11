@@ -13,6 +13,9 @@ listed here.
 | geckodriver | 0.37.1 (downloaded beside `tests/bench/bench.py`) | `tests/bench/bench.py` | Mozilla's WebDriver bridge for selenium; test-only | MPL-2.0 |
 | IBM Plex Sans Arabic | Regular and Bold, from SaqrCorp/Wasl `apps/web/public/fonts` | `theme/toolkit/themes/shared/sadim/fonts/`, packaged with the theme | Saqr Tech's Arabic typeface (Wasl's `docs/UI_PRINCIPLES.md`); Linux has no Arabic interface font of this quality by default | OFL-1.1, © 2017 IBM, licence beside the files |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
+| rustup | 1.29.3, sha256 in `scripts/install-rustup.sh` | `build-linux.yml`, `build-windows.yml` when the runner has no rustup | Installs the Rust toolchain Mozilla builds Firefox 153 with, from a checked file instead of a piped script | MIT or Apache-2.0 |
+| actionlint | 1.7.12, sha256 in `.github/workflows/security.yml` | `security.yml` | Checks the workflows, including shellcheck on every `run:` block; CI only | MIT |
+| ShellCheck | Ubuntu's package on the runner | `security.yml` | Checks quoting and errors in `scripts/*.sh`; CI only | GPL-3.0, run as a tool, not shipped |
 
-The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.
+Both Python packages are pinned by sha256. They run only when the branding art is regenerated, never in the build or in Sadim.
 `scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`.
