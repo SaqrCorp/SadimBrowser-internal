@@ -34,6 +34,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Security checks: `python3 -m unittest discover -s tests/security`, `scripts/check-names.sh`, shellcheck and actionlint (`security.yml`); benchmarks in `tests/bench/` |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
 | CI | `build-windows.yml`: on a pull request that changes anything but documentation, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `security.yml` runs the static security checks (`docs/SECURITY.md`) in about a minute. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
+| CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); puts `sadim-<version>.en-US.win64.zip` and the English and Arabic installers on the branch's draft release; `build-linux.yml` adds the tar.xz. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | Licence | Mozilla Public License 2.0 (`LICENSE`, decided 2026-12-09). The repository is still private. An OSI licence makes free Windows signing through SignPath possible once there is a release (`docs/RESEARCH.md` section 4). |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
 
@@ -42,6 +43,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | Path | Purpose | Contract |
 | --- | --- | --- |
 | `AGENTS.md` | This map | Update with every change |
+| `README.md` | What Sadim is, in Arabic and English, and the Installation table of packages | Keep the table in step with `docs/INSTALL.md` |
 | `CLAUDE.md` | Points agents that read `CLAUDE.md` here | Keep it a pointer |
 | `CHANGELOG.md` | Every change, one row each | Append a row with every change |
 | `SAQR_AGENT_INSTRUCTIONS.md` | Org-wide brand, voice, UI and engineering rules, copied from SaqrCorp/Wasl | Shared across repositories; change it upstream first |
@@ -72,6 +74,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/design/compare/chrome-i18n/` | Chrome 159 captured in en-US, ar-EG, ar-SA and fr-FR on 2026-12-11: first run, the EEA choice screen, new tab, languages, search engines, Translate, history, menus; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP; names `chrome-<view>-<locale>-<date>.png` |
 | `docs/design/compare/google-search-i18n/` | Google Search captured in the same four locales on 2026-12-11: home, weather, a football club, an Arabic query, Language and region settings; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP |
 | `docs/design/compare/` | Visual comparison gallery: the same screens in Sadim and eight other browsers, English, Arabic and French, light and dark, 1280 and 1920 wide; `sheets/` puts one screen side by side; `README.md` is the gallery | Dated captures, WebP under 250 KB, named `<screen>-<browser>-<lang>-<theme>-<width>.webp`; Sadim's are captioned with branch and commit |
+| `docs/INSTALL.md` | How to install and uninstall each package on Windows and Linux, silent options, what first run asks, how it was tested; English and Arabic | Change with the installer, `packaging/` or `settings/firstrun.json` |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
@@ -80,8 +83,10 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/check-prefs.py` | Fails if a pref in `settings/prefs.js` or `settings/locked-prefs.js` is not a pref in the extracted Firefox source; run by `scripts/apply.sh` | A lock on a renamed pref would do nothing |
 | `scripts/check-names.sh` | Fails if Sadim's branding or brand-name overlays name Mozilla or Firefox (Latin or Arabic) outside `trademarkInfo`; run by `security.yml` | Comments and the MPL header are skipped |
 | `scripts/install-rustup.sh` | Installs rustup from a pinned rustup-init after checking its sha256, when the runner has none | Never a script piped into a shell |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences (with `settings/firstrun.json` appended as `browser.aboutwelcome.screens`), string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
-| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
+| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files; last, puts a right-to-left mark after the closing punctuation of the Arabic installer strings (`rtl_marks`) | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
+| `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
@@ -104,6 +109,17 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/delete-draft.yml` | When a pull request from this repository closes, deletes the draft "Test build: <branch>" and its tag if no release uses it (owner's decision, 2026-12-10) | `pull_request_target`, so it runs as on `main`; checks out nothing, uses no action; `contents: write` in its one job only |
 | `.github/actionlint.yaml` | Tells actionlint the `blacksmith-*` runner labels | |
 | `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), with `delete-draft.yml` the only jobs with write access; skipped for pull requests from forks and for closed pull requests | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0020` to `0023` the Windows installer (per user, Sadim's registry names, no telemetry, keep the data unless asked), `0024` and `0025` first run | Keep the set small; installer patches use `0020` to `0029` |
+| `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; first run opens `about:welcome` with its screen transitions off | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/firstrun.json` | Sadim's first-run screens for `about:welcome`: language and tab position (an Arabic and an English variant, chosen by the system locale), default browser, ready. Strings are ids in `browser/sadim/firstrun.ftl` | Valid JSON (`scripts/apply.sh` fails otherwise); every string an id in both `l10n/*/browser/browser/sadim/firstrun.ftl`; nothing pre-ticked |
+| `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
+| `l10n/en-US/` | English string overlays, at their firefox-l10n paths, including `browser/installer/custom.properties` (installer and uninstaller) and Sadim's own `browser/browser/sadim/firstrun.ftl` | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
+| `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; adds `packaging/linux/sadim.desktop` and hicolor icons to the tar.xz and hands it to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; makes the installers (`scripts/make-installers.sh`), fails if one is over 10% above Mozilla's ESR installer in its language, and hands the zip and installers to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/publish-draft.yml` | Puts the built packages (a space-separated `files` list) on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
+| `packaging/linux/sadim.desktop` | The Linux menu entry (English and Arabic names, new window and new private window), copied into the tarball | `desktop-file-validate` clean; `Exec` and `Icon` are `sadim` |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 
 ## 4. How the system actually works
@@ -126,6 +142,20 @@ Wasl's web app (`patches/0003-wasl-provider.patch`). Every cache key and restore
 branch name, so each branch restores only its own caches (owner's decision, 2026-12-10). When the pull request closes,
 `delete-draft.yml` deletes its draft. `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
+`./mach package-multi-locale`, and `scripts/make-installers.sh` makes an English and an Arabic installer from the zip
+(Mozilla's NSIS installer with patches `0020` to `0023`: per user in `%LOCALAPPDATA%\Programs\Sadim`, `HKCU` only,
+no telemetry, the uninstaller keeps the profile unless asked). The step fails if an installer is more than 10% larger
+than Mozilla's ESR installer in its language. `publish-draft.yml` puts the zip and the installers on the branch's
+draft release (Releases page, write access only). The interface language follows the system (`intl.locale.requested`
+is empty in `settings/prefs.js`) until the first-run screens set it: the first start opens `about:welcome` with
+Sadim's screens from `settings/firstrun.json` (language and tab position, default browser, ready), which
+`scripts/apply.sh` writes into the branding prefs and whose strings are Sadim's own `firstrun.ftl`
+(`patches/0025-firstrun-strings.patch`); `patches/0024-firstrun-locale-pref.patch` lets a screen set the language. `scripts/apply.sh` also copies Sadim's theme (`theme/**/sadim/`), which
+`patches/0002-sadim-theme.patch` imports from Firefox's token files, so Wasl's colours, radii and Arabic font apply to
+the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
+Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
+after every build, and PGO and LTO, and publishes a tar.xz with `packaging/linux/sadim.desktop` and the icons in
+hicolor layout added (`docs/INSTALL.md`).
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -294,6 +324,59 @@ Replace this paragraph with the real flow when code lands.
   (`browser.ai.control.*`).
 - reddit.com answers the sandbox with 403. Research reads Reddit through the Arctic Shift archive, and its keyword
   search times out, so threads are found by web search first (`docs/RESEARCH.md` section 11).
+- The Windows installers were tested only under Wine (2026-12-10 and 2026-12-11): first with Sadim's `setup.exe` and
+  `helper.exe` around Mozilla's ESR files, then with the CI-built installers. None has run on Windows. Shortcuts are
+  untested: Wine fails to create any NSIS shortcut.
+- Wine 9.0 draws the Arabic installer's text wrong, and Mozilla's own Arabic ESR 153.9.0 installer the same way under
+  the same Wine. NSIS lays an RTL page out mirrored and gives each control `WS_EX_RTLREADING`
+  (`CDialogTemplate::ConvertToRTL`, nsDialogs `ConvertStyleToRTL`); Wine's static control ignores that style
+  (`dlls/comctl32/static.c` maps only `WS_EX_RIGHT`), so it lays each line out left to right. Three effects: closing
+  punctuation lands where the line starts, fixed by the right-to-left marks `scripts/apply-l10n.py` adds; each line
+  starts at the box's left edge and stops short of its right edge, because Wine wraps and aligns by the width of
+  unjoined Arabic letters and draws the narrower joined ones; and the access-key underline of «ا&لبدء» shows as a
+  stray "_" beside the line. The last two have no fix in Sadim's files. How Windows draws it is unverified.
+- The Arabic buttons read «< التالي» and «السابق >», as in Mozilla's Arabic installer: in a right-to-left wizard Next
+  sits left of Back and its arrow points left, the direction of the next page. Keep them.
+- Motion (owner rule, 2026-12-11): nothing moves unless it shows where something came from or went. This branch
+  adds no animation. It turns off about:welcome's staggered screen transitions (`browser.aboutwelcome.transitions`);
+  the NSIS progress bar is determinate and stays. A rebase that brings motion back into the first run must turn it off
+  again.
+- The Sadim mark is not mirrored in the Arabic installer, under Wine or on Windows: NSIS mirrors control positions
+  but sets `WS_EX_LAYOUTRTL` only on tree and list views, so the bitmaps are drawn as they are. A mark is not a
+  direction and must not mirror (`.agents/memory/saqr-icons.md`).
+- Info-ZIP's `zip` reads default options from the `ZIP` and `ZIPOPT` environment variables. The first CI build set
+  `ZIP` to the package name, so `zip` wrote the Arabic `helper.exe` and `setup.ini` to another file and the Arabic
+  installer shipped the English uninstaller and the Latin brand name. `scripts/make-installers.sh` now clears both
+  variables and fails if the Arabic package lacks either file.
+- Run as an administrator (as Wine runs), the installer still writes two `HKLM` keys: `Software\Mozilla\Sadim\TaskBarIDs`
+  (`InitHashAppModelId` tries `HKLM` before `HKCU`) and the AccessibleMarshal class through `regsvr32`. A standard
+  user's install writes neither there. The uninstaller leaves empty `HKCU\Software\Mozilla\Sadim` and
+  `HKCU\Software\SaqrTech\Sadim\Launcher` keys.
+- `BrowserGlue.sys.mjs:840` offers a profile refresh when `HKCU\Software\Mozilla\Firefox` has an `Uninstalled-<channel>`
+  value. Sadim's uninstaller no longer writes it (`patches/0022-installer-no-telemetry.patch`), so Sadim never offers
+  a refresh after a reinstall.
+- The installer and uninstaller keep Mozilla's defaults: the shortcut boxes and "Launch Sadim now" start ticked.
+  Whether that fits "nothing pre-ticked" `[CONFIRM]`.
+- The Arabic installer sets the brand to «سديم» through `distribution/setup.ini`, so its shortcuts and its entry in
+  Windows' Apps list say «سديم», and the English installer's say Sadim `[CONFIRM]`.
+- Mozilla's Arabic installer strings use both «تنصيب» and «تثبيت» for install; `l10n/ar/browser/installer/` fixes
+  six strings and «بابت» (byte) only. A native review of the rest `[CONFIRM]`.
+- `arabic_tabs` in `scripts/apply-l10n.py` rewrites `.ftl` files only. «لسان» is still in Arabic `.properties` files:
+  `browser/chrome/browser/browser.properties`, `sitePermissions.properties`, `taskbar.properties` and devtools.
+- `un.SendUninstallPing` and `PrepareTelemetryPing` stay in the NSIS source, unreferenced; makensis warns (6010,
+  6001) and the build continues, as `MAKENSISU_FLAGS` has no `-WX`.
+- A Sadim Windows package ships Mozilla's `firefox.VisualElementsManifest.xml` beside `sadim.exe` (seen in the CI
+  installer's install under Wine, with `private_browsing.VisualElementsManifest.xml`). Windows looks for
+  `sadim.VisualElementsManifest.xml`, so the Start menu tile falls back to the default look until it is renamed.
+- Choosing a language on the first-run screen sets `intl.locale.requested`, so Sadim no longer follows the system
+  language after that. Strings from Firefox's older `.properties` files switch after a restart. The first-run
+  layout pictures are Firefox's and stay white in dark mode.
+- `docs/research/apple-and-sidebar-browsers.md` 7.5 says not to ask about the default browser before the user has used
+  Sadim; `docs/research/README.md`, Installation, lists a default-browser screen. First run follows the README and
+  skips the screen when Sadim already is the default `[CONFIRM]`.
+- The installers are named like Mozilla's (`sadim-<version>.<locale>.win64.installer.exe`), not
+  `sadim-<version>-ar.exe` as the research proposed. Their size is checked on every Windows build; the cross-build
+  has no PGO or LTO, so it is not yet comparable with Mozilla's.
 - `SAQR_AGENT_INSTRUCTIONS.md` and `brand/SAQR_TECH.md` are copies. When the
   originals change in SaqrCorp/Wasl or SaqrCorp/saqrcorp.github.io, copy them
   again.

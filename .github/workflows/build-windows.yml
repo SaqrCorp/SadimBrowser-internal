@@ -1,8 +1,8 @@
 name: Build Windows
 
 # Cross-compiles Sadim for Windows x64 on Linux from the Firefox ESR source in
-# upstream.txt, and puts the zip on the branch's draft release
-# (publish-draft.yml).
+# upstream.txt, makes the English and Arabic installers, and puts the zip and
+# the installers on the branch's draft release (publish-draft.yml).
 # Every run is billed Blacksmith minutes: it starts when a pull request
 # changes anything but documentation, or by hand.
 on:
@@ -44,7 +44,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      file: ${{ steps.package.outputs.file }}
+      files: ${{ steps.installers.outputs.files }}
       # The run attempt is in the key, so a full rerun hands over its own
       # package, while rerunning only a failed publish reuses this output.
       cache-key: ${{ steps.handoff.outputs.key }}
@@ -168,11 +168,44 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Installers
+        id: installers
+        # A per-user installer in English and one in Arabic, from the zip
+        # (scripts/make-installers.sh). Each must stay within 10% of Mozilla's
+        # own ESR installer in the same language
+        # (docs/research/README.md, Budgets).
+        env:
+          PACKAGE: ${{ steps.package.outputs.file }}
+          # Bytes: firefox-153.9.0esr win64 "Firefox Setup 153.9.0esr.exe"
+          # from archive.mozilla.org, en-US and ar, plus 10%.
+          BUDGET_EN_US: 99191963
+          BUDGET_AR: 100395134
+        run: |
+          scripts/make-installers.sh engine "out/$PACKAGE" out > "$RUNNER_TEMP/installers.txt"
+          over=0
+          {
+            echo "### Installers"
+            echo
+            echo "| Installer | Bytes | Budget | |"
+            echo "| --- | --- | --- | --- |"
+            while read -r file bytes; do
+              case "$file" in
+                *.en-US.*) budget=$BUDGET_EN_US ;;
+                *.ar.*) budget=$BUDGET_AR ;;
+                *) echo "unknown installer $file" >&2; exit 1 ;;
+              esac
+              if [ "$bytes" -le "$budget" ]; then verdict=within; else verdict="**over**"; over=1; fi
+              echo "| \`$file\` | $bytes | $budget | $verdict |"
+            done < "$RUNNER_TEMP/installers.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "files=$PACKAGE $(cut -d' ' -f1 "$RUNNER_TEMP/installers.txt" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          if [ "$over" = 1 ]; then echo "error: an installer is over its size budget" >&2; exit 1; fi
+
       - name: Key for the handoff
         id: handoff
         run: echo "key=sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
 
-      - name: Hand the zip to the publish job
+      - name: Hand the zip and installers to the publish job
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out
@@ -189,4 +222,4 @@ jobs:
       pull-requests: read
     with:
       cache-key: ${{ needs.build.outputs.cache-key }}
-      file: ${{ needs.build.outputs.file }}
+      files: ${{ needs.build.outputs.files }}
