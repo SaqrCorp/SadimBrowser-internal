@@ -62,8 +62,10 @@ pref("nimbus.rollouts.enabled", false, locked);
 pref("browser.discovery.enabled", false, locked);
 
 // The assistant sees only what the user attaches (docs/SECURITY.md, R1).
-// Firefox's chatbot sidebar must not offer to send the page or pop up a
-// shortcut on every selection, and Firefox's own page assistants stay off.
+// Firefox's chatbot sidebar stays off: Wasl is the built-in add-on only (owner,
+// 2026-12-11), so no Nimbus rollout can bring back a second Wasl entry or a
+// page or selection shortcut. Firefox's own page assistants stay off too.
+pref("browser.ml.chat.enabled", false, locked);
 pref("browser.ml.chat.page", false, locked);
 pref("browser.ml.chat.menu", false, locked);
 pref("browser.ml.chat.shortcuts", false, locked);
@@ -75,3 +77,17 @@ pref("browser.ai.control.smartWindow", "blocked", locked);
 // Mozilla's list of blocked addresses stays on while Safe Browsing is off
 // (docs/SECURITY.md, finding H1).
 pref("browser.safebrowsing.blockedURIs.enabled", true, locked);
+
+// VPN handler kill switch (vpn/, docs/research/vpn-handler.md): no request in
+// a VPN scope may go direct. With retry_failed_proxies false the proxy service
+// drops a failed proxy and connects directly
+// (nsProtocolProxyService::PruneProxyInfo).
+pref("network.proxy.retry_failed_proxies", true, locked);
+// Stock builds compile direct failover in (MOZ_PROXY_DIRECT_FAILOVER is on
+// unless --disable-proxy-direct-failover): when a proxy fails, Firefox's own
+// requests ("be conservative", such as updates and Remote Settings) retry
+// direct while this is true (nsHttpChannel::ProxyFailover).
+pref("network.proxy.failover_direct", false, locked);
+// Firefox code may ask for a request to skip the proxy (Remote Settings retries
+// a failed download that way). Locked off, so nothing leaves a VPN scope.
+pref("network.proxy.allow_bypass", false, locked);

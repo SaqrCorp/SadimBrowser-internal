@@ -311,7 +311,8 @@ export function toFahrenheit(celsius) {
 /**
  * Time saved by blocking trackers: each blocked request is counted as 50 ms of loading the page did not do. This is
  * the per-item figure Brave publishes for its own counter (docs/research/home-page.md, section 6); it is an
- * estimate, and the card says so.
+ * estimate, and the card says so. UNVERIFIED for Sadim: its own 50-site benchmark found no load time saved per
+ * blocked request (docs/research/protection-benchmark.md section 4); whether the card keeps it is [CONFIRM].
  */
 export const MS_PER_BLOCKED = 50;
 

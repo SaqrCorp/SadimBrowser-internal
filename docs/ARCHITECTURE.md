@@ -116,7 +116,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Remote Settings (add-on blocklist and other lists) | Synced from Mozilla's servers | Kept for the add-on blocklist; whether Mozilla allows forks to use it is UNVERIFIED, LibreWolf does |
 | Web push | Mozilla's push server | Kept, as LibreWolf does; permission UNVERIFIED |
 | Search | Mozilla's search config with partner codes, from Remote Settings | Sadim's own list (Nour first, then DuckDuckGo, Google, Bing, Brave) with no partner codes; not pulled from Mozilla's config (how to stop the Remote Settings download: UNVERIFIED, M2) |
-| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Shows Wasl only: `patches/0003-wasl-provider.patch` adds Wasl to the provider list and `browser.ml.chat.providers` lists nothing else (section 5) |
+| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Off and locked: Wasl is the built-in add-on only (owner, 2026-12-11; section 5) |
 | Other AI features (smart tab groups, link preview key points, smart window) | Mozilla's model hub and LLM proxy | Blocked with `browser.ai.control.*`; the new tab's weather card (Mozilla's Merino) off |
 | New tab shortcuts | Mozilla's list from Remote Settings, including "Add-ons for Firefox" | Sadim's own list (`browser.newtabpage.activity-stream.default.sites`), Remote Settings off for it |
 
@@ -185,8 +185,8 @@ sequenceDiagram
   token all answered `turnstile_required`. An add-on page cannot run Turnstile (MV2 pages load no remote script, and
   the widget checks the page's host), so the panel sends no token and, when Wasl asks for one, says so and offers
   Wasl's website. Until Wasl accepts the panel another way (a sign-in on Wasl's site in a tab that hands the session
-  to the add-on, or a desktop client allowance) `[CONFIRM]` with the Wasl repository, the M1 chatbot sidebar stays
-  as the working way to use Wasl.
+  to the add-on, or a desktop client allowance) `[CONFIRM]` with the Wasl repository, Wasl's website in a tab is the
+  working way to use Wasl: the M1 chatbot sidebar is off since the owner made Wasl the add-on only (2026-12-11).
 - **The add-on (2026-12-10).** `extensions/wasl/` ports twlm-playground's Wasl client (`src-tauri/src/wasl/`) and
   assistant panel (`src/features/assistant/`) to a Manifest V2 WebExtension, under Apache-2.0 with its `NOTICE`.
   `background.js` is the only part that touches the network, reads a tab or holds the token; it answers one
@@ -210,13 +210,11 @@ sequenceDiagram
   are privileged, so it needs no flag). Sadim's address bar actions call it (pull request 19, `SadimQuickActions`).
   The hook is on the chrome window object, which no page or content script can reach, and returns nothing.
   Firefox's own "Ask Wasl" chatbot items are hidden in `browser.css`.
-- **First step, M1 (2026-12-10):** before the add-on exists, Firefox's AI chatbot sidebar shows Wasl's web app
-  (`https://wasl.sqr.workers.dev/` `[CONFIRM]` the address). `patches/0003-wasl-provider.patch` adds Wasl, with its
-  mark, to Firefox's provider list and `browser.ml.chat.providers` hides the others. The sidebar loads the provider in
-  a separate content process as a top-level page, so Wasl's `x-frame-options: DENY` does not block it (checked on a
-  stock ESR 153.9.0 with the patch: Wasl's home opened in the panel). The shortcuts that send selected text or the
-  page are off, so Wasl sees only what the user types. Chats follow the Wasl web app's own settings, not temporary by
-  default, and there are no app tools: both come with the built-in add-on in M4, which replaces this step.
+- **Wasl is the add-on only (owner, 2026-12-11).** Firefox's AI chatbot sidebar, which showed Wasl's web app as a
+  first step in M1, is off and locked (`browser.ml.chat.enabled`), so the sidebar has one Wasl entry, the add-on's.
+  Ctrl+Alt+X (Control+X on macOS), Firefox's chatbot key, opens and closes the add-on's panel through
+  `window.SadimWasl.toggle(window)` (`patches/0003-wasl-shortcut.patch`); the page actions open it through
+  `window.SadimWasl.run`. `.agents/memory/assistant-is-wasl.md`.
 - **Placement.** Firefox's sidebar holds the panels, and the vertical tabs when they are on, at the inline start
   (`sidebar.position_start`: left in English, right in Arabic), and a user can move it to the end in its settings.
   The owner's concept shows the assistant at the end and the tabs at the start; two sidebars need a patch to Firefox's
@@ -265,7 +263,7 @@ Tool descriptions are written for the model and stay English in every interface 
 
 | Setting | Default | Note |
 | --- | --- | --- |
-| Assistant | Off until the user opens the panel; off in private windows | M1: Wasl's web app in Firefox's chatbot sidebar, with the selection and page shortcuts off (section 5) |
+| Assistant | Off until the user opens the panel; off in private windows | The built-in Wasl add-on only; Firefox's chatbot sidebar off and locked (owner, 2026-12-11; section 5) |
 | Page context | Never sent unless attached | Chip shows the exact text (Preview); the add-on reads only http and https pages |
 | Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
 | Mozilla telemetry, studies, crash reports | Built out | Section 3 |

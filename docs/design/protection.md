@@ -1,7 +1,10 @@
 # Sadim Protection
 
 Design for how Sadim blocks ads and trackers, shows what it did, and proves its numbers. Planning only: nothing here is
-built. Every decision is `[CONFIRM]` with the owner; the recommendation comes first. Research behind it:
+built. **Owner, 2026-12-11: this stays a design.** uBlock Origin is not bundled (#21's "do not bundle" and
+`docs/RESEARCH.md` section 14.4 item 3 stand) and the address bar gets no shield; the sections below that propose
+either are kept as the record of the recommendation, not as a plan. Every other decision is `[CONFIRM]` with the
+owner; the recommendation comes first. Research behind it:
 `docs/RESEARCH.md` section 15 (How Brave won), `docs/research/protection-benchmark.md` (the lab method and numbers),
 `docs/NETWORK.md` (every connection a fresh profile makes), and #21's `docs/research/privacy-security.md` on
 `iiGreenFOXYT/privacy-features` (the measured Firefox defaults and the site panel).
@@ -10,9 +13,9 @@ Rules it follows: `docs/DESIGN.md` on `iiGreenFOXYT/home-page` (Firefox's own co
 toggle style, `moz-toggle`; no pills, badges, filled cards, decorative icons or gradients; no animation except a panel
 opening from its button in 150 to 250 ms and colour changes), Saqr Icons only (`.agents/memory/saqr-icons.md`), and
 `.agents/memory/mistakes-we-wont-make.md`. `.agents/memory/international-defaults.md` (defaults are international for everyone; regional features are
-optional and off), which landed on `iiGreenFOXYT/browser-research` the same day. Conflict to decide `[CONFIRM]`:
-`docs/RESEARCH.md` section 14.4 item 3 offers uBlock Origin unticked with "no bundled copy"; this design installs
-Mozilla's signed file from `distribution/extensions/` and turns it on (section 2). Both keep add-on signing on.
+optional and off), which landed on `iiGreenFOXYT/browser-research` the same day. The conflict with
+`docs/RESEARCH.md` section 14.4 item 3 (uBlock Origin offered unticked, "no bundled copy") is decided for 14.4: no
+bundled copy (owner, 2026-12-11). Both keep add-on signing on.
 
 ## 1. What it is
 
@@ -260,11 +263,11 @@ ships (`l10n/ar/`).
 
 | Question | Recommendation |
 | --- | --- |
-| Ship uBlock Origin in the build | Yes, option (b): the pinned AMO file in `distribution/extensions/`, removable |
+| Ship uBlock Origin in the build | Recommended yes, option (b). **Decided no** (owner, 2026-12-11) |
 | Peter Lowe's list | Off, or ask Peter Lowe for permission |
 | Liste AR for every interface language | Yes; Arabic pages are read in English interfaces too |
 | `selfieDelayInSeconds` 5 | Yes; the start-up test measured the gain (benchmark section 3); confirm in a Sadim build with uBO in `distribution/extensions/` |
-| Count badge on the shield | No |
+| Count badge on the shield | No. **No shield at all** (owner, 2026-12-11) |
 | Time figure | None for now: the lab load-time figure did not pass (benchmark section 4). Drop the home-page card's 50 ms. Network quiet as a figure `[CONFIRM]` |
 | Weekly report | Off by default, one line on Mondays |
 | Share card | Yes, a still image, no posting buttons |

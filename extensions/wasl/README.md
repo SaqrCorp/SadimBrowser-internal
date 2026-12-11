@@ -60,6 +60,7 @@ falls back to the system font.
   button that opens Wasl's website.
 - The panel's screenshots in the pull request use a stand-in gateway on `http://localhost:8787`, set through the
   panel's server field; the panel names that address in its header when it is not Wasl's.
-- The built-in add-on is hidden, but Firefox's sidebar lists it beside the chatbot sidebar's Wasl entry
-  (`patches/0003`), so there are two Wasl entries until the chatbot entry is removed.
+- The built-in add-on is hidden, and Firefox's sidebar lists it as the one Wasl entry: Firefox's chatbot sidebar is off
+  and locked (owner, 2026-12-11). Ctrl+Alt+X opens and closes the panel (`patches/0003-wasl-shortcut.patch`,
+  `window.SadimWasl.toggle`).
 - No app tools or action cards yet (`docs/ROADMAP.md` M4).

@@ -147,13 +147,13 @@ Favorites map to main's pinned tabs.
 | Radius 8 px for buttons and rows | Space buttons and folder rows 8 px (`--border-radius-medium`) |
 | Selected by tone, gold only for focus | Selected space on `--tab-background-color-selected`; focus ring is Firefox's `--focus-outline` |
 | Surfaces by tone, not lines | No lines in the sidebar layout; the compact sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
-| `--line-strong` #6f7682 / #7d8390 | Not used here; the change belongs to `tokens.css` (#28) |
+| `--line-strong` #6f7682 / #7d8390 | Not used here; set in `tokens.css` (owner, 2026-12-11) |
 | Sidebar expand on hover 200 ms (SYSTEM.md 5.3; Firefox 400 ms, over the 250 ms cap) | `sidebar.animation.expand-on-hover.duration-ms` 200 in `settings/prefs.js`; the pref sets the Web Animations duration in `browser-sidebar.js:1259-1263` |
 
 Gaps left for #28 or the owner:
 
 - SYSTEM.md's vertical tabs mockup draws groups with a chevron; this change uses a folder icon (open or closed), the
-  Arc look the owner asked for. `[CONFIRM]` folder or chevron.
+  Arc look the owner asked for. Decided 2026-12-11 (owner): the folder icon.
 - Sidebar launcher labels and the splitter colour fade are Firefox's (SYSTEM.md 5.4); this change does not touch them.
 
 ## 7. Other pull requests

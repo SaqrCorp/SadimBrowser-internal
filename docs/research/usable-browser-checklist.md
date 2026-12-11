@@ -58,7 +58,7 @@ for unless the owner signs it off in writing.
 | 21 | Remove, pin and add a tile | Each works and survives a restart | content 3.1 | 2026-12-11, d3b5bcf, pass: pin, dismiss and add survive a restart |
 | 22 | Search box | Says Nour; typing moves into the address bar | behaviour 3 | 2026-12-11, d3b5bcf, pass |
 | 23 | Only the new tab's own settings on the page | The gear opens one panel for the new tab (layout, background, blocks, regional rows, city), the same rows as Settings, Home; no theme, language or engine control on the new tab (changed 2026-12-11 by the home page, `docs/research/home-page.md`) | README Settings, home-page | 2026-12-11, d3b5bcf, and 497c65f (CI build), pass for the old rule (no control); to test in Sadim for the panel |
-| 72 | A shortcut with a long name, English and Arabic | The name stays inside the shortcut on one line and ends in an ellipsis | AGENTS.md section 7 | 2026-12-11, 62a9dce (CI build), fail in English and Arabic: the name is cut with no ellipsis, because Firefox's two-line clamp on the label (`-webkit-line-clamp: 2`) suppresses `text-overflow`; 62a9dce with `-webkit-line-clamp: none` added to the label (the rule in this change), pass in English and Arabic: "Saqr Tech ..." and «مكتبة وثائق ...» |
+| 72 | A shortcut with a long name, English and Arabic | The name stays inside the shortcut on one line and ends in an ellipsis | AGENTS.md section 7 | 2026-12-11, 6a6086d (CI build), pass in English and Arabic: "Saqr Tech ..." and «مكتبة وثائق ...», with `-webkit-line-clamp: none` on the label (on 62a9dce Firefox's two-line clamp suppressed `text-overflow`, so it failed); to check again on the combined build |
 | 24 | Arabic new tab | The tile row starts at the right; the wordmark and search box are centred | behaviour 3 | 2026-12-11, d3b5bcf, pass: tiles start at the right; the mark and search box are centred |
 
 ## Tabs
@@ -116,7 +116,7 @@ for unless the owner signs it off in writing.
 
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
-| 55 | Ctrl+Alt+X | Opens Wasl in the sidebar; no provider picker | content 6 | 2026-12-11, d3b5bcf, pass |
+| 55 | Ctrl+Alt+X | Opens the Wasl add-on's panel in the sidebar; no provider picker, no second Wasl entry | content 6 | 2026-12-11, d3b5bcf, pass with Firefox's chatbot sidebar; owner, 2026-12-11: the key now opens the add-on (`patches/0003-wasl-shortcut.patch`), check again on the combined build |
 | 56 | Select text and right click | One Wasl submenu (Explain, Translate), no Firefox "Ask" chatbot item; nothing is sent until an item is picked, then only the selection | content 6, ai-page-actions | 2026-12-11, d3b5bcf, pass |
 | 57 | Open the panel on a page | Wasl receives no page content (check the requests) | content 6 | 2026-12-11, d3b5bcf, pass |
 | 71 | The sidebar's two Wasl entries at 16 px, light and dark | Each reads as the Wasl bubble, in the sidebar's icon colour like its neighbours | `.agents/memory/assistant-is-wasl.md` | 2026-12-11, c720f1b (CI build), fail: the gold mark at 16 px showed as two gold squares; c720f1b plus this change (dev build), pass in English and Arabic, light and dark: the bubble and its eyes in the icon colour; 2026-12-11, 62a9dce (CI build), pass in English and Arabic, light and dark |

@@ -1,0 +1,14 @@
+--- a/browser/base/content/browser-sets.js
++++ b/browser/base/content/browser-sets.js
+@@ -324,6 +324,11 @@
+           BookmarkingUI.toggleBookmarksToolbar("shortcut");
+           break;
+         case "viewGenaiChatSidebarKb": {
++          // Sadim: the key opens and closes the built-in Wasl add-on's panel
++          // (extensions/wasl/, api/parent.js); Firefox's chatbot sidebar is off.
++          if (window.SadimWasl?.toggle(window)) {
++            break;
++          }
+           const currentURI = window.gBrowser.selectedBrowser.currentURI;
+           const isSmartWindowFullPageMode =
+             AIWindow.isAIWindowContentPage(currentURI);

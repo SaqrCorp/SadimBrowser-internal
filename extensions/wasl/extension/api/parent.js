@@ -6,7 +6,8 @@
 'use strict';
 
 /**
- * The Wasl page actions for the browser frame. Every browser window gets `window.SadimWasl.run(action, window)`,
+ * The Wasl page actions for the browser frame. Every browser window gets `window.SadimWasl.run(action, window)`
+ * and `window.SadimWasl.toggle(window)`,
  * the hook Sadim's address bar actions call (SaqrCorp/SadimBrowser pull request 19,
  * features/SadimQuickActions.sys.mjs). A run opens the Wasl panel in that window and tells the add-on's
  * background, which reads the page or the selection because the user asked for it there.
@@ -37,6 +38,13 @@ function install(win) {
       win.SidebarController?.show(sidebarId);
       const windowId = lazy.windowTracker.getId(win);
       for (const fire of listeners) fire.async({ action, windowId });
+      return true;
+    },
+    // Ctrl+Alt+X (Control+X on macOS), Firefox's chatbot key, opens and closes the Wasl panel instead
+    // (patches/0003-wasl-shortcut.patch; owner, 2026-12-11).
+    toggle(target = win) {
+      if (target !== win || !listeners.size) return false;
+      win.SidebarController?.toggle(sidebarId);
       return true;
     },
   });

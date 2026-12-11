@@ -48,7 +48,8 @@ class LockedPrefs(unittest.TestCase):
         "app.normandy.enabled": "false",
         "nimbus.rollouts.enabled": "false",
         "extensions.systemAddon.update.enabled": "false",
-        # R1: attach-only, Firefox's chatbot sidebar sends no page by itself
+        # R1: attach-only; Wasl is the add-on only, Firefox's chatbot sidebar is off (owner, 2026-12-11)
+        "browser.ml.chat.enabled": "false",
         "browser.ml.chat.page": "false",
         "browser.ml.chat.menu": "false",
         "browser.ml.chat.shortcuts": "false",
@@ -120,14 +121,15 @@ class AssistantBoundary(unittest.TestCase):
                     if pattern in line and (patch.name, pattern) not in self.ALLOWED:
                         self.fail(f"{patch.name} adds {pattern} ({why}): {line.strip()}")
 
-    def test_wasl_provider_is_https_and_matches_prefs(self):
-        patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")
-        urls = re.findall(r'^\+\s*"(https?://[^"]+)",\s*$', patch, re.M)
-        self.assertEqual(len(urls), 1, "0003 adds exactly one provider")
-        self.assertTrue(urls[0].startswith("https://"), urls[0])
-        provider = prefs("settings/prefs.js")["browser.ml.chat.provider"][0].strip('"')
-        self.assertEqual(provider, urls[0])
-        self.assertEqual(prefs("settings/prefs.js")["browser.ml.chat.providers"][0], '"wasl"')
+    def test_wasl_is_the_add_on_only(self):
+        # Owner, 2026-12-11: no second Wasl entry through Firefox's chatbot sidebar.
+        defaults = prefs("settings/prefs.js")
+        self.assertEqual(defaults["browser.ml.chat.enabled"][0], "false")
+        for name in ("browser.ml.chat.provider", "browser.ml.chat.providers"):
+            self.assertNotIn(name, defaults)
+        self.assertNotIn("aichat", defaults["sidebar.main.tools"][0])
+        for patch in sorted((REPO / "patches").glob("*.patch")):
+            self.assertNotIn("GenAI.sys.mjs", patch.read_text(encoding="utf-8"), patch.name)
 
     def test_default_sites_are_https(self):
         sites = prefs("settings/prefs.js")["browser.newtabpage.activity-stream.default.sites"][0].strip('"')
@@ -217,6 +219,18 @@ class Workflows(unittest.TestCase):
             elif wf.name.startswith("build-"):
                 # The call to publish-draft.yml grants what that job needs.
                 self.assertEqual(writes, ["contents"], wf.name)
+            elif wf.name == "release.yml":
+                # Runs only on a v* tag: the two build calls (their publish job
+                # is skipped for release) and the signing job, which stages the
+                # draft release behind the protected release environment.
+                self.assertIn('on:\n  push:\n    tags:\n      - "v*"\n', text)
+                self.assertEqual(writes, ["contents"] * 3, wf.name)
+                self.assertIn("    environment: release\n    permissions:\n      contents: write\n", text)
+            elif wf.name == "upstream-check.yml":
+                # The propose job opens the rebase pull request and issue; it never
+                # runs for a pull request and checks out nothing.
+                self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
+                self.assertEqual(writes, ["pull-requests", "issues"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
 
@@ -258,7 +272,15 @@ class Workflows(unittest.TestCase):
         # Owner's decision, 2026-12-10 (R6.6): every cache key and restore-key
         # starts with the branch's hash, so no build falls back to a cache
         # another branch saved. The package handoff key is unique to its run.
-        run_unique = ("steps.handoff.outputs.key", "steps.toolchains.outputs.cache-primary-key", "inputs.cache-key")
+        run_unique = (
+            "steps.handoff.outputs.key",
+            "steps.toolchains.outputs.cache-primary-key",
+            "inputs.cache-key",
+            # release.yml restores the builds' handoff keys and its own run's update test files.
+            "needs.windows.outputs.cache-key",
+            "needs.linux.outputs.cache-key",
+            "${{ github.run_id }}",
+        )
         for wf in self.files:
             text = wf.read_text(encoding="utf-8")
             for field, value in re.findall(r"(?m)^\s+(key|restore-keys):\s*(.+)$", text):

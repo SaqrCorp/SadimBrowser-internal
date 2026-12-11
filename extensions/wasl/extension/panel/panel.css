@@ -30,7 +30,7 @@
   --text-muted: light-dark(#535b68, #a8adb6);
   --line: light-dark(#e6e6e2, #2e2f35);
   --line-subtle: light-dark(rgb(20 23 29 / 0.06), rgb(255 255 255 / 0.06));
-  --line-strong: light-dark(#8b919c, #6b7280);
+  --line-strong: light-dark(#6f7682, #7d8390);
   --danger: light-dark(#b42318, #f97066);
   --primary-bg: light-dark(#14171d, #ececee);
   --primary-text: light-dark(#ffffff, #14171d);

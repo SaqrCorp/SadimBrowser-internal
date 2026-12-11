@@ -40,7 +40,7 @@ pref("browser.preonboarding.enabled", false);
 // groups are off: their model downloads from Mozilla's model hub.
 pref("sidebar.revamp", true);
 pref("sidebar.verticalTabs", true);
-pref("sidebar.main.tools", "aichat,history,bookmarks");
+pref("sidebar.main.tools", "history,bookmarks");
 // No Mozilla card with its fox mascot over the pinned tabs.
 pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
 pref("browser.tabs.groups.enabled", true);
@@ -51,18 +51,11 @@ pref("browser.tabs.splitView.enabled", true);
 // on Windows and macOS only).
 pref("browser.tabs.unloadOnLowMemory", true);
 
-// Wasl in the sidebar (docs/ARCHITECTURE.md section 5). Firefox's chatbot
-// sidebar shows the Wasl web app, the one assistant: patches/0003 adds Wasl to
-// Firefox's provider list and only Wasl is listed. The shortcuts that send
-// selected text or the page are off, so Wasl sees only what the user types or
-// attaches in Wasl itself.
-pref("browser.ml.chat.enabled", true);
-pref("browser.ml.chat.provider", "https://wasl.sqr.workers.dev/");
-pref("browser.ml.chat.providers", "wasl");
-pref("browser.ml.chat.hideLocalhost", true);
-pref("browser.ml.chat.shortcuts", false);
-pref("browser.ml.chat.page", false);
-pref("browser.ml.chat.menu", false);
+// Wasl is the built-in add-on only (extensions/wasl/; owner, 2026-12-11).
+// Firefox's chatbot sidebar is off, so the sidebar has one Wasl entry, the
+// add-on's; settings/locked-prefs.js locks it off. Ctrl+Alt+X opens the add-on
+// (patches/0003-wasl-shortcut.patch).
+pref("browser.ml.chat.enabled", false);
 // Firefox's other AI features call Mozilla's servers or download Mozilla's
 // models: off.
 pref("browser.smartwindow.enabled", false);
@@ -247,18 +240,7 @@ pref("sadim.tor.onionLocation.enabled", true);
 // Read the exit's country through a new connection; off shows no country.
 pref("sadim.vpn.exitCheck", true);
 pref("sadim.vpn.exitCheck.url", "https://www.cloudflare.com/cdn-cgi/trace");
-// Kill switch: no request in a VPN scope may go direct. With this false the
-// proxy service drops a failed proxy and connects directly
-// (nsProtocolProxyService::PruneProxyInfo).
-pref("network.proxy.retry_failed_proxies", true, locked);
-// Stock builds compile direct failover in (MOZ_PROXY_DIRECT_FAILOVER is on
-// unless --disable-proxy-direct-failover): when a proxy fails, Firefox's own
-// requests ("be conservative", such as updates and Remote Settings) retry
-// direct while this is true (nsHttpChannel::ProxyFailover).
-pref("network.proxy.failover_direct", false, locked);
-// Firefox code may ask for a request to skip the proxy (Remote Settings retries
-// a failed download that way). Locked off, so nothing leaves a VPN scope.
-pref("network.proxy.allow_bypass", false, locked);
+// The kill switch's three network.proxy locks are in settings/locked-prefs.js.
 // WebRTC in a page loaded through a VPN uses only the proxy, never a direct UDP
 // path that would show the real address.
 pref("media.peerconnection.ice.proxy_only_if_behind_proxy", true);

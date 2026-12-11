@@ -1,0 +1,25 @@
+---
+name: decisions-2026-12-11
+description: The owner's decisions on the combined pull request (2026-12-11): folder icons for sidebar tab groups, tab motion, --line-strong, the Arc importer first, Protection stays a design, the benchmark figures.
+---
+
+# Owner decisions, 2026-12-11
+
+**Rule.** These were open `[CONFIRM]` items until the owner decided them on 2026-12-11, when pull requests #13 to #30
+were combined into one. Do not reopen them without a new owner decision.
+
+- **Wasl is the add-on only.** See `assistant-is-wasl.md`.
+- **Sidebar tab groups show the folder icon**, open or closed, in the group's colour (`tabs/tabs.css`), not a chevron.
+- **Tab motion.** Horizontal tabs keep Firefox's 100 ms open and close; vertical tab rows stay instant
+  (`docs/design/SYSTEM.md` section 10).
+- **`--line-strong`** is `#6f7682` light and `#7d8390` dark (`theme/toolkit/themes/shared/sadim/tokens.css`), so
+  control edges reach 3:1 on every surface.
+- **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
+- **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
+  no shield.
+- **Benchmark figures** (`docs/research/protection-benchmark.md`): data saved, a median of 232 KiB per blocked request,
+  is verified; time saved stays UNVERIFIED (its IQR includes zero), so the design shows no time figure.
+
+**Why.** Each one closes a question the combined pull request would otherwise ship open.
+
+**How to apply.** Cite this file when a change touches one of these. A change that reverses one needs the owner.

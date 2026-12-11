@@ -55,7 +55,7 @@
     --sadim-text-muted: light-dark(#535b68, #a8adb6);
     --sadim-line: light-dark(#e6e6e2, #2e2f35);
     --sadim-line-subtle: light-dark(rgb(20 23 29 / 0.06), rgb(255 255 255 / 0.06));
-    --sadim-line-strong: light-dark(#8b919c, #6b7280);
+    --sadim-line-strong: light-dark(#6f7682, #7d8390); /* 3:1 on every surface (docs/design/SYSTEM.md section 1; owner, 2026-12-11) */
     --sadim-danger: light-dark(#b42318, #f97066);
     --sadim-success: light-dark(#0f7b47, #32d583);
 

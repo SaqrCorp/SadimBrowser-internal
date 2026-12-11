@@ -31,8 +31,8 @@ Light:
 | gold-text | `#8a6420` | 5.35 | 4.52 | 4.99 | 4.77 | **3.79** |
 | danger | `#b42318` | 6.57 | 5.56 | 6.13 | 5.86 | 4.65 |
 | success | `#0f7b47` | 5.32 | 4.50 | 4.96 | 4.75 | **3.77** |
-| line-strong, today | `#8b919c` | 3.17 | **2.68** | **2.95** | **2.82** | **2.24** |
-| line-strong, proposed | `#6f7682` | 4.58 | 3.87 | 4.27 | 4.08 | 3.24 |
+| line-strong, before 2026-12-11 | `#8b919c` | 3.17 | **2.68** | **2.95** | **2.82** | **2.24** |
+| line-strong, now | `#6f7682` | 4.58 | 3.87 | 4.27 | 4.08 | 3.24 |
 
 Dark:
 
@@ -41,8 +41,8 @@ Dark:
 | text | `#ececee` | 14.90 | 16.59 | 15.89 | 13.29 | 11.97 | 13.17 |
 | text-muted | `#a8adb6` | 7.80 | 8.68 | 8.32 | 6.96 | 6.27 | 6.89 |
 | gold-text | `#daa842` | 8.09 | 9.00 | 8.62 | 7.21 | 6.50 | 7.15 |
-| line-strong, today | `#6b7280` | 3.64 | 4.05 | 3.88 | 3.24 | **2.92** | 3.21 |
-| line-strong, proposed | `#7d8390` | 4.62 | 5.14 | 4.93 | 4.12 | 3.71 | 4.08 |
+| line-strong, before 2026-12-11 | `#6b7280` | 3.64 | 4.05 | 3.88 | 3.24 | **2.92** | 3.21 |
+| line-strong, now | `#7d8390` | 4.62 | 5.14 | 4.93 | 4.12 | 3.71 | 4.08 |
 
 Primary buttons: white on ink 17.95 (light), ink on `#ececee` 15.21 (dark). Ink on gold 8.26.
 
@@ -51,9 +51,9 @@ Rules:
 - Text needs 4.5:1, control edges and focus rings 3:1. Bold figures above fail.
 - Gold text (`--gold-text`) is for links and the focus ring on the page, frame and sidebar. Never gold text on a
   field (3.79). Success text never on a field either (3.77).
-- `--line-strong` changes to `#6f7682` light and `#7d8390` dark, so field and checkbox edges reach 3:1 on every
-  surface `[CONFIRM]`. Today's values fail on the frame, sidebar and muted surfaces. This is a one-line change in
-  `tokens.css` (`--sadim-line-strong`), not made in this PR.
+- `--line-strong` is `#6f7682` light and `#7d8390` dark, so field and checkbox edges reach 3:1 on every surface
+  (owner, 2026-12-11). The old values failed on the frame, sidebar and muted surfaces. Set in `tokens.css`
+  (`--sadim-line-strong`) and the Wasl panel's `panel.css`.
 - Gold marks two things: keyboard focus and the one primary action on a screen (Wasl's send button). The selected tab
   is marked by tone (it takes the page surface), not a gold stripe. This replaces "the active tab indicator" in
   `docs/DESIGN.md`, Frame.
@@ -384,9 +384,10 @@ snippets and article text in the mockups were written for them, not quoted; site
 
 ## 10. Open questions
 
-- `[CONFIRM]` `--line-strong` to `#6f7682` light and `#7d8390` dark (section 1).
+- Decided 2026-12-11 (owner): `--line-strong` is `#6f7682` light and `#7d8390` dark (section 1).
 - `[CONFIRM]` a favicon well behind dark site icons.
-- `[CONFIRM]` keep Firefox's 100 ms horizontal tab motion, under the 150 ms floor.
+- Decided 2026-12-11 (owner): horizontal tabs keep Firefox's 100 ms open and close, under the 150 ms floor;
+  vertical tab rows stay instant, as Firefox ESR draws them.
 - `[CONFIRM]` menus and panels with no motion (Chrome and Edge measured; Safari and macOS not captured, so not checked).
 - `[CONFIRM]` the notice's 200 ms in and 150 ms out: no product was checked for it.
 - `[CONFIRM]` the tab loading indicator stays Firefox's loop (the one named exception) or becomes a determinate bar.
