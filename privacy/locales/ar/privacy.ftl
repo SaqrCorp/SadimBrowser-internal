@@ -37,6 +37,3 @@ sadim-privacy-reset-done = عاد هذا الموقع إلى إعدادات { -b
 sadim-privacy-forget-on = سيحذف { -brand-short-name } بيانات هذا الموقع عند إغلاقه.
 sadim-privacy-forget-off = سيحتفظ { -brand-short-name } ببيانات هذا الموقع.
 sadim-privacy-save-error = تعذّر الحفظ. حاول مرة أخرى.
-
-sadim-privacy-adblock =
-    .label = احظر المزيد من الإعلانات بإضافة

@@ -281,12 +281,12 @@ Tool descriptions are written for the model and stay English in every interface 
 | DNS | The system's resolver; DNS over HTTPS off (`network.trr.mode` 0), offered in Settings with Quad9 first | Off since 2026-12-11: 3 to 8 s page loads in stretches on Quad9 in the benchmark (`docs/research/protection-benchmark.md` section 4, "Slow windows"). `[CONFIRM]` on after a real-network test, and the resolver; `docs/research/privacy-security.md` section 5 |
 | Per-site controls | "This site" in the site panel: scripts, secure connection only, forget on close, permissions, reset | `docs/research/privacy-security.md` section 6 |
 | Clear on exit | Off; per site through "Forget this site" | `[CONFIRM]` |
-| Content blocking beyond tracking protection | uBlock Origin from addons.mozilla.org, linked from the site panel, not bundled | Decided against bundling on the measurement, `docs/research/privacy-security.md` section 2; the link `[CONFIRM]` |
+| Content blocking beyond tracking protection | SShield, built in and on at Standard: ads, trackers and harmful sites, from signed list bundles that update without a restart; Strict adds annoyances; off per site in the site panel | Owner, 2026-12-11 (`docs/SHIELD.md`), replacing the add-on link; no lists ship until the owner makes the signing key. uBlock Origin is still not bundled |
 | Safe Browsing | Off in test builds; on in releases with Sadim's own key, which no release ships without (owner's decision, 2026-12-10) | Section 3, `docs/SECURITY.md` section 6 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
 | Requests to the DNS resolver | Every site name, to the system's resolver; over HTTPS to Quad9 (or the user's pick) when DNS over HTTPS is on | `[CONFIRM]` |
-| Requests to Saqr Tech without the assistant | The update check; searches and suggestions to Nour | The update check sends what Firefox's update URL carries (version, build target, locale, channel, OS version); Nour gets what is typed in the address bar after the second character, as any default engine does. Listed exactly in M2 |
+| Requests to Saqr Tech without the assistant | The update check; SShield's list checks; searches and suggestions to Nour | The update check sends what Firefox's update URL carries (version, build target, locale, channel, OS version); SShield's checks are plain GETs of `manifest.json`, `emergency.json` and the files they name, with no cookies and nothing about the user (`docs/SHIELD.md` section 6.1); Nour gets what is typed in the address bar after the second character, as any default engine does. Listed exactly in M2 |
 | Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist and cookie banner rules (Remote Settings), tracking protection lists, web push | Listed on the privacy page in Settings |
 
 ## 9. Arabic and right to left

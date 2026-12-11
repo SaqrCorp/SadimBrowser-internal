@@ -1,4 +1,4 @@
-## Method: Sadim Protection benchmark
+## Method: SShield benchmark
 
 What it answers: on real sites, how much data, CPU time, memory and page load time each browser's blocking
 saves or costs, how many requests it stops, and what it breaks. The harness is `protection_bench.py`
@@ -6,15 +6,28 @@ saves or costs, how many requests it stops, and what it breaks. The harness is `
 
 **Browsers.** All Linux x86_64, on one machine, one at a time:
 
-| Name | Build | Protection |
+| Name | Build | Blocking |
 | --- | --- | --- |
 | esr | Firefox ESR 153.9.0, fresh profile | Firefox defaults: Enhanced Tracking Protection (ETP) Standard |
 | sadim | Newest Sadim CI build (on Firefox ESR 153.9.0) | Sadim defaults: ETP Standard |
 | sadim-privacy | Sadim with PR #21 | ETP Strict (set once per profile at first start), HTTPS-Only, DNS over HTTPS |
 | sadim-ubo | sadim-privacy plus uBlock Origin 1.77.4 | as sadim-privacy, plus uBlock Origin's default lists |
 | brave | Brave 1.101.63 (Chromium 159) | default Shields (Standard) |
+| esr-ubo | esr plus uBlock Origin 1.77.4 | ETP Standard and uBlock Origin's default lists |
+| shield | A Sadim build with SShield (`docs/SHIELD.md`), named as `shield=<path>` | Sadim's defaults, SShield at Standard with the bundle `--shield-bundle` serves |
+| shield-off | The same build | Sadim's defaults with `sadim.shield.enabled` false |
+| shield-off-ubo | The same build | shield-off plus uBlock Origin 1.77.4 |
 
 Chrome and Edge are entries in the script (`chrome=chromium:<path>`) but were not installed, so not measured.
+The default run is the first five; name the others in `--browsers`.
+
+**SShield.** With `--shield-bundle <dir>` the script serves `<dir>/shield/` (a bundle built with
+`shield/tools/build.mjs` and signed with `shield/tools/sign.mjs sign --test`) over HTTPS on localhost with a
+self-signed certificate made for the run. Only the `shield` browser is pointed at it (`sadim.shield.server`), told to
+accept that certificate and to accept the TEST key (`sadim.shield.testKey`, which a release build ignores). Its
+set-up waits until SShield reports a serial, and every round records SShield's status (level, serial, lists, engine
+size). The pairs (shield-off, shield) and (shield-off, shield-off-ubo) compare SShield and uBlock Origin on the same
+build.
 
 **Sites.** A fixed list of 50 pages in `sites.json`: 25 international and 25 Arabic (news, reference, shopping,
 sport, recipes, technology), plus one YouTube video (Big Buck Bunny). Pages are fixed URLs. A challenge or
@@ -121,6 +134,9 @@ Xvfb :86 -screen 0 1440x900x24 -nolisten tcp &
 .venv/bin/python protection_chart.py out/results.json out/chart-arabic.png --group arabic
 .venv/bin/python protection_bench.py --summarize --out out   # rebuild summary.md and chart.png
 .venv/bin/python protection_rounds.py out/results.json      # does each round agree with the pooled IQR?
+# SShield against uBlock Origin and Brave, on one Sadim build:
+.venv/bin/python protection_bench.py --display :86 --rounds 2 --out out-shield --shield-bundle <bundle dir> \
+  --browsers shield=<sadim>,shield-off=<sadim>,shield-off-ubo=<sadim>,esr-ubo,brave
 ```
 The browsers under test are unpacked under `browsers/` beside the script, or the folder `BENCH_BROWSERS` names.
 `ubo_startup.py` is the separate uBlock Origin start-up test (`docs/research/protection-benchmark.md` section 3).

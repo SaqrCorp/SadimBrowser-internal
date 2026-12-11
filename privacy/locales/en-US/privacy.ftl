@@ -33,6 +33,3 @@ sadim-privacy-reset-done = This site is back to { -brand-short-name }’s defaul
 sadim-privacy-forget-on = { -brand-short-name } will delete this site’s data when it closes.
 sadim-privacy-forget-off = { -brand-short-name } will keep this site’s data.
 sadim-privacy-save-error = Couldn’t save. Try again.
-
-sadim-privacy-adblock =
-    .label = Block more ads with an add-on

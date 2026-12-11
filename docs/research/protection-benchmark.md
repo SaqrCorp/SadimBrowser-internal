@@ -1,4 +1,4 @@
-# Sadim Protection: the lab benchmark
+# SShield: the lab benchmark
 
 What blocking saves and costs on real sites, measured on one machine against the Firefox ESR Sadim is built from and
 against Brave, and the two figures Sadim's privacy report uses for its estimates (`docs/design/protection.md`
@@ -8,7 +8,7 @@ The harnesses are in `tests/bench/`: `protection_bench.py`, `protection_chart.py
 
 ## 1. Setups
 
-| Name | Build | Protection |
+| Name | Build | Blocking |
 | --- | --- | --- |
 | esr | Firefox ESR 153.9.0, fresh profile | Firefox's defaults: Enhanced Tracking Protection Standard |
 | sadim | Newest Sadim Linux build (`iiGreenFOXYT/unique-features`, 2026-12-11 02:20 UTC, on ESR 153.9.0) | Sadim's `main` defaults: Standard |

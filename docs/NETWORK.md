@@ -1,7 +1,7 @@
 # Sadim: every connection a fresh profile makes
 
 Every address Sadim contacts without the user asking, what it is for, the preference or patch that controls it, and
-Sadim's decision. This file is the "nothing hidden" half of Sadim Protection (`docs/design/protection.md`, Trust).
+Sadim's decision. This file is the "nothing hidden" half of SShield (`docs/design/protection.md`, Trust).
 
 Status: **measured on 2026-12-11** on two Linux builds from draft releases, before any of the decisions below.
 Decisions are proposals, `[CONFIRM]` with the owner. Update this file in the same pull request as any change to
@@ -38,6 +38,7 @@ Decisions are proposals, `[CONFIRM]` with the owner. Update this file in the sam
 | `wasl.sqr.workers.dev` | 1 | The Wasl panel's web app in Firefox's chatbot sidebar, loaded at start; also the Wasl add-on's gateway (sign-in and chat, from its background) | `browser.ml.chat.provider`; `extensions/wasl/extension/lib/address.js` (`DEFAULT_SERVER`) | Load only when the user opens the panel `[CONFIRM]`; check whether the sidebar restores it at start. The chatbot entry goes once the add-on can sign in |
 | A partner DNS over HTTPS resolver (Remote Settings `doh-config`) | 0 here; conditional | Mozilla's DNS over HTTPS rollout, on by region (the United States, Canada, Ukraine and Russia on 2026-12-11), through `doh-rollout.mode` even with `network.trr.mode` 0 | `doh-rollout.enabled` | Off since `docs/AUDIT-2026-12.md` (S7): DNS over HTTPS starts only from Settings |
 | `www.googleapis.com/geolocation/v1/geolocate` | 0 here; on a site's location request | Firefox's network location lookup: posts the nearby Wi-Fi networks. Sadim has no Google location key | `geo.provider.network.url` | Off since `docs/AUDIT-2026-12.md` (S8). The weather asks Nour by IP or a picked city |
+| `sadimbrowser.sqr.workers.dev/shield/` | 0 today; 2 when the browser is idle after start, then 1 every 30 minutes and 1 more every 6 hours, plus changed list files (added 2026-12-11, after the measurement) | SShield's signed lists: `emergency.json` every 30 minutes, `manifest.json` every 6 hours, and the `files/<sha256>` it names when they change. Plain GETs with `If-None-Match`, no cookies, nothing about the user (`docs/SHIELD.md` section 6.1) | `sadim.shield.enabled`, `sadim.shield.server`, `sadim.shield.checkHours`, `sadim.shield.emergencyMinutes` | Keep. Nothing is fetched until the owner pins the signing key (`PINNED_KEYS` is empty), and the server path is not deployed yet `[CONFIRM]`. The list hosts (easylist.to, GitHub, GitLab) are fetched by Sadim's server job, never by the browser |
 | `dns.quad9.net` | 100 (#21 build only) | DNS over HTTPS, mode 2 (Quad9 first, the system's DNS if it fails) | `network.trr.mode`, `network.trr.uri` | Off by default since 2026-12-11 (`network.trr.mode` 0): the benchmark's Quad9 setups had 3 to 8 s page loads in stretches. Settings offers Quad9 first; when on, Quad9 sees every host name and the system resolver no longer does. `[CONFIRM]` on after a real-network test |
 
 DNS lookups with no HTTP request (unique build): `www.youtube.com` and `www.wikipedia.org` (the new tab's default
@@ -77,7 +78,7 @@ servers is UNVERIFIED (`AGENTS.md` section 7).
 ## What nothing sends
 
 Checked by the absence of any request in the logs above: no telemetry (`incoming.telemetry.mozilla.org`), no crash
-reports, no Normandy or Shield studies (`normandy.cdn.mozilla.net`), no sponsored tiles or stories (`ads.mozilla.org`,
+reports, no Normandy or Mozilla's Normandy studies (`normandy.cdn.mozilla.net`; not SShield), no sponsored tiles or stories (`ads.mozilla.org`,
 Contile, Pocket), no Safe Browsing (`safebrowsing.googleapis.com`), no Firefox Accounts or Sync, no search suggestions
 until the user types, and no update check from Mozilla. Sadim's own updater is on in every build
 (`docs/AUDIT-2026-12.md` S5) and is listed below; it is not in the 60 s log because the first check waits for the
