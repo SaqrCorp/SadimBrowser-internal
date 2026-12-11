@@ -85,8 +85,6 @@ test('the frame hook lives on browser windows only and returns nothing to its ca
   assert.match(parent, /win\.SadimWasl = Object\.freeze\(/);
   assert.ok(!/Services\.(obs|mm|ppmm)|MessageManager|JSWindowActor|addMessageListener|contentWindow|wrappedJSObject/.test(parent));
   assert.match(parent, /fire\.async\(\{ action, windowId \}\)/);
-  // Ctrl+Alt+X toggles the add-on's own sidebar panel, nothing else (patches/0003-wasl-shortcut.patch).
-  assert.match(parent, /toggle\(target = win\) \{\s*if \(target !== win \|\| !listeners\.size\) return false;\s*win\.SidebarController\?\.toggle\(sidebarId\);/);
   const schema = JSON.parse(read('api/schema.json'));
   assert.deepEqual(schema.map((ns) => ns.namespace), ['sadimWasl']);
   assert.equal(schema[0].functions, undefined, 'the add-on calls nothing in the frame');

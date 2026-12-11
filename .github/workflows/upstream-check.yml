@@ -34,6 +34,7 @@ on:
       - scripts/rebase.sh
       - scripts/rebase-check.py
       - scripts/check-patches.py
+      - tests/rebase/**
       - scripts/apply.sh
       - scripts/apply-l10n.py
       - scripts/fetch-source.sh
@@ -59,6 +60,8 @@ jobs:
           persist-credentials: false
       - name: patches/README.md
         run: python3 scripts/check-patches.py
+      - name: The rules of scripts/rebase-check.py
+        run: python3 -m unittest discover -s tests/rebase -v
 
   check:
     name: Dry-run on Firefox ESR

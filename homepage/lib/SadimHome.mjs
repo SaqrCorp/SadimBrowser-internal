@@ -16,7 +16,7 @@
  * 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, layoutOf, methodFor, timeSavedMinutes, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -203,7 +203,6 @@ function statsCard() {
   if (!stats) {
     return null;
   }
-  const minutes = timeSavedMinutes(stats.blocked);
   return card(
     "stats",
     t("sadim-home-stats-title"),
@@ -214,11 +213,6 @@ function statsCard() {
       el("span", { text: formatNumber(stats.blocked, locale, digits()) })
     ),
     el("p", { text: t("sadim-home-stats-blocked") }),
-    el("p", {
-      "data-l10n-id": "sadim-home-stats-saved",
-      "data-l10n-args": JSON.stringify({ count: minutes, minutes: formatNumber(minutes, locale, digits()) }),
-    }),
-    el("p", { class: "sadim-note", text: t("sadim-home-stats-method", { ms: formatNumber(stats.msPerBlocked, locale, digits()) }) }),
     el("button", {
       class: "sadim-link",
       type: "button",
@@ -639,7 +633,6 @@ const STRING_IDS = [
   "sadim-home-ramadan-city",
   "sadim-home-stats-title",
   "sadim-home-stats-blocked",
-  "sadim-home-stats-method",
   "sadim-home-stats-open",
   "sadim-home-weather-title",
   "sadim-home-weather-clear",

@@ -49,9 +49,12 @@ flowchart LR
 
 - **Content process to parent process.** Web pages run in Gecko's sandboxed content processes with Fission. Sadim
   adds no window actor, message listener, `about:` page or Experiment API that a page can reach.
-- **The Wasl panel.** Wasl is the built-in add-on only (owner, 2026-12-11). Firefox's chatbot sidebar, which loaded
-  Wasl's web app in M1, is off and locked (`browser.ml.chat.enabled`), so no chatbot provider is set and Firefox's
-  `GenAI` actor and "Ask" menu items do not run (L6, L7).
+- **The Wasl sidebar (M1).** Firefox's chatbot sidebar is a privileged page (`chrome://browser/content/genai/chat.html`)
+  that holds a separate remote `<browser type="content">` loading `https://wasl.sqr.workers.dev/`
+  (`browser/components/genai/chat.js`, `renderChat()`): a top-level page in its own content process
+  (`webIsolated=https://sqr.workers.dev`), with `disableglobalhistory`. Wasl's web app cannot read other tabs or call
+  the sidebar; it sees what the user types into it. It stays beside the built-in Wasl add-on until Wasl's tab-handoff
+  sign-in lets the add-on sign in, then goes (L6, L7).
 - **Built-in branding prefs.** `browser/branding/sadim/pref/firefox-branding.js` (Sadim's defaults followed by the
   locks) loads after Firefox's own defaults. A locked value ignores user values from `prefs.js`, `user.js` and
   experiments.
@@ -228,8 +231,8 @@ No Critical finding.
 | L3 | `scripts/fetch-l10n.sh` left its temporary checkout behind when a step failed | **Fixed**: removed on exit by a trap |
 | L4 | No check stopped a Mozilla or Firefox name from entering Sadim's branding | **Fixed**: `scripts/check-names.sh` (R7.1) |
 | L5 | Nothing checked that a pref Sadim sets still exists after a rebase; a renamed pref makes a lock silently do nothing | **Fixed**: `scripts/check-prefs.py` runs in `scripts/apply.sh` and fails the build |
-| L6 | The context menu's "Ask Wasl" item on a selection (shown whenever a chatbot provider is set, `GenAI.sys.mjs` `canShowChatEntrypoint`) sends the selected text to Wasl in the address (`?q=`), so it can appear in Wasl's request logs. The user picks it, so it meets R1.1 | **Fixed** (2026-12-11): the chatbot sidebar is off and locked, so no provider is set and the item is not shown; the add-on sends attached text in a POST body |
-| L7 | Firefox's `GenAI` window actor runs in every web frame while a provider is set, and sends the current selection to the parent process on mouseup; the parent drops it because shortcuts are locked off. Its events are trusted-only (actor default), so a page cannot trigger it | **Fixed** (2026-12-11): the chatbot sidebar is off and locked, so no provider is set and the actor does not run |
+| L6 | The context menu's "Ask Wasl" item on a selection (shown whenever a chatbot provider is set, `GenAI.sys.mjs` `canShowChatEntrypoint`) sends the selected text to Wasl in the address (`?q=`), so it can appear in Wasl's request logs. The user picks it, so it meets R1.1 | **Open**, mitigated: `browser.css` hides the item (`#context-ask-chat`, `#context_askChat`), so it cannot be picked; the add-on sends attached text in a POST body. Gone when the chatbot entry goes, after Wasl's tab-handoff sign-in |
+| L7 | Firefox's `GenAI` window actor runs in every web frame while a provider is set, and sends the current selection to the parent process on mouseup; the parent drops it because shortcuts are locked off. Its events are trusted-only (actor default), so a page cannot trigger it | **Accepted**: the data stays in the browser. Gone when the add-on replaces the chatbot sidebar, after Wasl's tab-handoff sign-in |
 | L8 | A page can tell Sadim from Firefox by loading `chrome://branding/content/about-logo.png`, which is web-accessible in every Firefox build (`contentaccessible=yes` in the branding `jar.mn`) | **Accepted**: the same signal every Firefox fork gives |
 | L9 | In a per-user install the install folder is writable by the user's own programs, which could add `distribution/policies.json` (root certificates, proxy, force-installed signed add-ons) | **Accepted**: such a program can already rewrite the browser's files (section 2). A per-machine install removes it |
 | L10 | Old draft releases from merged or closed branches stay on the Releases page; publishing one by mistake would make a public release and tag of an unsigned build | **Fixed**, owner's decision, 2026-12-10: `delete-draft.yml` deletes the draft named "Test build: <branch>" and its tag, if no release uses the tag, when the branch's pull request closes, merged or not; `publish-draft.yml` publishes nothing for a closed pull request. It runs once it is on `main` (`pull_request_target` reads the workflow from the base branch). Drafts made before it, or by a hand-run build of a branch with no pull request, are deleted by hand |
@@ -242,8 +245,8 @@ No Critical finding.
 - `patches/0001-app-vendor.patch`: changes the vendor string only; profiles move to `SaqrTech/Sadim`.
 - `patches/0002-sadim-theme.patch`: CSS imports and `jar.mn` lines under `chrome://global/skin/` and
   `chrome://browser/skin/`, neither of which is web-accessible; no script.
-- `patches/0003-wasl-shortcut.patch`: Firefox's chatbot key calls `window.SadimWasl.toggle(window)`, the Wasl
-  add-on's hook on the chrome window, before Firefox's own handling; no page can reach the hook or the key handler.
+- `patches/0003-wasl-provider.patch`: adds one HTTPS provider with a `chrome://` icon to `GenAI.sys.mjs`'s map; no
+  new code path. The provider page runs as content (section 3).
 - `patches/0004-l10n-sadim-branding.patch`: a path entry in `l10n.toml`.
 - `settings/prefs.js`: every value lowers data sent or turns off a Mozilla service, except Safe Browsing (H1). All 80
   names exist in ESR 153.9.0 (`scripts/check-prefs.py`).

@@ -62,10 +62,8 @@ pref("nimbus.rollouts.enabled", false, locked);
 pref("browser.discovery.enabled", false, locked);
 
 // The assistant sees only what the user attaches (docs/SECURITY.md, R1).
-// Firefox's chatbot sidebar stays off: Wasl is the built-in add-on only (owner,
-// 2026-12-11), so no Nimbus rollout can bring back a second Wasl entry or a
-// page or selection shortcut. Firefox's own page assistants stay off too.
-pref("browser.ml.chat.enabled", false, locked);
+// Firefox's chatbot sidebar must not offer to send the page or pop up a
+// shortcut on every selection, and Firefox's own page assistants stay off.
 pref("browser.ml.chat.page", false, locked);
 pref("browser.ml.chat.menu", false, locked);
 pref("browser.ml.chat.shortcuts", false, locked);

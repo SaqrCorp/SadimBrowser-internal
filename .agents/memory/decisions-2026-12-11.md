@@ -8,7 +8,8 @@ description: The owner's decisions on the combined pull request (2026-12-11): fo
 **Rule.** These were open `[CONFIRM]` items until the owner decided them on 2026-12-11, when pull requests #13 to #30
 were combined into one. Do not reopen them without a new owner decision.
 
-- **Wasl is the add-on only.** See `assistant-is-wasl.md`.
+- **Wasl.** The built-in add-on is the Wasl panel to keep; Firefox's chatbot entry stays beside it until Wasl's
+  tab-handoff sign-in lands (follow-up on the Wasl side). See `assistant-is-wasl.md`.
 - **Sidebar tab groups show the folder icon**, open or closed, in the group's colour (`tabs/tabs.css`), not a chevron.
 - **Tab motion.** Horizontal tabs keep Firefox's 100 ms open and close; vertical tab rows stay instant
   (`docs/design/SYSTEM.md` section 10).
@@ -18,7 +19,8 @@ were combined into one. Do not reopen them without a new owner decision.
 - **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
   no shield.
 - **Benchmark figures** (`docs/research/protection-benchmark.md`): data saved, a median of 232 KiB per blocked request,
-  is verified; time saved stays UNVERIFIED (its IQR includes zero), so the design shows no time figure.
+  is verified; time saved stays UNVERIFIED (its IQR includes zero), so the design shows no time figure and the home
+  page's privacy card shows the blocked count only (its 50 ms time line is removed).
 
 **Why.** Each one closes a question the combined pull request would otherwise ship open.
 

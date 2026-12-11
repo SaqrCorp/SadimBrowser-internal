@@ -42,7 +42,7 @@ What a new profile gets, with nothing touched. Kept from #21 unless the last col
 | HTTPS-Only | On in every window | #21 | Kept |
 | Cookie banners | Reject (Firefox's mode 1) | #21 | Kept; uBO's cookie lists stay off, so one engine decides |
 | Global Privacy Control | On | #21 | Kept |
-| DNS over HTTPS | Quad9, mode 2 | #21 | Kept |
+| DNS over HTTPS | Quad9, mode 2 | #21 | Off by default (mode 0) since 2026-12-11 after the benchmark's slow stretches on Quad9; Quad9 offered first in Settings `[CONFIRM]` |
 | Safe Browsing | Off until the owner decides | `docs/ARCHITECTURE.md` section 3 | Kept |
 | Memory saver | Unload tabs not used for 30 minutes when memory is low, never a tab playing sound or holding a form `[CONFIRM]` | New | |
 | Low-data mode | Off; one switch | New | |
@@ -133,8 +133,8 @@ repository, which the user reads before sending `[CONFIRM]`.
 Brave shows three numbers: blocked, bandwidth saved, time saved. Time is the count times 50 ms; Brave's own 2019 post
 calls that "very conservative and somewhat naive". Users treat it as rough ("Don't look at time saved", 316 points).
 Sadim shows fewer numbers and says how each is made, on a page anyone can open from the panel, the report and the
-share card. The home-page branch's privacy card ("an estimate of the time saved (50 ms each)",
-`docs/DESIGN.md` on `iiGreenFOXYT/home-page`) changes to this method.
+share card. The home page's privacy card shows the blocked count only; its 50 ms time line is gone (owner,
+2026-12-11).
 
 | Number | Kind | How it is made |
 | --- | --- | --- |
@@ -268,7 +268,7 @@ ships (`l10n/ar/`).
 | Liste AR for every interface language | Yes; Arabic pages are read in English interfaces too |
 | `selfieDelayInSeconds` 5 | Yes; the start-up test measured the gain (benchmark section 3); confirm in a Sadim build with uBO in `distribution/extensions/` |
 | Count badge on the shield | No. **No shield at all** (owner, 2026-12-11) |
-| Time figure | None for now: the lab load-time figure did not pass (benchmark section 4). Drop the home-page card's 50 ms. Network quiet as a figure `[CONFIRM]` |
+| Time figure | None for now: the lab load-time figure did not pass (benchmark section 4). The home-page card's 50 ms line is removed. Network quiet as a figure `[CONFIRM]` |
 | Weekly report | Off by default, one line on Mondays |
 | Share card | Yes, a still image, no posting buttons |
 | Memory saver time limit | 30 minutes, only when memory is low |

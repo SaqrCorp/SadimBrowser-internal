@@ -37,7 +37,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | --- | --- |
 | Package manager | No npm dependencies: Node 24 runs the JavaScript tests with its own test runner (`extensions/wasl/package.json` and `updates/worker/package.json` list none). Python 3 scripts use the standard library or pinned packages in `.venv` (`scripts/requirements.txt`, `scripts/requirements-updates.txt`, `tests/bench/requirements.txt`). Firefox builds with `./mach`. `[CONFIRM]` Proposed: npm 11 workspaces for the add-ons catalogue, as Wasl |
 | Dev / build | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/fetch-l10n.sh engine ar`, `scripts/apply.sh engine linux-x86_64` (or `windows-x86_64`), then `./mach configure`, `./mach build` and `./mach package` in `engine/` (`docs/ENGINEERING.md`). Checks without a build: `scripts/check-patches.py`, and `scripts/rebase.sh "$(cat upstream.txt)"` (dry-runs every patch and overlay on the pinned source) |
-| Test | `python3 -m unittest discover -s tests/security`; `node --test tests/*.test.mjs` in `extensions/wasl/`; `node --test homepage/tests/*.test.mjs` (a bare directory argument fails); `node --test sponsored/tests/*.test.mjs`; `tests/update/` (Python unittest and the Worker's `node --test`); `node --test tabs/tests/*.test.mjs`, `features/tests/`, `tests/vpn/`, `tests/performance/rules.test.mjs`, `components/tor/tests/`, `arcimport/tests/` and `node tests/arabizi/run.mjs` (not in CI). Built-browser checks: `tabs/tests/check_browser.py`, `tests/performance/test_performance.py`, `tests/privacy/site_panel.py`, `tests/update/apply_update.py`. Benchmarks: `tests/bench/` |
+| Test | `python3 -m unittest discover -s tests/security`; `python3 -m unittest discover -s tests/rebase`; `node --test tests/*.test.mjs` in `extensions/wasl/`; `node --test homepage/tests/*.test.mjs` (a bare directory argument fails); `node --test sponsored/tests/*.test.mjs`; `tests/update/` (Python unittest and the Worker's `node --test`); `node --test tabs/tests/*.test.mjs`, `features/tests/`, `tests/vpn/`, `tests/performance/rules.test.mjs`, `components/tor/tests/`, `arcimport/tests/` and `node tests/arabizi/run.mjs` (not in CI). Built-browser checks: `tabs/tests/check_browser.py`, `tests/performance/test_performance.py`, `tests/privacy/site_panel.py`, `tests/update/apply_update.py`. Benchmarks: `tests/bench/` |
 | Lint | `scripts/check-names.sh`, shellcheck and actionlint in `security.yml`; no JavaScript or Python linter |
 | Deploy | Firefox's updater on the `dev` (pull request builds) and `release` (tags) channels, from Sadim's update Worker, with MARs signed by Sadim's key in `release.yml` (`docs/RELEASING-UPDATES.md`, `docs/RELEASING.md`). Nothing released: the keys, the Worker deploy, public MAR hosting and Sadim's own Safe Browsing key wait on the owner `[CONFIRM]` |
 | CI | `build-windows.yml` and `build-linux.yml`: on a pull request that changes anything but documentation, by hand (Actions, Run workflow, with sccache `on`, `cold` or `off`), or called by `release.yml`. They put the Windows zip and the English and Arabic installers, or the Linux tar.xz, on the branch's draft release, and make an unsigned complete MAR. `security.yml` runs the static security checks in about a minute; `addon-tests.yml`, `home-tests.yml`, `sponsored-tests.yml` (about half a minute) and `updates.yml` run their folder's tests; `upstream-check.yml` runs daily and on patch changes; `release.yml` builds, signs and stages a release on a `v*` tag; `delete-draft.yml` deletes a closed pull request's draft. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more, `blacksmith-2vcpu-ubuntu-2404` for small jobs), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11) |
@@ -62,7 +62,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/` | Durable decisions that are easy to regress, indexed in `MEMORY.md` | One file per decision; change one only with a new owner decision |
 | `.agents/memory/engine-gecko-fork.md` | The engine decision: a Firefox fork on Gecko with an add-ons store (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/saqr-icons.md` | Every interface icon is a Saqr Icons icon (2026-12-10) | Change only with a new owner decision |
-| `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); Wasl is the built-in add-on only and Firefox's chatbot sidebar stays off (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, Protection a design only, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
@@ -81,7 +81,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.github/workflows/sponsored-tests.yml` | The sponsored shortcut's Node tests and the test list's signature, on pull requests that touch them | `blacksmith-4vcpu-ubuntu-2604`; actions pinned by commit |
 | `.github/workflows/updates.yml` | On changes to the update files: no private key committed, the certificates' fingerprints, the scripts parse, Worker and Python tests | `blacksmith-2vcpu-ubuntu-2404`; actions pinned by commit |
 | `.github/workflows/release.yml` | On a `v*` tag on `main`: both builds on `release`, signing in the `release` environment, update files, a draft release, N to N+1 update tests | Fails without `SADIM_SAFEBROWSING_KEY`; refuses placeholder certificates |
-| `.github/workflows/upstream-check.yml` | Daily: on a newer ESR, runs `scripts/rebase.sh` and opens an issue and a pull request from `upstream/<version>`; on patch, overlay or pref changes: the same dry run and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job writes, and it runs no downloaded code |
+| `.github/workflows/upstream-check.yml` | Daily: on a newer ESR, runs `scripts/rebase.sh` and opens an issue and a pull request from `upstream/<version>`; on patch, overlay or pref changes: the same dry run, `scripts/check-patches.py` and `tests/rebase/` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job writes, and it runs no downloaded code |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
 | `docs/RESEARCH.md` | Sourced research: AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, signing, updates, free limits; the feature matrix (9); international and regional use (10); likes and hates (11); mistakes Sadim won't make (12); user requests (13); parity with Edge, Brave and Opera (14); how Brave won, uBlock Origin, PrivacyTests.org (15) | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
@@ -134,7 +134,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/check-names.sh` | Fails if Sadim's branding or brand-name overlays name Mozilla or Firefox (Latin or Arabic) outside `trademarkInfo`; run by `security.yml` | Comments and the MPL header are skipped |
 | `scripts/check-patches.py` | Fails when a patch has no reason in `patches/README.md`, a row names a missing patch, two patches share a number or a patch is not `-p1` | Run by the Upstream check workflow on pull requests |
 | `scripts/rebase.sh` | Moves `upstream.txt` to a given ESR version, fetches and verifies its source and Arabic, then runs `rebase-check.py` on it; nothing is built | The rebase procedure in `docs/RELEASING.md`; exit 1 when anything failed |
-| `scripts/rebase-check.py` | Lists everything that no longer fits a Firefox tree instead of stopping at the first: each patch (fuzz is a warning), `theme/` targets, `l10n/` files and ids, Arabic word forms, preference names, the branding base, then `scripts/apply.sh` itself; writes a Markdown report | Keep its checks in step with `scripts/apply.sh` |
+| `scripts/rebase-check.py` | Lists everything that no longer fits a Firefox tree instead of stopping at the first: each patch (fuzz is a warning), `theme/` targets, `l10n/` files and ids, Arabic word forms, preference names, the branding base, then `scripts/apply.sh` itself; writes a Markdown report. A `sadim/` overlay file is Sadim's own; an Arabic id passes when Mozilla's Arabic or the patched en-US file has it; a pref passes when Firefox or Sadim's own code reads it | Keep its checks in step with `scripts/apply.sh` and `scripts/apply-l10n.py`; `tests/rebase/` tests its rules |
 | `scripts/install-rustup.sh` | Installs rustup from a pinned rustup-init after checking its sha256, when the runner has none | Never a script piped into a shell |
 | `scripts/fetch-tor.sh` | Downloads the tor expert bundle pinned in `components/tor/tor-bundle.txt` for a platform, checks the Tor Browser Developers signature and the sha256, lays it out with its licences and writes `bundle.mozbuild` | Called by `scripts/apply.sh`; never skip a check |
 | `scripts/check-tor.sh` | Reports whether the Tor Project has published a newer Tor Browser release than the pin; `--update` rewrites the pin from the release's signed sums | Exit 10 means a newer release; review the bundle before committing the pin |
@@ -153,11 +153,11 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/make-update-xml.py` | `info` prints a MAR's product, version, channel and build ID; `write` makes `update.xml` and updates `channels.json` (current moves to previous, no downgrade) | Output byte for byte the same as the Worker's; standard library only |
 | `scripts/sponsored-sign.mjs` | Makes the sponsored list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
 | `mozconfigs/` | `common` (Sadim's names, no crash reporter, updater channel from `SADIM_UPDATE_CHANNEL`, sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile, no maintenance service), `linux-x86_64` (PGO and LTO) | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, the Ctrl+Alt+X Wasl key (`0003-wasl-shortcut.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0122` home page; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
+| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0122` home page; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
 | `patches/if-absent/` | Patches `scripts/apply.sh` applies only when an earlier patch has not made the same change: `0137`, the `sadimRegional` group id | Skipped today, because `0093` lists the id |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences, in blocks: language follows the system; first run without Mozilla's pages or motion; tab groups and split view on; Firefox's chatbot sidebar off and Mozilla's AI features blocked; updates every 6 hours; telemetry, studies, Mozilla's sponsored content, weather, Suggest, Sync, Safe Browsing, Labs, the region lookup and system add-on updates off; Wasl pinned among four named shortcuts (`sadim.newtab.siteLabels`); session restore; then the Tor, VPN, Privacy (HTTPS-Only, cookie banners, GPC, DNS over HTTPS through Quad9), features, performance, sponsored, home page, international, Arc import and, last, tab layout blocks (`sidebar.verticalTabs` false, the toolbar in `browser.uiCustomization.state`, `sadim.tabs.*`, `sadim.spaces.*`) | Becomes the branding prefs file, loaded after `firefox.js`; a later block wins over an earlier one; only names the pinned source or Sadim's own code reads |
-| `settings/locked-prefs.js` | Locked prefs: add-on and language pack signing, no Experiment APIs, no data upload, no studies or system add-on updates, chatbot sidebar off, Mozilla's blocked-URI list | Appended by `scripts/apply.sh`; lock only what protects the user; no `policies.json` |
+| `settings/prefs.js` | Sadim's default preferences, in blocks: language follows the system; first run without Mozilla's pages or motion; tab groups and split view on; Wasl in Firefox's chatbot sidebar (until the add-on signs in) and Mozilla's other AI features blocked; updates every 6 hours; telemetry, studies, Mozilla's sponsored content, weather, Suggest, Sync, Safe Browsing, Labs, the region lookup and system add-on updates off; Wasl pinned among four named shortcuts (`sadim.newtab.siteLabels`); session restore; then the Tor, VPN, Privacy (HTTPS-Only, cookie banners, GPC; DNS over HTTPS off, Quad9 offered), features, performance, sponsored, home page, international, Arc import and, last, tab layout blocks (`sidebar.verticalTabs` false, the toolbar in `browser.uiCustomization.state`, `sadim.tabs.*`, `sadim.spaces.*`) | Becomes the branding prefs file, loaded after `firefox.js`; a later block wins over an earlier one; only names the pinned source or Sadim's own code reads |
+| `settings/locked-prefs.js` | Locked prefs: add-on and language pack signing, no Experiment APIs, no data upload, no studies or system add-on updates, the chatbot sidebar's page, menu and selection shortcuts off, Mozilla's blocked-URI list | Appended by `scripts/apply.sh`; lock only what protects the user; no `policies.json` |
 | `settings/firstrun.json` | First-run screens for `about:welcome`: language and tab position, default browser, ready; strings are ids in `sadim/firstrun.ftl` | Valid JSON; every id in both languages; nothing pre-ticked |
 | `l10n/en-US/` | English overlays at their firefox-l10n paths: About dialog, Settings' data collection and General, crash restore, `about:glean`, `about:third-party`, the site panel's header, the installer strings, Sadim's `sadim/firstrun.ftl` | Mozilla stays named where Mozilla acts (quarantined sites, abuse reports, Glean, module signers) |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names, the import wizard's result lines Mozilla's Arabic lacks, the installer strings, the first-run strings | Same contract as `l10n/en-US/`; `[CONFIRM]` native review |
@@ -195,6 +195,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `packaging/linux/sadim.desktop` | The Linux menu entry (English and Arabic names, new window and new private window), copied into the tarball | `desktop-file-validate` clean; `Exec` and `Icon` are `sadim` |
 | `updates/` | `certs/` (the certificates the updater trusts, placeholders today), `channels.json` (rollout and releases per channel and target), `worker/` (the Cloudflare Worker that answers update checks, not deployed, with its tests); `README.md` | `channels.json` changes only by reviewed pull request; never a private key |
 | `tests/security/` | `test_security.py`: static checks of `docs/SECURITY.md`'s requirements (locks, patches, downloads, workflows); standard library only | Run in `security.yml`; a new forbidden pattern needs a reason in the test |
+| `tests/rebase/` | `test_rebase_check.py`: the l10n and preference rules of `scripts/rebase-check.py` on small fake Firefox trees | Runs in `upstream-check.yml`; add a case with every new rule |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR and other browsers on one machine (start, memory, Speedometer 3.1, page load, smoke list, console errors; median and IQR); `protection_bench.py` with `protection_chart.py`, `protection_rounds.py`, `sites.json` and `PROTECTION.md` measures blocking on 50 sites; `ubo_startup.py`; `requirements.txt` | Before calling a build ready: an idle machine, at least 10 rounds (7 for Speedometer); a regression over 5% blocks it, a spread over 5% settles nothing (`docs/research/performance.md` section 6) |
 | `tests/privacy/` | `blocking.py` (requests, blocking, bytes, memory and breakage per setup over `sites.json`), `startup.py` (an add-on's start-up cost), `site_panel.py` (the site panel's controls on a build, English and Arabic) | Run `blocking.py` three times per setup and compare medians |
 | `tests/performance/` | `rules.test.mjs` (the performance rules under Node) and `test_performance.py` (the memory saver, energy saver and Settings rows in a built Sadim, through selenium) | Run `test_performance.py` on every build that changes `components/sadimperformance/`; not in CI |
@@ -267,9 +268,9 @@ Firefox's 100 ms open and close; vertical tab rows are instant.
 The Wasl panel (`extensions/wasl/`). `scripts/apply.sh` copies it into `browser/extensions/` with the fonts, and
 `patches/0041` packages it as a built-in add-on. Pages run in Gecko's sandboxed content processes; the frame runs in
 the parent process; the add-on runs in the extension process and shows its panel in Firefox's sidebar. Firefox's
-own chatbot sidebar is off and locked (`browser.ml.chat.*`), so Wasl is the add-on only (owner, 2026-12-11):
-Ctrl+Alt+X (Control+X on macOS) calls `window.SadimWasl.toggle(window)` to open and close the panel
-(`patches/0003-wasl-shortcut.patch`). The panel has no network access and talks to the background script over a
+own chatbot sidebar shows Wasl's web app beside it (`patches/0003-wasl-provider.patch`, `browser.ml.chat.*`), the
+entry that signs in today, and Ctrl+Alt+X (Control+X on macOS) opens that one; it goes once Wasl's tab-handoff
+sign-in lets the add-on sign in. The panel has no network access and talks to the background script over a
 `runtime.onConnect` port, which the background accepts only from its own panel (`lib/guard.js`). The background
 holds the session token. When the user presses Attach, it reads the active `http` or `https` tab with
 `scripting.executeScript`, trims it to 24,000 characters and shows a preview; on Send it posts the question and the
@@ -302,7 +303,7 @@ file, and picks one campaign for the reader's country and language on the device
 key is pinned, so nothing is fetched or shown.
 
 Privacy (`docs/research/privacy-security.md`). `settings/prefs.js` turns on HTTPS-Only, cookie banner rejection,
-Global Privacy Control and DNS over HTTPS through Quad9. Tracking protection's level only sticks as a user value,
+Global Privacy Control; DNS over HTTPS is off (`network.trr.mode` 0) and offered in Settings with Quad9 first. Tracking protection's level only sticks as a user value,
 so `SadimPrivacy.init()` (called by `sitePanel.js` in each window, once per session) sets Strict once per profile and
 marks it done in `sadim.privacy.etpDefaultApplied`. The site panel's "This site" section stores each rule as a
 Firefox permission: `sadim-javascript` deny (fed to the script security manager's domain policy, which every content
@@ -395,9 +396,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - The code is MPL-2.0 (`LICENSE`). Wasl is proprietary (`UNLICENSED`): copying its code here needs the owner's
   release under MPL-2.0 first. twlm-playground is Apache-2.0: its code may be reused with its licence and notices
   kept (`extensions/wasl/`).
-- Wasl is the built-in add-on only. Firefox's chatbot sidebar stays off and locked, and Wasl is never added to its
-  provider list; a new Wasl entry point goes through the add-on (`.agents/memory/assistant-is-wasl.md`, owner
-  2026-12-11).
+- The built-in add-on is the Wasl panel to keep. Firefox's chatbot sidebar shows Wasl's web app beside it only until
+  Wasl's tab-handoff sign-in lands, with its page, menu and selection shortcuts locked off; a new Wasl entry point
+  goes through the add-on (`.agents/memory/assistant-is-wasl.md`, 2026-12-11).
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).
@@ -541,15 +542,17 @@ Tabs
 
 Wasl
 
-- `patches/0003-wasl-shortcut.patch` replaced `0003-wasl-provider.patch` (owner, 2026-12-11); the chatbot sidebar's
-  prefs, page, menu and shortcuts included, are locked off. The loading-mark stalls seen on 2026-12-10 were in that
-  old chatbot panel and no longer apply.
+- The sidebar has two Wasl entries, the chatbot sidebar's (`patches/0003-wasl-provider.patch`) and the add-on's.
+  An add-on-only build (9bc4300) was reverted on 2026-12-11 because the add-on cannot sign in yet; the tab-handoff
+  sign-in is follow-up work on the Wasl side (`SaqrCorp/Wasl`), and the chatbot entry, its prefs and the patch go
+  once it lands.
+- The chatbot panel stayed on Wasl's loading mark in four of five tries on 2026-12-10 (04:46 to 04:51 UTC), in Sadim
+  and stock ESR alike, then loaded in 18 of 18 tries the same day. Cause unknown; watch for it on a real machine.
 - Wasl requires a Cloudflare Turnstile token for every sign-in and guest session (`turnstile_required` on
   `/api/auth/login`, `/api/auth/firebase` and `/api/guest/session`, checked 2026-12-10). An add-on page cannot run
   Turnstile, so the Wasl panel cannot sign in to Wasl yet; it shows a notice that opens Wasl's website. The fix belongs
-  in Wasl (a session handed over from its website, or a desktop allowance). With the chatbot sidebar off (owner,
-  2026-12-11), Wasl's website in a tab is the only working way to chat with Wasl in Sadim until that fix lands
-  `[CONFIRM]`.
+  in Wasl (a session handed over from its website, or a desktop allowance). Until it lands the chatbot sidebar's
+  Wasl entry is the working way to chat with Wasl in Sadim.
 - Wasl's default address is `https://wasl.sqr.workers.dev` `[CONFIRM]`: the add-on's `DEFAULT_SERVER`
   (`extensions/wasl/extension/lib/address.js`) and the pinned default shortcut in `settings/prefs.js` change together.
 - Wasl's inspector guard (Wasl `apps/web/src/features/guard/detect.ts`) treats outer minus inner window size over
@@ -640,9 +643,6 @@ Search and the new tab
   request header Wikimedia and MET Norway ask for (`sadim.home.contact`, the repository for now) are `[CONFIRM]`.
 - Round shortcuts (`homepage/lib/home.css`) override the theme's 8 px squares in `content.css`; the theme still owns
   the tile's size, colours and hover (owner decision, 2026-12-11).
-- The home page's privacy block (off by default) counts each blocked request as 50 ms of time saved, Brave's method
-  (`homepage/lib/SadimHomeRules.mjs`). The benchmark left time saved UNVERIFIED and the Protection design shows no
-  time figure (owner, 2026-12-11); whether the block keeps its estimate `[CONFIRM]`.
 - A Nimbus "train-hop" of the new tab would replace the patched bundle with Mozilla's. Studies and rollouts are off
   and locked, so it does not happen today; `browser.newtabpage.trainhopAddon.*` is not locked.
 
@@ -674,13 +674,15 @@ Privacy and Protection
 - Protection benchmark (`docs/research/protection-benchmark.md`, three rounds on 50 sites): data saved, a median of
   232 KiB per blocked request, is verified; time saved stays UNVERIFIED (its IQR includes zero), so no time-saved
   figure is shown (owner, 2026-12-11).
-- `[CONFIRM]` Both benchmark setups that used Quad9 DNS over HTTPS (#21's default) had stretches of 3 to 8 s page
-  loads; the others did not. Cause unknown. Test on a real network before release; the default is unchanged.
+- `[CONFIRM]` DNS over HTTPS is off by default since 2026-12-11 (`network.trr.mode` 0, Firefox's default; #21 had
+  mode 2 with Quad9). Both benchmark setups that used Quad9 had stretches of 3 to 8 s page loads (round 1 04:43 to
+  04:52 and 05:12 to 05:21, round 3 06:18 to 06:39; `docs/research/protection-benchmark.md` section 4); the others
+  did not. Cause unknown. Turn it on only after a test on a real network.
 - PrivacyTests.org fails stock ESR 153 on 96 of 152 tests and Sadim before #21 on 95. #21's defaults bring it to 46;
   the strip list and uBlock Origin to 40, the same as Brave on those rows; the other 32 are data kept across restarts
   (`docs/RESEARCH.md` section 15.7). Internal numbers: the runner was adapted to Linux, and its author asks to be
   contacted before results are published.
-- Quad9, the default DNS over HTTPS resolver `[CONFIRM]`, is not in Mozilla's trusted resolver program; Cloudflare
+- Quad9, the resolver Settings offers first `[CONFIRM]`, is not in Mozilla's trusted resolver program; Cloudflare
   and NextDNS, the other two in Settings, are. Mullvad's public resolver closed on 2026-11-02.
 - Mozilla says its cookie banner blocker is no longer offered; ESR 153 still ships it with 558 rules. If the rules
   stop updating, the rejection fades out.

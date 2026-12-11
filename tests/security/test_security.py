@@ -48,8 +48,7 @@ class LockedPrefs(unittest.TestCase):
         "app.normandy.enabled": "false",
         "nimbus.rollouts.enabled": "false",
         "extensions.systemAddon.update.enabled": "false",
-        # R1: attach-only; Wasl is the add-on only, Firefox's chatbot sidebar is off (owner, 2026-12-11)
-        "browser.ml.chat.enabled": "false",
+        # R1: attach-only, Firefox's chatbot sidebar sends no page by itself
         "browser.ml.chat.page": "false",
         "browser.ml.chat.menu": "false",
         "browser.ml.chat.shortcuts": "false",
@@ -121,15 +120,14 @@ class AssistantBoundary(unittest.TestCase):
                     if pattern in line and (patch.name, pattern) not in self.ALLOWED:
                         self.fail(f"{patch.name} adds {pattern} ({why}): {line.strip()}")
 
-    def test_wasl_is_the_add_on_only(self):
-        # Owner, 2026-12-11: no second Wasl entry through Firefox's chatbot sidebar.
-        defaults = prefs("settings/prefs.js")
-        self.assertEqual(defaults["browser.ml.chat.enabled"][0], "false")
-        for name in ("browser.ml.chat.provider", "browser.ml.chat.providers"):
-            self.assertNotIn(name, defaults)
-        self.assertNotIn("aichat", defaults["sidebar.main.tools"][0])
-        for patch in sorted((REPO / "patches").glob("*.patch")):
-            self.assertNotIn("GenAI.sys.mjs", patch.read_text(encoding="utf-8"), patch.name)
+    def test_wasl_provider_is_https_and_matches_prefs(self):
+        patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")
+        urls = re.findall(r'^\+\s*"(https?://[^"]+)",\s*$', patch, re.M)
+        self.assertEqual(len(urls), 1, "0003 adds exactly one provider")
+        self.assertTrue(urls[0].startswith("https://"), urls[0])
+        provider = prefs("settings/prefs.js")["browser.ml.chat.provider"][0].strip('"')
+        self.assertEqual(provider, urls[0])
+        self.assertEqual(prefs("settings/prefs.js")["browser.ml.chat.providers"][0], '"wasl"')
 
     def test_default_sites_are_https(self):
         sites = prefs("settings/prefs.js")["browser.newtabpage.activity-stream.default.sites"][0].strip('"')

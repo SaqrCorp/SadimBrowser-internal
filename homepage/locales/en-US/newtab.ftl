@@ -16,16 +16,6 @@ sadim-home-suhoor = Suhoor ends { $time }
 sadim-home-ramadan-city = Choose a city for iftar and suhoor times
 sadim-home-stats-title = Privacy this week
 sadim-home-stats-blocked = trackers blocked
-# $count (Number) - the number of minutes, to pick the form
-# $minutes (String) - the same number, in the page's digits
-sadim-home-stats-saved =
-    { $count ->
-        [0] Under a minute of loading saved so far
-        [one] About { $minutes } minute of loading saved
-       *[other] About { $minutes } minutes of loading saved
-    }
-# $ms (String) - milliseconds counted for each blocked tracker
-sadim-home-stats-method = How we count: each blocked tracker counts as { $ms } ms of loading the page did not do. An estimate, from this device only.
 sadim-home-stats-open = Open the protections dashboard
 sadim-home-weather-title = Weather
 sadim-home-weather-clear = Clear

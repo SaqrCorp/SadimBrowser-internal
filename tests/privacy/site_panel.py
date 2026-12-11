@@ -92,7 +92,7 @@ def english(args, base, other):
         check("Total Cookie Protection", prefs["cookies"] == 5, prefs["cookies"])
         check("HTTPS-Only, cookie banners rejected, GPC",
               prefs["https"] and prefs["banners"] == 1 and prefs["gpc"])
-        check("DNS over HTTPS with fallback", prefs["trr"] == [2, "https://dns.quad9.net/dns-query"], prefs["trr"])
+        check("DNS over HTTPS off, Quad9 offered", prefs["trr"] == [0, "https://dns.quad9.net/dns-query"], prefs["trr"])
 
         d.get(base)
         check("scripts run by default", d.title == "script ran", d.title)

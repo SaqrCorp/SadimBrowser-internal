@@ -49,8 +49,9 @@ SADIM = dict(STRICT, **{
     "cookiebanners.service.mode": 1,
     "cookiebanners.service.mode.privateBrowsing": 1,
     "privacy.globalprivacycontrol.enabled": True,
-    "network.trr.mode": 2,
-    "network.trr.uri": "https://dns.quad9.net/dns-query",
+    # DNS over HTTPS is off by default (settings/prefs.js); the 2026-12-11
+    # benchmark ran #21's mode 2 with Quad9.
+    "network.trr.mode": 0,
 })
 SETUPS = {"standard": {}, "strict": STRICT, "sadim": SADIM, "defaults": {}}
 # Titles of pages that stand between the user and the site.

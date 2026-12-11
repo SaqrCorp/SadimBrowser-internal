@@ -19,7 +19,6 @@ import {
 } from "resource://newtab/common/Actions.mjs";
 import {
   LAYOUTS,
-  MS_PER_BLOCKED,
   SETTINGS,
   isCity,
   isValidFirefoxSetting,
@@ -324,7 +323,7 @@ export class SadimHomeFeed {
       for (const row of rows) {
         blocked += row.getResultByName("count");
       }
-      return { blocked, msPerBlocked: MS_PER_BLOCKED };
+      return { blocked };
     } catch (e) {
       console.error("Sadim home: tracker count", e);
       return null;

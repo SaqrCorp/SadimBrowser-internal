@@ -16,18 +16,6 @@ sadim-home-suhoor = ينتهي السحور { $time }
 sadim-home-ramadan-city = اختر مدينة لتظهر مواعيد الإفطار والسحور
 sadim-home-stats-title = الخصوصية هذا الأسبوع
 sadim-home-stats-blocked = متتبِّعات محجوبة
-# $count (Number) - عدد الدقائق، لاختيار الصيغة
-# $minutes (String) - العدد نفسه مكتوبًا بأرقام الواجهة
-sadim-home-stats-saved =
-    { $count ->
-        [zero] لم يُوفَّر وقت تحميل يُذكر بعد
-        [one] وفّر نحو دقيقة من التحميل
-        [two] وفّر نحو دقيقتين من التحميل
-        [few] وفّر نحو { $minutes } دقائق من التحميل
-       *[other] وفّر نحو { $minutes } دقيقة من التحميل
-    }
-# $ms (String) - الأجزاء من الألف من الثانية المحسوبة لكل متتبِّع محجوب
-sadim-home-stats-method = كيف نحسب: كل متتبِّع محجوب يُحسب { $ms } جزءًا من الألف من الثانية لم تُحمَّل. هذا تقدير، من هذا الجهاز وحده.
 sadim-home-stats-open = افتح لوحة الحماية
 sadim-home-weather-title = الطقس
 sadim-home-weather-clear = صحو

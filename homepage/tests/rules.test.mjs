@@ -22,7 +22,6 @@ import {
   plainText,
   potdDates,
   searchCities,
-  timeSavedMinutes,
 } from "../lib/SadimHomeRules.mjs";
 
 const defaults = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.default]));
@@ -126,12 +125,6 @@ test("MET gets two decimals and its answer becomes one reading", () => {
   assert.equal(conditionOf("heavyrainandthunder"), "thunder");
   assert.equal(conditionOf("lightsleet_day"), "snow");
   assert.equal(conditionOf("unknown"), "cloudy");
-});
-
-test("time saved is 50 ms a tracker, in whole minutes", () => {
-  assert.equal(timeSavedMinutes(0), 0);
-  assert.equal(timeSavedMinutes(1200), 1);
-  assert.equal(timeSavedMinutes(12000), 10);
 });
 
 test("city search folds accents and Arabic letter forms, larger cities first", () => {

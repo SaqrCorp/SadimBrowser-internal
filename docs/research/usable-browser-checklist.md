@@ -116,7 +116,7 @@ for unless the owner signs it off in writing.
 
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
-| 55 | Ctrl+Alt+X | Opens the Wasl add-on's panel in the sidebar; no provider picker, no second Wasl entry | content 6 | 2026-12-11, d3b5bcf, pass with Firefox's chatbot sidebar; owner, 2026-12-11: the key now opens the add-on (`patches/0003-wasl-shortcut.patch`), check again on the combined build |
+| 55 | Ctrl+Alt+X | Opens Wasl in the sidebar (the chatbot entry, which signs in, until Wasl's tab-handoff sign-in lands); no provider picker | content 6 | 2026-12-11, d3b5bcf, pass; check again on the combined build |
 | 56 | Select text and right click | One Wasl submenu (Explain, Translate), no Firefox "Ask" chatbot item; nothing is sent until an item is picked, then only the selection | content 6, ai-page-actions | 2026-12-11, d3b5bcf, pass |
 | 57 | Open the panel on a page | Wasl receives no page content (check the requests) | content 6 | 2026-12-11, d3b5bcf, pass |
 | 71 | The sidebar's two Wasl entries at 16 px, light and dark | Each reads as the Wasl bubble, in the sidebar's icon colour like its neighbours | `.agents/memory/assistant-is-wasl.md` | 2026-12-11, c720f1b (CI build), fail: the gold mark at 16 px showed as two gold squares; c720f1b plus this change (dev build), pass in English and Arabic, light and dark: the bubble and its eyes in the icon colour; 2026-12-11, 62a9dce (CI build), pass in English and Arabic, light and dark |

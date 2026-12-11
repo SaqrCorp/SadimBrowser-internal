@@ -166,10 +166,10 @@ way it is signed by Mozilla and updates itself. `[CONFIRM]` Recommending this ad
 | HTTPS-Only | On in every window | A page that cannot load over HTTPS shows a warning first instead of loading in clear | Old sites without HTTPS show "Secure Site Not Available" with "Continue to HTTP Site" [F2] | Site panel "Secure connection only", per site |
 | Cookie banners | Reject (mode 1) | Removed Al Jazeera's banner (section 2) | Nothing seen; a site without a rule keeps its banner | about:config |
 | Global Privacy Control | On | Sends the `Sec-GPC` signal asking sites not to sell or share the user's data | Nothing | Settings |
-| DNS over HTTPS | Mode 2 (DoH first, system resolver as fallback), Quad9 `[CONFIRM]` | The network operator no longer sees every site name | Company names that only the local resolver knows resolve through the fallback; a portal check is exempt [F3] [F4] | Settings, "DNS over HTTPS" |
+| DNS over HTTPS | Off by default (mode 0, Firefox's default) since 2026-12-11; Settings offers it with Quad9 first. #21 shipped mode 2 (DoH first, system resolver as fallback) | When on, the network operator no longer sees every site name. Off because both benchmark setups on Quad9 had 3 to 8 s page loads in stretches (`docs/research/protection-benchmark.md` section 4, "Slow windows") `[CONFIRM]` | Company names that only the local resolver knows resolve through the fallback; a portal check is exempt [F3] [F4] | Settings, "DNS over HTTPS" |
 | Fingerprinting | Firefox's fingerprinting protection (from Strict), not `resistFingerprinting` | `resistFingerprinting` forces UTC, a light theme, rounded windows and English page requests: wrong for Arabic users (#13 `firefox-forks.md`, "Locked defaults") | Nothing seen | Settings, Custom |
 | Clear on exit | Off; per-site "Forget this site" in the panel `[CONFIRM]` | Clearing everything signs the user out of every site at each start | Nothing | Settings, "Delete cookies and site data when Sadim is closed" |
-| Dangerous site warnings (Safe Browsing) | Off, unchanged (`docs/ARCHITECTURE.md` section 3) | Needs Sadim's own Google key and terms | No warning on phishing or malware pages; Quad9's malware blocking covers part of it | Owner decision |
+| Dangerous site warnings (Safe Browsing) | Off, unchanged (`docs/ARCHITECTURE.md` section 3) | Needs Sadim's own Google key and terms | No warning on phishing or malware pages; Quad9's malware blocking covers part of it when DNS over HTTPS is on | Owner decision |
 
 Mozilla says the cookie banner blocker "is not currently available anymore" in its help pages [F5]; ESR 153 still
 has the code and ships 558 rules (services/settings/dumps/main/cookie-banner-rules-list.json), and the measurement
@@ -185,9 +185,10 @@ shows it working. If Mozilla stops updating the rules, the rejection fades out w
 | Mullvad | `https://dns.mullvad.net/dns-query` | UNVERIFIED | None on this address; ad, tracker and malware lists on others [R6] | No | Sweden; the public service is **discontinued from 2026-11-02** [R6] |
 
 All four answered an RFC 8484 query on 2026-12-10. Settings lists the first three (`doh-rollout.provider-list`),
-Quad9 first and chosen. Mozilla's resolver policy asks for no filtering by default [R4]; Quad9's malware filter is
-the reason to pick it while Safe Browsing is off. `[CONFIRM]` Quad9 as the default, or Cloudflare to stay inside
-Mozilla's program.
+Quad9 first, the one Settings offers when the user turns DNS over HTTPS on; it is off by default (2026-12-11, after
+the benchmark's slow stretches on Quad9). Mozilla's resolver policy asks for no filtering by default [R4]; Quad9's
+malware filter is the reason to offer it first while Safe Browsing is off. `[CONFIRM]` turning DNS over HTTPS on by
+default after a test on a real network, and Quad9 or Cloudflare (inside Mozilla's program) as the resolver.
 
 ## 6. The site panel
 
@@ -232,10 +233,10 @@ Limits:
 
 | Question | Recommendation |
 | --- | --- |
-| DNS over HTTPS default resolver | Quad9 (no IP logs, malware filter while Safe Browsing is off); Cloudflare if staying inside Mozilla's program matters more |
+| DNS over HTTPS default resolver | Off by default until a real-network test; Quad9 offered first (no IP logs, malware filter while Safe Browsing is off); Cloudflare if staying inside Mozilla's program matters more |
 | Recommend uBlock Origin by link in the site panel | Yes, as a link to addons.mozilla.org; do not bundle it |
 | Clear on exit by default | No; keep the per-site "Forget this site" and Settings' switch |
-| Safe Browsing | Still open from `docs/ARCHITECTURE.md` section 3; until then Quad9 is the only malware filter |
+| Safe Browsing | Still open from `docs/ARCHITECTURE.md` section 3; until then Quad9, when the user turns DNS over HTTPS on, is the only malware filter |
 | Arabic wording of the new strings | Native review of `privacy/locales/ar/privacy.ftl` and `l10n/ar/browser/browser/browser.ftl` |
 
 ## Sources

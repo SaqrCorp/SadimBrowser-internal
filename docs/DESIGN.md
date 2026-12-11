@@ -166,7 +166,7 @@ user turns it on, with one click in the customise panel:
 | --- | --- | --- |
 | Background | Plain (`#ffffff`, `#14171d` dark) | Picture of the day: Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process, with its title, author, licence and source on one line in the top bar beside the gear. One overlay of Saqr ink at 0.62 covers the whole picture and every text on it is white (5.0:1 on a white picture); no box behind any block. Plain is the page colour; Sadim is the mark on ink (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is hidden on a picture |
 | Clock and date | Off | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start |
-| Privacy | Off | Trackers Sadim blocked this week and an estimate of the time saved (50 ms each), counted on this device; opens `about:protections` |
+| Privacy | Off | Trackers Sadim blocked this week, counted on this device, and no time figure; opens `about:protections` |
 | Weather | Off | For a city the user picks from a bundled list; MET Norway's forecast, two decimal places of position |
 | News | Off | Headlines from Nour (`sadim.home.news.endpoint` `[CONFIRM]`) in the interface language; hidden when empty |
 | Prayer times and qibla | Off | Worked out on the device for the chosen city (adhan, `homepage/lib/adhan.mjs`), the qibla as a still needle |
