@@ -26,7 +26,7 @@ Read from Mozilla's source at `FIREFOX_153_9_0esr_RELEASE`.
 | Vertical tabs | `browser/app/profile/firefox.js:2214` (`sidebar.verticalTabs`, default false), `:2199` (`sidebar.revamp`) | Moves the tab list into the sidebar launcher (`#vertical-tabs`); Sadim already turns `sidebar.revamp` on |
 | Moving toolbar items with the layout | `browser/components/customizableui/CustomizableUI.sys.mjs:5083` (`initializeForTabsOrientation`) | Moves the tab list, new tab and list-all-tabs between `TabsToolbar` and `vertical-tabs`/`nav-bar`, and back |
 | Sidebar visibility | `firefox.js:2216` (`sidebar.visibility`: `always-show`, `expand-on-hover`, `hide-sidebar`), `:2221` (`sidebar.expandOnHover`) | Collapsed to icons, expand on hover over the page, or hidden; no mode hides the sidebar and the toolbar together |
-| Sidebar motion | `firefox.js:2204-2207` | 200 ms open and close, 400 ms expand on hover after a 200 ms delay |
+| Sidebar motion | `firefox.js:2205-2207`, `browser-sidebar.js:1259-1263` (Web Animations, skipped with `gReduceMotion`, `:1448`) | 200 ms open and close, 400 ms expand on hover (`pref("sidebar.animation.expand-on-hover.duration-ms", 400);`, `firefox.js:2206`) after a 200 ms delay; Sadim sets the 400 to 200 |
 | Pinned tabs in the sidebar | `browser/themes/shared/tabbrowser/tabs.css:2434` | Already a grid of icons (`repeat(auto-fit, minmax(--tab-pinned-min-width-expanded, auto))`) |
 | Tab groups | `tabbrowser.js` (`addTabGroup`), `tabs.css` (`.tab-group-label`) | Coloured, collapsible labels in both layouts |
 | Hiding tabs | `browser/components/tabbrowser/content/tabbrowser.js:6762` (`hideTab(tab, source)`) | Hidden tabs leave the tab list, Ctrl+Tab and Ctrl+1 to 8; the API extensions use for workspaces |
@@ -146,11 +146,10 @@ Favorites map to main's pinned tabs.
 | Selected by tone, gold only for focus | Selected space on `--tab-background-color-selected`; focus ring is Firefox's `--focus-outline` |
 | Surfaces by tone, not lines | No lines in the sidebar layout; the compact sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
 | `--line-strong` #6f7682 / #7d8390 | Not used here; the change belongs to `tokens.css` (#28) |
+| Sidebar expand on hover 200 ms (SYSTEM.md 5.3; Firefox 400 ms, over the 250 ms cap) | `sidebar.animation.expand-on-hover.duration-ms` 200 in `settings/prefs.js`; the pref sets the Web Animations duration in `browser-sidebar.js:1259-1263` |
 
 Gaps left for #28 or the owner:
 
-- `sidebar.animation.expand-on-hover.duration-ms` is still Firefox's 400 ms (SYSTEM.md 5.3 sets 200); it applies to
-  Firefox's expand-on-hover, not Sadim's compact mode.
 - SYSTEM.md's vertical tabs mockup draws groups with a chevron; this change uses a folder icon (open or closed), the
   Arc look the owner asked for. `[CONFIRM]` folder or chevron.
 - Sidebar launcher labels and the splitter colour fade are Firefox's (SYSTEM.md 5.4); this change does not touch them.

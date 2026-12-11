@@ -158,5 +158,10 @@ pref("browser.proton.toolbar.version", 3);
 pref("sadim.tabs.addressInSidebar", true);
 pref("sadim.tabs.compact", false);
 pref("sadim.spaces.enabled", true);
+// Firefox's sidebar expands on hover over 400 ms (firefox.js:2206,
+// browser-sidebar.js:1259-1263); docs/design/SYSTEM.md caps an opening at
+// 250 ms and gives the sidebar 200, the same as its open and close
+// (sidebar.animation.duration-ms). Reduced motion still skips it.
+pref("sidebar.animation.expand-on-hover.duration-ms", 200);
 // The containers that are spaces, in order (tabs/SadimSpaces.sys.mjs).
 pref("sadim.spaces.ids", "");

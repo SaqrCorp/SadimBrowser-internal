@@ -240,8 +240,8 @@ Replace this paragraph with the real flow when code lands.
   only with vertical tabs; with horizontal tabs every tab shows. Ctrl+Alt+C (compact) and Ctrl+Alt+PageDown/PageUp
   (spaces) may clash with AltGr letters on Windows layouts `[CONFIRM]`. The toolbar over the sidebar relies on
   Firefox's element ids (`#navigator-toolbox`, `#nav-bar-customization-target`, `#urlbar-container`); recheck both
-  layouts on every rebase. Firefox's `sidebar.animation.expand-on-hover.duration-ms` is still 400 ms, over
-  `docs/design/SYSTEM.md`'s 200.
+  layouts on every rebase. `sidebar.animation.expand-on-hover.duration-ms` is 200 (Firefox: 400, over
+  `docs/design/SYSTEM.md`'s 250 ms cap); recheck the pref name on a rebase.
 - Not verified: AMO terms for forks and for API use, AMO API rate limits, Mozilla's position on forks using Remote
   Settings and push, Turnstile inside an extension page, Blacksmith's job time limit. Each is marked UNVERIFIED where it is used.
 - Visual Studio files in CI: Microsoft's licensing guide says a user without a Visual Studio licence may use the Build
