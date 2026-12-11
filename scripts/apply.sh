@@ -301,6 +301,36 @@ done
 mkdir -p "$src/browser/extensions/wasl/extension/fonts"
 cp "$repo"/theme/toolkit/themes/shared/sadim/fonts/* "$src/browser/extensions/wasl/extension/fonts/"
 
+echo "Home page: homepage/"
+# The new tab's blocks (docs/research/home-page.md). The files go to
+# newtab/sadim/, which patches/0120 packages as data/sadim/: the page loads them
+# from chrome://newtab/content/sadim/ (module scripts need chrome://), the
+# parent from resource://newtab/data/sadim/. The strings join the new tab's
+# newtab.ftl in each built-in locale. A folder or string id Firefox already has
+# fails here.
+target="$src/browser/extensions/newtab/sadim"
+[ ! -e "$target" ] || { echo "error: homepage/lib would replace Firefox's newtab/sadim" >&2; exit 1; }
+cp -R "$repo/homepage/lib" "$target"
+echo "  newtab/sadim/"
+for dir in "$repo"/homepage/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    target="$src/browser/locales/en-US/browser/newtab/newtab.ftl"
+  else
+    [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+    target="$src/l10n-base/$locale/browser/browser/newtab/newtab.ftl"
+  fi
+  [ -f "$target" ] || { echo "error: no newtab.ftl for $locale at $target" >&2; exit 1; }
+  for id in $(grep -oE '^[a-zA-Z][a-zA-Z0-9_-]* *=' "$dir/newtab.ftl" | tr -d ' ='); do
+    if grep -qE "^$id *=" "$target"; then
+      echo "error: $id is already in $target" >&2
+      exit 1
+    fi
+  done
+  cat "$dir/newtab.ftl" >> "$target"
+  echo "  $locale: newtab.ftl"
+done
+
 echo "Strings"
 python3 "$repo/scripts/apply-l10n.py" "$src" --locale en-US
 # Built-in locales other than en-US, fetched by scripts/fetch-l10n.sh.

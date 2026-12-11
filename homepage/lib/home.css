@@ -1,0 +1,448 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * Sadim's home page (SadimHome.mjs), loaded by the new tab after Firefox's activity-stream.css (patches/0121) from
+ * chrome://newtab/content/sadim/. The design system (docs/DESIGN.md, Home page): one type scale, a 4 px grid, flat
+ * (no shadow, box, pill or gradient), logical properties only, so Arabic mirrors the layout and the order of the
+ * shortcuts and nothing else: no icon or picture is flipped. Every size and space below comes from the tokens here.
+ */
+
+/* On :root, because the blocks sit inside Firefox's content column and the tint also covers Firefox's shortcuts. */
+:root {
+  /* The type scale: caption, body, title, display. Arabic sets each a step larger and looser (below). */
+  --sadim-type-caption: 12px;
+  --sadim-type-caption-line: 16px;
+  --sadim-type-body: 14px;
+  --sadim-type-body-line: 20px;
+  --sadim-type-title: 16px;
+  --sadim-type-title-line: 24px;
+  --sadim-type-display: 32px;
+  --sadim-type-display-line: 40px;
+  /* The 4 px grid */
+  --sadim-space-1: 4px;
+  --sadim-space-2: 8px;
+  --sadim-space-3: 12px;
+  --sadim-space-4: 16px;
+  --sadim-space-6: 24px;
+  --sadim-space-8: 32px;
+  --sadim-space-12: 48px;
+  --sadim-space-16: 64px;
+  --sadim-radius: 8px;
+  --sadim-radius-small: 4px;
+  --sadim-icon: 20px;
+  --sadim-control: 32px;
+  /* Saqr ink at 0.62 over the whole picture: white text on it is 5.0:1 even on a white picture (SadimHomeRules.mjs) */
+  --sadim-tint: rgb(20 23 29 / 0.62);
+  --sadim-line: light-dark(#e2e2de, #2e3036);
+  --sadim-surface: light-dark(#ffffff, #1b1c20);
+  --sadim-text: var(--newtab-text-primary-color);
+  --sadim-text-secondary: var(--newtab-text-secondary-text);
+  --sadim-hover: var(--newtab-element-hover-color);
+  --sadim-accent: light-dark(#8a6420, #daa842);
+}
+:root:dir(rtl) {
+  --sadim-type-caption: 14px;
+  --sadim-type-caption-line: 24px;
+  --sadim-type-body: 16px;
+  --sadim-type-body-line: 28px;
+  --sadim-type-title: 20px;
+  --sadim-type-title-line: 32px;
+  --sadim-type-display-line: 48px;
+}
+
+/* The plain page is Saqr warm white, or Saqr ink in dark mode, replacing the theme's tonal surface. */
+@media not (forced-colors) {
+  :root body.activity-stream {
+    --newtab-background-color: light-dark(#ffffff, #14171d);
+    background-color: var(--newtab-background-color);
+  }
+}
+
+#sadim-home {
+  color: var(--sadim-text);
+  font-size: var(--sadim-type-body);
+  line-height: var(--sadim-type-body-line);
+}
+
+.sadim-icon {
+  display: inline-block;
+  inline-size: var(--sadim-icon);
+  block-size: var(--sadim-icon);
+  flex: none;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* The picture: fixed and full-bleed behind the page, never mirrored, under one even tint so text needs no boxes. */
+.sadim-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center / cover no-repeat;
+  pointer-events: none;
+}
+body.sadim-image .sadim-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sadim-tint);
+}
+body.activity-stream.sadim-image {
+  background-color: #14171d;
+}
+
+/* The top bar: the clock and dates at the inline start; the picture's credit and the customise button at the end. */
+.sadim-topbar {
+  position: fixed;
+  inset-block-start: var(--sadim-space-4);
+  inset-inline: var(--sadim-space-6);
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--sadim-space-4);
+  pointer-events: none;
+}
+.sadim-topbar > * {
+  pointer-events: auto;
+}
+.sadim-clock {
+  margin-inline-end: auto;
+  display: grid;
+  gap: var(--sadim-space-1);
+  font-variant-numeric: tabular-nums;
+}
+.sadim-clock[hidden] {
+  display: none;
+}
+.sadim-time {
+  font-size: var(--sadim-type-display);
+  line-height: var(--sadim-type-display-line);
+  font-weight: 600;
+}
+.sadim-ramadan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sadim-space-3);
+  font-weight: 600;
+}
+/* The gear: an icon only, in the secondary colour, so the page reads as the search box and the shortcuts. */
+.sadim-gear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--sadim-control);
+  block-size: var(--sadim-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sadim-radius-small);
+  background: transparent;
+  color: var(--sadim-text-secondary);
+}
+.sadim-gear:hover {
+  background: var(--sadim-hover);
+  color: var(--sadim-text);
+}
+.sadim-gear:focus-visible,
+.sadim-link:focus-visible,
+.sadim-news a:focus-visible,
+.sadim-cities button:focus-visible {
+  outline: 2px solid var(--sadim-accent);
+  outline-offset: 2px;
+}
+
+/* On the picture every Sadim text and Firefox's shortcut names are white on the tint. */
+body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news),
+body.sadim-image .sadim-gear,
+body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news) :is(.sadim-note, a, .sadim-link),
+body.sadim-image #root .top-site-outer .title,
+body.sadim-image #root .top-site-outer .title .title-label,
+body.sadim-image #root .top-site-outer .sponsored-label,
+body.sadim-image #root .top-site-outer.add-button .title {
+  color: #ffffff;
+}
+body.sadim-image .sadim-gear:hover,
+body.sadim-image #root .top-sites-list:not(.dnd-active) .top-site-outer:is(:hover, :focus-within, .active) {
+  background: rgb(255 255 255 / 0.12);
+}
+/* Firefox's mark makes room for the picture */
+body.sadim-image #root .logo-and-wordmark-wrapper {
+  display: none;
+}
+
+/*
+ * Shortcuts are round (owner, 2026-12-11), replacing the theme's 48 px square at an 8 px radius. A site's bundled
+ * icon fills the 48 px circle; a small favicon keeps the theme's 24 px on the flat tone. The hover tint over the
+ * whole shortcut keeps the theme's 8 px radius.
+ */
+body.activity-stream #root .top-site-outer .tile,
+body.activity-stream #root .top-site-outer:is(:hover, :focus-within, .active) .tile,
+body.activity-stream #root .top-site-outer .tile .icon-wrapper:has(> .rich-icon),
+body.activity-stream #root .top-site-outer .tile .rich-icon {
+  border-radius: 50%;
+}
+
+/* The pin and the menu button appear at once on hover or focus; Firefox fades them in after 50 ms */
+body.activity-stream #root .top-site-outer .icon-pin-small,
+body.activity-stream #root .top-site-outer .context-menu-button {
+  transition: none;
+}
+
+/* Arabic mirrors the order of the shortcuts and the layout, never a glyph: Firefox flips the pin and new window icons */
+body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .icon-new-window):dir(rtl) {
+  transform: none;
+}
+
+/* The top bar leaves room for the content: Firefox's page starts lower when the clock is shown. */
+:root[sadim-home-ready] body.activity-stream:has(.sadim-clock:not([hidden])) .nova-outer-wrapper {
+  padding-block-start: calc(var(--sadim-space-6) + var(--sadim-space-16));
+}
+
+/*
+ * The picture's credit (title, author, licence and source, as CC BY-SA asks) on one line beside the customise
+ * button, at the top, where no block can scroll under it.
+ */
+.sadim-credit {
+  min-inline-size: 0;
+  max-inline-size: min(60ch, 50vw);
+  margin: 0;
+  font-size: var(--sadim-type-caption);
+  line-height: var(--sadim-control);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sadim-credit[hidden] {
+  display: none;
+}
+
+/* Blocks under the shortcuts: columns of text on the page itself, separated by space alone. */
+.sadim-cards,
+.sadim-news {
+  grid-column: 1 / -1;
+}
+.sadim-cards {
+  box-sizing: border-box;
+  inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: start;
+  gap: var(--sadim-space-12);
+  margin-block-start: var(--sadim-space-12);
+}
+.sadim-cards[hidden],
+.sadim-news[hidden] {
+  display: none;
+}
+.sadim-card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--sadim-space-1);
+  inline-size: 224px;
+}
+.sadim-card h2,
+.sadim-news h2 {
+  margin: 0 0 var(--sadim-space-2);
+  font-size: var(--sadim-type-title);
+  line-height: var(--sadim-type-title-line);
+  font-weight: 600;
+}
+.sadim-card p {
+  margin: 0;
+}
+.sadim-figure {
+  display: flex;
+  align-items: center;
+  gap: var(--sadim-space-2);
+  font-size: var(--sadim-type-display);
+  line-height: var(--sadim-type-display-line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sadim-figure .sadim-icon {
+  inline-size: var(--sadim-control);
+  block-size: var(--sadim-control);
+}
+.sadim-note {
+  color: var(--sadim-text-secondary);
+  font-size: var(--sadim-type-caption);
+  line-height: var(--sadim-type-caption-line);
+}
+.sadim-note a {
+  color: inherit;
+}
+.sadim-prayers {
+  display: grid;
+  gap: var(--sadim-space-1);
+  margin: var(--sadim-space-1) 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.sadim-prayers li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sadim-space-3);
+}
+.sadim-prayers .sadim-next {
+  font-weight: 600;
+}
+.sadim-qibla {
+  display: flex;
+  align-items: center;
+  gap: var(--sadim-space-2);
+}
+/* The needle points to Mecca from north; a bearing is geographic, so it does not mirror in Arabic. */
+.sadim-needle {
+  transform-origin: center;
+}
+
+.sadim-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sadim-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  justify-self: start;
+}
+
+/* Nour's news, under the blocks; only drawn when there are stories. */
+.sadim-news {
+  box-sizing: border-box;
+  inline-size: min(720px, 100%);
+  margin: var(--sadim-space-12) auto 0;
+}
+.sadim-news ul {
+  display: grid;
+  gap: var(--sadim-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sadim-news li {
+  display: grid;
+  gap: var(--sadim-space-1);
+}
+.sadim-news a {
+  color: var(--sadim-text);
+  text-decoration: none;
+}
+.sadim-news a:hover {
+  text-decoration: underline;
+}
+
+/* The customise panel: Firefox's moz- controls on a surface with one line, at the inline end under its button. */
+.sadim-panel {
+  position: fixed;
+  inset-block: calc(var(--sadim-space-4) + var(--sadim-space-12)) auto;
+  inset-inline: auto var(--sadim-space-6);
+  margin: 0;
+  inline-size: min(384px, calc(100vw - 2 * var(--sadim-space-6)));
+  max-block-size: calc(100vh - 2 * var(--sadim-space-4) - var(--sadim-space-12));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--sadim-space-4) var(--sadim-space-6) var(--sadim-space-6);
+  border: 1px solid var(--sadim-line);
+  border-radius: var(--sadim-radius);
+  background: var(--sadim-surface);
+  color: var(--sadim-text);
+  font-size: var(--sadim-type-body);
+  line-height: var(--sadim-type-body-line);
+  opacity: 0;
+  translate: 0 -4px;
+}
+.sadim-panel.sadim-open {
+  opacity: 1;
+  translate: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sadim-panel.sadim-open {
+    transition: opacity 150ms ease-out, translate 150ms ease-out;
+  }
+}
+.sadim-panel::backdrop {
+  background: transparent;
+}
+.sadim-panel > * + * {
+  margin-block-start: var(--sadim-space-4);
+}
+.sadim-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sadim-panel h2 {
+  margin: 0;
+  font-size: var(--sadim-type-title);
+  line-height: var(--sadim-type-title-line);
+  font-weight: 600;
+}
+.sadim-panel h3 {
+  margin-block-end: 0;
+  padding-block-start: var(--sadim-space-4);
+  border-block-start: 1px solid var(--sadim-line);
+  font-size: var(--sadim-type-body);
+  line-height: var(--sadim-type-body-line);
+  font-weight: 600;
+}
+.sadim-panel moz-radio-group,
+.sadim-panel moz-toggle,
+.sadim-panel moz-select {
+  display: block;
+}
+.sadim-city {
+  display: grid;
+  gap: var(--sadim-space-2);
+}
+.sadim-city-current {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sadim-space-2);
+  margin: 0;
+}
+.sadim-cities {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sadim-cities button {
+  inline-size: 100%;
+  padding: var(--sadim-space-2);
+  border: 0;
+  border-radius: var(--sadim-radius-small);
+  background: none;
+  color: var(--sadim-text);
+  font: inherit;
+  text-align: start;
+}
+.sadim-cities button:hover {
+  background: var(--sadim-hover);
+}
+.sadim-panel-foot {
+  padding-block-start: var(--sadim-space-4);
+  border-block-start: 1px solid var(--sadim-line);
+}
+
+/* The page ends with calm space under the last block. */
+:root[sadim-home-ready] body.activity-stream #root main.content {
+  padding-block-end: var(--sadim-space-16);
+}
+
+@media (forced-colors) {
+  .sadim-background {
+    display: none;
+  }
+  body.sadim-image #sadim-home,
+  body.sadim-image .sadim-gear,
+  body.sadim-image #root .top-site-outer .title {
+    color: CanvasText;
+  }
+}

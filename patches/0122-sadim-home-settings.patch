@@ -1,0 +1,90 @@
+--- a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
++++ b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
+@@ -352,6 +352,16 @@
+     const { Preferences } = window;
+ 
+     Preferences.addAll([
++      // Sadim: the home page's blocks (patches/0122, homepage/lib/SadimHomeRules.mjs).
++      { id: "sadim.home.background", type: "string" },
++      { id: "sadim.home.clock", type: "bool" },
++      { id: "sadim.home.stats", type: "bool" },
++      { id: "sadim.home.weather", type: "bool" },
++      { id: "sadim.home.news", type: "bool" },
++      { id: "sadim.regional.hijri.enabled", type: "bool" },
++      { id: "sadim.regional.prayer.enabled", type: "bool" },
++      { id: "sadim.regional.ramadan.enabled", type: "bool" },
++      { id: "sadim.regional.digits", type: "string" },
+       { id: "browser.newtabpage.activity-stream.showSearch", type: "bool" },
+       {
+         id: "browser.newtabpage.activity-stream.hideLogo",
+@@ -1204,7 +1214,8 @@
+     const firefoxHomeActive = ({ homepageNewWindows, homepageNewTabs }) =>
+       homepageNewWindows.value === "home" || homepageNewTabs.value === "home";
+ 
+-    const HOME_CUSTOMIZE_URL = "about:home#customize";
++    // Sadim: Firefox's customise panel is hidden on Sadim's new tab; this opens Sadim's (homepage/lib/SadimHome.mjs).
++    const HOME_CUSTOMIZE_URL = "about:home#sadim-customize";
+     const HOME_CUSTOMIZE_TOPICS_URL = "about:home#customize-topics";
+ 
+     // Open in a new tab if "New tabs" is Firefox Home, else a new window.
+@@ -1491,6 +1502,34 @@
+       },
+     });
+ 
++    // Sadim: the home page's blocks, the same prefs as the new tab's customise panel. The regional four move to
++    // Settings, Regional when that section lands (same prefs, nothing to migrate).
++    for (const [id, pref] of [
++      ["sadimBackground", "sadim.home.background"],
++      ["sadimClock", "sadim.home.clock"],
++      ["sadimStats", "sadim.home.stats"],
++      ["sadimWeather", "sadim.home.weather"],
++      ["sadimNews", "sadim.home.news"],
++      ["sadimHijri", "sadim.regional.hijri.enabled"],
++      ["sadimPrayer", "sadim.regional.prayer.enabled"],
++      ["sadimRamadan", "sadim.regional.ramadan.enabled"],
++    ]) {
++      Preferences.addSetting({
++        id,
++        pref,
++        deps: firefoxHomeDeps,
++        disabled: deps => !firefoxHomeActive(deps),
++      });
++    }
++    Preferences.addSetting({
++      id: "sadimDigits",
++      pref: "sadim.regional.digits",
++      deps: firefoxHomeDeps,
++      disabled: deps => !firefoxHomeActive(deps),
++      get: value => value === "arab",
++      set: pressed => (pressed ? "arab" : "latn"),
++    });
++
+     // Base shape used when Weather is nested inside the Widgets group, where it
+     // matches its sibling widget checkboxes (no explicit control). The
+     // standalone row below adds control: "moz-toggle" to render as a top-level
+@@ -1697,6 +1736,25 @@
+           },
+           iconSrc: "chrome://browser/skin/customize.svg",
+         },
++        // Sadim: the home page's blocks (patches/0122).
++        {
++          id: "sadimBackground",
++          l10nId: "home-prefs-sadim-background",
++          control: "moz-radio-group",
++          options: [
++            { value: "daily", l10nId: "home-prefs-sadim-background-daily" },
++            { value: "plain", l10nId: "home-prefs-sadim-background-plain" },
++            { value: "sadim", l10nId: "home-prefs-sadim-background-sadim" },
++          ],
++        },
++        { id: "sadimClock", l10nId: "home-prefs-sadim-clock", control: "moz-toggle" },
++        { id: "sadimStats", l10nId: "home-prefs-sadim-stats", control: "moz-toggle" },
++        { id: "sadimWeather", l10nId: "home-prefs-sadim-weather", control: "moz-toggle" },
++        { id: "sadimNews", l10nId: "home-prefs-sadim-news", control: "moz-toggle" },
++        { id: "sadimHijri", l10nId: "home-prefs-sadim-hijri", control: "moz-toggle" },
++        { id: "sadimPrayer", l10nId: "home-prefs-sadim-prayer", control: "moz-toggle" },
++        { id: "sadimRamadan", l10nId: "home-prefs-sadim-ramadan", control: "moz-toggle" },
++        { id: "sadimDigits", l10nId: "home-prefs-sadim-digits", control: "moz-toggle" },
+         ...(novaEnabled
+           ? [
+               {

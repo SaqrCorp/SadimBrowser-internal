@@ -70,8 +70,9 @@ is instant. Firefox's own motion stays where it follows this rule. The full tabl
 
 What Sadim's own code does now: on hover or focus a new tab shortcut only takes the hover colour, at once; its tile
 does not grow, lift or gain a shadow (Firefox's hover shadow and Nova growth are removed), and its menu button
-appears at once instead of Firefox's delayed fade. The Wasl panel has no motion (its loading icon is still, beside
-the words). Firefox's panels and menus open as Firefox opens them.
+and pin appear at once instead of Firefox's delayed fade. The new tab's customise panel opens with a 150 ms opacity
+change and a 4 px move, only when reduced motion is off, and closes at once; nothing else on the new tab moves. The
+Wasl panel has no motion (its loading icon is still, beside the words). Firefox's panels and menus open as Firefox opens them.
 
 ## Address bar
 
@@ -128,8 +129,10 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-The Sadim mark, a search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed,
-no news, no weather, no search shortcut tiles. At most one sponsored shortcut, after the user's own, labelled «إعلان» /
+By default: one search box (Nour, or the engine the user chose) and the user's shortcuts on a plain page, Saqr warm
+white `#ffffff` or ink `#14171d` in dark (owner, 2026-12-11). The picture of the day, the Sadim mark, news, weather,
+the clock, privacy and the regional blocks are off; each is one click in the customise panel (Home page blocks,
+below). No search shortcut tiles. At most one sponsored shortcut, after the user's own, labelled «إعلان» /
 "Sponsored" as plain muted text on its own line under the name (Firefox's own label, in Saqr slate), never gold and
 never animated; built and off until the owner publishes a list (`docs/MONETIZATION.md`, #24). The default shortcuts are Wikipedia, YouTube, Wasl
 and Al Jazeera `[CONFIRM]` the news site; the sites the user visits most fill the other places, ranked by Firefox's
@@ -142,14 +145,38 @@ the same spec:
 
 | Part | Spec |
 | --- | --- |
-| Mark | `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
+| Mark | Off by default (`browser.newtabpage.activity-stream.hideLogo`, "Sadim mark" in the panel). `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
 | Search box | Firefox's 52 px field, 8 px radius (`--border-radius-medium`), page-raised fill, a 1 px line (`#d6d6d1` light, `#3a3b41` dark), no shadow. Focus: a gold border and a 2 px gold ring, no glow |
-| Shortcut | 88 px wide. A 48 px square at 8 px radius: a bundled icon fills it; a small favicon sits at 24 px on a flat tone (`#ebebe8` light, `#222328` dark); a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover |
+| Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Firefox's `caption` font (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
-| Hover and focus | The whole shortcut takes a flat tint (`rgb(20 23 29 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is Firefox's focus outline in gold | The concept's nebula photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients,
-so the page is a plain tonal surface (Wasl's sidebar tone, `#f7f7f5` light and `#111214` dark). The owner chose the
-quiet palette as the default (2026-12-10). The page has no customize button and no wallpapers: shortcuts and
-sections are rows in Settings, Home and startup `[CONFIRM]`.
+| Hover and focus | The whole shortcut takes a flat tint (`rgb(20 23 29 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is Firefox's focus outline in gold | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.
+
+### Home page blocks
+
+The new tab is Firefox's page with Sadim's blocks added by `homepage/lib/SadimHome.mjs` (research and decisions:
+`docs/research/home-page.md`). The default is one search box and the shortcuts; everything else is off until the
+user turns it on, with one click in the customise panel:
+
+| Block | Default | What it shows |
+| --- | --- | --- |
+| Background | Plain (`#ffffff`, `#14171d` dark) | Picture of the day: Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process, with its title, author, licence and source on one line in the top bar beside the gear. One overlay of Saqr ink at 0.62 covers the whole picture and every text on it is white (5.0:1 on a white picture); no box behind any block. Plain is the page colour; Sadim is the mark on ink (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is hidden on a picture |
+| Clock and date | Off | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start |
+| Privacy | Off | Trackers Sadim blocked this week and an estimate of the time saved (50 ms each), counted on this device; opens `about:protections` |
+| Weather | Off | For a city the user picks from a bundled list; MET Norway's forecast, two decimal places of position |
+| News | Off | Headlines from Nour (`sadim.home.news.endpoint` `[CONFIRM]`) in the interface language; hidden when empty |
+| Prayer times and qibla | Off | Worked out on the device for the chosen city (adhan, `homepage/lib/adhan.mjs`), the qibla as a still needle |
+| Ramadan times | Off | Suhoor and iftar under the clock, only in Ramadan |
+| Arabic-Indic digits | Off (Western digits) | The new tab's numbers in Arabic-Indic digits |
+
+Regional rows (Hijri, prayer, Ramadan, digits) are off by default in every region, MENA included (owner,
+2026-12-11), and use the `sadim.regional.*` prefs shared with the Regional Settings section.
+
+The gear at the top inline end opens the customise panel, a `<dialog>` under the button with Firefox's own controls
+(`moz-radio-group`, `moz-toggle`, `moz-select`, `moz-input-search`): Layout (Focused: search and shortcuts;
+Inspirational: adds the picture; Informational: adds the clock, privacy, weather and news), Background, the blocks,
+the regional rows and the city. A layout never changes a regional row. Firefox's own customise button is hidden;
+the same rows are in Settings, Home, and its "Choose a wallpaper" link opens this panel (`about:home#sadim-customize`).
+No prompt, nag, upsell or assistant appears on the page.
 
 ## Settings
 

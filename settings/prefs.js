@@ -349,3 +349,36 @@ pref("browser.sadim.sponsored.listURL", "");
 pref("sadim.regional.sponsored.enabled", false);
 // Reserved for a child's profile: no ads when true.
 pref("browser.sadim.kids.enabled", false);
+
+// Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
+// 0122). International defaults for everyone, everywhere, Arabic included
+// (owner, 2026-12-11): one search box and the shortcuts on a plain page
+// (Saqr warm white, or ink in dark mode); the picture of the day, the Sadim
+// mark and every other block are off until the user turns them on in the new
+// tab's customise panel or Settings, Home. No block looks up the user's
+// location: weather and prayer times use a city the user picks from a list
+// kept in Sadim. Nothing on the page fetches until the user turns it on.
+pref("sadim.home.background", "plain");
+pref("browser.newtabpage.activity-stream.hideLogo", true);
+pref("sadim.home.clock", false);
+pref("sadim.home.stats", false);
+pref("sadim.home.weather", false);
+pref("sadim.home.weather.units", "c");
+pref("sadim.home.news", false);
+pref("sadim.home.city", "");
+// Regional blocks, in the sadim.regional. branch that Settings, Regional uses
+// (iiGreenFOXYT/international): off for everyone. Digits are Western unless
+// the user picks Arabic-Indic, whatever the interface language.
+pref("sadim.regional.prayer.enabled", false);
+pref("sadim.regional.prayer.method", "auto");
+pref("sadim.regional.prayer.madhab", "shafi");
+pref("sadim.regional.ramadan.enabled", false);
+pref("sadim.regional.digits", "latn");
+// The Hijri date block reads sadim.regional.hijri.enabled, set once above in
+// the features block (#19), so one switch turns it on everywhere.
+// Where the blocks that are on fetch from (docs/research/home-page.md,
+// section 7): Nour's search API for news, until Nour has a news address
+// [CONFIRM]. The contact goes in the User-Agent Wikimedia and MET Norway ask
+// for [CONFIRM] a public address of Saqr Tech's.
+pref("sadim.home.news.endpoint", "https://search.nourengine.workers.dev/api/v1/search");
+pref("sadim.home.contact", "https://github.com/SaqrCorp/SadimBrowser");

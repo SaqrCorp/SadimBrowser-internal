@@ -34,6 +34,8 @@ listed here.
 | lyrebird | 0.10.0, in the expert bundle | bridges | Runs obfs4, meek, webtunnel and Snowflake bridges for networks that block Tor | BSD-2-Clause (lyrebird), BSD-3-Clause (Snowflake code inside it) |
 | OpenSSL | 3.5.10, in the expert bundle | tor | tor's TLS | Apache-2.0 |
 | libevent | 2.1.13, in the expert bundle | tor | tor's event loop | BSD-3-Clause |
+| adhan | 4.4.6 (`homepage/lib/adhan.mjs`, the npm package's `lib/bundles/adhan.esm.js`, unchanged) | the new tab's prayer times and qibla | Computes prayer times on the device for the city the user picks, with the official methods (Umm al-Qura, Egyptian, Dubai and others); checked within 2 minutes of the published timetables of Cairo, Riyadh and Dubai (`docs/research/home-page.md`) | MIT, licence in `homepage/lib/adhan-LICENSE.txt` |
+| GeoNames cities | `cities15000` and `alternateNamesV2`, downloaded 2026-12-11 (`scripts/make-cities.py` writes `homepage/lib/cities.json`) | the new tab's city picker | 6,368 capitals and places of 100,000 people or more, with English and Arabic names, coordinates and time zone, so picking a city sends nothing | CC BY 4.0, GeoNames, credited in the panel and `docs/research/home-page.md` |
 
 Every Python package is pinned by sha256. The two in `scripts/requirements.txt` run only when the branding art is
 regenerated, and the ones in `scripts/requirements-updates.txt` only in update tests and the release's signing job;
