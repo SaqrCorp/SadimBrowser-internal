@@ -217,7 +217,7 @@ sequenceDiagram
   stock ESR 153.9.0 with the patch: Wasl's home opened in the panel). The shortcuts that send selected text or the
   page are off, so Wasl sees only what the user types. Chats follow the Wasl web app's own settings, not temporary by
   default, and there are no app tools: both come with the built-in add-on in M4, which replaces this step.
-- **Placement.** Firefox's sidebar holds the vertical tabs and the panels together, at the inline start
+- **Placement.** Firefox's sidebar holds the panels, and the vertical tabs when they are on, at the inline start
   (`sidebar.position_start`: left in English, right in Arabic), and a user can move it to the end in its settings.
   The owner's concept shows the assistant at the end and the tabs at the start; two sidebars need a patch to Firefox's
   sidebar code `[CONFIRM]` for M4.

@@ -11,3 +11,4 @@ See SAQR_AGENT_INSTRUCTIONS.md §7.1 for the file format.
 - [Defaults are international](international-defaults.md): international defaults everywhere (2026-12-11); Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news and regional tiles are optional and off; the UI language follows the system.
 - [Sadim's updates are signed with Sadim's keys only](update-signing.md): Sadim's host and certificates on every channel (2026-12-10); private keys never in the repository or a pull request build; no fallback key; roll back with a newer build ID, never an older version.
 - [Sadim's ads: one signed, contextual sponsored shortcut](sponsored-content.md): country and language only (2026-12-10); nothing about the reader sent; labelled «إعلان»; at most one; never on sensitive topics; Mozilla's ads off.
+- [Two tab layouts](two-tab-layouts.md): horizontal by default, an Arc-style sidebar one switch away (2026-12-11); both stay, checked in both.

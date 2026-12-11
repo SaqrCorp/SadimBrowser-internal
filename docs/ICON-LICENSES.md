@@ -48,8 +48,10 @@ direction (back, forward).
    `theme/browser/themes/shared/sadim/icons/` whole from that list (served as
    `chrome://browser/skin/sadim/icons/<name>.svg`, registered by `patches/0094-sadim-feature-styles.patch`). An
    icon for the new tab's home page blocks goes in `HOME_ICONS`, written to `homepage/lib/icons/` the same way (the
-   gear, the privacy shield, the qibla needle and nine weather icons). Icons for Sadim's other pages (search choice,
-   the catalogue) get their own output when those pages land.
+   gear, the privacy shield, the qibla needle and nine weather icons). The tab layouts' icons (space icons, one per
+   Firefox container icon, the main space, adding a space, and the open and closed folder for tab groups) are listed
+   under `TABS_ICONS` and written to `theme/browser/themes/shared/sadim/tabs/`, which `tabs/jar.mn` packages. Icons
+   for Sadim's other pages (search choice, the catalogue) get their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/`, `extensions/wasl/extension/icons/` and `homepage/lib/icons/`
    files together. Never edit them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and

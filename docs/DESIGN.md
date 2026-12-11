@@ -34,12 +34,12 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 `[CONFIRM]` how far to restyle them: every restyled Firefox file is work on each yearly rebase
 (`docs/ARCHITECTURE.md` section 1).
 
-- **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar, downloads (once there
-  is one), extensions, the menu (`browser.uiCustomization.state` in `settings/prefs.js`; Firefox ESR 153 drops reload
-  and the sidebar button when vertical tabs are on from the first start). Settings opens from the main menu only.
-  Tabs are vertical, in Firefox's sidebar at the inline start with history, bookmarks and Wasl below them, as in the
-  owner's concept (`docs/design/home-en.svg`); a user can put them back above the address bar `[CONFIRM]` vertical
-  by default.
+- **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar between Firefox's two
+  springs, downloads (once there is one), extensions, the menu (`browser.uiCustomization.state` in
+  `settings/prefs.js`). Settings opens from the main menu only. Tabs start above the address bar; one switch moves
+  them into Firefox's sidebar at the inline start, laid out like Arc, with history, bookmarks and Wasl below them
+  (owner, 2026-12-11; `docs/research/tab-layouts.md`, #29, which replaces #17's vertical default). Tab groups in the
+  sidebar show the folder icon (owner, 2026-12-11).
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
   page's surface, as in Wasl's sidebar rows.
 - **Gold marks one thing at a time:** keyboard focus (the focused address bar) and the Wasl send button. The selected
