@@ -350,10 +350,11 @@ The owner's computer (8 GB RAM, 8th-generation i5, no GPU) builds nothing; it ru
 for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least 4 physical cores.
 
 - **Where:** Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. The repository is public since
-  2026-12-11 (owner's decision), so both builds run on GitHub's free `ubuntu-24.04` by default (4 vCPU, 15 GiB RAM and 3 GiB swap, a 145 GB
-  `/` with 85 to 88 GB free as measured on 2026-12-11, a 6-hour job limit;
+  2026-12-11 (owner's decision), so every job runs on GitHub's free `ubuntu-24.04` (4 vCPU, 15 GiB RAM and 3 GiB swap,
+  a 145 GB `/` with 85 to 88 GB free as measured on 2026-12-11, a 6-hour job limit;
   https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories).
-  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk) stays one switch away (below). 26.04 is untested with
+  Blacksmith is billed and its invoice is unpaid, so no workflow uses a `blacksmith-*` label or a `useblacksmith/*`
+  action and there is no runner choice (owner, 2026-12-11; `.agents/memory/github-runners.md`). 26.04 is untested with
   Mozilla's toolchains.
 - **Windows first.** Linux and macOS join in M5.
 - **Release-only optimisation** (owner, 2026-12-11). PGO and LTO run only in builds `release.yml` asks for, never in
@@ -365,8 +366,8 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
   Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
   Mozilla uses for Firefox 153 (1.94.1).
-- **sccache** on both builds since 2026-12-10, its local directory kept in Blacksmith's Actions cache (free up to
-  25 GB per repository per week), not sccache's own Actions backend, so the build steps that run Mozilla's code never
+- **sccache** on both builds since 2026-12-10, its local directory kept in GitHub's Actions cache (10 GB per repository;
+  Blacksmith's cache, free up to 25 GB a week, until 2026-12-11), not sccache's own Actions backend, so the build steps that run Mozilla's code never
   hold the Actions runtime token (owner's decision, 2026-12-10). Measured on Linux: 2.1 to 2.6 GB, and a warm cache cut the build step from 49 to 28
   minutes; the Windows gain is an estimate until measured (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Theme files.** `scripts/apply.sh` copies `theme/**/sadim/` (Sadim's tokens and styles, IBM Plex Sans Arabic, the
@@ -421,19 +422,32 @@ only while it carries the `build` label, and a pull request from a fork never bu
 
 ### Which runner builds
 
-| Run | Runner |
-| --- | --- |
-| By hand (Actions, Run workflow) | The `runner` input: `github` (default, `ubuntu-24.04`) or `blacksmith` (`blacksmith-8vcpu-ubuntu-2404`) |
-| Pull request with the `build` label, push to `main` | The repository variable `SADIM_RUNNER` (`github` or `blacksmith`); `github` when it is not set |
-| `release.yml` (`workflow_call`) | Its `runner` input when given, else `SADIM_RUNNER`, else `github` |
+Every run, by hand, pull request with the `build` label, push to `main` and `release.yml`, builds on `ubuntu-24.04`.
+There is no runner input and no `SADIM_RUNNER` variable. The Runner step makes room and memory, in this order:
 
-On a GitHub-hosted runner the Runner step calls `scripts/ci-disk.sh`: it deletes `/usr/share/dotnet`,
-`/usr/local/lib/android`, `/opt/ghc` and `/opt/hostedtoolcache/CodeQL`, prunes Docker images, prints `df -h` before
-and after, and puts the source tree (with the object directory inside it), `~/.mozbuild` and sccache on whichever of
-`/` and `/mnt` has more free space, mounting `/mnt` at the source folder's path so relative paths stay the same. Every
-cache key carries `RUNNER_KIND` (`github` or `blacksmith`), so the two runners never restore each other's toolchains
-or sccache. The last step, Resources, writes free disk, the sizes of the tree, the toolchains and sccache, and the job
-cgroup's peak memory (page cache included) to the step summary.
+1. `scripts/ci-disk.sh` deletes `/usr/share/dotnet`, `/usr/local/lib/android`, `/opt/ghc` and
+   `/opt/hostedtoolcache/CodeQL`, prunes Docker images, prints `df -h` before and after, and puts the source tree (with
+   the object directory inside it), `~/.mozbuild` and sccache on whichever of `/` and `/mnt` has more free space,
+   mounting `/mnt` at the source folder's path so relative paths stay the same.
+2. `scripts/ci-swap.sh 16` turns off the runner's 3 GB swap and makes a 16 GB swap file on `/` with `vm.swappiness=10`,
+   so a link step that needs more than the 16 GB of RAM slows down instead of being killed.
+3. `scripts/ci-memory.sh start` samples memory in use (page cache not counted) and swap in use every 5 seconds.
+
+The last step, Resources, writes the two peaks, the job cgroup's `memory.peak` (page cache included), free disk and the
+sizes of the tree, the toolchains and sccache to the step summary.
+
+Parallelism. `mach` starts one compile job per CPU (4). The run-by-hand input `jobs` sets `SADIM_JOBS`, which
+`mozconfigs/common` turns into `MOZ_PARALLEL_BUILD` (mach reads it when no `-j` is given); leave it empty unless a build
+is killed for memory, then rerun with 3 or 2. In a release build (`SADIM_OPTIMIZE`), `mozconfigs/linux-x86_64` links
+ThinLTO with two backend jobs (`-Wl,--thinlto-jobs=2`, `SADIM_LINK_JOBS` changes it). PGO and LTO stay release-only.
+
+Cache sizes. GitHub's Actions cache holds 10 GB per repository (docs.github.com, "Dependency caching reference") and
+evicts the oldest entries first. One branch's two builds keep, per branch (every key carries the branch's hash): Linux
+toolchains about 1.2 GB, Windows toolchains about 3.7 GB (the Visual Studio and Windows SDK files), sccache capped at
+2.5 GB on Linux and 1 GB on Windows (`SCCACHE_CACHE_SIZE`), and the handoff of each build's packages, about 0.6 GB each
+and only needed until `publish-draft.yml` runs. That is about 9 GB for one branch, so a second branch's caches push the
+first's out, and a build that loses its toolchains fetches them again in configure (a few minutes) and loses its
+sccache hits (an hour or more on Linux). A release build uses no cache at all.
 
 Fit on `ubuntu-24.04`, measured on the first GitHub-hosted builds, `a5237f7` (2026-12-11; Linux run 48800544530,
 Windows run 48800544697). Both were fully cold: no toolchains or sccache in GitHub's cache yet. The Linux build still
@@ -458,13 +472,6 @@ without instrumentation) and about 80 min for its job, an estimate until the fir
 far less, as Windows on Blacksmith showed (3.2 min at 99.8% hits). A release build with PGO and LTO stays near
 2 h 40 min, since PGO's passes do not reuse sccache.
 
-GitHub's Actions cache holds 10 GB per repository (docs.github.com, "Dependency caching reference"). One branch's
-Blacksmith caches for both builds were 9.8 GB on 2026-12-11 (sccache 3.4 and 0.9 GB, toolchains 1.2 and 3.7 GB,
-handoffs 0.6 GB), so on GitHub's cache the oldest entries will be evicted after each pair of builds; a build that loses
-its toolchains bootstraps them again in configure.
-
-Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.0) once the repository is public
-`[CONFIRM]`; its startup discount.
 
 ## 12. Updates and releases
 

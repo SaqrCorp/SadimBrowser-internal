@@ -13,13 +13,22 @@ mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-sadim
 ac_add_options --enable-bootstrap
 
 # Compile C, C++ and Rust through sccache when SADIM_SCCACHE is set. The build
-# workflows set it and keep sccache's local cache in Blacksmith's Actions cache
+# workflows set it and keep sccache's local cache in GitHub's Actions cache
 # between runs (docs/ENGINEERING.md, "Build minutes and sccache"). Mozilla keeps
 # sccache away from builds that use profile data; sccache hashes the profile
 # into the key, so a Linux PGO build gets no wrong hit, only misses in the
 # profile-use pass (docs/research/firefox-engineering.md sections 1.5 and 7.6).
 if [ -n "$SADIM_SCCACHE" ]; then
   ac_add_options --with-ccache=sccache
+fi
+
+# Cap the compile jobs when SADIM_JOBS is set (the build workflows' "jobs"
+# input). mach reads MOZ_PARALLEL_BUILD from here when no -j is given; without
+# it mach starts one job per CPU. A GitHub-hosted runner has 4 CPUs and 16 GB,
+# so a run that is killed for memory can be rerun with fewer jobs
+# (docs/ARCHITECTURE.md section 11).
+if [ -n "$SADIM_JOBS" ]; then
+  mk_add_options MOZ_PARALLEL_BUILD="$SADIM_JOBS"
 fi
 
 # A release build, without the parts a user never runs.
