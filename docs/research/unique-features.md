@@ -134,7 +134,9 @@ new list or index, no new data. Rebase cost: none beyond section 1.
 
 Sadim's choice: keep Firefox's two-panel split view; add "Open split view" and "End split view" actions; style the
 splitter gold under the pointer and while dragged, and the footer on Saqr's raised surface and line colours
-(`theme/browser/themes/shared/sadim/features.css`); the colour changes at once, with no transition. The chosen panel's outline
+(`theme/browser/themes/shared/sadim/features.css`); the colour changes at once: `features.css` sets the splitter's
+transition to none, since Firefox fades it over 0.5 s when `browser.nova.enabled` is on (`content-area.css`, measured
+in the 16f656c build with the pref turned on) and hover colours are instant or 100 ms (`docs/design/SYSTEM.md` on #28). The chosen panel's outline
 is the bright gold `#DAA842` in both themes; the light theme's gold text colour read as brown on a 2 px outline
 (owner, 2026-12-11). Firefox's picker for the second tab (`about:opentabs`) is a pastel purple to pink gradient;
 `patches/0096` puts it on Sadim's neutral surface and draws its list as a flat panel with Firefox's radius and

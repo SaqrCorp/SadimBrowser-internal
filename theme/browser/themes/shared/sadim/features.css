@@ -133,6 +133,13 @@
   }
 }
 
+/* Split view: the splitter's hover colour changes at once, in every theme and motion setting. Firefox fades it over
+   0.5 s (content-area.css, under browser.nova.enabled); hover colours are instant or 100 ms (docs/design/SYSTEM.md,
+   Motion). */
+#tabbrowser-tabpanels[splitview] .split-view-splitter {
+  transition: none;
+}
+
 /* The sidebar is at the inline start, so the "tabs in the sidebar" icon points to the right in Arabic. */
 .urlbarView-action-btn[data-action="sadim-sidebar-tabs"]:dir(rtl) > img {
   transform: scaleX(-1);

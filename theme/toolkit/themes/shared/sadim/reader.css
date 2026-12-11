@@ -64,3 +64,13 @@
 .sadim-reader-date:lang(ar) {
   font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
+
+/* No motion in the reader (docs/design/SYSTEM.md, Motion: no fades on content being read; hover colours instant or
+   100 ms). Firefox fades the page's colours over 0.4 s when the theme changes, fades the toolbar's edge and buttons
+   over 250 ms as the page scrolls, and slides the toolbar's width over 250 ms (aboutReader.css). */
+body.loaded,
+.toolbar,
+.toolbar .toolbar-button,
+.toolbar-container.transition-location {
+  transition: none;
+}
