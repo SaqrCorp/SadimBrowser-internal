@@ -375,6 +375,13 @@ class Workflows(unittest.TestCase):
                 if in_run:
                     self.assertIsNone(risky.search(line), f"{wf.name}:{n}: {line.strip()}")
 
+    def test_safe_browsing_key_only_in_release(self):
+        # H1: a repository secret is readable by any workflow that names it, so
+        # only release.yml may, and pull request builds never get the key
+        for wf in self.files:
+            if wf.name != "release.yml":
+                self.assertNotIn("SADIM_SAFEBROWSING_KEY", wf.read_text(encoding="utf-8"), wf.name)
+
     def test_publish_skips_forks(self):
         for name in ("build-linux.yml", "build-windows.yml"):
             text = (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
