@@ -261,6 +261,10 @@ jobs:
         env:
           FILE: ${{ steps.package.outputs.file }}
         run: |
+          if [ -z "$FILE" ] || [ ! -f "$GITHUB_WORKSPACE/out/$FILE" ]; then
+            echo "::error title=No package::The Package step's file output is '$FILE', which names no file in out/; the Update file step needs it."
+            exit 1
+          fi
           base="${FILE%.zip}"
           base="${base%.tar.*}"
           mar="$base.complete.mar"

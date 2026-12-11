@@ -233,6 +233,9 @@ jobs:
           XZ_OPT='-T0 -9' tar -cJf "../out/$(basename "$archive")" -C "$repack" sadim
           rm -rf "$repack"
           archive="../out/$(basename "$archive")"
+          # file: the package, for the Update file step and release.yml; files:
+          # everything publish-draft.yml puts on the draft release.
+          echo "file=$(basename "$archive")" >> "$GITHUB_OUTPUT"
           echo "files=$(basename "$archive")" >> "$GITHUB_OUTPUT"
           {
             echo "### Sadim for Linux x64"
@@ -255,6 +258,10 @@ jobs:
         env:
           FILE: ${{ steps.package.outputs.file }}
         run: |
+          if [ -z "$FILE" ] || [ ! -f "$GITHUB_WORKSPACE/out/$FILE" ]; then
+            echo "::error title=No package::The Package step's file output is '$FILE', which names no file in out/; the Update file step needs it."
+            exit 1
+          fi
           base="${FILE%.zip}"
           base="${base%.tar.*}"
           mar="$base.complete.mar"
