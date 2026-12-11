@@ -3,18 +3,20 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Hijri dates. With the sadim.dates.hijri preference on, Firefox's date
- * formatter (mozIntl, patches/0092-sadim-hijri-dates.patch) writes dates in
- * the Umm al-Qura calendar; Settings turns it on (sadim-dates.mjs). The reader
- * view shows an article's publication date from this module
+ * Hijri dates, a regional feature: off by default for every user and every
+ * interface language (owner, 2026-12-11). With the
+ * sadim.regional.hijri.enabled preference on, Firefox's date formatter
+ * (mozIntl, patches/0092-sadim-hijri-dates.patch) writes dates in the Umm
+ * al-Qura calendar; Settings, Regional turns it on (sadim-regional.mjs). The
+ * reader view shows an article's publication date from this module
  * (patches/0091-sadim-reader.patch): in the Gregorian calendar, followed by
- * the Hijri date when the preference is on or the article is in Arabic.
+ * the Hijri date only when the preference is on.
  *
  * Runs in the parent process (Settings) and in content processes (the reader
  * view), so it uses only Services, Intl and the document it is given.
  */
 
-export const HIJRI_PREF = "sadim.dates.hijri";
+export const HIJRI_PREF = "sadim.regional.hijri.enabled";
 export const HIJRI_CALENDAR = "islamic-umalqura";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,18 +42,6 @@ export function parsePublished(value) {
 }
 
 /**
- * Whether the reader view adds the Hijri date: when the user chose Hijri
- * dates, or the article is in Arabic.
- *
- * @param {string|null|undefined} articleLang
- * @param {boolean} hijriPref
- * @returns {boolean}
- */
-export function readerShowsHijri(articleLang, hijriPref) {
-  return hijriPref || /^ar(-|$)/i.test(articleLang ?? "");
-}
-
-/**
  * A date in the long style of the given locales and calendar.
  *
  * @param {Date} date
@@ -74,11 +64,10 @@ export function formatDate(date, locales, calendar, utc = false) {
  * @param {string|null|undefined} publishedTime
  * @param {object} options
  * @param {string[]} options.locales The interface's locales.
- * @param {string|null|undefined} options.articleLang
- * @param {boolean} options.hijriPref
+ * @param {boolean} options.hijriPref Adds the Hijri date when true.
  * @returns {{iso: string, gregorian: string, hijri: string|null}|null}
  */
-export function readerDate(publishedTime, { locales, articleLang, hijriPref }) {
+export function readerDate(publishedTime, { locales, hijriPref }) {
   let published = parsePublished(publishedTime);
   if (!published) {
     return null;
@@ -87,9 +76,7 @@ export function readerDate(publishedTime, { locales, articleLang, hijriPref }) {
   return {
     iso: dateOnly ? publishedTime.trim() : date.toISOString(),
     gregorian: formatDate(date, locales, "gregory", dateOnly),
-    hijri: readerShowsHijri(articleLang, hijriPref)
-      ? formatDate(date, locales, HIJRI_CALENDAR, dateOnly)
-      : null,
+    hijri: hijriPref ? formatDate(date, locales, HIJRI_CALENDAR, dateOnly) : null,
   };
 }
 
@@ -120,7 +107,6 @@ export const SadimDates = {
       let meta = doc.querySelector(".reader-header .meta-data");
       let line = readerDate(article.publishedTime, {
         locales: Services.locale.regionalPrefsLocales,
-        articleLang: article.lang ?? article.detectedLanguage,
         hijriPref: this.hijriEnabled(),
       });
       if (!meta || !line) {

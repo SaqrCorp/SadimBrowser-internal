@@ -1,7 +1,7 @@
 # Features that set Sadim apart
 
 Research for the first Sadim features beyond Firefox's own: address bar actions, tab search, split view, reader view
-for Arabic, Hijri dates and Arabic-first defaults. Written 2026-12-10 against Firefox ESR 153.9.0 (`upstream.txt`),
+for Arabic, Hijri dates and Arabic as a language with regional features as options. Written 2026-12-10 against Firefox ESR 153.9.0 (`upstream.txt`),
 with hands-on runs of stock Firefox ESR 153.9.0, Zen 1.26b and Vivaldi on Linux (Xvfb, 1440 by 900, fresh
 profiles, English and Arabic). Source paths are in the Firefox ESR 153.9.0 tree unless named otherwise. A claim
 without a source or a run is marked UNVERIFIED. Other browsers are named here for research only; their names never
@@ -18,8 +18,8 @@ The general browser and fork research is in `docs/research/` from #13 (`firefox-
 | Tab search | An action that enters Firefox's "%" open-tabs mode | Built, run inside stock ESR |
 | Split view | Actions to open and end it; gold splitter, footer on Saqr surfaces | Built; styling checked only in the CI build |
 | Reader view for Arabic | IBM Plex Sans Arabic, larger, more line space, no italics; Saqr colours | Built; checked only in the CI build |
-| Publication date in reader | Gregorian, plus Hijri when Arabic or chosen | Built, unit-tested |
-| Hijri dates in the frame | One setting; history, downloads, page details | Built for mozIntl users; sidebar and Firefox View headings deferred |
+| Publication date in reader | Gregorian, plus Hijri when the user turns it on | Built, unit-tested |
+| Hijri dates in the frame | One setting in Regional, off by default; history, downloads, page details | Built for mozIntl users; sidebar and Firefox View headings deferred |
 | Workspaces | Not built: tab groups and profiles cover it | Deferred, reason below |
 | Arabic spell check | Not bundled: Firefox's dictionary link stays | Deferred, `[CONFIRM]` |
 
@@ -165,8 +165,8 @@ Sadim's choice (`theme/toolkit/themes/shared/sadim/reader.css`, `features/SadimD
 - The light and dark themes take Saqr surfaces and gold links; sepia, gray, contrast, custom and high contrast keep
   Firefox's colours.
 - The header shows the publication date above the reading time: «نُشر في 10 ديسمبر 2026، الموافق 1 رجب 1448 هـ» or
-  "Published December 10, 2026". The Hijri date is added when the article is Arabic or the user turned on Hijri
-  dates `[CONFIRM]`. A date without a time ("2026-12-10") is formatted in UTC so the day matches what the site
+  "Published December 10, 2026". The Hijri date is added only when the user turned on Hijri dates in Settings,
+  Regional; an Arabic article or an Arabic interface alone does not add it (owner, 2026-12-11). A date without a time ("2026-12-10") is formatted in UTC so the day matches what the site
   wrote in every time zone.
 
 Threats: the date comes from page metadata and is shown as text in a `<time>` element through Fluent, never as
@@ -194,9 +194,12 @@ in `_showContent()`.
 
 ### Sadim's choice
 
-One setting, Settings, Languages, Dates: «اعرض التواريخ بالتقويم الهجري (أم القرى)» / "Show dates in the Hijri
-calendar (Umm al-Qura)", with today's Hijri date under it (`features/sadim-dates.mjs`, `patches/0093`). It sets
-`sadim.dates.hijri`, off by default `[CONFIRM]`. When on, `MozDateTimeFormat` adds `calendar: "islamic-umalqura"`
+One setting in the Regional group of Settings, Languages («إقليمي» / "Regional"): «اعرض التواريخ بالتقويم الهجري
+(أم القرى)» / "Show dates in the Hijri calendar (Umm al-Qura)", with today's Hijri date under it
+(`features/sadim-regional.mjs`, `patches/0093`). It sets `sadim.regional.hijri.enabled`, off by default for every user
+and every interface language, Arabic included: regional features are optional and off, and the interface language
+following the system is localisation, not a regional feature (owner, 2026-12-11,
+`.agents/memory/international-defaults.md` on #13). When on, `MozDateTimeFormat` adds `calendar: "islamic-umalqura"`
 unless the caller asked for another calendar, and skips the OS pattern, which is Gregorian (`patches/0092`); the
 downloads list's month and day go through mozIntl too. A quick action, "Open Hijri date settings", leads to it.
 
@@ -210,11 +213,11 @@ changes in `FluentBundle.cpp` and `nsNavHistory.cpp` and a compiled test; web pa
 
 Rebase cost: a few lines in two toolkit files. Threats: none new; the calendar changes only how dates are written.
 
-## 6. Arabic-first defaults
+## 6. Arabic as a language, regional features as options
 
 Already in Sadim: Arabic built in, the interface following the system language, «تبويب» throughout, IBM Plex Sans
-Arabic (AGENTS.md section 7). Added here: Arabic words for every action, Arabic reader typography, the Hijri date
-line for Arabic articles. Checked and left alone: regional digits (already follow the OS, section 5).
+Arabic (AGENTS.md section 7). Added here: Arabic words for every action, Arabic reader typography. Defaults are
+international for everyone, MENA included; the Hijri date is off until the user turns it on (owner, 2026-12-11). Checked and left alone: regional digits (already follow the OS, section 5).
 
 Arabic spell check is not bundled. The Arabic dictionary on addons.mozilla.org (`ar@dictionaries.addons.mozilla.org`,
 https://addons.mozilla.org/en-US/firefox/addon/arabic-spell-checking-dictiona/, version 3.2.20120321.2resigned1,

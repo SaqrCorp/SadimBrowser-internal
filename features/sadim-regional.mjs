@@ -3,10 +3,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Settings, Languages: the Dates group with one checkbox, Hijri dates
- * (sadim.dates.hijri), and today's Hijri date under it so the user sees what
- * they turn on. Imported by Firefox's languages.mjs and listed in the pane's
- * groups (patches/0093-sadim-settings-dates.patch).
+ * Settings, Languages: the Regional group («إقليمي»). Every regional feature
+ * is optional and off by default, for every user and every interface
+ * language (owner, 2026-12-11). This file adds the Hijri dates checkbox
+ * (sadim.regional.hijri.enabled) with today's Hijri date under it, so the
+ * user sees what they turn on. Other regional features join this group
+ * (group id sadimRegional) with their own sadim.regional.* preferences.
+ * Imported by Firefox's languages.mjs and listed in the pane's groups
+ * (patches/0093-sadim-settings-regional.patch).
  */
 
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
@@ -26,14 +30,14 @@ Preferences.addSetting({
 });
 
 SettingGroupManager.registerGroups({
-  sadimDates: {
-    l10nId: "sadim-dates-header",
-    iconSrc: "chrome://browser/skin/sadim/icons/calendar-days.svg",
+  sadimRegional: {
+    l10nId: "sadim-regional-header",
+    iconSrc: "chrome://browser/skin/sadim/icons/globe.svg",
     headingLevel: 2,
     items: [
       {
         id: "sadimHijriDates",
-        l10nId: "sadim-dates-hijri",
+        l10nId: "sadim-regional-hijri",
         get l10nArgs() {
           return { today: SadimDates.todayHijri() };
         },

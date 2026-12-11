@@ -5,7 +5,7 @@
          constructor(locales, options, ...args) {
            let resolvedLocales = DateTimeFormat.supportedLocalesOf(locales);
 -          if (options) {
-+          if (Services.prefs.getBoolPref("sadim.dates.hijri", false)) {
++          if (Services.prefs.getBoolPref("sadim.regional.hijri.enabled", false)) {
 +            // Sadim: the Hijri calendar (Umm al-Qura) for every date Firefox
 +            // formats here. The OS date pattern is Gregorian, so it is not used.
 +            options = {

@@ -56,13 +56,14 @@ sadim-actions-group-sadim =
 sadim-actions-group-settings =
     .label = Settings
 
-## Settings, Languages: the Dates group (sadim-dates.mjs)
+## Settings, Languages: the Regional group (sadim-regional.mjs). Every
+## regional feature in it is off by default.
 
-sadim-dates-header =
-    .label = Dates
+sadim-regional-header =
+    .label = Regional
 # Variables:
 #   $today (String): today's date in the Hijri calendar, for example "Rajab 1, 1448 AH".
-sadim-dates-hijri =
+sadim-regional-hijri =
     .label = Show dates in the Hijri calendar (Umm al-Qura)
     .description = Today is { $today }. History, downloads and page details use it; the reader view shows both calendars.
 

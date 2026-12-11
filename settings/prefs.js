@@ -139,7 +139,9 @@ pref("browser.safebrowsing.downloads.remote.enabled", false);
 pref("browser.urlbar.suggest.quickactions", true);
 pref("browser.urlbar.shortcuts.actions", true);
 pref("browser.translations.quickAction.enabled", true);
-// Hijri dates (Umm al-Qura) in history, downloads and page details: off until
-// the user turns them on in Settings, Languages, Dates. Sadim's own preference,
-// read by patches/0092 and features/SadimDates.sys.mjs. [CONFIRM] the default.
-pref("sadim.dates.hijri", false);
+// Hijri dates (Umm al-Qura) in history, downloads, page details and the reader
+// view: a regional feature, off for every user and every interface language,
+// Arabic included, until the user turns it on in Settings, Regional (owner,
+// 2026-12-11, .agents/memory/international-defaults.md on #13). Sadim's own
+// preference, read by patches/0092 and features/SadimDates.sys.mjs.
+pref("sadim.regional.hijri.enabled", false);

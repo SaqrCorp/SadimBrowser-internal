@@ -53,13 +53,14 @@ sadim-actions-group-sadim =
 sadim-actions-group-settings =
     .label = الإعدادات
 
-## الإعدادات، اللغات: مجموعة التواريخ
+## الإعدادات، اللغات: المجموعة الإقليمية (sadim-regional.mjs). كل ميزة
+## إقليمية فيها معطّلة ما لم يفعّلها المستخدم.
 
-sadim-dates-header =
-    .label = التواريخ
+sadim-regional-header =
+    .label = إقليمي
 # Variables:
 #   $today (String): تاريخ اليوم بالتقويم الهجري، مثل «1 رجب 1448 هـ».
-sadim-dates-hijri =
+sadim-regional-hijri =
     .label = اعرض التواريخ بالتقويم الهجري (أم القرى)
     .description = اليوم { $today }. يظهر في السجل والتنزيلات وتفاصيل الصفحة، ويعرض وضع القراءة التقويمين معًا.
 

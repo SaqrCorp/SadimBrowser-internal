@@ -52,10 +52,10 @@ const ICONS = {
 for (const name of [
   'app-window', // Address bar action: end split view
   'book-open-text', // Address bar action: reader view
-  'calendar-days', // Hijri dates: the Settings group and its address bar action
+  'calendar-days', // Address bar action: Hijri date settings
   'columns-2', // Address bar action: split view
   'copy-x', // Address bar action: close duplicate tabs
-  'globe', // Address bar action: language settings
+  'globe', // Address bar action: language settings; the Settings Regional group
   'house', // Address bar action: home settings
   'languages', // Address bar action: translate this page
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
