@@ -18,6 +18,7 @@ sadim-sponsored-why-match =
         [language] { -brand-short-name } picked this ad on your device because it is in your language ({ $language }).
        *[none] { -brand-short-name } picked this ad on your device. It is shown in every country and language.
     }
+sadim-sponsored-why-regional = It is a regional ad, shown only because you turned on regional sponsored shortcuts in Settings.
 sadim-sponsored-why-private = Every copy of { -brand-short-name } downloads the same list of ads. Your history, your searches and the pages you visit are not used, and nothing about you is sent to the advertiser. If you open the ad, its site sees your visit like any other visit.
 sadim-sponsored-why-control = You can hide this sponsor, see fewer ads like this, or turn sponsored shortcuts off in Settings, under Home.
 sadim-sponsored-why-test = This is a test ad for checking { -brand-short-name }. Nobody paid for it.

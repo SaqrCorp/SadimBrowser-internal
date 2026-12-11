@@ -49,6 +49,8 @@ export const PREFS = Object.freeze({
   seed: "browser.sadim.sponsored.seed",
   lastFetch: "browser.sadim.sponsored.lastFetch",
   kids: "browser.sadim.kids.enabled",
+  // Off by default; its switch is in Settings, Regional (iiGreenFOXYT/international).
+  regional: "sadim.regional.sponsored.enabled",
   show: "browser.newtabpage.activity-stream.showSponsoredTopSites",
   topSites: "browser.newtabpage.activity-stream.feeds.topsites",
   blockedSponsors: "browser.topsites.blockedSponsors",
@@ -149,6 +151,7 @@ class SadimSponsoredImpl {
       country: this.#country(),
       language: this.#language(),
       today,
+      regional: Services.prefs.getBoolPref(PREFS.regional, false),
       fewer: parseFewer(Services.prefs.getStringPref(PREFS.fewer, "{}")),
       seed: this.#seed(),
       exclude: c =>
@@ -380,6 +383,9 @@ class SadimSponsoredImpl {
       { id: "sadim-sponsored-why-private" },
       { id: "sadim-sponsored-why-control" },
     ];
+    if (campaign.regional) {
+      ids.splice(2, 0, { id: "sadim-sponsored-why-regional" });
+    }
     if (campaign.test) {
       ids.push({ id: "sadim-sponsored-why-test" });
     }

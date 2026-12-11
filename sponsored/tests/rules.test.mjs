@@ -166,6 +166,25 @@ test("matching by country and language happens on the device", () => {
   assert.deepEqual(ids({ country: "SA", language: "ar", placement: "urlbar" }), []);
 });
 
+test("a regional campaign shows only when the reader turned regional sponsored shortcuts on", () => {
+  // Owner, 2026-12-11: defaults are international for everyone, including
+  // readers in MENA; regional ads are opt-in (sadim.regional.sponsored.enabled).
+  const campaigns = [
+    checkCampaign(campaign({ id: "ramadan", countries: ["SA"], languages: ["ar"], regional: true }), PROD),
+    checkCampaign(campaign({ id: "sa-ar", countries: ["SA"], languages: ["ar"] }), PROD),
+    checkCampaign(campaign({ id: "all", regional: false }), PROD),
+  ];
+  assert.equal(campaigns[0].regional, true);
+  assert.equal(campaigns[1].regional, false);
+  const ids = options => eligible({ campaigns, today: TODAY, country: "SA", language: "ar", ...options }).map(c => c.id);
+  assert.deepEqual(ids({}), ["sa-ar", "all"], "off by default, even for a reader in Saudi Arabia");
+  assert.deepEqual(ids({ regional: false }), ["sa-ar", "all"]);
+  assert.deepEqual(ids({ regional: true }), ["ramadan", "sa-ar", "all"]);
+  assert.deepEqual(ids({ regional: true, country: "US", language: "en" }), ["all"], "turning it on does not skip matching");
+  assert.equal(pick({ campaigns: [campaigns[0]], today: TODAY, country: "SA", language: "ar" }), null);
+  assert.equal(checkCampaign(campaign({ regional: "yes" }), PROD), null, "regional must be true or false");
+});
+
 test("fewer like this, hidden sponsors and the user's own sites are skipped", () => {
   const campaigns = [
     checkCampaign(campaign({ id: "trip", category: "travel" }), PROD),

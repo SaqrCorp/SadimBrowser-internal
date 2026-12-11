@@ -202,7 +202,8 @@ export function checkCampaign(c, { test }) {
     placements.every(p => PLACEMENTS.includes(p)) &&
     Number.isInteger(c.weight) &&
     c.weight >= 1 &&
-    c.weight <= 100;
+    c.weight <= 100 &&
+    (c.regional === undefined || typeof c.regional === "boolean");
   if (!ok) {
     return null;
   }
@@ -226,6 +227,10 @@ export function checkCampaign(c, { test }) {
     category: c.category,
     placements: [...placements],
     weight: c.weight,
+    // A regional campaign (a Ramadan or MENA-only one, for example) shows only
+    // to readers who turned on regional sponsored shortcuts; every default is
+    // international (.agents/memory/sponsored-content.md) [CONFIRM].
+    regional: c.regional === true,
     test: isTest,
   };
 }
@@ -319,7 +324,8 @@ function hash(text) {
 }
 
 /**
- * The campaigns that fit this device today.
+ * The campaigns that fit this device today. regional is the reader's
+ * sadim.regional.sponsored.enabled; without it, regional campaigns never show.
  */
 export function eligible({
   campaigns,
@@ -327,12 +333,14 @@ export function eligible({
   country,
   language,
   today,
+  regional = false,
   fewer = {},
   exclude = () => false,
 }) {
   return campaigns.filter(
     c =>
       c.placements.includes(placement) &&
+      (c.regional !== true || regional === true) &&
       c.start <= today &&
       today <= c.end &&
       (c.countries.length === 0 || (country && c.countries.includes(country))) &&

@@ -82,7 +82,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0110` to `0113` the sponsored shortcut | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, Mozilla's sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; Sadim's sponsored shortcut with no list address | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, Mozilla's sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; Sadim's sponsored shortcut with no list address and regional campaigns off | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
@@ -142,6 +142,9 @@ Replace this paragraph with the real flow when code lands.
   country and language; labelled «إعلان» / "Sponsored"; never on sensitive topics; no impression or click address, no
   identifier, no cookie; images inside the list (`.agents/memory/sponsored-content.md`). The label is plain muted text
   on its own line under the name, never a pill, a border or a background (owner, 2026-12-11).
+- Defaults are international for everyone, everywhere, MENA included (owner, 2026-12-11). A campaign marked
+  `"regional": true` shows only after the reader turns on `sadim.regional.sponsored.enabled` (false; its switch is in
+  Settings, Regional, from `iiGreenFOXYT/international`) `[CONFIRM]`.
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).

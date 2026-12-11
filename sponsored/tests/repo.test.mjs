@@ -68,6 +68,7 @@ test("Sadim ships with no list address, so nothing is fetched or shown", () => {
   assert.equal(p["browser.sadim.sponsored.listURL"], "");
   assert.ok(!("browser.sadim.sponsored.testFile" in p), "the test file is for test profiles only");
   assert.equal(p["browser.sadim.kids.enabled"], false);
+  assert.equal(p["sadim.regional.sponsored.enabled"], false, "regional ads are off for everyone by default");
 });
 
 test("Mozilla's own ads and their reporting stay off", () => {

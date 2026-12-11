@@ -145,5 +145,9 @@ pref("browser.safebrowsing.downloads.remote.enabled", false);
 // signed with the public TEST key (sponsored/test/campaigns.json).
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", true);
 pref("browser.sadim.sponsored.listURL", "");
+// Regional sponsored shortcuts (a campaign marked "regional" in the list, such
+// as a Ramadan one): off for everyone, everywhere. Defaults are international;
+// the switch is in Settings, Regional (iiGreenFOXYT/international).
+pref("sadim.regional.sponsored.enabled", false);
 // Reserved for a child's profile: no ads when true.
 pref("browser.sadim.kids.enabled", false);

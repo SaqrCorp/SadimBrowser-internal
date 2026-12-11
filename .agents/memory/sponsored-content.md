@@ -25,4 +25,7 @@ sensitive topics; images from the list's own host or the build; campaigns in one
 - Counting stays off until the owner chooses the design in `docs/MONETIZATION.md`, Counting.
 - The label «إعلان» / "Sponsored" is plain text on its own line under the shortcut's name, in the muted colour
   Firefox uses for secondary text (Saqr slate): no pill, border, background or shadow (owner, 2026-12-11).
+- Defaults are international for everyone, everywhere, including readers in MENA (owner, 2026-12-11; recorded in
+  `.agents/memory/international-defaults.md` on #13). A campaign marked `"regional": true` shows only when the reader
+  turned on `sadim.regional.sponsored.enabled` (false by default; its switch is in Settings, Regional) `[CONFIRM]`.
 - The research docs may name products; Sadim's interface never names another product or advertiser it has not signed.

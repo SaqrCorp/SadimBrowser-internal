@@ -40,6 +40,12 @@ It never shows:
   carry them;
 - for a sponsor whose site is already one of the reader's shortcuts, or that the reader hid;
 - in a child's profile (`browser.sadim.kids.enabled`, reserved, false);
+- for a campaign marked `"regional": true` (a Ramadan or MENA-only campaign, for example), unless the reader turned
+  on regional sponsored shortcuts (`sadim.regional.sponsored.enabled`, false for everyone, everywhere; its switch is
+  in Settings, Regional, from the international PR `iiGreenFOXYT/international`) `[CONFIRM]`. Sadim's defaults are
+  international, including for readers in MENA (owner, 2026-12-11). Country and language matching for other
+  campaigns is unchanged, and turning regional on does not skip it. "Why am I seeing this ad?" says when an ad is
+  regional;
 - when the list has expired or no pinned key verifies it.
 
 ## How it works
@@ -109,7 +115,8 @@ The payload:
       "languages": ["ar"],
       "category": "travel",
       "placements": ["newtab"],
-      "weight": 10
+      "weight": 10,
+      "regional": false
     }
   ]
 }
@@ -118,7 +125,7 @@ The payload:
 Checks (`checkCampaign` and `parseList`): `https` addresses with no user name or password; `id` in lower case
 letters, digits and hyphens; sponsor and title up to 40 characters; a PNG, WebP or SVG `data:` image up to 32 KB of
 text; start and end as UTC days; ISO country codes and language codes; a category from `CATEGORIES` and not from
-`SENSITIVE_TOPICS`; weight from 1 to 100. An empty `countries` or `languages` means every country or language. A
+`SENSITIVE_TOPICS`; weight from 1 to 100; `regional` absent, `true` or `false`. An empty `countries` or `languages` means every country or language. A
 bad campaign is dropped alone; a list that is malformed, not yet issued, expired, larger than 256 KB, or older than
 the one already held is refused whole, so an old list cannot be replayed. The verified list is cached in the profile
 (`sadim-sponsored.json`) and checked again when read.
