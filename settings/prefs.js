@@ -205,11 +205,14 @@ pref("extensions.systemAddon.update.url", "");
 
 // Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
 // 0122). International defaults for everyone, everywhere, Arabic included
-// (owner, 2026-12-11): search, shortcuts and the picture of the day; every
-// other block is off until the user turns it on in the new tab's customise
-// panel or Settings, Home. No block looks up the user's location: weather and
-// prayer times use a city the user picks from a list kept in Sadim.
-pref("sadim.home.background", "daily");
+// (owner, 2026-12-11): one search box and the shortcuts on a plain page
+// (Saqr warm white, or ink in dark mode); the picture of the day, the Sadim
+// mark and every other block are off until the user turns them on in the new
+// tab's customise panel or Settings, Home. No block looks up the user's
+// location: weather and prayer times use a city the user picks from a list
+// kept in Sadim. Nothing on the page fetches until the user turns it on.
+pref("sadim.home.background", "plain");
+pref("browser.newtabpage.activity-stream.hideLogo", true);
 pref("sadim.home.clock", false);
 pref("sadim.home.stats", false);
 pref("sadim.home.weather", false);

@@ -129,9 +129,10 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-By default: the picture of the day, a search box (Nour, or the engine the user chose) and the user's shortcuts; the
-Sadim mark shows above the search box on the plain background. News, weather, the clock, privacy and the
-regional blocks are off until the user turns them on (Home page blocks, below). No search shortcut tiles; at most one
+By default: one search box (Nour, or the engine the user chose) and the user's shortcuts on a plain page, Saqr warm
+white `#ffffff` or ink `#14171d` in dark (owner, 2026-12-11). The picture of the day, the Sadim mark, news, weather,
+the clock, privacy and the regional blocks are off; each is one click in the customise panel (Home page blocks,
+below). No search shortcut tiles; at most one
 sponsored tile (PR #24). The default shortcuts are Wikipedia, YouTube, Wasl
 and Al Jazeera `[CONFIRM]` the news site; the sites the user visits most fill the other places, ranked by Firefox's
 frecency. Every default tile has the site's own icon, bundled (`newtab/tippytop/`), so none is a letter, a host name
@@ -143,7 +144,7 @@ the same spec:
 
 | Part | Spec |
 | --- | --- |
-| Mark | `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
+| Mark | Off by default (`browser.newtabpage.activity-stream.hideLogo`, "Sadim mark" in the panel). `brand/sadim/sadim-mark.svg` on light, `sadim-mark-white.svg` on dark, 64 px high, centred. The Latin wordmark "Sadim" beside it in English when the page is wide; in Arabic the mark alone until the owner's Arabic wordmark «سديم» exists `[CONFIRM]` |
 | Search box | Firefox's 52 px field, 8 px radius (`--border-radius-medium`), page-raised fill, a 1 px line (`#d6d6d1` light, `#3a3b41` dark), no shadow. Focus: a gold border and a 2 px gold ring, no glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Firefox's `caption` font (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
@@ -152,12 +153,12 @@ the same spec:
 ### Home page blocks
 
 The new tab is Firefox's page with Sadim's blocks added by `homepage/lib/SadimHome.mjs` (research and decisions:
-`docs/research/home-page.md`). The default is search, shortcuts and the picture of the day; everything else is off
-until the user turns it on:
+`docs/research/home-page.md`). The default is one search box and the shortcuts; everything else is off until the
+user turns it on, with one click in the customise panel:
 
 | Block | Default | What it shows |
 | --- | --- | --- |
-| Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process, with its title, author, licence and source at the bottom inline start. Text on it sits on Saqr ink at 0.62 and is white (5.0:1 on a white picture). Plain is Firefox's tonal page; Sadim is the mark on ink (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is hidden on a picture |
+| Background | Plain (`#ffffff`, `#14171d` dark) | Picture of the day: Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process, with its title, author, licence and source on one line in the top bar beside the gear. One overlay of Saqr ink at 0.62 covers the whole picture and every text on it is white (5.0:1 on a white picture); no box behind any block. Plain is the page colour; Sadim is the mark on ink (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is hidden on a picture |
 | Clock and date | Off | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start |
 | Privacy | Off | Trackers Sadim blocked this week and an estimate of the time saved (50 ms each), counted on this device; opens `about:protections` |
 | Weather | Off | For a city the user picks from a bundled list; MET Norway's forecast, two decimal places of position |

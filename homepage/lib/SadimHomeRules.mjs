@@ -31,7 +31,7 @@ export const PRAYER_METHODS = [
  * sadim.regional. branch with Settings, Regional, so one switch is one pref wherever it is shown.
  */
 export const SETTINGS = {
-  background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "daily" },
+  background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "plain" },
   clock: { pref: "sadim.home.clock", type: "boolean", default: false },
   stats: { pref: "sadim.home.stats", type: "boolean", default: false },
   weather: { pref: "sadim.home.weather", type: "boolean", default: false },
@@ -51,6 +51,8 @@ export const FIREFOX_SETTINGS = {
   "feeds.topsites": { type: "boolean" },
   topSitesRows: { type: "number", oneOf: [1, 2, 3, 4] },
   showSponsoredTopSites: { type: "boolean" },
+  // The Sadim mark above the search box; hidden by default (settings/prefs.js), so the page is the search and tiles.
+  hideLogo: { type: "boolean" },
 };
 
 export function isValidFirefoxSetting(name, value) {

@@ -73,6 +73,7 @@ sadim-home-background-daily-description = From Wikimedia Commons, fetched once a
 sadim-home-background-plain = Plain
 sadim-home-background-sadim = Sadim
 sadim-home-blocks = On this page
+sadim-home-mark = Sadim mark
 sadim-home-shortcuts = Shortcuts
 sadim-home-shortcuts-rows = Rows of shortcuts
 sadim-home-sponsored = Sponsored shortcut

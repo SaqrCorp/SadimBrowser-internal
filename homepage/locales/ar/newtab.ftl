@@ -75,6 +75,7 @@ sadim-home-background-daily-description = من ويكيميديا كومنز، �
 sadim-home-background-plain = سادة
 sadim-home-background-sadim = سديم
 sadim-home-blocks = في هذه الصفحة
+sadim-home-mark = شعار سديم
 sadim-home-shortcuts = الاختصارات
 sadim-home-shortcuts-rows = صفوف الاختصارات
 sadim-home-sponsored = اختصار مموّل

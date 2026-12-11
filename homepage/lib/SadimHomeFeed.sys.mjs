@@ -154,6 +154,7 @@ export class SadimHomeFeed {
     const out = {
       settings: s,
       firefox: {
+        mark: !Services.prefs.getBoolPref(as("hideLogo"), true),
         topsites: Services.prefs.getBoolPref(as("feeds.topsites"), true),
         rows: Services.prefs.getIntPref(as("topSitesRows"), 1),
         sponsored: Services.prefs.getBoolPref(as("showSponsoredTopSites"), false),

@@ -44,6 +44,8 @@ test("settings/prefs.js sets every home pref to the rules' default", () => {
     const value = rule.type === "city" ? "" : rule.default;
     assert.equal(JSON.parse(match[1]), value, name);
   }
+  // By default the page is the search box and the shortcuts: Firefox's mark above the search is hidden too.
+  assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.hideLogo", true\);$/m);
 });
 
 test("every icon the page names is a generated Saqr Icon", () => {
@@ -70,6 +72,20 @@ test("the page never fetches: only the parent feed talks to the network", () => 
   assert.doesNotMatch(page, /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/);
 });
 
-test("the style sheet's scrim is the one the contrast test checks", () => {
-  assert.match(css, new RegExp(`--sadim-scrim: rgb\\(${SCRIM.color.join(" ")} / ${SCRIM.alpha}\\);`));
+test("the style sheet's tint is the one the contrast test checks", () => {
+  assert.match(css, new RegExp(`--sadim-tint: rgb\\(${SCRIM.color.join(" ")} / ${SCRIM.alpha}\\);`));
+});
+
+test("the design system: sizes and spaces from the tokens on a 4 px grid, one type scale, no pills", () => {
+  const tokens = css.slice(0, css.indexOf("/* The plain page"));
+  for (const [, name, value] of tokens.matchAll(/--sadim-(space-\d+|type-[a-z-]+|radius[a-z-]*|icon|control): (\d+)px;/g)) {
+    // Font sizes follow the scale; every line height, space and size sits on the grid
+    if (!/^type-[a-z]+$/.test(name)) {
+      assert.equal(Number(value) % 4, 0, name);
+    }
+  }
+  const rules = css.slice(css.indexOf("/* The plain page"));
+  // Outside the tokens, no font size, line height, gap, margin or padding is a raw length
+  assert.doesNotMatch(rules, /(font-size|line-height|gap|margin[a-z-]*|padding[a-z-]*):[^;]*\d(px|rem|em)\b/);
+  assert.doesNotMatch(css, /border-radius:\s*(999|100)\d*px/);
 });

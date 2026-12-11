@@ -39,8 +39,8 @@ data collection.
 | Decision | Why |
 | --- | --- |
 | Firefox's own page stays; Sadim adds blocks after the shortcuts | No change to Firefox's built bundle, so a rebase touches three small patches (`patches/README.md`, `0120` to `0122`) |
-| Default: search, shortcuts and the picture of the day | The owner's rule: nothing the user did not turn on, except search, tiles and the picture of the day |
-| Picture of the day from Wikimedia Commons | Free to show with credit (CC licences), changes daily, no account. Landscape rasters only; the credit (title, author, licence, source) sits at the bottom inline start, as on Brave's page |
+| Default: one search box and the shortcuts on a plain page (`#ffffff`, `#14171d` dark) | The owner's rule (2026-12-11, replacing the picture of the day as the default): nothing the user did not turn on, except search and tiles. The picture and the Sadim mark are one click away in the panel |
+| Picture of the day from Wikimedia Commons | Free to show with credit (CC licences), changes daily, no account. Landscape rasters only; the credit (title, author, licence, source) sits on one line in the top bar, so it never covers a block. Off by default |
 | Three layouts named as Edge names them: Focused, Inspirational, Informational | Words users already know. Focused is search and shortcuts on the plain page; Inspirational adds the picture; Informational adds the clock, privacy, weather and news. Changing a block by hand shows "Custom". A layout never changes a regional row |
 | Clock, privacy, weather and news off by default | The owner's rule; news and weather are the most complained-about blocks |
 | Privacy shows this week's blocked trackers from Firefox's own count and the time saved at 50 ms each | Brave's figure (`MILLISECONDS_PER_ITEM`, `components/brave_new_tab_ui/containers/newTab/stats.tsx` and `ios/brave-ios/Sources/BraveShields/BraveGlobalShieldStats.swift` in brave-core, where it is 50). The card says it is an estimate counted on this device |
@@ -59,7 +59,7 @@ credentials and carry a `User-Agent` contact address, as Wikimedia's and MET Nor
 
 | Block | Default | Request | How often |
 | --- | --- | --- | --- |
-| Picture of the day | On | `commons.wikimedia.org/w/api.php` for the day's file and credit, then the 1920 px image from `upload.wikimedia.org`, saved in the profile (`wallpaper/sadim-daily-YYYYMMDD`) | Once a day, after the first new tab, never before first paint |
+| Picture of the day | Off | `commons.wikimedia.org/w/api.php` for the day's file and credit, then the 1920 px image from `upload.wikimedia.org`, saved in the profile (`wallpaper/sadim-daily-YYYYMMDD`) | Once a day, after the first new tab, never before first paint |
 | Weather | Off | `api.met.no/weatherapi/locationforecast/2.0/compact` with the city's position to two decimals (about 1 km) | At most every 30 minutes while a new tab is open |
 | News | Off | Nour's search API (`sadim.home.news.endpoint`) | At most every 30 minutes |
 | Clock, Hijri date, prayer, qibla, Ramadan, digits | Off | None: computed on the device | |

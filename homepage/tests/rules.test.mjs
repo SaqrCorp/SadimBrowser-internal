@@ -27,14 +27,14 @@ import {
 
 const defaults = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.default]));
 
-test("defaults are international: only the picture of the day is on", () => {
-  assert.equal(defaults.background, "daily");
+test("defaults are international: a plain page with nothing on", () => {
+  assert.equal(defaults.background, "plain");
   for (const name of ["clock", "stats", "weather", "news", "hijri", "prayer", "ramadan"]) {
     assert.equal(defaults[name], false, name);
   }
   assert.equal(defaults.digits, "latn");
   assert.equal(defaults.city, "");
-  assert.equal(layoutOf(defaults), "inspirational");
+  assert.equal(layoutOf(defaults), "focused");
 });
 
 test("layouts never turn on a regional block", () => {

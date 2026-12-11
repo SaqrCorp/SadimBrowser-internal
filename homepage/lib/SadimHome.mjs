@@ -100,7 +100,7 @@ const background = el("div", { class: "sadim-background", "aria-hidden": "true" 
 const topbar = el("header", { class: "sadim-topbar" });
 const clock = el("div", { class: "sadim-clock", role: "group" });
 const gear = el("button", {
-  class: "sadim-gear sadim-on-image",
+  class: "sadim-gear",
   type: "button",
   "aria-haspopup": "dialog",
   "aria-expanded": "false",
@@ -108,7 +108,7 @@ const gear = el("button", {
 });
 const cards = el("section", { class: "sadim-cards" });
 const news = el("section", { class: "sadim-news" });
-const credit = el("p", { class: "sadim-credit sadim-on-image" });
+const credit = el("p", { class: "sadim-credit" });
 const panel = el("dialog", { class: "sadim-panel" });
 
 // The background: the picture of the day, Sadim's own picture, or the page's plain surface.
@@ -189,7 +189,6 @@ function renderClock() {
   }
   clock.replaceChildren(...lines);
   clock.hidden = !lines.length;
-  clock.classList.toggle("sadim-on-image", !!lines.length);
   clock.setAttribute("aria-label", t("sadim-home-clock-label"));
 }
 
@@ -469,6 +468,7 @@ function renderPanel() {
       value => set("background", value)
     ),
     el("h3", { text: t("sadim-home-blocks") }),
+    toggle("sadim-toggle-mark", t("sadim-home-mark"), ff.mark, v => send({ kind: "firefox", name: "hideLogo", value: !v })),
     toggle("sadim-toggle-shortcuts", t("sadim-home-shortcuts"), ff.topsites, v => send({ kind: "firefox", name: "feeds.topsites", value: v })),
     ff.topsites
       ? select(
@@ -595,8 +595,8 @@ async function start() {
   cards.hidden = true;
   news.hidden = true;
   cards.setAttribute("aria-label", t("sadim-home-cards-label"));
-  topbar.append(clock, gear);
-  root.append(background, topbar, credit, panel);
+  topbar.append(clock, credit, gear);
+  root.append(background, topbar, panel);
   document.body.append(root);
 
   stringsReady = true;
@@ -674,6 +674,7 @@ const STRING_IDS = [
   "sadim-home-background-plain",
   "sadim-home-background-sadim",
   "sadim-home-blocks",
+  "sadim-home-mark",
   "sadim-home-shortcuts",
   "sadim-home-shortcuts-rows",
   "sadim-home-sponsored",
