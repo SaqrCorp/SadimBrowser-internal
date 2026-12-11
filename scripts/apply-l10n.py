@@ -24,7 +24,8 @@ given with --l10n-root, laid out as <root>/<locale>/<path>.
 For Arabic, every Mozilla string first gets Sadim's word for a tab, «تبويب»,
 in place of Mozilla's «لسان» (docs/ARCHITECTURE.md section 9; docs/DESIGN.md,
 Words). An unknown form of the word is an error, so a new string is not
-shipped half converted.
+shipped half converted. After the overlays, the Arabic installer strings get
+right-to-left marks after their closing punctuation (rtl_marks).
 
 Usage: apply-l10n.py <firefox-source> [--l10n-root DIR] [--locale LOCALE ...]
 """
@@ -115,6 +116,36 @@ def arabic_tabs(root):
     return count
 
 
+# Right-to-left locales: their Windows installer strings get a right-to-left
+# mark (U+200F) after each mark that ends a sentence, line or label. NSIS lays
+# an RTL installer out mirrored and gives every control WS_EX_RTLREADING, so
+# Windows draws each line right to left. Wine's static control ignores that
+# style (Wine 9.0 dlls/comctl32/static.c) and draws each line left to right,
+# which puts a closing full stop or colon at the right end, where an Arabic
+# line starts. Followed by the mark, it sits between two right-to-left
+# characters and stays at the end of the sentence; on Windows nothing moves.
+RTL_LOCALES = {"ar"}
+RLM = "\u200f"
+END_MARK = re.compile(r'([.:!?؟،؛…])(?!' + RLM + r')(?=[ \t]|\\[rn]|"?$)')
+
+
+def rtl_marks(root):
+    """Add right-to-left marks to the installer's .properties values; return the count."""
+    count = 0
+    for path in sorted((root / "browser" / "installer").glob("*.properties")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not PROPERTY.match(line):
+                continue
+            key, value = line.split("=", 1)
+            value, n = END_MARK.subn(r"\1" + RLM, value.rstrip())
+            if n:
+                lines[i] = f"{key}={value}"
+                count += n
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return count
+
+
 def target_for(src, l10n_root, locale, rel):
     if locale == "en-US":
         top, rest = rel.parts[0], Path(*rel.parts[1:])
@@ -191,6 +222,8 @@ def main():
             target = target_for(args.src, args.l10n_root, locale, rel)
             ids = apply_file(overlay, target)
             print(f"{locale}: {rel}: {', '.join(ids)}")
+        if locale in RTL_LOCALES and args.l10n_root:
+            print(f"{locale}: right-to-left marks in the installer: {rtl_marks(args.l10n_root / locale)}")
 
 
 if __name__ == "__main__":

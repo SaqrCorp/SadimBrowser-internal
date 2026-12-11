@@ -69,7 +69,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences (with `settings/firstrun.json` appended as `browser.aboutwelcome.screens`), string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
-| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
+| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files; last, puts a right-to-left mark after the closing punctuation of the Arabic installer strings (`rtl_marks`) | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
 | `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
@@ -255,10 +255,22 @@ Replace this paragraph with the real flow when code lands.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).
-- The Windows installers were tested only under Wine (2026-12-10): first with Sadim's `setup.exe` and `helper.exe`
-  around Mozilla's ESR files, then with the CI-built installers. None has run on Windows. Shortcuts are untested:
-  Wine fails to create any NSIS shortcut. The Arabic installer does not mirror the Sadim mark: its side image and
-  header match the English installer's pixel for pixel.
+- The Windows installers were tested only under Wine (2026-12-10 and 2026-12-11): first with Sadim's `setup.exe` and
+  `helper.exe` around Mozilla's ESR files, then with the CI-built installers. None has run on Windows. Shortcuts are
+  untested: Wine fails to create any NSIS shortcut.
+- Wine 9.0 draws the Arabic installer's text wrong, and Mozilla's own Arabic ESR 153.9.0 installer the same way under
+  the same Wine. NSIS lays an RTL page out mirrored and gives each control `WS_EX_RTLREADING`
+  (`CDialogTemplate::ConvertToRTL`, nsDialogs `ConvertStyleToRTL`); Wine's static control ignores that style
+  (`dlls/comctl32/static.c` maps only `WS_EX_RIGHT`), so it lays each line out left to right. Three effects: closing
+  punctuation lands where the line starts, fixed by the right-to-left marks `scripts/apply-l10n.py` adds; each line
+  starts at the box's left edge and stops short of its right edge, because Wine wraps and aligns by the width of
+  unjoined Arabic letters and draws the narrower joined ones; and the access-key underline of «ا&لبدء» shows as a
+  stray "_" beside the line. The last two have no fix in Sadim's files. How Windows draws it is unverified.
+- The Arabic buttons read «< التالي» and «السابق >», as in Mozilla's Arabic installer: in a right-to-left wizard Next
+  sits left of Back and its arrow points left, the direction of the next page. Keep them.
+- The Sadim mark is not mirrored in the Arabic installer, under Wine or on Windows: NSIS mirrors control positions
+  but sets `WS_EX_LAYOUTRTL` only on tree and list views, so the bitmaps are drawn as they are. A mark is not a
+  direction and must not mirror (`.agents/memory/saqr-icons.md`).
 - Info-ZIP's `zip` reads default options from the `ZIP` and `ZIPOPT` environment variables. The first CI build set
   `ZIP` to the package name, so `zip` wrote the Arabic `helper.exe` and `setup.ini` to another file and the Arabic
   installer shipped the English uninstaller and the Latin brand name. `scripts/make-installers.sh` now clears both
@@ -275,7 +287,7 @@ Replace this paragraph with the real flow when code lands.
 - The Arabic installer sets the brand to «سديم» through `distribution/setup.ini`, so its shortcuts and its entry in
   Windows' Apps list say «سديم», and the English installer's say Sadim `[CONFIRM]`.
 - Mozilla's Arabic installer strings use both «تنصيب» and «تثبيت» for install; `l10n/ar/browser/installer/` fixes
-  three strings only. A native review of the rest `[CONFIRM]`.
+  six strings and «بابت» (byte) only. A native review of the rest `[CONFIRM]`.
 - `arabic_tabs` in `scripts/apply-l10n.py` rewrites `.ftl` files only. «لسان» is still in Arabic `.properties` files:
   `browser/chrome/browser/browser.properties`, `sitePermissions.properties`, `taskbar.properties` and devtools.
 - `un.SendUninstallPing` and `PrepareTelemetryPing` stay in the NSIS source, unreferenced; makensis warns (6010,
