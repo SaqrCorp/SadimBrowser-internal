@@ -152,6 +152,7 @@ Startup: a first-run import runs before the first window. The workspaces then op
 | `arcimport/ArcProfileMigrator.sys.mjs` | The migrator: Chromium data, the sidebar as bookmarks, the SESSION resource for workspaces, `getArcSummary` for the preview |
 | `patches/0140` to `0142` | Register the migrator, Arc's folders, and the strings file |
 | `patches/0143`, `0144` | The wizard's "Spaces and pinned tabs" checkbox, its counts and its result line |
+| `patches/0145` | The wizard's loading icon held still (a Saqr Icons clock), and its one off-grid margin |
 | `l10n/ar/browser/browser/migrationWizard.ftl` | The wizard's result lines in Arabic, which Mozilla's Arabic lacks at ESR 153.9.0 |
 | `settings/prefs.js` | `browser.migrate.arc.enabled`, `sadim.arcImport.dataDir` (a stand-in folder for tests and screenshots), `sadim.arcImport.maxTabs` |
 
@@ -176,7 +177,8 @@ line under "Spaces and pinned tabs": "5 spaces: 7 pinned tabs, 3 tab groups", "A
 import", the tab limit, or "Could not open the spaces".
 
 Nothing here is new visual design: the checkbox, summary line, progress icons and header are Firefox's, with Sadim's
-theme tokens. No animation is added; the wizard's own loading indicator is Firefox's.
+theme tokens. No animation is added, and one is removed: Firefox spins a gradient ring in an endless 1 s loop while a
+resource imports; Sadim shows a still clock instead (`docs/design/SYSTEM.md`, Motion).
 
 Not built: a first-run entry (the first run in #18 has no import step) and a preview that lists each space by name.
 
