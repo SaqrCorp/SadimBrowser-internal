@@ -102,6 +102,25 @@ export function tcpReachable(host, port, timeoutMs = 5000) {
   });
 }
 
+/**
+ * Deletes bridge configs (they hold the private key) that a crash or a kill
+ * left behind. Called once at startup, before any bridge runs.
+ */
+export async function removeBridgeFiles() {
+  let dir = PathUtils.join(PathUtils.profileDir, "sadim-vpn");
+  let children = [];
+  try {
+    children = await IOUtils.getChildren(dir);
+  } catch {
+    return;
+  }
+  for (let path of children) {
+    if (/^bridge-\d+\.conf$/.test(PathUtils.filename(path))) {
+      await IOUtils.remove(path, { ignoreAbsent: true });
+    }
+  }
+}
+
 export function bridgePath() {
   let file = Services.dirsvc.get("GreBinD", Ci.nsIFile);
   file.append(AppConstants.platform == "win" ? "sadim-wireproxy.exe" : "sadim-wireproxy");

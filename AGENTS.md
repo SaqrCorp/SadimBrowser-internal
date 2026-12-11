@@ -234,7 +234,7 @@ looked up locally (the kill switch), and pages show the VPN error page (`patches
 - VPN gaps: under window or container rules, requests with no window or container (service workers in a window
   scope, favicons fetched by the parent process, OCSP) follow the next rule down, often direct. DNS over HTTPS skips
   the VPN, as in IP Protection; the captive portal check does not, unlike IP Protection, so a portal login needs the
-  rule set to Off (`docs/research/vpn-handler.md` section 9). Bridges outlive a crash of Sadim. HTTP proxies take no user name and password (Firefox sends
+  rule set to Off (`docs/research/vpn-handler.md` section 9). Bridges outlive a crash of Sadim; the next start deletes any bridge config left behind, and no bridge starts after `SadimVPN.uninit`. HTTP proxies take no user name and password (Firefox sends
   `Proxy-Authorization` only to HTTPS proxies).
 - VPN `[CONFIRM]`: the exit check endpoint (Cloudflare's trace page, named in Settings), the button placing itself on
   the toolbar when the first connection is added, and window rules lasting only for the session.

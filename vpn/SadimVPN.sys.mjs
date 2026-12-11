@@ -44,6 +44,8 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///browser/components/sadimvpn/SadimVPNBridge.sys.mjs",
   freeLoopbackPort:
     "moz-src:///browser/components/sadimvpn/SadimVPNBridge.sys.mjs",
+  removeBridgeFiles:
+    "moz-src:///browser/components/sadimvpn/SadimVPNBridge.sys.mjs",
   tcpReachable:
     "moz-src:///browser/components/sadimvpn/SadimVPNBridge.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
@@ -123,6 +125,7 @@ class SadimVPNService extends EventTarget {
   #probes = new Map();
   #filterRegistered = false;
   #loadDone = false;
+  #shutDown = false;
   #rules = { profile: OFF, private: INHERIT, containers: {} };
   #speculativeDefaults = null;
 
@@ -159,6 +162,7 @@ class SadimVPNService extends EventTarget {
     this.#loaded = this.#store
       .load()
       .catch(e => console.error("Sadim VPN: settings did not load", e))
+      .then(() => lazy.removeBridgeFiles())
       .then(() => {
         this.#loadDone = true;
         return this.#sync();
@@ -166,6 +170,8 @@ class SadimVPNService extends EventTarget {
   }
 
   uninit() {
+    // Windows unload after this; their rules must not start new bridges.
+    this.#shutDown = true;
     if (this.#filterRegistered) {
       lazy.ProxyService.unregisterChannelFilter(this.#filter);
       this.#filterRegistered = false;
@@ -261,7 +267,7 @@ class SadimVPNService extends EventTarget {
   async setWindowRule(win, value) {
     await this.#loaded;
     let had = this.#windowRules.has(win);
-    if (value === undefined || value === INHERIT) {
+    if (value == null || value === INHERIT) {
       this.#windowRules.delete(win);
       this.#windowRuleCount -= had ? 1 : 0;
     } else {
@@ -311,6 +317,9 @@ class SadimVPNService extends EventTarget {
   }
 
   async #sync() {
+    if (this.#shutDown) {
+      return;
+    }
     this.#rules = this.#store.rules;
     let wanted = this.#inUse();
     for (let id of [...this.#connections.keys()]) {
@@ -378,6 +387,9 @@ class SadimVPNService extends EventTarget {
   }
 
   async #connect(c) {
+    if (this.#shutDown) {
+      return;
+    }
     let entry = this.#store.get(c.id);
     if (!entry) {
       c.set(Status.FAILED, "missing");
