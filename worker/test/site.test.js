@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Run: node --test (from updates/worker). Node 24, no packages.
+// Run: node --test (from worker/). Node 24, no packages.
 // The website's pages are static assets that never reach the Worker; these
 // tests cover what does: paths no asset matches.
 import assert from "node:assert/strict";
@@ -52,10 +52,14 @@ test("the website answers GET and HEAD only", async () => {
   assert.deepEqual(env.ASSETS.seen, []);
 });
 
-test("update checks never reach the website code", async () => {
+test("crash summaries never reach the website code", async () => {
   const env = { ASSETS: assets() };
-  const res = await get("/update/6/Sadim/153.9.0/20261202012535/Linux_x86_64-gcc3/ar/release/Linux/ISET:SSE4_2/default/default/update.xml", { env });
-  assert.equal(res.status, 200);
-  assert.match(await res.text(), /<updates\/>/);
+  const res = await get("/crash/submit", { env });
+  assert.equal(res.status, 405);
   assert.deepEqual(env.ASSETS.seen, []);
+});
+
+test("the old update path is a missing page: updates come from GitHub Releases", async () => {
+  const res = await get("/update/6/Sadim/153.9.0/20261202012535/Linux_x86_64-gcc3/ar/release/Linux/default/default/default/update.xml");
+  assert.equal(res.status, 404);
 });

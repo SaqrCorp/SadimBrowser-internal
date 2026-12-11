@@ -104,11 +104,12 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   bookmark star, sidebar, page actions, the overflow and panel menus, context menus, the reload and stop animation)
   and for every page Sadim adds (new tab, search choice screen, settings and privacy page), with reload and menu no
   longer mirrored right to left; new tab page; Sadim's search list with no partner codes; Firefox's
-  Windows installer rebranded; Sadim's update-signing keys made offline and the update Worker deployed (the updater,
-  Worker, signing and release workflow are built, `docs/RELEASING-UPDATES.md`); privacy defaults
+  Windows installer rebranded; Sadim's update-signing keys made offline and the first dev release published (the
+  updater, update files, signing and release workflow are built, `docs/RELEASING-UPDATES.md`); privacy defaults
   (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
-- **Free:** a Cloudflare Worker, 100,000 requests a day (about 25,000 daily installs); update files on GitHub
-  Releases once the repository is public, or Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
+- **Free:** update files and MARs on this repository's GitHub Releases (public), no Cloudflare request per update
+  check; the website as Cloudflare static assets; crash summaries on a Worker and D1 within the free limits
+  (`docs/RELEASE_ENGINEERING.md` sections 4 and 10); Blacksmith as above.
 - **Later:** none.
 - **Gate:** no public release, the dev channel included, until Sadim has its own Google Safe Browsing key and Google's
   agreement for commercial use (owner's decision, 2026-12-10). `release.yml` fails without the `SADIM_SAFEBROWSING_KEY`

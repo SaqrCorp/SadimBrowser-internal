@@ -25,14 +25,16 @@ options and uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Website and updates
 
-Sadim's website and update server will be one Cloudflare Worker at `https://sadimbrowser.sqr.workers.dev`, built from
-`site/` and `updates/worker/`; it is not deployed yet. How releases reach users:
+Sadim updates itself from this repository's GitHub Releases. Its website, with the downloads and the update log,
+will be at `https://sadimbrowser.sqr.workers.dev`, built from `site/` and served by the Worker in `worker/`, which
+also receives the crash summaries users choose to send; it is not deployed yet. How releases reach users:
 [docs/RELEASE_ENGINEERING.md](docs/RELEASE_ENGINEERING.md); deploying: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## الموقع والتحديثات
 
-سيكون موقع سديم وخادم تحديثاته خدمة واحدة على Cloudflare Workers في `https://sadimbrowser.sqr.workers.dev`، يُبنى من
-`site/` و`updates/worker/`، ولم يُنشر بعد.
+يحدّث سديم نفسه من إصدارات هذا المستودع على GitHub. وسيكون موقعه، وفيه التنزيلات وسجل التحديثات، في
+`https://sadimbrowser.sqr.workers.dev`، يُبنى من `site/` وتقدّمه الخدمة في `worker/`، وهي التي تستقبل ملخّصات الأعطال
+التي يختار المستخدم إرسالها. لم يُنشر بعد.
 
 ## Licence
 

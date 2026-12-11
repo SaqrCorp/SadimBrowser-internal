@@ -2,7 +2,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Read a complete MAR and write the update.xml that offers it.
+"""Read a complete MAR and write the update files that offer it.
 
     make-update-xml.py info  --mar FILE --channel-id ID
     make-update-xml.py write --mar FILE --channel-id ID --url URL
@@ -12,25 +12,36 @@
                              [--channels updates/channels.json
                               --channel NAME [--channel NAME ...]
                               --target BUILD_TARGET]
-    make-update-xml.py rollout --channels updates/channels.json
-                               --channel NAME [--rollout N] [--halt on|off]
+    make-update-xml.py manifests --channels updates/channels.json --out DIR
+                                 [--halt NAME ...]
+    make-update-xml.py halt --channels updates/channels.json
+                            --channel NAME on|off
 
 Everything in update.xml comes from the MAR itself: the version and build ID
 from its application.ini, the size and SHA-512 from its bytes. The MAR's
 product information block must name the expected MAR channel ID and the same
 version as application.ini, so a dev MAR never lands on the release channel.
 
-`--channels` also records the MAR as the target's current release in
-updates/channels.json, in each `--channel`, which the update Worker
-(updates/worker/) serves; the old current release becomes the previous one.
-`write` never changes a rollout or a halt: `rollout` does, in a reviewed pull
-request (docs/RELEASING-UPDATES.md, .github/workflows/rollout.yml).
+Sadim's update files are static: one <channel>-<BUILD_TARGET>.xml per channel
+and target on the `updates` prerelease of this repository, which the URL
+compiled into every build asks for (patches/0030). The client refuses an
+offer that is not newer than itself (UpdateService.sys.mjs
+updateIsAtLeastAsOldAs), so one file serves every older build.
+
+`--channels` records the MAR as the target's current release in
+updates/channels.json, in each `--channel`; the old current release becomes
+the previous one, kept as the record of what a rollback would rebuild.
+`manifests` writes every channel's and target's file from channels.json; a
+halted channel, a `--halt` one or a target with no release gets
+<updates/>. .github/workflows/publish-updates.yml runs it on every change to
+channels.json on main (docs/RELEASING-UPDATES.md).
 
 `--open-url` is the page Firefox opens once after the update (the update log);
-%LOCALE% in it becomes en-US or ar, and Firefox itself fills %OLD_VERSION%.
-Each `--download` is an installer or package published beside the MAR, in the
-same folder of the same release; its name, address, size and SHA-256 go into
-channels.json for the website's download page (site/).
+Firefox fills %OLD_VERSION% in it and nothing else, and the page picks its
+language from the browser's. Each `--download` is an installer or package
+published beside the MAR, in the same folder of the same release; its name,
+address, size and SHA-256 go into channels.json for the website's download
+page (site/).
 
 Standard library only, so it runs in the build job with the system Python.
 Formats: docs/research/firefox-engineering.md sections 4.2, 4.3 and 7.3.
@@ -43,12 +54,18 @@ import hashlib
 import json
 import lzma
 import os
+import re
+import importlib.util
 import struct
 import sys
 
-# The locales Sadim ships; a details URL may hold %LOCALE%, filled with the
-# client's locale when it is one of these, else the first.
-LOCALES = ("en-US", "ar")
+# The build targets Sadim ships, as Firefox fills %BUILD_TARGET%
+# (UpdateUtils.sys.mjs): every channel gets a file for each.
+TARGETS = ("WINNT_x86_64-msvc-x64", "Linux_x86_64-gcc3")
+# Pull request and hand builds (scripts/sadim-version.py, channel test) ask
+# for these files and are always offered nothing, so a build under test never
+# replaces itself.
+ALWAYS_EMPTY = ("test",)
 # application.ini sits at the root on Windows and Linux, here on macOS.
 APP_INI_NAMES = ("application.ini", "Contents/Resources/application.ini")
 PRODUCT_INFO_BLOCK = 1
@@ -144,14 +161,17 @@ def inspect(path, channel_id):
     }
 
 
+def _load_versions():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sadim-version.py")
+    spec = importlib.util.spec_from_file_location("sadim_version", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def compare_versions(a, b):
-    """Compare dotted numeric versions such as 153.9.0; -1, 0 or 1."""
-    pa = [int(x) for x in a.split(".")]
-    pb = [int(x) for x in b.split(".")]
-    width = max(len(pa), len(pb))
-    pa += [0] * (width - len(pa))
-    pb += [0] * (width - len(pb))
-    return (pa > pb) - (pa < pb)
+    """-1, 0 or 1, in Firefox's order (153.9.0.1b2 < 153.9.0.1); scripts/sadim-version.py."""
+    return _load_versions().compare(a, b)
 
 
 def is_newer(release, version, build_id):
@@ -168,19 +188,16 @@ def is_newer(release, version, build_id):
 
 
 def attr(value):
-    """An XML attribute value in double quotes, escaped as update.js does."""
+    """An XML attribute value in double quotes, escaped for XML."""
     text = str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
     return f'"{text}"'
 
 
-def details_for(template, locale):
-    return template.replace("%LOCALE%", locale if locale in LOCALES else LOCALES[0])
-
-
-def update_xml(release, locale=LOCALES[0]):
+def update_xml(release):
     """The update.xml for one release, or `<updates/>` for None.
 
-    updates/worker/src/update.js renders the same bytes; tests check both.
+    A release with an openURL asks Firefox to open that page once after the
+    update (actions="showURL"; BrowserContentHandler.sys.mjs).
     """
     head = '<?xml version="1.0" encoding="UTF-8"?>\n'
     if release is None:
@@ -189,12 +206,12 @@ def update_xml(release, locale=LOCALES[0]):
     fields = [
         ("appVersion", release["appVersion"]),
         ("buildID", release["buildID"]),
-        ("detailsURL", details_for(release["detailsURL"], locale)),
+        ("detailsURL", release["detailsURL"]),
         ("displayVersion", release["displayVersion"]),
         ("type", "minor"),
     ]
     if open_url is not None:
-        fields = [("actions", "showURL"), *fields[:4], ("openURL", details_for(open_url, locale)), fields[4]]
+        fields = [("actions", "showURL"), *fields[:4], ("openURL", open_url), fields[4]]
     update = " ".join(f"{k}={attr(v)}" for k, v in fields)
     patch = " ".join(
         f"{k}={attr(v)}"
@@ -260,15 +277,18 @@ def validate_channels(config):
     if not isinstance(channels, dict) or not channels:
         raise ValueError("channels.json: channels must be a non-empty object")
     for name, channel in channels.items():
-        rollout = channel.get("rollout")
-        if not isinstance(rollout, int) or isinstance(rollout, bool) or not 0 <= rollout <= 100:
-            raise ValueError(f"channels.json: {name}.rollout must be a whole number from 0 to 100")
+        if not re.fullmatch(r"[a-z]+", name):
+            raise ValueError(f"channels.json: channel name {name!r} must be lowercase letters")
+        if set(channel) - {"halt", "targets"}:
+            raise ValueError(f"channels.json: {name} has keys other than halt and targets")
         if not isinstance(channel.get("halt"), bool):
             raise ValueError(f"channels.json: {name}.halt must be true or false")
         targets = channel.get("targets")
         if not isinstance(targets, dict):
             raise ValueError(f"channels.json: {name}.targets must be an object")
         for target, slots in targets.items():
+            if target not in TARGETS:
+                raise ValueError(f"channels.json: {name}.{target} is not one of {', '.join(TARGETS)}")
             for slot in ("current", "previous"):
                 release = slots.get(slot)
                 if release is None:
@@ -276,8 +296,9 @@ def validate_channels(config):
                 for key, kind in RELEASE_KEYS.items():
                     if not isinstance(release.get(key), kind):
                         raise ValueError(f"channels.json: {name}.{target}.{slot}.{key} must be {kind.__name__}")
-                if not release["url"].startswith("https://"):
-                    raise ValueError(f"channels.json: {name}.{target}.{slot}.url must be https")
+                for key in ("url", "detailsURL"):
+                    if not release[key].startswith("https://"):
+                        raise ValueError(f"channels.json: {name}.{target}.{slot}.{key} must be https")
                 open_url = release.get("openURL")
                 if open_url is not None and not (isinstance(open_url, str) and open_url.startswith("https://")):
                     raise ValueError(f"channels.json: {name}.{target}.{slot}.openURL must be an https string")
@@ -308,18 +329,33 @@ def record_release(config, channel, target, release):
     return config
 
 
-def set_rollout(config, channel, rollout=None, halt=None):
-    """Change a channel's rollout percentage or halt switch."""
+def set_halt(config, channel, halt):
+    """Stop a channel (halt true: it offers nothing at all) or start it again."""
     if channel not in config["channels"]:
         raise ValueError(f"channels.json has no channel {channel!r}")
-    if rollout is None and halt is None:
-        raise ValueError("give --rollout, --halt or both")
-    if rollout is not None:
-        config["channels"][channel]["rollout"] = rollout
-    if halt is not None:
-        config["channels"][channel]["halt"] = halt
+    config["channels"][channel]["halt"] = halt
     validate_channels(config)
     return config
+
+
+def manifests(config, halted=()):
+    """{file name: update.xml} for every channel and target in channels.json.
+
+    A halted channel offers nothing, not even an older release: the switch for
+    a release that must not spread further. A channel named in `halted` but not
+    in channels.json (dev) gets empty files too, and so does the test channel.
+    """
+    validate_channels(config)
+    names = list(config["channels"])
+    names += [h for h in (*halted, *ALWAYS_EMPTY) if h not in names]
+    files = {}
+    for name in names:
+        channel = config["channels"].get(name, {"halt": True, "targets": {}})
+        stop = channel["halt"] or name in halted or name in ALWAYS_EMPTY
+        for target in TARGETS:
+            current = channel["targets"].get(target, {}).get("current")
+            files[f"{name}-{target}.xml"] = update_xml(None if stop else current)
+    return files
 
 
 def load_channels(path):
@@ -335,21 +371,26 @@ def save_channels(path, config):
     os.replace(tmp, path)
 
 
-def rollout_main(args):
-    config = load_channels(args.channels)
-    halt = None if args.halt is None else args.halt == "on"
-    save_channels(args.channels, set_rollout(config, args.channel, args.rollout, halt))
+def manifests_main(args):
+    os.makedirs(args.out, exist_ok=True)
+    for name, xml in manifests(load_channels(args.channels), args.halt).items():
+        with open(os.path.join(args.out, name), "w", encoding="utf-8") as f:
+            f.write(xml)
+        print(name)
     return 0
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    r = sub.add_parser("rollout")
-    r.add_argument("--channels", required=True)
-    r.add_argument("--channel", required=True)
-    r.add_argument("--rollout", type=int, help="share of background checks offered the current release, 0 to 100")
-    r.add_argument("--halt", choices=("on", "off"), help="on: the channel offers no update at all")
+    m = sub.add_parser("manifests")
+    m.add_argument("--channels", required=True)
+    m.add_argument("--out", required=True, help="folder for the <channel>-<target>.xml files")
+    m.add_argument("--halt", action="append", default=[], help="channel to publish empty; repeat")
+    h = sub.add_parser("halt")
+    h.add_argument("--channels", required=True)
+    h.add_argument("--channel", required=True)
+    h.add_argument("state", choices=("on", "off"), help="on: the channel offers no update at all")
     for name in ("info", "write"):
         p = sub.add_parser(name)
         p.add_argument("--mar", required=True)
@@ -357,8 +398,8 @@ def main(argv=None):
     w = sub.choices["write"]
     w.add_argument("--url", required=True, help="https address the client downloads the MAR from")
     w.add_argument("--display-version", required=True)
-    w.add_argument("--details-url", required=True, help="release notes; %%LOCALE%% becomes en-US or ar")
-    w.add_argument("--open-url", help="page to open once after the update; %%LOCALE%% becomes en-US or ar")
+    w.add_argument("--details-url", required=True, help="release notes page")
+    w.add_argument("--open-url", help="page to open once after the update; Firefox fills %%OLD_VERSION%%")
     w.add_argument("--download", action="append", default=[], help="installer or package beside the MAR; repeat")
     w.add_argument("--output", help="update.xml to write (default: standard output)")
     w.add_argument("--channels", help="updates/channels.json to record the release in")
@@ -367,14 +408,20 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        if args.command == "rollout":
-            return rollout_main(args)
+        if args.command == "manifests":
+            return manifests_main(args)
+        if args.command == "halt":
+            config = load_channels(args.channels)
+            save_channels(args.channels, set_halt(config, args.channel, args.state == "on"))
+            return 0
         facts = inspect(args.mar, args.channel_id)
         if args.command == "info":
             print(json.dumps(facts, indent=2))
             return 0
         if not args.url.startswith("https://"):
             raise ValueError("--url must be https")
+        if not args.details_url.startswith("https://"):
+            raise ValueError("--details-url must be https")
         if args.open_url is not None and not args.open_url.startswith("https://"):
             raise ValueError("--open-url must be https")
         release = {

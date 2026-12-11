@@ -72,14 +72,15 @@ pref("browser.smartwindow.enabled", false);
 pref("browser.ai.control.smartWindow", "blocked");
 pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
 
-// Updates: Firefox's updater from Sadim's server with Sadim's keys
+// Updates: Firefox's updater reads static update files from Sadim's GitHub
+// Releases (patches/0030) and installs only MARs signed with Sadim's keys
 // (docs/RELEASING-UPDATES.md). This file replaces Mozilla's branding prefs,
 // so the update timings Firefox keeps there are set here, with the values of
 // Mozilla's release branding: check every 6 hours, ask after 8 days, badge
 // the menu 4 days after an update is ready. The manual download page and the
-// release notes are on Sadim's site (site/, updates/worker/); Firefox fills
-// %LOCALE% and the site answers in Arabic or English.
-pref("app.update.url.manual", "https://sadimbrowser.sqr.workers.dev/?lang=%LOCALE%");
+// release notes are on Sadim's site (site/, worker/); Firefox fills %LOCALE%
+// and the site answers in Arabic or English.
+pref("app.update.url.manual", "https://sadimbrowser.sqr.workers.dev/download/?lang=%LOCALE%");
 pref("app.update.url.details", "https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%");
 pref("app.update.interval", 21600);
 pref("app.update.promptWaitTime", 691200);
@@ -114,8 +115,16 @@ pref("app.normandy.api_url", "");
 pref("nimbus.rollouts.enabled", false);
 pref("browser.discovery.enabled", false);
 
-// Crash reports. The crash reporter is not built (mozconfigs/common).
+// Crash reports (owner, 2026-12-11): opt-in, a summary only, to Sadim's
+// Worker (mozconfigs/common, patches/0035 to 0037). Nothing is sent until the
+// user ticks "send" in the crash window or on the tab crash page; both
+// remember the answer. "Always send" stays the user's to turn on, in Settings
+// or the tab crash page, so it is not locked. No memory test after a crash.
+// Firefox's bar that re-offers unsent reports stays off, as on Firefox's
+// release channel [CONFIRM].
 pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false);
+pref("browser.tabs.crashReporting.sendReport", false);
+pref("browser.crashReporter.memtest", false);
 
 // New tab: none of Mozilla's sponsored tiles, sponsored stories or Pocket
 // stories. Sadim's own sponsored shortcut is set at the end of this file.

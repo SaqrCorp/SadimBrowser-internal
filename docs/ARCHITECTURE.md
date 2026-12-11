@@ -394,30 +394,34 @@ Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.
 
 Built on 2026-12-10; nothing released yet. The procedure is `docs/RELEASING-UPDATES.md`.
 
-- Channels: `dev` (every pull request build, MAR channel ID `sadim-dev`) and `release` (tags from `main`,
-  `sadim-release`), set by `SADIM_UPDATE_CHANNEL` in `mozconfigs/common`. Alpha and beta channels wait until there
-  are testers to put on them.
+- Versions and channels (owner, 2026-12-11, after twlm-playground): `version.txt` holds `153.9.0.1`, the ESR version
+  and Sadim's build number. `test` (pull request and hand builds, `153.9.0.1a0`, never updated), `dev` (the rolling
+  `dev` prerelease, `153.9.0.1a1`), `beta` (`153.9.0.1b<n>`) and `release` (`153.9.0.1`), each with its own MAR
+  channel ID, set by `SADIM_UPDATE_CHANNEL` in `mozconfigs/common` and named by `scripts/sadim-version.py`
+  (`docs/RELEASE_ENGINEERING.md` sections 2 and 3).
 - Updater: Firefox's own, on in every build. `patches/0031-sadim-mar-certificates.patch` makes every channel trust
   `release_primary.der` and `release_secondary.der`, which `scripts/apply.sh` copies from `updates/certs/`. Those are
   placeholders until the owner makes the real keys offline (`docs/RELEASING-UPDATES.md` section 3). The primary
   private key lives only in the `release` environment's secret, the secondary only offline; losing both strands every
   install.
-- Server: `patches/0030-sadim-update-host.patch` points the compiled update URL at `sadimbrowser.sqr.workers.dev`
-  (owner, 2026-12-11), a Cloudflare Worker (`updates/worker/`) that answers `update.xml` from `updates/channels.json`,
-  with a staged-rollout share and a stop switch per channel (`dev`, `beta`, `release`), and serves the website
-  (`site/`) as static assets. Not deployed (`docs/DEPLOYMENT.md`, `docs/RELEASE_ENGINEERING.md`). Complete update files only, no partial ones, served from the
-  release's GitHub Releases page, which needs the repository public, or Cloudflare R2 `[CONFIRM]`.
-- Release: `release.yml` on a `v<ESR>-<n>` tag builds both platforms on the `release` channel (`beta` for a
-  `-rc<n>` tag), signs and verifies
-  each MAR after the owner approves the `release` environment, writes the update files, stages a draft release and
-  runs the N to N+1 update test (Linux every tag, Windows on release candidates).
-- Rollout: 25 then 100 after 48 hours; a release with only Mozilla's fixes goes to 100 once its dev build passes
-  (owner's decision, 2026-12-10).
+- Update files: `patches/0030-sadim-update-host.patch` points the compiled update URL at
+  `github.com/SaqrCorp/SadimBrowser/releases/download/updates/%CHANNEL%-%BUILD_TARGET%.xml` (owner, 2026-12-11):
+  static files that `publish-updates.yml` writes from `updates/channels.json`, with a stop per channel. Complete
+  update files only, no partial ones, on each version's release. No server runs code for an update check
+  (`docs/RELEASE_ENGINEERING.md` section 4).
+- Release: `release.yml`, run by hand on `main` with a channel, builds both platforms (Linux with PGO and LTO, both
+  with crash report symbols), signs and verifies each MAR after the owner approves the `release` environment, writes
+  the update files, stages a draft (beta, release) or replaces the `dev` prerelease, and runs the N to N+1 update test
+  (Linux every run, Windows on beta).
+- Pace: beta first, release after 48 hours; a release with only Mozilla's fixes goes to release at once (owner's
+  decision, 2026-12-10). A rollback is the last good source as the next build number.
+- Crash reports: opt-in summaries without the memory dump, to the Worker `sadimbrowser` (`worker/`), published daily
+  as counts (`patches/0035` to `0037`, `docs/RELEASE_ENGINEERING.md` section 10).
 - No release without Safe Browsing: `release.yml` fails first when the `SADIM_SAFEBROWSING_KEY` secret is missing
   (owner's decision, 2026-12-10; `docs/SECURITY.md` H1).
 - Every two weeks: a scheduled workflow sees Mozilla's new ESR point release, bumps `upstream.txt` and opens a pull
   request; CI builds it; the owner installs it, runs the smoke list (10 sites, an add-on install, the Wasl panel),
-  merges, and tags it.
+  merges, and runs the release.
 
 ## 13. Signing
 

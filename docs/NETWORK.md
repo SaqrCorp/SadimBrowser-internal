@@ -77,19 +77,19 @@ servers is UNVERIFIED (`AGENTS.md` section 7).
 Checked by the absence of any request in the logs above: no telemetry (`incoming.telemetry.mozilla.org`), no crash
 reports, no Normandy or Shield studies (`normandy.cdn.mozilla.net`), no sponsored tiles or stories (`ads.mozilla.org`,
 Contile, Pocket), no Safe Browsing (`safebrowsing.googleapis.com`), no Firefox Accounts or Sync, no search suggestions
-until the user types, no app update check (the `unofficial` channel has none; the `iiGreenFOXYT/updater` branch adds
-Sadim's own, below).
+until the user types, no app update check (the `unofficial` channel has none; Sadim's own is below).
 
-## Sadim's own update server
+## Sadim's updates and crash summaries
 
 Not in the measurement above, which ran on a build without the updater. From Firefox ESR 153.9.0's source, not
 measured on a Sadim build yet:
 
 | Host | When | What it receives | Controlled by | Sadim's decision |
 | --- | --- | --- | --- | --- |
-| `sadimbrowser.sqr.workers.dev/update/6/...` | Soon after a new profile's first start, then every 6 hours while Sadim runs (`app.update.interval`); on Windows also every 7 hours while it is closed (`app.update.background.interval`) | Firefox's update URL: product, version, build ID, build target, locale, channel, OS version, CPU features, distribution. No identifier; the Worker keeps no logs | `patches/0030-sadim-update-host.patch`, `app.update.*` in `settings/prefs.js` | Keep: security updates. Request budget in `docs/RELEASE_ENGINEERING.md` section 3 |
-| `sadimbrowser.sqr.workers.dev/update-log/` | Once after an update whose release has notes, in a tab | The interface language, the old and the new version in the address | `openURL` in `update.xml` (`release.yml`) | Keep: a static page, nothing stored (`docs/RELEASE_ENGINEERING.md` section 5) |
-| `github.com` release downloads | When an update is offered | The MAR's address | `update.xml` | Keep |
+| `github.com/SaqrCorp/SadimBrowser/releases/download/updates/<channel>-<target>.xml`, then GitHub's download host it redirects to | Soon after a new profile's first start, then every 6 hours while Sadim runs (`app.update.interval`); on Windows also every 7 hours while it is closed (`app.update.background.interval`). Never in a `test` build, which has no update file | The channel and build target in the address, `?force=1` on "Check for updates"; GitHub sees the address, the IP and the user agent as for any download. No identifier | `patches/0030-sadim-update-host.patch`, `app.update.*` in `settings/prefs.js` | Keep: security updates. Static files; no Cloudflare request (`docs/RELEASE_ENGINEERING.md` section 4) |
+| `github.com` release downloads | When an update is offered | The MAR's address | The update file | Keep |
+| `sadimbrowser.sqr.workers.dev/update-log/<version>/` | Once after an update whose release has published notes, in a tab | The old version in the address | `openURL` in the update file (`release.yml`) | Keep: a static page, nothing stored (`docs/RELEASE_ENGINEERING.md` section 6) |
+| `sadimbrowser.sqr.workers.dev/crash/submit` | Only after a crash, and only when the user ticks "send" in the crash window or on the tab crash page (unticked by default), or chose "always send" | Sadim's annotation list (`ProductName`, `Vendor`, `Version`, `BuildID`, `ReleaseChannel`, `OS`, `CPUArchitecture`, `ProcessType`, `StackTraces`); no memory dump, page address or comment. The Worker keeps a daily count per stack in D1, no address or identifier | `--with-crashreporter-url` in `mozconfigs/common`, `patches/0035` to `0037`, `browser.crashReports.unsubmittedCheck.autoSubmit2` and `browser.tabs.crashReporting.sendReport` in `settings/prefs.js` | Keep, opt-in (owner, 2026-12-11; `docs/RELEASE_ENGINEERING.md` section 10) |
 
 ## Rules
 

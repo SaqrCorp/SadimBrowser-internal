@@ -6,8 +6,18 @@
 
 data-collection =
     .label = جمع البيانات في { -brand-short-name }
-    .description = لا يرسل { -brand-short-name } أي بيانات تقنية أو بيانات تفاعل، ولا إشارات استخدام أو دراسات أو تقارير أعطال، فهذا الإصدار مبنيّ من دونها.
+    .description = لا يرسل { -brand-short-name } أي بيانات تقنية أو بيانات تفاعل، ولا إشارات استخدام أو دراسات. ولا يرسل ملخّص انهيار إلا إذا سمحت بذلك.
     .searchkeywords = قياس عن بعد
+
+data-collection-backlogged-crash-reports =
+    .label = أرسل ملخّصات الانهيار دون أن تسألني
+    .description = يضم الملخّص الإصدار والنظام والموضع الذي انهار فيه { -brand-short-name } من شيفرته، ولا يضم عناوين الصفحات ولا شيئًا من الذاكرة.
+    .accesskey = س
+
+collection-backlogged-crash-reports2 =
+    .label = أرسل ملخّصات الانهيار دون أن تسألني
+    .accesskey = س
+collection-backlogged-crash-reports-description = يضم الملخّص الإصدار والنظام والموضع الذي انهار فيه { -brand-short-name } من شيفرته، ولا يضم عناوين الصفحات ولا شيئًا من الذاكرة.
 
 account-sync-section =
     .heading = عام

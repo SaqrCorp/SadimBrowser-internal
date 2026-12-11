@@ -22,6 +22,8 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | Add-on integrity | Mozilla's signature on every add-on | An add-on can read every site it has permission for (R3) |
 | The build and its inputs | Mozilla's source tarball, toolchains, this repository, CI caches | Everything users run comes from here (R5, R6) |
 | The release and update keys (M2) | GitHub secrets, an offline key | Whoever holds them can ship code to every user (updater work, `docs/ARCHITECTURE.md` section 12) |
+| The update files and releases | The `updates` prerelease and each version's release on this repository; `updates/channels.json` | Whoever can write releases can stop updates or offer a MAR, but the updater applies only MARs signed with Sadim's key (R4.3) |
+| A crash summary the user chose to send | The Worker `sadimbrowser`, its D1 database, the public `crash-data` branch | Holds frames from the crashed process; never the dump, page address or an identifier (R4.5) |
 
 ## 2. Threat model
 
@@ -44,6 +46,8 @@ flowchart LR
   X[Wasl web app in the sidebar, content process] -- "its own origin only" --> G
   A[Signed add-on, extension process] -- "WebExtension APIs, its permissions" --> P
   R[Mozilla services: AMO, Remote Settings, push] -- "signed data" --> P
+  U[GitHub Releases: update files, MARs] -- "MARs signed with Sadim's key (R4.3)" --> P
+  P -- "after a crash, only when the user ticks send (R4.5)" --> C[Worker sadimbrowser: crash counts]
   CI[CI: source tarball, toolchains, caches] -- "checked downloads (R5, R6)" --> B[Sadim package]
 ```
 
@@ -58,6 +62,14 @@ flowchart LR
 - **Built-in branding prefs.** `browser/branding/sadim/pref/firefox-branding.js` (Sadim's defaults followed by the
   locks) loads after Firefox's own defaults. A locked value ignores user values from `prefs.js`, `user.js` and
   experiments.
+- **Updates.** The update files are static files on this repository's `updates` prerelease (`patches/0030`). Anyone
+  with write access to releases can change them, so the files are not trusted for integrity: the updater applies
+  only a MAR whose signature verifies against `updates/certs/` and whose MAR channel ID the build accepts, and never
+  an older version. `release.yml` signs only in the protected `release` environment, from `main`.
+- **Crash summaries.** The crash reporter posts to the Worker only after the user ticks "send" (unticked by default),
+  with Sadim's annotation list and no minidump (`patches/0035`, `0036`). The Worker accepts posts from anyone, keeps
+  only daily counts per stack, and is read by `crash-summary.yml` with `CRASH_READ_TOKEN`; the published record has
+  signatures, versions, channels, systems and counts.
 - **CI.** The build job has a read-only token and no secrets; only the publish job, which runs no build code, can write,
   and only to a draft release. `delete-draft.yml` deletes that draft when the pull request closes and runs no code
   from it. Each branch's caches are its own (R6.6).
@@ -99,7 +111,8 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | --- | --- | --- |
 | R4.1 | Telemetry upload, usage pings, coverage, user-characteristics and attribution submissions locked off; telemetry reporting compiled out (`MOZILLA_OFFICIAL` unset) | `LockedPrefs.test_required_locks` |
 | R4.2 | Studies, Normandy, Nimbus rollouts and add-on discovery locked off, so no remote experiment can flip a pref (Firefox's chatbot code sets `browser.ml.chat.*` from a Nimbus feature, `GenAI.sys.mjs` `onUpdate`) | `LockedPrefs.test_required_locks` |
-| R4.3 | System add-on updates from Mozilla's update service locked off. The app updater is not built; when it is (M2), it accepts only MAR files signed with Sadim's key, its channel is fixed at build time, and CI fails if a build accepts an unsigned MAR (`docs/research/README.md`, Security and correctness) | `LockedPrefs.test_required_locks`; the updater's own test |
+| R4.3 | System add-on updates from Mozilla's update service locked off. The app updater accepts only MAR files signed with Sadim's key (`patches/0031`), its channel and accepted MAR channel IDs are fixed at build time (`mozconfigs/common`), it reads only Sadim's update files (`patches/0030`), and no pull request build gets the key (`docs/research/README.md`, Security and correctness) | `LockedPrefs.test_required_locks`; `tests/update/test_sign_mar.py`; the "Update file" step in both build workflows |
+| R4.5 | Crash reports only with the user's consent, unticked by default; no minidump, memory report, page address, comment or heap; only Sadim's annotation list; nothing to Mozilla's crash or telemetry servers (`patches/0035` to `0037`) | `LockedPrefs.test_required_locks` for the address, heap and on-demand locks; `worker/test/crash.test.js` for what the Worker keeps |
 | R4.4 | Every locked or default pref name exists in the pinned source | `scripts/check-prefs.py`, run by `scripts/apply.sh` |
 
 ### R5. Build inputs are checked
@@ -255,6 +268,12 @@ No Critical finding.
 - `scripts/apply.sh`, `scripts/apply-l10n.py`, `scripts/make-branding-art.py`, `scripts/sync-icons.mjs`: no network
   except the icon fetch at a pinned commit, whose output CI compares with the committed `theme/`; quoting passes
   shellcheck; `sync-icons.mjs` refuses SVGs with script or event handlers.
+- `patches/0035` to `0037`: remove the crash ping, unset the consent defaults, drop the dump from both submitters and
+  filter the annotations on the device; no new code path a page can reach. Not run on a built Sadim yet
+  (`docs/RELEASE_ENGINEERING.md` section 10).
+- `worker/src/crash.js`: parses `multipart/form-data` with `Request.formData()` after a size check, accepts only the
+  `extra` part, validates every kept field against a pattern, and compares `CRASH_READ_TOKEN` in constant time; no
+  dependency.
 - Compiler hardening is Firefox's default (`--enable-hardening` is implied, `build/moz.configure/toolchain.configure`);
   the content sandbox is unchanged.
 - The pinned actions match their tags: `actions/checkout` v7.0.1 is `3d3c42e5`, `actions/cache` v6.1.0 is `55cc8345`.
