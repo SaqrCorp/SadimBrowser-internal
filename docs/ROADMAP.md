@@ -114,7 +114,7 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - **Gate:** no public release, the dev channel included, until Sadim has its own Google Safe Browsing key and Google's
   agreement for commercial use (owner's decision, 2026-12-10). `release.yml` fails without the `SADIM_SAFEBROWSING_KEY`
   secret. The owner's steps (Google Cloud project, the Safe Browsing API, the commercial-use agreement or Web Risk
-  terms, a key restricted to that API, the secret in the protected `release` environment) are in `docs/SECURITY.md`
+  terms, a key restricted to that API, a repository secret that only `release.yml` names) are in `docs/SECURITY.md`
   section 6. Google's terms decide the cost; Web Risk is billed through Google Cloud and needs a patch to Firefox's
   client.
 - **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Google's answer on

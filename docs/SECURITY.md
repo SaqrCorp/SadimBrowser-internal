@@ -194,14 +194,21 @@ secret is missing. The owner's steps:
 4. Create an API key (APIs and Services, Credentials) and restrict it to the Safe Browsing API only. The key ships
    inside the browser, as every browser's does, so it is not a secret from users; keeping it out of the repository
    stops other builds from spending Sadim's quota.
-5. Add it as the secret `SADIM_SAFEBROWSING_KEY` in the repository's protected `release` environment (Settings,
-   Environments, `release`: required reviewers, `main` only), never as a repository-wide secret that pull request
-   builds could reach.
-6. The release build writes the secret to a file and passes it with `--with-google-safebrowsing-api-keyfile`
+5. Add it as the repository secret `SADIM_SAFEBROWSING_KEY` (Settings, Secrets and variables, Actions, Repository
+   secrets; or `gh secret set`, `docs/RELEASING-UPDATES.md` section 4), not a `release` environment secret: the build
+   jobs that will compile it in run outside the `release` environment, and only the signing job runs inside it. A
+   repository secret is readable by any workflow on a branch of this repository that names it, never by a fork's.
+   Only `release.yml` names it (`tests/security/test_security.py` checks this), so pull request builds never get it.
+   The key ships inside the browser anyway; the secret keeps it out of the repository and other builds off Sadim's
+   quota.
+6. Not built yet (open, part of H1): today `release.yml`'s first job only checks that the secret is set and stops
+   the release when it is not; the build jobs do not read it, so a release would still ship with Safe Browsing off.
+   The plan: `release.yml` passes the secret to the two build workflows, and the release build writes it to a file
+   and passes it with `--with-google-safebrowsing-api-keyfile`
    (`toolkit/moz.configure`, `simple_keyfile("Google Safebrowsing API")`). Firefox puts it in place of
    `%GOOGLE_SAFEBROWSING_API_KEY%` in `browser.safebrowsing.provider.google4.updateURL`, `.gethashURL` and
    `.dataSharingURL`, `browser.safebrowsing.provider.google5.updateURL` and `.gethashURL`, and
-   `browser.safebrowsing.downloads.remote.url`. The release build then sets `browser.safebrowsing.malware.enabled`,
+   `browser.safebrowsing.downloads.remote.url`. The release build would then set `browser.safebrowsing.malware.enabled`,
    `browser.safebrowsing.phishing.enabled`, `browser.safebrowsing.downloads.enabled` and
    `browser.safebrowsing.downloads.remote.enabled` to true; `browser.safebrowsing.provider.google4.dataSharing.enabled`
    stays false. Draft test builds keep all of them off and have no key.
@@ -219,7 +226,7 @@ No Critical finding.
 
 | ID | Finding | Status and fix |
 | --- | --- | --- |
-| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open**, release blocker. Owner's decision, 2026-12-10: no public release until Sadim has its own key and Google's agreement for commercial use; `release.yml` (#16) fails without `SADIM_SAFEBROWSING_KEY`. The owner's steps are in section 6 |
+| H1 | Safe Browsing is off: no phishing, malware or download warnings (section 6). Google's Safe Browsing API terms bar commercial use without a separate agreement (`docs/RESEARCH.md` section 3.4) | **Open**, release blocker. Owner's decision, 2026-12-10: no public release until Sadim has its own key and Google's agreement for commercial use; `release.yml` (#16) fails without the `SADIM_SAFEBROWSING_KEY` repository secret, but no build compiles the key in yet (section 6 step 6). The owner's steps are in section 6 |
 | H2 | Add-on signing was only a default. Sadim's ESR build does not compile in `MOZ_REQUIRE_SIGNING`, so a `user.js` line, an about:config change or an experiment could turn off `xpinstall.signatures.required`; and without `MOZ_REQUIRE_SIGNING`, `extensions.experiments.enabled` lets an add-on use Experiment APIs, which run with the browser's full rights (`AddonSettings.sys.mjs`) | **Fixed**: both locked, with language-pack signing and the blocklist (`settings/locked-prefs.js`, R3.1) |
 
 ### Medium

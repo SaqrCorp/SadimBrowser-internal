@@ -118,7 +118,9 @@ The primary private key lives only in an environment secret, so only a job in th
 Owner's decision, 2026-12-10: no release ships without Safe Browsing (phishing, malware and download warnings).
 `release.yml`'s first job checks for the repository secret `SADIM_SAFEBROWSING_KEY` and fails with "Safe Browsing
 key missing" when it is not set, before anything is built, signed or published. It is a repository secret, not a
-`release` environment secret, because the build jobs compile it in, and they run outside the environment. How to get
+`release` environment secret: the check runs in the first job and the build jobs that will compile it in run outside
+the environment; only the signing job runs inside it. Only `release.yml` names the secret, so pull request builds
+never get it. Compiling it into the build is not done yet (`docs/SECURITY.md`, section 6 step 6). How to get
 the key and add it: `docs/SECURITY.md`, finding H1 (pull request #15).
 
 ```sh

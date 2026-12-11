@@ -25,9 +25,11 @@ name: Release
 # Until the SADIM_MAR_KEY_PRIMARY secret exists, the signing job says so and
 # stops: nothing is signed or staged, and no other key is ever used.
 #
-# The SADIM_SAFEBROWSING_KEY repository secret is required: without it the
-# first job fails before anything is built, signed or published (owner's
-# decision, 2026-12-10; docs/SECURITY.md H1).
+# The SADIM_SAFEBROWSING_KEY repository secret (not a `release` environment
+# secret: only the sign job runs in that environment) is required: without it
+# the first job fails before anything is built, signed or published (owner's
+# decision, 2026-12-10; docs/SECURITY.md H1). Only this workflow may name it.
+# The builds do not compile it in yet (docs/SECURITY.md section 6 step 6).
 on:
   workflow_dispatch:
     inputs:
