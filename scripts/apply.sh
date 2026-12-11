@@ -501,7 +501,10 @@ echo "  browser/fonts/sadim/IBMPlexSansArabic-{Regular,Bold}.ttf"
 echo "About:license"
 licdir="$src/toolkit/content"
 [ -f "$licdir/license.html" ] || { echo "error: Firefox no longer has toolkit/content/license.html" >&2; exit 1; }
-[ ! -e "$licdir/sadim-licenses.html" ] && [ ! -e "$licdir/sadim-licenses" ] || { echo "error: toolkit/content/sadim-licenses would replace a Firefox file" >&2; exit 1; }
+if [ -e "$licdir/sadim-licenses.html" ] || [ -e "$licdir/sadim-licenses" ]; then
+  echo "error: toolkit/content/sadim-licenses would replace a Firefox file" >&2
+  exit 1
+fi
 cp "$repo/licenses/sadim-licenses.html" "$licdir/sadim-licenses.html"
 mkdir -p "$licdir/sadim-licenses"
 cp "$repo"/theme/LICENSE-* "$repo/theme/NOTICE" "$repo"/theme/toolkit/themes/shared/sadim/fonts/*-OFL.txt \
