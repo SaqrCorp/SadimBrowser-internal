@@ -16,6 +16,8 @@ listed here.
 | actions/setup-node | v7.2.0, pinned by commit (`.github/workflows/addon-tests.yml`) | the add-on tests | Node 24 for `node --test`; CI only | MIT |
 | Pillow | 13.0.0 (`scripts/requirements.txt`) | `scripts/make-branding-art.py` | Composes the rendered mark into ICO, ICNS, BMP and JPEG files | MIT-CMU |
 | Site icons | Taken 2026-12-10; Wasl's checked against SaqrCorp/Wasl `apps/web/public/icon-192.png` on 2026-12-11 (`docs/ICON-LICENSES.md`, Site icons) | `newtab/tippytop/`, `search/nour.svg`, added to Firefox's bundled site icons and search icons by `scripts/apply.sh` | Every default new tab shortcut and Nour show the site's own icon, with no network request | Each site's own mark |
+| adhan | 4.4.6 (`homepage/lib/adhan.mjs`, the npm package's `lib/bundles/adhan.esm.js`, unchanged) | the new tab's prayer times and qibla | Computes prayer times on the device for the city the user picks, with the official methods (Umm al-Qura, Egyptian, Dubai and others); checked within 2 minutes of the published timetables of Cairo, Riyadh and Dubai (`docs/research/home-page.md`) | MIT, licence in `homepage/lib/adhan-LICENSE.txt` |
+| GeoNames cities | `cities15000` and `alternateNamesV2`, downloaded 2026-12-11 (`scripts/make-cities.py` writes `homepage/lib/cities.json`) | the new tab's city picker | 6,368 capitals and places of 100,000 people or more, with English and Arabic names, coordinates and time zone, so picking a city sends nothing | CC BY 4.0, GeoNames, credited in the panel and `docs/research/home-page.md` |
 
 The two Python packages run only when the branding art is regenerated, never in the build or in Sadim.
 `scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`, and the add-on tests only Node 24's built-in test

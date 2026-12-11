@@ -55,7 +55,7 @@ for unless the owner signs it off in writing.
 | 20 | After a week of browsing | Often-visited sites replace the empty slots; one tile per site | content 3.1 | 2026-12-11, d3b5bcf, pass |
 | 21 | Remove, pin and add a tile | Each works and survives a restart | content 3.1 | 2026-12-11, d3b5bcf, pass: pin, dismiss and add survive a restart |
 | 22 | Search box | Says Nour; typing moves into the address bar | behaviour 3 | 2026-12-11, d3b5bcf, pass |
-| 23 | No settings on the page | No theme, language, layout or engine control on the new tab | README Settings | 2026-12-11, d3b5bcf, pass |
+| 23 | Only the new tab's own settings on the page | The gear opens one panel for the new tab (layout, background, blocks, regional rows, city), the same rows as Settings, Home; no theme, language or engine control on the new tab (changed 2026-12-11 by the home page, `docs/research/home-page.md`) | README Settings, home-page | 2026-12-11, d3b5bcf, pass for the old rule (no control); to test in Sadim for the panel |
 | 24 | Arabic new tab | The tile row starts at the right; the wordmark and search box are centred | behaviour 3 | 2026-12-11, d3b5bcf, pass: tiles start at the right; the mark and search box are centred |
 
 ## Tabs

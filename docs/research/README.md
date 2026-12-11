@@ -21,7 +21,8 @@ with software rendering, so motion and GPU effects are not visible in them.
 | [content-and-ranking.md](content-and-ranking.md) | How Firefox and Chrome rank address bar results and new tab tiles, where tile icons come from, what a fresh profile fetches, Nour as the search engine, the Wasl panel, and a curated empty state |
 | [usable-browser-checklist.md](usable-browser-checklist.md) | 67 checks a Sadim build must pass before it is called usable, each tied to the research |
 | [ai-page-actions.md](ai-page-actions.md) | Brave Leo, Edge Copilot, Opera AI and Firefox ESR's chatbot tested by hand: where the page and selection actions live, what each sends, whether the user confirms, and the labels in English and Arabic; Sadim's Wasl page actions beside them |
-| [img/](img/) | 182 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0 |
+| [home-page.md](home-page.md) | The new tab as a home page: what Edge, Brave and Opera show and fetch on a fresh profile, the decisions for Sadim's blocks, the network each block uses, prayer time accuracy against official timetables, and the page's paint time against stock ESR |
+| [img/](img/) | 203 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0; the home page set adds the width: `<product>-<view>-<en or ar>-<light or dark>-<width>-2026-12-11.png` |
 
 `docs/RESEARCH.md` (AI browsers, the Firefox fork decision, stores, Android, the feature matrix) stays the overview;
 this folder goes deeper on engineering, UI and UX.

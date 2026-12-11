@@ -19,6 +19,7 @@ on:
       - extensions/**
       - search/**
       - newtab/**
+      - homepage/**
       - docs/design/Branding.svg
       - settings/**
       - l10n/**

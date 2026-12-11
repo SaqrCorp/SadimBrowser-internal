@@ -197,3 +197,34 @@ pref("browser.region.network.url", "");
 pref("browser.region.update.enabled", false);
 pref("extensions.systemAddon.update.enabled", false);
 pref("extensions.systemAddon.update.url", "");
+
+// Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
+// 0122). International defaults for everyone, everywhere, Arabic included
+// (owner, 2026-12-11): search, shortcuts and the picture of the day; every
+// other block is off until the user turns it on in the new tab's customise
+// panel or Settings, Home. No block looks up the user's location: weather and
+// prayer times use a city the user picks from a list kept in Sadim.
+pref("sadim.home.background", "daily");
+pref("sadim.home.clock", false);
+pref("sadim.home.stats", false);
+pref("sadim.home.weather", false);
+pref("sadim.home.weather.units", "c");
+pref("sadim.home.news", false);
+pref("sadim.home.city", "");
+// Regional blocks, in the sadim.regional. branch that Settings, Regional uses
+// (iiGreenFOXYT/international): off for everyone. Digits are Western unless
+// the user picks Arabic-Indic, whatever the interface language.
+pref("sadim.regional.prayer.enabled", false);
+pref("sadim.regional.prayer.method", "auto");
+pref("sadim.regional.prayer.madhab", "shafi");
+pref("sadim.regional.ramadan.enabled", false);
+pref("sadim.regional.digits", "latn");
+// The Hijri date is the same pref pull request 19 uses for history and
+// downloads; one switch turns it on everywhere.
+pref("sadim.regional.hijri.enabled", false);
+// Where the blocks that are on fetch from (docs/research/home-page.md,
+// section 7): Nour's search API for news, until Nour has a news address
+// [CONFIRM]. The contact goes in the User-Agent Wikimedia and MET Norway ask
+// for [CONFIRM] a public address of Saqr Tech's.
+pref("sadim.home.news.endpoint", "https://search.nourengine.workers.dev/api/v1/search");
+pref("sadim.home.contact", "https://github.com/SaqrCorp/SadimBrowser");

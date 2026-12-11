@@ -33,10 +33,13 @@ direction (back, forward).
 1. Find the icon on https://icons.sqr.workers.dev/ and copy its name.
 2. Add the Firefox path it replaces and the name to `ICONS` in `scripts/sync-icons.mjs`, keeping the list sorted.
    An icon for the Wasl panel goes in `ADDON_ICONS` instead: it is written to `extensions/wasl/extension/icons/` in
-   `currentColor` (the panel draws it as a CSS mask), with the same three notices beside it. Icons for Sadim's other
-   pages (search choice, the catalogue) get their own output when those pages land.
+   `currentColor` (the panel draws it as a CSS mask), with the same three notices beside it. An icon for the new
+   tab's home page blocks goes in `HOME_ICONS`, written to `homepage/lib/icons/` the same way (the gear, the privacy
+   shield, the qibla needle and nine weather icons). Icons for Sadim's other pages (search choice, the catalogue) get
+   their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
-4. Commit the script and the regenerated `theme/` and `extensions/wasl/extension/icons/` files together. Never edit
+4. Commit the script and the regenerated `theme/`, `extensions/wasl/extension/icons/` and `homepage/lib/icons/`
+   files together. Never edit
    them by hand (the Wasl mark, `wasl.svg`, is the one hand-kept file there, a copy of the theme's).
 
 To move to a newer Saqr Icons release, change `COMMIT` in the script, re-run it, and check that every name still
