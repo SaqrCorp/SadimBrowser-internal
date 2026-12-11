@@ -268,6 +268,10 @@ available" in the address bar.
   untested.
 - In an Arabic Tor window, Firefox's fingerprinting protection asks once whether to request English pages
   (`privacy.spoof_english`). Sadim keeps Firefox's question; a fixed answer is `[CONFIRM]`.
+- The Tor window has its own profile, so it cannot see the main window's theme. At launch `TorWindow._userJS()` copies
+  the main window's resolved light or dark look as `ui.systemUsesDarkTheme`, so its frame and `about:sadim-tor` match.
+  A theme change while a Tor window is open reaches it at the next launch. Web pages in it stay light
+  (resistFingerprinting).
 - Opening a second Tor window reaches the running one through Firefox's remote service, which on Linux needs a D-Bus
   session bus (without one the second launch hangs). Windows remoting is untested.
 - The Tor window reads Onion-Location from the response header only; the `<meta http-equiv>` form would need

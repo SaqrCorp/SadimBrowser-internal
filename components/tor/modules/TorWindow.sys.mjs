@@ -71,8 +71,8 @@ export const TorWindow = {
   },
 
   // The Tor window's preferences, rewritten before every launch so nothing
-  // changed inside the Tor window outlives it. The interface language follows
-  // the main window's.
+  // changed inside the Tor window outlives it. The interface language and the
+  // light or dark look follow the main window's.
   _userJS() {
     let channel = lazy.NetUtil.newChannel({
       uri: PREFS_URL,
@@ -86,6 +86,15 @@ export const TorWindow = {
     let locale = Services.prefs.getStringPref("intl.locale.requested", "");
     text += `\n// Copied from the main profile at launch.\n`;
     text += `user_pref("intl.locale.requested", ${JSON.stringify(locale)});\n`;
+    // The main window's light or dark look, however it was chosen (the
+    // system, a theme or Settings), so the Tor window's frame and its own
+    // pages match it. Its own profile has no theme choice to follow. Sites
+    // still see light: resistFingerprinting reports it to every page.
+    let win = Services.wm.getMostRecentWindow("navigator:browser");
+    if (win) {
+      let dark = win.matchMedia("(prefers-color-scheme: dark)").matches;
+      text += `user_pref("ui.systemUsesDarkTheme", ${dark ? 1 : 0});\n`;
+    }
     return text;
   },
 

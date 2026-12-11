@@ -83,7 +83,9 @@ running process through Firefox's remote service, which opens a window there. On
 window message and was not tested **UNVERIFIED**.
 
 Before every launch the main process writes `user.js` from `components/tor/profile/tor-window-prefs.js` plus the main
-window's interface language, so each launch starts from Sadim's list whatever was changed inside the Tor window.
+window's interface language and its resolved light or dark look (`ui.systemUsesDarkTheme`), so each launch starts
+from Sadim's list whatever was changed inside the Tor window, and the frame and `about:sadim-tor` match the main
+window however its theme was chosen. Web pages still see light: resistFingerprinting reports it to every site.
 
 **Code.** `components/tor/` holds everything, copied to `browser/components/sadimtor/` by `scripts/apply.sh`:
 modules, `about:sadim-tor`, the Settings group, icons and strings. Three patches register it:
