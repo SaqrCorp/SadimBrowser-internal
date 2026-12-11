@@ -50,3 +50,10 @@ were combined into one. Do not reopen them without a new owner decision.
   (`-sshield-brand` in `components/sadimshield/locales/ar/shield.ftl`); the Arabic form is **[CONFIRM]** with the
   owner. The website address stays `/{lang}/shield/`. Code names (`SadimShield`, `sadim-shield`, `sadim.shield.*`)
   are unchanged.
+- **Sadim warns about dangerous sites with its own list** (owner, 2026-12-11, relayed by the parent session): SShield
+  ships a phishing list (Phishing.Database, MIT, cleaned against `shield/allowlist.txt`), and Firefox's deceptive-site
+  page shows its warning. Google Safe Browsing stays optional, on top, once Google allows commercial use. The release
+  rule of 2026-12-10, "no release without Sadim's own Safe Browsing key", becomes "no release without dangerous-site
+  protection": `release.yml` runs `scripts/check-protection.mjs`. The `urlhaus` source stays as it is; a list hosted on
+  abuse.ch, openphish.com or safebrowsing.googleapis.com is refused by its host (`docs/SHIELD.md` section 12,
+  `docs/SECURITY.md` H1).

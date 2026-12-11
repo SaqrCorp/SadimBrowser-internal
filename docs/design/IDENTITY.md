@@ -184,6 +184,7 @@ Wasl's colours, since they are Wasl, though the chatbot entry's sidebar button i
 | Private window tile | `#2B203D` | the same | violet at 40% over black; white mark on it 15.3:1 |
 | Shade behind the mark and greeting on a picture | `rgb(10 11 14 / 0.62)` at its core | the same | white over a pure white picture 5.6:1 (row I22) |
 | Card tint on a picture | `rgb(10 11 14 / 0.7)` | the same | white text over a pure white picture 7.5:1, secondary 6.1:1 (row I22) |
+| Dangerous-site page, about:blocked (`content.css`) | Firefox's `#a4000f` | the same | white text 8.12:1; Firefox's own red kept, not a Sadim colour, because the page is a warning (`docs/SHIELD.md` section 12) |
 
 ## 7. Type
 
