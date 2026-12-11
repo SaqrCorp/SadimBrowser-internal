@@ -36,6 +36,7 @@ Decisions are proposals, `[CONFIRM]` with the owner. Update this file in the sam
 | `services.addons.mozilla.org` | 1 | Metadata for Firefox's four built-in themes | `extensions.getAddons.cache.enabled` | Off `[CONFIRM]`: Sadim's themes are its own |
 | `push.services.mozilla.com` | 1 | WebSocket for site notifications (Web Push) | `dom.push.serverURL`, `dom.push.enabled` | Keep: sites that the user allowed to send notifications need it. It carries a random ID, not the profile |
 | `wasl.sqr.workers.dev` | 1 | The Wasl panel's web app in Firefox's chatbot sidebar, loaded at start; also the Wasl add-on's gateway (sign-in and chat, from its background) | `browser.ml.chat.provider`; `extensions/wasl/extension/lib/address.js` (`DEFAULT_SERVER`) | Load only when the user opens the panel `[CONFIRM]`; check whether the sidebar restores it at start. The chatbot entry goes once the add-on can sign in |
+| `sadimbrowser.sqr.workers.dev/shield/` | 0 today; 2 when the browser is idle after start, then 1 every 30 minutes and 1 more every 6 hours, plus changed list files (added 2026-12-11, after the measurement) | Sadim Shield's signed lists: `emergency.json` every 30 minutes, `manifest.json` every 6 hours, and the `files/<sha256>` it names when they change. Plain GETs with `If-None-Match`, no cookies, nothing about the user (`docs/SHIELD.md` section 6.1) | `sadim.shield.enabled`, `sadim.shield.server`, `sadim.shield.checkHours`, `sadim.shield.emergencyMinutes` | Keep. Nothing is fetched until the owner pins the signing key (`PINNED_KEYS` is empty), and the server path is not deployed yet `[CONFIRM]`. The list hosts (easylist.to, GitHub, GitLab) are fetched by Sadim's server job, never by the browser |
 | `dns.quad9.net` | 100 (#21 build only) | DNS over HTTPS, mode 2 (Quad9 first, the system's DNS if it fails) | `network.trr.mode`, `network.trr.uri` | Off by default since 2026-12-11 (`network.trr.mode` 0): the benchmark's Quad9 setups had 3 to 8 s page loads in stretches. Settings offers Quad9 first; when on, Quad9 sees every host name and the system resolver no longer does. `[CONFIRM]` on after a real-network test |
 
 DNS lookups with no HTTP request (unique build): `www.youtube.com` and `www.wikipedia.org` (the new tab's default
@@ -75,7 +76,7 @@ servers is UNVERIFIED (`AGENTS.md` section 7).
 ## What nothing sends
 
 Checked by the absence of any request in the logs above: no telemetry (`incoming.telemetry.mozilla.org`), no crash
-reports, no Normandy or Shield studies (`normandy.cdn.mozilla.net`), no sponsored tiles or stories (`ads.mozilla.org`,
+reports, no Normandy or Mozilla's Shield studies (`normandy.cdn.mozilla.net`; not Sadim Shield), no sponsored tiles or stories (`ads.mozilla.org`,
 Contile, Pocket), no Safe Browsing (`safebrowsing.googleapis.com`), no Firefox Accounts or Sync, no search suggestions
 until the user types, no app update check (the `unofficial` channel has none; the `iiGreenFOXYT/updater` branch adds
 Sadim's own).

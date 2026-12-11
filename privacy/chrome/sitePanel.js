@@ -20,9 +20,6 @@
 var gSadimSitePanel = {
   MODULE: "chrome://browser/content/sadim/privacy/SadimPrivacy.sys.mjs",
   STYLE: "chrome://browser/skin/sadim/privacy-panel.css",
-  // [CONFIRM] The add-on Sadim recommends for blocking more ads
-  // (docs/research/privacy-security.md, "Blocking more").
-  ADDON_URL: "https://addons.mozilla.org/firefox/addon/ublock-origin/",
 
   _built: false,
 
@@ -59,8 +56,7 @@ var gSadimSitePanel = {
       return;
     }
     let anchor = this._el("trustpanel-toggle-section");
-    let privacyLink = this._el("trustpanel-privacy-link");
-    if (!anchor || !privacyLink) {
+    if (!anchor) {
       return;
     }
     MozXULElement.insertFTLIfNeeded("browser/sadim/privacy.ftl");
@@ -92,15 +88,10 @@ var gSadimSitePanel = {
     // Firefox's filled primary button becomes a plain text button, like the
     // rows below it.
     this._el("trustpanel-blocker-see-all")?.setAttribute("type", "ghost");
-    privacyLink.after(
-      MozXULElement.parseXULToFragment(`
-        <toolbarbutton id="sadim-site-adblock" class="subviewbutton"
-                       data-l10n-id="sadim-privacy-adblock"/>`)
-    );
     for (let id of ["sadim-site-scripts", "sadim-site-https", "sadim-site-forget"]) {
       this._el(id).addEventListener("toggle", this);
     }
-    for (let id of ["sadim-site-permissions", "sadim-site-reset", "sadim-site-adblock"]) {
+    for (let id of ["sadim-site-permissions", "sadim-site-reset"]) {
       this._el(id).addEventListener("command", this);
     }
     this._built = true;
@@ -224,9 +215,6 @@ var gSadimSitePanel = {
       this.update();
       this._say("sadim-privacy-reset-done");
       BrowserCommands.reloadSkipCache();
-    } else if (id == "sadim-site-adblock") {
-      this._hidePanel();
-      openTrustedLinkIn(this.ADDON_URL, "tab");
     }
   },
 };

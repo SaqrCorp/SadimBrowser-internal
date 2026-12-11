@@ -1,7 +1,9 @@
 # Sadim Protection
 
-Design for how Sadim blocks ads and trackers, shows what it did, and proves its numbers. Planning only: nothing here is
-built. **Owner, 2026-12-11: this stays a design.** uBlock Origin is not bundled (#21's "do not bundle" and
+Design for how Sadim blocks ads and trackers, shows what it did, and proves its numbers. **Later on 2026-12-11 the
+owner decided to build the blocker into Sadim: Sadim Shield, `docs/SHIELD.md`.** Shield takes the blocking and the
+site panel's switch; this design's reports, "How we count" and share card are still planning only. Before that:
+planning only, nothing here built. **Owner, 2026-12-11: this stays a design.** uBlock Origin is not bundled (#21's "do not bundle" and
 `docs/RESEARCH.md` section 14.4 item 3 stand) and the address bar gets no shield; the sections below that propose
 either are kept as the record of the recommendation, not as a plan. Every other decision is `[CONFIRM]` with the
 owner; the recommendation comes first. Research behind it:

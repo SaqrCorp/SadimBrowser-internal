@@ -1,6 +1,6 @@
 ---
 name: decisions-2026-12-11
-description: The owner's decisions on the combined pull request (2026-12-11): folder icons for sidebar tab groups, tab motion, --line-strong, the Arc importer first, Protection stays a design, the benchmark figures.
+description: The owner's decisions on the combined pull request (2026-12-11): folder icons for sidebar tab groups, tab motion, --line-strong, the Arc importer first, Protection stays a design and then Sadim Shield built in, the benchmark figures.
 ---
 
 # Owner decisions, 2026-12-11
@@ -17,7 +17,12 @@ were combined into one. Do not reopen them without a new owner decision.
   control edges reach 3:1 on every surface.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
 - **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
-  no shield.
+  no shield. **Superseded later on 2026-12-11** by the next entry for the blocker itself; the two "no" parts stand.
+- **Sadim Shield is built into Sadim** (owner, 2026-12-11, relayed by the parent session of the combined pull
+  request): a content blocker inside the browser, not an add-on, on the adblock crate Firefox already vendors, with
+  signed list bundles that update without an app update or restart, an emergency rule channel, a "Shield updates"
+  feed, a section in the site panel and a Settings group (`docs/SHIELD.md`). Still no bundled uBlock Origin, no
+  address-bar shield and no count badge. No lists ship until the owner makes the signing key.
 - **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
   the first one-off button elsewhere, without Mozilla's partner code.
 - **Horizontal tabs are preselected on first run** (`settings/firstrun.json`), matching `two-tab-layouts.md`; the

@@ -291,6 +291,21 @@ pref("browser.translations.quickAction.enabled", true);
 // preference, read by patches/0092 and features/SadimDates.sys.mjs.
 pref("sadim.regional.hijri.enabled", false);
 
+// Sadim Shield, the content blocker (docs/SHIELD.md). On by default; Standard
+// blocks ads, trackers and harmful sites, Strict adds annoyance lists. The
+// lists come as a signed bundle from the server below, checked every
+// checkHours, with the emergency rules every emergencyMinutes; until the
+// owner pins a signing key nothing verifies and nothing is fetched.
+// lists.disabled is a comma-separated list of list ids turned off. testKey
+// accepts bundles signed with the public TEST key: test profiles only.
+pref("sadim.shield.enabled", true);
+pref("sadim.shield.level", "standard");
+pref("sadim.shield.server", "https://sadimbrowser.sqr.workers.dev/shield/");
+pref("sadim.shield.checkHours", 6);
+pref("sadim.shield.emergencyMinutes", 30);
+pref("sadim.shield.lists.disabled", "");
+pref("sadim.shield.testKey", false);
+
 // Performance (components/sadimperformance, docs/research/performance.md).
 // Memory saver: unload a tab not selected for this many minutes; Settings,
 // Performance offers 15, 30, 60, 120, 240, 360 and 720. Pinned tabs, tabs

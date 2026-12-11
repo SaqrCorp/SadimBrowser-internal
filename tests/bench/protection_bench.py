@@ -9,6 +9,10 @@ Browsers (name=path for Gecko, name=chromium:path for a Chromium browser; BROWSE
   sadim-privacy  Sadim with PR #21 (ETP Strict set at first start, HTTPS-Only, DoH)
   sadim-ubo      sadim-privacy plus uBlock Origin, installed in the profile
   brave          Brave, default Shields (Standard), launched by this script and driven over CDP
+  esr-ubo        stock Firefox ESR plus uBlock Origin
+  shield         a Sadim build with Shield (docs/SHIELD.md), Standard level, lists from --shield-bundle
+  shield-off     the same build with Shield off
+  shield-off-ubo the same build with Shield off, plus uBlock Origin
   chrome, edge   optional Chromium entries, not run unless named in --browsers
 
 Per site and browser, in a fresh tab of a warm browser (started, lists loaded), HTTP cache cleared first:
@@ -53,12 +57,19 @@ BROWSERS = {
     "sadim-privacy": str(B / "sadim-privacy/sadim/sadim"),
     "sadim-ubo": str(B / "sadim-privacy/sadim/sadim"),
     "brave": "chromium:" + str(B / "brave/brave"),
+    "esr-ubo": str(B / "esr/firefox/firefox"),
+    # A Sadim build with Shield; name it as shield=<path>, and the same for the two below.
+    "shield": str(B / "sadim-shield/sadim/sadim"),
+    "shield-off": str(B / "sadim-shield/sadim/sadim"),
+    "shield-off-ubo": str(B / "sadim-shield/sadim/sadim"),
     # Optional, not installed on the benchmark machine; name them in --browsers to run them.
     "chrome": "chromium:/opt/google/chrome/chrome",
     "edge": "chromium:/opt/microsoft/msedge/msedge",
 }
 DEFAULT_BROWSERS = ["esr", "sadim", "sadim-privacy", "sadim-ubo", "brave"]
-UBO = {"sadim-ubo": B / "ubo.xpi"}
+UBO = {name: B / "ubo.xpi" for name in ("sadim-ubo", "esr-ubo", "shield-off-ubo")}
+# Sadim Shield in the browsers that have it: on, with the bundle --shield-bundle serves, or off.
+SHIELD = {"shield": "on", "shield-off": "off", "shield-off-ubo": "off"}
 UBO_ID = "uBlock0@raymondhill.net"
 VIEW = (1366, 900)
 CAP_S, QUIET_S, POLL_S, SAMPLE_S = 30, 3, 0.5, 0.2
@@ -203,6 +214,12 @@ out.open_tabs = gBrowser.tabs.length;
 return out;
 """
 
+SHIELD_STATUS = r"""
+const done = arguments[arguments.length - 1];
+const { SadimShield } = ChromeUtils.importESModule("moz-src:///browser/components/sadimshield/SadimShield.sys.mjs");
+SadimShield.status().then(done, e => done({ lastError: String(e) }));
+"""
+
 # --- Page scripts, the same for both engines (expressions) ------------------------------------------------
 PAGE_INFO = """(() => { const n = performance.getEntriesByType('navigation')[0];
   return { title: document.title, text: (document.body ? document.body.innerText || '' : '').length,
@@ -332,6 +349,7 @@ class Gecko:
     def __init__(self, name, path, profile, a):
         self.name, self.path, self.profile, self.a = name, path, Path(profile), a
         self.addon = UBO.get(name)
+        self.shield = SHIELD.get(name)
         self.d = self.pid = None
 
     def start(self):
@@ -347,6 +365,14 @@ class Gecko:
         o.page_load_strategy = "none"
         for k, v in {**GECKO_PREFS, **(ADDON_PREFS if self.addon else {})}.items():
             o.set_preference(k, v)
+        if self.shield == "off":
+            o.set_preference("sadim.shield.enabled", False)
+        elif self.shield == "on":
+            # The bundle is signed with the TEST key and served from this machine over HTTPS with a
+            # self-signed certificate, which only this browser is told to accept.
+            o.accept_insecure_certs = True
+            o.set_preference("sadim.shield.testKey", True)
+            o.set_preference("sadim.shield.server", self.a.shield_url)
         log = open(Path(self.a.out) / "logs" / f"{self.name}-geckodriver.log", "a")
         svc = Service(self.a.geckodriver, service_args=["--allow-system-access"], log_output=log,
                       env=env(self.a.display))
@@ -377,15 +403,25 @@ class Gecko:
             pass
 
     def state(self):
-        return self.chrome(GECKO_STATE, UBO_ID)
+        out = self.chrome(GECKO_STATE, UBO_ID)
+        if self.shield:
+            out["shield"] = self.shield_status()
+        return out
+
+    def shield_status(self):
+        with self.d.context(self.d.CONTEXT_CHROME):
+            s = self.d.execute_async_script(SHIELD_STATUS)
+        return {k: s.get(k) for k in ("enabled", "level", "serial", "lastError", "stats")}
 
     def wait_lists(self, timeout=180):
-        """Firefox's tracking lists (Safe Browsing protocol, provider mozilla), as tests/privacy/blocking.py."""
+        """Firefox's tracking lists (Safe Browsing protocol, provider mozilla), as tests/privacy/blocking.py,
+        and Shield's bundle in the browser with Shield on."""
         self.chrome(LISTS_READY)
         t0 = time.monotonic()
         while time.monotonic() - t0 < timeout:
             if self.chrome('return Services.prefs.getCharPref('
-                           '"browser.safebrowsing.provider.mozilla.lastupdatetime", "") != "";'):
+                           '"browser.safebrowsing.provider.mozilla.lastupdatetime", "") != "";') and (
+                    self.shield != "on" or self.shield_status()["serial"]):
                 return round(time.monotonic() - t0, 1)
             time.sleep(1)
         return None
@@ -923,6 +959,32 @@ def setup(b, a):
     return info
 
 
+def serve_shield(root, logs):
+    """Serve a Shield bundle folder over HTTPS on localhost; returns the server address Shield reads."""
+    import http.server, socketserver, ssl
+    key, cert = logs / "shield-key.pem", logs / "shield-cert.pem"
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
+                    "-keyout", key, "-out", cert, "-days", "7", "-subj", "/CN=localhost"],
+                   check=True, capture_output=True)
+
+    class Files(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kw):
+            super().__init__(*args, directory=root, **kw)
+
+        def log_message(self, *args):
+            pass
+
+    class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+        daemon_threads = True
+
+    server = Server(("127.0.0.1", 0), Files)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(cert, key)
+    server.socket = ctx.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"https://localhost:{server.server_address[1]}/shield/"
+
+
 def machine():
     mem = re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text()).group(1)
     cpu = re.search(r"model name\s*:\s*(.+)", Path("/proc/cpuinfo").read_text())
@@ -944,7 +1006,9 @@ METRICS = ["load_ms", "quiet_ms", "mb", "requests", "blocked", "cpu_ms", "pss_mb
 UNUSABLE = ("load error", "challenge or denied page")
 # The setups compared for the savings estimate: (without, with) protection.
 # The third isolates uBlock Origin: both setups have Strict, HTTPS-Only and DNS over HTTPS.
-PAIRS = [("sadim", "sadim-ubo"), ("sadim", "sadim-privacy"), ("sadim-privacy", "sadim-ubo")]
+PAIRS = [("sadim", "sadim-ubo"), ("sadim", "sadim-privacy"), ("sadim-privacy", "sadim-ubo"),
+         # Shield and uBlock Origin on one build (docs/SHIELD.md section 9).
+         ("shield-off", "shield"), ("shield-off", "shield-off-ubo")]
 # HTTP Archive per-request medians in KiB, for the sanity check of bytes per blocked request.
 HTTP_ARCHIVE_KIB = {"script": 4.7, "image": 7.9, "font": 22.5, "css": 1.7, "html": 0.2, "json": 0.2}
 
@@ -1348,6 +1412,9 @@ def main():
     ap.add_argument("--summarize", action="store_true",
                     help="only rebuild summary.md and chart.png from <out>/results.json (and <out>/notes.md)")
     ap.add_argument("--exclude-rounds", default="", help="with --summarize: rounds to leave out, e.g. 2")
+    ap.add_argument("--shield-bundle", default="",
+                    help="for shield: a folder with shield/manifest.json, built and signed with the TEST key "
+                         "(docs/SHIELD.md section 9); served over HTTPS on this machine")
     a = ap.parse_args()
     out = Path(a.out)
     if a.summarize:
@@ -1366,6 +1433,11 @@ def main():
     if a.reset_profiles:
         for name in chosen:
             shutil.rmtree(Path(a.profiles) / name, ignore_errors=True)
+    a.shield_url = ""
+    if any(SHIELD.get(n) == "on" for n in chosen):
+        if not a.shield_bundle:
+            raise SystemExit("shield needs --shield-bundle")
+        a.shield_url = serve_shield(a.shield_bundle, out / "logs")
     sites = load_sites(a.sites_file, a.sites)
     res_path = out / "results.json"
     res = {"started": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "args": vars(a), "machine": machine(),
