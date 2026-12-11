@@ -5,38 +5,38 @@
 ## الإعدادات، اللغات: المجموعة الإقليمية (international/ في SadimBrowser).
 ## كل مفتاح فيها متوقف افتراضيًا للجميع.
 
-sadim-regional-header =
+sadim-intl-regional-header =
     .label = إقليمي
     .description = ميزات تخص منطقة أو تقويمًا أو كتابة بعينها. تبقى كل منها متوقفة حتى تشغّلها.
 
 # المتغيرات:
 #   $today (String) - تاريخ اليوم بالتقويم الهجري، مثل «٢٠ جمادى الآخرة ١٤٤٨ هـ»
-sadim-regional-hijri =
+sadim-intl-regional-hijri =
     .label = التاريخ الهجري
     .description = اعرض التواريخ في السجل والتنزيلات وتفاصيل الصفحة بالتقويم الهجري (أم القرى). اليوم { $today }.
 
-sadim-regional-digits =
+sadim-intl-regional-digits =
     .label = الأرقام المشرقية (١٢٣)
     .description = اعرض الأرقام التي تلي النص العربي في صفحات الويب بالشكل ١٢٣. ومع الواجهة العربية تستخدمها التواريخ والأعداد أيضًا بعد إعادة التشغيل.
 
-sadim-regional-franco-arabic =
+sadim-intl-regional-franco-arabic =
     .label = الفرانكو في شريط العنوان
     .description = عندما تكتب العربية بحروف لاتينية، مثل 3arabi، يقترح { -brand-short-name } البحث بالحروف العربية. يجري التحويل على هذا الجهاز.
 
-sadim-regional-prayer-times =
+sadim-intl-regional-prayer-times =
     .label = مواقيت الصلاة في التبويب الجديد
 
-sadim-regional-ramadan =
+sadim-intl-regional-ramadan =
     .label = وضع رمضان
 
-sadim-regional-news =
+sadim-intl-regional-news =
     .label = الأخبار العربية في التبويب الجديد
 
-sadim-regional-sponsored =
+sadim-intl-regional-sponsored =
     .label = الاختصارات الممولة الإقليمية
     .description = اختصارات ممولة من معلنين في منطقتك على التبويب الجديد.
 
-sadim-regional-new-tab =
+sadim-intl-regional-new-tab =
     .label = خصّص التبويب الجديد
     .description = مواقيت الصلاة ووضع رمضان والأخبار العربية بطاقات في التبويب الجديد.
 

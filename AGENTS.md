@@ -79,7 +79,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0130` to `0136` languages and regions (Sadim's names in language packs, region from the locale, Western digits in Arabic, Franco-Arabic, Settings Regional, the Arabic dictionary and font) | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0130` to `0136` languages and regions (Sadim's names in language packs, region from the locale, Western digits in Arabic, Franco-Arabic, Settings Regional, the Arabic dictionary and font); `if-absent/` holds patches `scripts/apply.sh` applies only when an earlier patch has not made the same change (`0137`, the Regional group id) | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; language packs on demand, the search region from the locale with no location request, every regional feature off | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
@@ -184,9 +184,12 @@ Replace this paragraph with the real flow when code lands.
 - Language packs from addons.mozilla.org have no Sadim strings. A Sadim `.ftl` loaded as a required resource puts the
   whole document in English for a pack user; load it as `{ path, optional: true }` (`international/`). #19's
   `features.ftl` is loaded with `insertFTLIfNeeded` and has this problem.
-- #19 registers its own Settings `sadimRegional` group (`features/sadim-regional.mjs`, `patches/0093`) with the Hijri
-  switch; `international/` owns that group and shows the Hijri switch when `sadim.regional.hijri.enabled` or
-  `sadim.dates.hijri` exists. Whichever lands second drops its copy: Firefox refuses a group id twice.
+- Settings has one `sadimRegional` group, whichever of #19 and `international/` lands first. #19 registers it
+  (`features/sadim-regional.mjs`, `patches/0093`) with the Hijri switch on `sadim.regional.hijri.enabled`;
+  `international/`'s `regional.mjs` is imported at the end of `languages.mjs`, so it runs after #19's file, adds its
+  switches to that group as `moz-toggle`s and registers the group only when it is absent. The group id in
+  `preferences.js` comes from `patches/if-absent/0137`, which `scripts/apply.sh` applies only when no earlier patch
+  listed it. Firefox refuses a group id twice, so never register `sadimRegional` anywhere else.
 - From the second start, every Sadim profile shows the back, forward and sidebar buttons after the address bar, in
   reverse order (`browser.uiCustomization.state`), stock builds too. Cause not found.
 - Settings, Languages, Browser language and About Sadim in the Settings list use Firefox's logo

@@ -102,12 +102,15 @@ Arabic letters unjoined in text boxes (seen in this sandbox and in the PDF print
 Mozilla's 153.9.0esr en-US packages (https://archive.mozilla.org/pub/firefox/releases/153.9.0esr/SHA256SUMS and the
 files' sizes):
 
-| Package | Mozilla | Budget (+10%) | Sadim before this change | This change adds |
+| Package | Mozilla | Budget (+10%) | Sadim before this change | Sadim with this change (CI, 94d126b) |
 | --- | --- | --- | --- | --- |
-| Linux tar.xz | 85,495,448 | 94.0 MB | about 83.3 MB (English and Arabic) | about 1.7 MB (dictionary and fonts) |
-| Windows installer | 90,174,512 | 99.2 MB | 85.6 MB (installer PR) | about 1.7 MB |
+| Linux tar.xz | 85,495,448 | 94.0 MB | 83,344,368 (English and Arabic) | 84,509,280 (+1,164,912) |
+| Windows installer | 90,174,512 | 99.2 MB | 85.6 MB (installer PR) | about 86.8 MB, estimated |
 
-Measured sizes of the CI build are in the pull request. Language packs on demand add nothing to the download.
+The Windows build is a zip (131,307,571 bytes), not an installer. The estimate recompresses its files with the 7z
+settings of Mozilla's installer: Mozilla's own files give 89,813,734 bytes that way, Sadim's 86,464,016, plus the
+360,778 bytes Mozilla's installer adds around them. The files this change adds (two fonts, the Arabic dictionary,
+modules and strings) are 7,796,806 bytes, 1,174,171 as 7z. Language packs on demand add nothing to the download.
 
 ## 7. Franco-Arabic (Arabizi)
 
@@ -150,7 +153,7 @@ Found and not fixed (Firefox or other pull requests):
 
 | Feature | Preference | Default from |
 | --- | --- | --- |
-| Hijri dates | `sadim.regional.hijri.enabled` on #19 (`sadim.dates.hijri` in `docs/RESEARCH.md` §10.3 on #13); the group shows whichever exists | #19 |
+| Hijri dates | `sadim.regional.hijri.enabled` | #19 |
 | Arabic-Indic digits | `sadim.regional.arabicIndicDigits` | this change |
 | Franco-Arabic help | `sadim.regional.francoArabic.enabled` | this change |
 | Prayer times | `sadim.regional.prayerTimes.enabled` | the home page work, `[CONFIRM]` |
@@ -160,5 +163,8 @@ Found and not fixed (Firefox or other pull requests):
 
 A switch shows only when its preference has a default, so each appears with the build that ships its feature. When
 any new tab preference exists, the group also links to the new tab. Each switch is a `moz-toggle`, one click.
-#19 registers a `sadimRegional` group of its own (`features/sadim-regional.mjs`, `patches/0093`); whichever lands
-second drops its copy, because Firefox refuses a group id twice.
+There is one `sadimRegional` group in either merge order. When #19 is in the build, its `features/sadim-regional.mjs`
+registers the group with the Hijri switch, and this change, imported after it, adds its switches to that group and
+shows #19's switch as a `moz-toggle`. Without #19, this change registers the group itself. `patches/if-absent/0137`
+lists the group id in `preferences.js` only when `patches/0093` has not, because Firefox refuses a group id twice.
+Checked on a local build both ways: one group, no error, and the Hijri switch writes `sadim.regional.hijri.enabled`.

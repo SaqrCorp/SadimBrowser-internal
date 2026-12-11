@@ -9,9 +9,11 @@
  * 2026-12-11, docs/research/international.md).
  *
  * A switch shows only when its preference has a default, so a feature's
- * switch appears in the build that ships the feature. Imported by Firefox's
- * languages.mjs and listed in the pane's groups
- * (patches/0134-sadim-settings-regional.patch).
+ * switch appears in the build that ships the feature. The features PR (#19)
+ * registers the group (features/sadim-regional.mjs) with its Hijri dates
+ * switch. When that group exists, this file adds its switches to it;
+ * otherwise it registers the group. Imported last in Firefox's languages.mjs,
+ * so it runs after #19's file (patches/0134-sadim-settings-regional.patch).
  */
 
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
@@ -27,11 +29,7 @@ document.l10n.addResourceIds([
 const exists = pref =>
   Services.prefs.getPrefType(pref) != Ci.nsIPrefBranch.PREF_INVALID;
 
-// The Hijri dates preference is defined by the features PR (#19); the first
-// name that exists wins.
-const HIJRI_PREF = ["sadim.regional.hijri.enabled", "sadim.dates.hijri"].find(
-  exists
-);
+const GROUP_ID = "sadimRegional";
 
 // Cards on the new tab; their switches live on the new tab's customise panel
 // too, so the group links there.
@@ -50,11 +48,12 @@ const BIDI_NUMERAL_NOMINAL = 0;
  * One switch per regional feature, in the order the group shows them.
  * Each `onUserChange` runs after the preference is set.
  */
-const SWITCHES = [
+const ALL_SWITCHES = [
   {
     id: "sadimRegionalHijri",
-    pref: HIJRI_PREF,
-    l10nId: "sadim-regional-hijri",
+    // Defined by #19.
+    pref: "sadim.regional.hijri.enabled",
+    l10nId: "sadim-intl-regional-hijri",
     // Today's date in the Hijri calendar, so the user sees what they turn on.
     l10nArgs: {
       today: new Intl.DateTimeFormat(Services.locale.appLocaleAsBCP47, {
@@ -66,7 +65,7 @@ const SWITCHES = [
   {
     id: "sadimRegionalDigits",
     pref: "sadim.regional.arabicIndicDigits",
-    l10nId: "sadim-regional-digits",
+    l10nId: "sadim-intl-regional-digits",
     onUserChange(value) {
       Services.prefs.setIntPref(
         "bidi.numeral",
@@ -77,29 +76,42 @@ const SWITCHES = [
   {
     id: "sadimRegionalFrancoArabic",
     pref: "sadim.regional.francoArabic.enabled",
-    l10nId: "sadim-regional-franco-arabic",
+    l10nId: "sadim-intl-regional-franco-arabic",
   },
   {
     id: "sadimRegionalPrayerTimes",
     pref: NEW_TAB_PREFS[0],
-    l10nId: "sadim-regional-prayer-times",
+    l10nId: "sadim-intl-regional-prayer-times",
   },
   {
     id: "sadimRegionalRamadan",
     pref: NEW_TAB_PREFS[1],
-    l10nId: "sadim-regional-ramadan",
+    l10nId: "sadim-intl-regional-ramadan",
   },
   {
     id: "sadimRegionalNews",
     pref: NEW_TAB_PREFS[2],
-    l10nId: "sadim-regional-news",
+    l10nId: "sadim-intl-regional-news",
   },
   {
     id: "sadimRegionalSponsored",
     pref: "sadim.regional.sponsored.enabled",
-    l10nId: "sadim-regional-sponsored",
+    l10nId: "sadim-intl-regional-sponsored",
   },
-].filter(s => s.pref && exists(s.pref));
+].filter(s => exists(s.pref));
+
+let group;
+try {
+  group = SettingGroupManager.get(GROUP_ID);
+} catch (e) {
+  // No Regional group yet; registered below.
+}
+
+// A preference the existing group already has a switch for keeps that one.
+const taken = new Set(
+  (group?.items ?? []).map(item => Preferences.getSetting(item.id)?.pref?.id)
+);
+const SWITCHES = ALL_SWITCHES.filter(s => !taken.has(s.pref));
 
 Preferences.addAll(SWITCHES.map(s => ({ id: s.pref, type: "bool" })));
 
@@ -123,23 +135,33 @@ Preferences.addSetting({
   },
 });
 
-SettingGroupManager.registerGroups({
-  sadimRegional: {
-    l10nId: "sadim-regional-header",
-    iconSrc: "chrome://browser/content/preferences/sadim/globe.svg",
-    headingLevel: 2,
-    items: [
-      ...SWITCHES.map(s => ({
-        id: s.id,
-        l10nId: s.l10nId,
-        l10nArgs: s.l10nArgs,
-        control: "moz-toggle",
-      })),
-      {
-        id: "sadimRegionalNewTab",
-        l10nId: "sadim-regional-new-tab",
-        control: "moz-box-link",
-      },
-    ],
+const items = [
+  ...SWITCHES.map(s => ({
+    id: s.id,
+    l10nId: s.l10nId,
+    l10nArgs: s.l10nArgs,
+    control: "moz-toggle",
+  })),
+  {
+    id: "sadimRegionalNewTab",
+    l10nId: "sadim-intl-regional-new-tab",
+    control: "moz-box-link",
   },
-});
+];
+
+if (group) {
+  // One switch style in the group.
+  for (let item of group.items) {
+    item.control ??= "moz-toggle";
+  }
+  group.items.push(...items);
+} else {
+  SettingGroupManager.registerGroups({
+    [GROUP_ID]: {
+      l10nId: "sadim-intl-regional-header",
+      iconSrc: "chrome://browser/content/preferences/sadim/globe.svg",
+      headingLevel: 2,
+      items,
+    },
+  });
+}

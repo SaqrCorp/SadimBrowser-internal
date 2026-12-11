@@ -1,13 +1,3 @@
---- a/browser/components/preferences/preferences.js
-+++ b/browser/components/preferences/preferences.js
-@@ -327,6 +327,7 @@
-       "websiteLanguage",
-       "translations",
-       "spellCheck",
-+      "sadimRegional",
-     ],
-     module: "chrome://browser/content/preferences/config/languages.mjs",
-     visible: () => srdSectionEnabled("languages"),
 --- a/browser/components/preferences/moz.build
 +++ b/browser/components/preferences/moz.build
 @@ -2,7 +2,7 @@
@@ -21,12 +11,12 @@
      "tests/aiFeatures/browser-srd.toml",
 --- a/browser/components/preferences/config/languages.mjs
 +++ b/browser/components/preferences/config/languages.mjs
-@@ -4,6 +4,8 @@
- 
- import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
- import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
-+// Sadim: the Regional group (browser/components/preferences/sadim).
+@@ -985,3 +985,8 @@
+     ],
+   },
+ });
++
++// Sadim: the Regional group's switches (browser/components/preferences/sadim).
++// Imported last, so it runs after any earlier Sadim file that registers the
++// group, and joins that group instead of registering a second one.
 +import "chrome://browser/content/preferences/sadim/regional.mjs";
- 
- const {
-   LangPackMatcher, // preferences.js

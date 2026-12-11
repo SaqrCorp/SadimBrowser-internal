@@ -21,6 +21,15 @@ for p in "$repo"/patches/*.patch; do
   echo "  $(basename "$p")"
   patch --directory="$src" --strip=1 --forward --silent < "$p"
 done
+# The Settings Regional group's id in the Languages pane. The features patch
+# (0093 on #19) lists the same id, so this one applies only when no earlier
+# patch did; either can land first.
+if grep -q '"sadimRegional"' "$src/browser/components/preferences/preferences.js"; then
+  echo "  if-absent/0137-sadim-regional-group-id.patch: already listed, skipped"
+else
+  echo "  if-absent/0137-sadim-regional-group-id.patch"
+  patch --directory="$src" --strip=1 --forward --silent < "$repo/patches/if-absent/0137-sadim-regional-group-id.patch"
+fi
 
 echo "Branding: browser/branding/sadim"
 branding="$src/browser/branding/sadim"
