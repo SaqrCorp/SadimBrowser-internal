@@ -37,7 +37,7 @@ static StaticRefPtr<SadimShieldEngine> sCurrent;
 static StaticRefPtr<SadimShieldService> sInstance;
 static Atomic<bool> sEnabled(false);
 
-// The permission the site panel sets: DENY_ACTION turns Shield off for a
+// The permission the site panel sets: DENY_ACTION turns SShield off for a
 // site (docs/SHIELD.md section 7).
 static constexpr nsLiteralCString kSitePermission = "sadim-shield"_ns;
 static constexpr char kActedTopic[] = "sadim-shield-acted";
@@ -176,7 +176,7 @@ SadimShieldService::Compile(const nsTArray<nsCString>& aIds,
                 sadim_shield_destroy(raw);
               }
               holder->MaybeRejectWithOperationError(
-                  error.IsEmpty() ? "Sadim Shield could not compile the lists"_ns
+                  error.IsEmpty() ? "SShield could not compile the lists"_ns
                                   : error);
             }));
       });
@@ -323,7 +323,7 @@ Maybe<SadimShieldRequest> SadimShieldService::MakeRequest(
   ExtContentPolicyType type = loadInfo->GetExternalContentPolicyType();
   bool topLevel = type == ExtContentPolicyType::TYPE_DOCUMENT;
 
-  // The site the user is on decides whether Shield is on.
+  // The site the user is on decides whether SShield is on.
   nsCOMPtr<nsIURI> topURI;
   if (topLevel) {
     topURI = uri;

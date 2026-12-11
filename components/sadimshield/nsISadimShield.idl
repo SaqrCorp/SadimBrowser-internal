@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 
 /**
- * One compiled set of Sadim Shield rules: the lists of a bundle and the
+ * One compiled set of SShield rules: the lists of a bundle and the
  * emergency rules. Made by nsISadimShield.compile() off the main thread and
  * put into use by nsISadimShield.install(); never changed afterwards.
  */
@@ -37,7 +37,7 @@ interface nsISadimShieldEngine : nsISupports
 };
 
 /**
- * Sadim Shield's engine host, in the parent process. Network requests are
+ * SShield's engine host, in the parent process. Network requests are
  * checked in Necko's URL classifier step, before the connection starts
  * (netwerk/url-classifier/AsyncUrlChannelClassifier.cpp, patches/0160).
  * docs/SHIELD.md describes the whole feature.
@@ -75,7 +75,7 @@ interface nsISadimShield : nsISupports
 
   /**
    * Whether requests are checked at all. Off keeps the installed engine in
-   * memory but checks nothing, so turning Shield back on is instant.
+   * memory but checks nothing, so turning SShield back on is instant.
    * SadimShield.sys.mjs sets it from the sadim.shield.enabled pref.
    */
   attribute boolean enabled;

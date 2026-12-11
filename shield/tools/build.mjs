@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Build an unsigned Sadim Shield bundle from downloaded lists
+// Build an unsigned SShield bundle from downloaded lists
 // (docs/SHIELD.md section 6). Node only; no packages.
 //
 //   node shield/tools/build.mjs --lists <dir> --out <dir>

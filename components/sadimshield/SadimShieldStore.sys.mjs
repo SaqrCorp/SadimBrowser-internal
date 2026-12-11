@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield's files in the profile, in the folder sadim-shield/:
+ * SShield's files in the profile, in the folder sadim-shield/:
  *
  *   state.json      what is installed, the update checks' validators and the
  *                   update history the update log shows
@@ -78,7 +78,7 @@ export class SadimShieldStore {
       try {
         saved = JSON.parse((await this.#readText(this.#path("state.json"))) ?? "null");
       } catch (e) {
-        console.warn("Sadim Shield: state.json is unreadable; starting again", e);
+        console.warn("SShield: state.json is unreadable; starting again", e);
       }
       this.#state = saved?.version == 1 ? { ...emptyState(), ...saved } : emptyState();
     }
@@ -158,7 +158,7 @@ export class SadimShieldStore {
     }
   }
 
-  /** Delete everything: used by Settings' "Reset Shield". */
+  /** Delete everything: used by Settings' "Reset SShield". */
   async clear() {
     this.#state = null;
     await IOUtils.remove(this.#dir, { recursive: true, ignoreAbsent: true });

@@ -13,7 +13,7 @@
    }
  
 -  if (!task && !(contentClassifier && contentClassifier->IsInitialized())) {
-+  // Sadim Shield (docs/SHIELD.md) is checked with the blocking pass, for
++  // SShield (docs/SHIELD.md) is checked with the blocking pass, for
 +  // first- and third-party requests and page loads alike.
 +  Maybe<SadimShieldRequest> sadimShieldRequest;
 +  if (aPerformBlocking) {
@@ -56,7 +56,7 @@
                   contentClassifier]() -> void {
 +                  if (sadimShieldResult.mFlags &&
 +                      SadimShieldService::Apply(channel, sadimShieldResult)) {
-+                    // Stopped or redirected by Sadim Shield. The callback
++                    // Stopped or redirected by SShield. The callback
 +                    // must still run; the channel knows it was cancelled.
 +                    if (task) {
 +                      task->CompleteClassification();
@@ -74,7 +74,7 @@
  # Sadim: the tab layouts and spaces (tabs/ in SadimBrowser).
  DIRS += ["sadimtabs"]
  
-+# Sadim Shield, the content blocker (components/sadimshield in SadimBrowser).
++# SShield, the content blocker (components/sadimshield in SadimBrowser).
 +DIRS += ["sadimshield"]
 +
  XPIDL_SOURCES += [
@@ -86,7 +86,7 @@
  
  adblock = { version = "0.12.1", features = ["full-regex-handling", "single-thread"], default-features = false }
  content_classifier_engine = { path = "../../../components/content-classifier/content_classifier_engine" }
-+# Sadim Shield (docs/SHIELD.md in SadimBrowser), over the same adblock crate.
++# SShield (docs/SHIELD.md in SadimBrowser), over the same adblock crate.
 +sadim_shield_ffi = { path = "../../../../browser/components/sadimshield/rust/ffi" }
  
  libz-rs-sys = { version = "0.6", features = ["custom-prefix"], optional = true }
@@ -144,7 +144,7 @@
    Services.scriptloader.loadSubScript("chrome://browser/content/search/searchbar.js", this);
    // Sadim: privacy defaults and the site panel's "This site" controls (patches/README.md, 0080).
    Services.scriptloader.loadSubScript("chrome://browser/content/sadim/privacy/sitePanel.js", this);
-+  // Sadim Shield's part of the site panel (patches/README.md, 0160).
++  // SShield's part of the site panel (patches/README.md, 0160).
 +  Services.scriptloader.loadSubScript("chrome://browser/content/sadimshield/panel.js", this);
    if (AIWindow.isOpeningAIWindow(window)) {
      ChromeUtils.importESModule("chrome://browser/content/urlbar/SmartbarInput.mjs", { global: "current" });
@@ -155,7 +155,7 @@
        "securityPrivacyStatus",
        "securityPrivacyWarnings",
        "etpStatus",
-+      // Sadim Shield, registered by config/privacy.mjs from
++      // SShield, registered by config/privacy.mjs from
 +      // browser/components/sadimshield/content/settings.mjs.
 +      "sadimShield",
        "ipprotection",

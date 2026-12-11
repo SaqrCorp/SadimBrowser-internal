@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield's updates: fetch the signed manifest and emergency file,
+ * SShield's updates: fetch the signed manifest and emergency file,
  * download the lists they name, compile a new engine off the main thread,
  * check it with the manifest's canaries, and put it into use. Requests that
  * start afterwards use the new engine; no restart, no app update.
@@ -264,7 +264,7 @@ export class SadimShieldUpdater {
         try {
           emergency = await this.#verifyEmergency(emergencyText);
         } catch (e) {
-          console.warn("Sadim Shield: the saved emergency rules were dropped:", e.message);
+          console.warn("SShield: the saved emergency rules were dropped:", e.message);
         }
       }
       const engine = await this.#compile(manifest, emergency);
@@ -391,7 +391,7 @@ export class SadimShieldUpdater {
 
   async #refused(error, kind) {
     const reason = error instanceof UpdateRefused ? error.reason : "error";
-    console.warn(`Sadim Shield: ${kind} update not installed:`, error.message);
+    console.warn(`SShield: ${kind} update not installed:`, error.message);
     await this.#store.update({ lastError: reason });
     // Network trouble is routine; only a refused update goes in the history.
     if (reason != "network" && reason != "server") {

@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-# Sadim Shield, the content blocker built into Sadim (docs/SHIELD.md).
+# SShield, the content blocker built into Sadim (docs/SHIELD.md).
 # scripts/apply.sh copies this folder to browser/components/sadimshield, and
 # patches/0160 lists it in browser/components/moz.build, adds the Rust crate
 # in rust/ffi to gkrust and calls the service from Necko's URL classifier.

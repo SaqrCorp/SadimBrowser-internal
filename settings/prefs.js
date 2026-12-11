@@ -291,7 +291,7 @@ pref("browser.translations.quickAction.enabled", true);
 // preference, read by patches/0092 and features/SadimDates.sys.mjs.
 pref("sadim.regional.hijri.enabled", false);
 
-// Sadim Shield, the content blocker (docs/SHIELD.md). On by default; Standard
+// SShield, the content blocker (docs/SHIELD.md). On by default; Standard
 // blocks ads, trackers and harmful sites, Strict adds annoyance lists. The
 // lists come as a signed bundle from the server below, checked every
 // checkHours, with the emergency rules every emergencyMinutes; until the

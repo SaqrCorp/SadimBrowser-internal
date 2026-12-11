@@ -1,6 +1,6 @@
-# Sadim Shield
+# SShield
 
-Sadim Shield is the content blocker built into Sadim: part of the browser, not an add-on. It blocks ads, trackers and
+SShield is the content blocker built into Sadim: part of the browser, not an add-on. It blocks ads, trackers and
 harmful sites before they load, hides what is left, and gets its lists as signed bundles that take effect with no app
 update and no restart. This file is its design and its record: what is built, how it works, what was measured, and
 what is still open. Claims are labelled **verified** (run or read in this repository, with where), **reported**
@@ -9,7 +9,7 @@ what is still open. Claims are labelled **verified** (run or read in this reposi
 Status (2026-12-11): built on branch `iiGreenFOXYT/sadim-shield`, on top of the combined pull request #31. It builds and
 passes its end-to-end test on Linux x64 (verified, section 10). Windows is not compiled yet (UNVERIFIED). It ships no
 lists until the owner makes the signing key (section 11): with no pinned key, nothing verifies, so nothing is fetched
-and Shield says it has no lists yet.
+and SShield says it has no lists yet.
 
 ## 1. What it does
 
@@ -23,14 +23,14 @@ and Shield says it has no lists yet.
 | Scriptlets | Content process, the page's own world | Runs the lists' small fix-up scripts (for example, stopping an anti-ad-blocker check) |
 | Updates | Parent process | Downloads a signed bundle every 6 hours and signed emergency rules every 30 minutes, checks them, compiles a new engine off the main thread and swaps it in |
 | Site panel | Firefox's trust panel | One switch for the site, what was stopped by category, and the hosts |
-| Settings | Privacy and Security | On or off, Standard or Strict, list status, "Check now", the sites where Shield is off |
+| Settings | Privacy and Security | On or off, Standard or Strict, list status, "Check now", the sites where SShield is off |
 
 ## 2. Decision
 
-The owner decided on 2026-12-11 to build Shield into Sadim as a browser feature (relayed by the parent session; the
+The owner decided on 2026-12-11 to build SShield into Sadim as a browser feature (relayed by the parent session; the
 dated entry is in `.agents/memory/decisions-2026-12-11.md`). It replaces two earlier positions:
 
-- "Protection stays a design" and "uBlock Origin is not bundled" (`docs/design/protection.md`, same day). Shield is not
+- "The blocker stays a design" and "uBlock Origin is not bundled" (`docs/design/protection.md`, same day). SShield is not
   uBlock Origin and bundles no add-on; it reuses the uAssets lists and resources as data (section 4.2).
 - The site panel's "Block more ads with an add-on" link (`privacy/chrome/sitePanel.js`), removed by this change.
 
@@ -38,7 +38,7 @@ Why built in rather than an add-on: the request check runs inside Gecko's classi
 Firefox's tracking protection, with no extension process round trip and no start-up wait for an add-on to load its
 filters (`docs/research/protection-benchmark.md` section 3 measured uBlock Origin holding the first page while it
 rebuilds its engine). The engine is the adblock crate Firefox ESR 153 already ships for its own content classifier, so
-Shield adds no third-party code to the build (section 4).
+SShield adds no third-party code to the build (section 4).
 
 Still decided by `docs/design/protection.md`: no shield icon in the address bar, no count badge, no time-saved figure.
 
@@ -61,8 +61,8 @@ in section 9 counts breakage per site.
 
 **The crate.** adblock 0.12.1 (Brave's adblock-rust), MPL-2.0, vendored by Firefox ESR 153.9.0 in
 `third_party/rust/adblock` for `toolkit/components/content-classifier` (verified: `Cargo.toml` there,
-`license = "MPL-2.0"`). Shield links the same copy with the same features (`full-regex-handling`, `single-thread`), so
-`Cargo.lock` gains only Shield's own two crates.
+`license = "MPL-2.0"`). SShield links the same copy with the same features (`full-regex-handling`, `single-thread`), so
+`Cargo.lock` gains only SShield's own two crates.
 
 **Layout.** `components/sadimshield/` in this repository, copied to `browser/components/sadimshield/` in the engine
 tree by `scripts/apply.sh`:
@@ -86,14 +86,14 @@ tree by `scripts/apply.sh`:
 
 - `netwerk/url-classifier/AsyncUrlChannelClassifier.cpp`, `CheckChannelHelper`: on the blocking pass,
   `SadimShieldService::MakeRequest` reads the channel on the main thread (address, host, type, the document's host,
-  whether it is third-party, and whether the top site has Shield off); `Classify` runs on the classifier's worker
+  whether it is third-party, and whether the top site has SShield off); `Classify` runs on the classifier's worker
   thread beside Firefox's own checks; `Apply` acts on the main thread before Firefox's content classifier. A stopped
   or redirected channel still completes classification, so Firefox's bookkeeping stays right.
 - `browser/components/moz.build`, `toolkit/library/rust/shared/{Cargo.toml,lib.rs}`, `Cargo.lock`: build and link.
 - `browser/base/content/browser-main.js`: loads the panel script into every window.
 - `browser/components/preferences/preferences.js` and `config/privacy.mjs`: the Settings group, listed in the privacy
   section's `groupIds` the way patch 0062 lists `sadimTor`.
-- `browser/components/preferences/dialogs/permissions.{js,xhtml}`: the "Sites where Shield is off" dialog.
+- `browser/components/preferences/dialogs/permissions.{js,xhtml}`: the "Sites where SShield is off" dialog.
 
 **Rebase note.** The hook sits inside Firefox's `CheckChannelHelper` lambda chain. Every ESR rebase must re-read that
 function; a change in its captures or in `MaybeBlockChannel` breaks the patch loudly (it fails to apply or to compile)
@@ -144,7 +144,7 @@ positive can be undone in minutes too (`rust/core/src/lib.rs`, `Shield::check`).
 A subresource block goes through `ChannelClassifierUtils::MaybeBlockChannel` with `NS_ERROR_TRACKING_URI`, the path
 Firefox's tracking protection uses. So the tab's content blocking log and Firefox's web compatibility shims see it,
 and the benchmark counts it as a classifier block. A side effect from the code path: a site on Firefox's tracking
-protection exception list also lets Shield's network blocks through, because `MaybeBlockChannel` answers "allowed"
+protection exception list also lets SShield's network blocks through, because `MaybeBlockChannel` answers "allowed"
 there (UNVERIFIED by a test).
 
 ### 5.2 Stand-ins and address cleaning
@@ -183,7 +183,7 @@ Scriptlets run in the page's own world: `ChromeUtils.compileScript` once per scr
 scriptlet and a function-style one with a `.fn` dependency).
 
 Scriptlets meant for uBlock Origin's isolated world are left out of the resources (`resources.mjs`); whether any list
-Shield ships needs them is UNVERIFIED.
+SShield ships needs them is UNVERIFIED.
 
 **Timing gap (UNVERIFIED how often it matters).** The rules are asked for at document-element insertion and arrive
 asynchronously, so a page's first inline scripts may run before the scriptlets do. uBlock Origin on Firefox avoids
@@ -193,7 +193,7 @@ would close the gap; it is not built.
 ### 5.6 Per site
 
 The site panel's switch sets the permission `sadim-shield` to deny for the site (with an expiry of one hour when
-paused; with none when the user picks "Keep Shield off on this site"). The C++ side reads the permission for the top
+paused; with none when the user picks "Keep SShield off on this site"). The C++ side reads the permission for the top
 site with the request's origin attributes, so a private window and a container keep their own choices. Whether the
 origin attributes the C++ check builds always match the ones the panel's principal carries is UNVERIFIED for
 containers; `smoke.py` covers normal windows.
@@ -236,7 +236,7 @@ decide as stated) and `changes` (per list, rules added and removed and up to fiv
 | `build.mjs --lists <dir> --out <dir>` | Builds the manifest payload and `files/<sha256>.txt`, refuses what Sadim would refuse |
 | `emergency.mjs <entries.json> <out.json> --serial <n>` | Builds an emergency payload, 72 hours by default |
 | `sign.mjs keygen / sign / verify / test-key` | Ed25519 keys and envelopes, Node's own crypto |
-| `feed.mjs <out.json> <payload.json>...` | Builds the public "Shield updates" feed (section 8) |
+| `feed.mjs <out.json> <payload.json>...` | Builds the public "SShield updates" feed (section 8) |
 
 ### 6.1 Fetching and the server
 
@@ -302,24 +302,25 @@ whose hash does not match; in each case the lists in use stay (verified).
 
 ## 7. Interface
 
-**Site panel.** Firefox's trust panel gets a Shield section after the tracking protection row: a `moz-toggle` "Shield
+**Site panel.** Firefox's trust panel gets an SShield section after the tracking protection row: a `moz-toggle` "SShield
 on this site", the categories with counts for this page (Ads, Trackers, Harmful sites, Annoyances, Site fixes; rows
-with 0 are hidden), the hosts stopped, and "Shield settings". Turning the switch off pauses Shield on the site for an
-hour and reloads; a notification bar then asks "Is the site working now?". "No, turn Shield back on" turns it on and
-reloads, since Shield was not the cause; the bar stays through the reload. While paused, the panel says until when
-and offers "Keep Shield off on this site".
+with 0 are hidden), the hosts stopped, and "SShield settings". Turning the switch off pauses SShield on the site for an
+hour and reloads; a notification bar then asks "Is the site working now?". "No, turn SShield back on" turns it on and
+reloads, since SShield was not the cause; the bar stays through the reload. While paused, the panel says until when
+and offers "Keep SShield off on this site".
 
-**Settings**, Privacy and Security, group "Shield": the on and off checkbox, Standard or Strict, a status row ("Lists
-from <date>", with "The last check failed" or "These lists are old" when so), "Check now", and "Sites where Shield is
+**Settings**, Privacy and Security, group "SShield": the on and off checkbox, Standard or Strict, a status row ("Lists
+from <date>", with "The last check failed" or "These lists are old" when so), "Check now", and "Sites where SShield is
 off", which opens Firefox's permissions dialog filtered to `sadim-shield`. `openPreferences("privacy-sadimShield")`
 opens it.
 
 Screenshots, English and Arabic, are in the pull request (the repository keeps images out of git,
-`docs/GALLERY.md`). Arabic says «الدرع» for Shield and «التتبع» for tracking, and the layout mirrors right to left.
+`docs/GALLERY.md`). Arabic writes the name as the Latin «SShield» between Unicode isolates, with no translation (owner, 2026-12-11; the
+Arabic form is [CONFIRM] with the owner), and «التتبع» for tracking, and the layout mirrors right to left.
 
 No shield in the address bar, no count badge, no animation beyond Firefox's own panel opening, Saqr Icons only.
 
-## 8. "Shield updates" feed
+## 8. "SShield updates" feed
 
 `feed.mjs` writes `<server>/updates.json`: the newest 100 published bundles and emergency files, newest first, each
 with its serial, date and notes in English and Arabic (`updateNotes`, `emergencyNotes` in `SadimShieldRules.sys.mjs`:
@@ -355,7 +356,7 @@ not committed):
 
 Sadim keeps the rule texts so the panel can say which list acted and so a page load is stopped only by a harmful
 list (section 5.3); that costs about 4.8 MB of engine and 16 MB of process memory. In the browser with the real
-10-list bundle the engine reported 14,237,093 bytes, 132,989 indexed rules and 180 resources (verified, Shield's status
+10-list bundle the engine reported 14,237,093 bytes, 132,989 indexed rules and 180 resources (verified, SShield's status
 read in the benchmark's set-up, section 9.2).
 
 Brave reports 5.7 µs per request on the same request log for EasyList and EasyPrivacy on a 2018 laptop (reported,
@@ -366,9 +367,9 @@ Brave blog, 2019-06-26); the figures are not comparable beyond order of magnitud
 Verified: one run of `tests/bench/protection_bench.py` (`tests/bench/PROTECTION.md`), 2026-12-11 14:35 to 15:12
 UTC, 2 rounds, 22 of the 50 sites in `tests/bench/sites.json` (12 international, 10 Arabic), no video. Five setups:
 
-- `shield`: a local Sadim build with this branch, Shield at Standard, fed a TEST-signed bundle the script serves.
-- `shield-off`: the same build with Shield off (Sadim's defaults: Enhanced Tracking Protection strict).
-- `shield-off-ubo`: the same build, Shield off, uBlock Origin with its default lists.
+- `shield`: a local Sadim build with this branch, SShield at Standard, fed a TEST-signed bundle the script serves.
+- `shield-off`: the same build with SShield off (Sadim's defaults: Enhanced Tracking Protection strict).
+- `shield-off-ubo`: the same build, SShield off, uBlock Origin with its default lists.
 - `esr-ubo`: Firefox ESR 153.9.0esr from Mozilla, uBlock Origin with its default lists.
 - `brave`: Brave 1.101.63, Shields at Standard.
 
@@ -388,25 +389,25 @@ characters of text, or a challenge page.
 
 What the run shows:
 
-- **Shield against the same build without it** is the clean comparison: same binary, same profile defaults. Shield
+- **SShield against the same build without it** is the clean comparison: same binary, same profile defaults. SShield
   cut the median load time from 2.23 to 0.83 s, data from 4.33 to 2.29 MB, CPU from 2.72 to 1.99 s and memory from
-  736 to 663 MB. Pooled over sites, each request Shield blocked saved about 118 ms of load time and 126 KiB of data.
-- **No load broke because of Shield.** All 6 of its flagged loads (nytimes, forbes, imdb, alarabiya) were flagged
+  736 to 663 MB. Pooled over sites, each request SShield blocked saved about 118 ms of load time and 126 KiB of data.
+- **No load broke because of SShield.** All 6 of its flagged loads (nytimes, forbes, imdb, alarabiya) were flagged
   in every setup in some round: a challenge page, an "access denied" page or a page that refused this machine.
   uBlock Origin in Sadim had one flag no other setup had (dailymail, almost no text, both rounds).
 - **uBlock Origin in the same build blocks more.** On the 18 sites every setup loaded without a flag, it made 109
-  requests to Shield's 129 and spent less CPU (1.26 against 1.99 s), at a slower load (1.10 against 0.84 s). The
+  requests to SShield's 129 and spent less CPU (1.26 against 1.99 s), at a slower load (1.10 against 0.84 s). The
   lists are nearly the same (section 4.2); Standard lacks Peter Lowe's list until its permission arrives
   (section 11). Other causes are UNVERIFIED and not yet measured: uBlock Origin uncloaks CNAME records on Firefox,
-  and runs its own generic hiding and scriptlets in place of Shield's.
-- **Against ESR with uBlock Origin and against Brave**, Shield made about as many requests and moved about as much
+  and runs its own generic hiding and scriptlets in place of SShield's.
+- **Against ESR with uBlock Origin and against Brave**, SShield made about as many requests and moved about as much
   data (129 against 124 and 128; 2.29 against 2.17 and 2.14 MB) and used less memory than ESR (663 against 898
   MB, equal to Brave). On the 18 unflagged sites it made fewer requests than both (129 against 136 and 138). It loaded slower (0.83 against 0.59 and 0.55 s) and used more CPU. These two timings do not
   compare builds fairly: the local Sadim build has no profile-guided or link-time optimisation, which Mozilla's
   ESR and Sadim's CI builds have (`mozconfigs/linux-x86_64`).
 
 Limits: one datacenter machine with a US address, Xvfb and no GPU; two rounds, so the run to run spread is wide
-(the Shield-off median load moved from 0.86 to 3.36 s between rounds; Shield's from 0.78 to 0.79 s); 22 sites,
+(the SShield-off median load moved from 0.86 to 3.36 s between rounds; SShield's from 0.78 to 0.79 s); 22 sites,
 not 50; one bundle (section 4's Standard lists at the time of the run). Repeat it on a CI build with PGO and LTO,
 on a laptop, before quoting any number in public. The raw `results.json`, `summary.md`, chart and screenshots are
 not committed (images stay out of git, `docs/GALLERY.md`).
@@ -423,19 +424,19 @@ not committed (images stay out of git, `docs/GALLERY.md`).
 | `tests/bench/protection_bench.py --shield-bundle` | By hand | Section 9.2 |
 
 `smoke.py` needs a Linux build, geckodriver 0.37.1, Node 24, openssl and Xvfb; it does not run in CI yet, because CI
-does not build the browser on pull requests that only change Shield's tests.
+does not build the browser on pull requests that only change SShield's tests.
 
 ## 11. Open, for the owner
 
 1. **Signing key.** Run `node shield/tools/sign.mjs keygen <file>` on a machine you control, keep the private key off
-   GitHub and off the server, and put the printed public key in `PINNED_KEYS`. Until then Shield ships no lists.
+   GitHub and off the server, and put the printed public key in `PINNED_KEYS`. Until then SShield ships no lists.
 2. **Server deploy.** A scheduled job (fetch, build, sign, upload) and the `/shield/` path on
    `sadimbrowser.sqr.workers.dev`. Not built.
 3. **Lawyer review** of bundling GPL-3.0 and CC BY-SA lists and the GPL-3.0 uBlock Origin resources as data beside an
    MPL-2.0 browser.
 4. **Peter Lowe's list and OpenPhish**: ask for permission, or leave them out.
-5. **Disconnect**: Firefox's tracking protection already uses it; adding it to Shield needs its licence for this use.
-6. **The website page** that shows the "Shield updates" feed: which repository.
+5. **Disconnect**: Firefox's tracking protection already uses it; adding it to SShield needs its licence for this use.
+6. **The website page** that shows the "SShield updates" feed: which repository.
 7. **Windows**: compile and run `smoke.py` there.
 8. Close the UNVERIFIED items above: CSP against `data:` stand-ins (5.2), origin attributes for containers (5.6),
    the scriptlet timing gap (5.5), isolated-world scriptlets (5.5), and the tracking protection exception side effect

@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield's rules for bundles, with no browser API in them, so the
+ * SShield's rules for bundles, with no browser API in them, so the
  * browser (SadimShieldBundle.sys.mjs) and the publishing tools (shield/tools/)
  * run the same file, and Node tests it (tests/shield/). docs/SHIELD.md
  * section 6 describes the formats.
@@ -18,7 +18,7 @@ import { isProcedural } from "./SadimShieldProcedural.sys.mjs";
 
 export const FORMAT = 1;
 
-// Why a list exists. The site panel groups what Shield stopped by these.
+// Why a list exists. The site panel groups what SShield stopped by these.
 export const CATEGORIES = Object.freeze([
   "ads",
   "trackers",
@@ -35,7 +35,7 @@ export const LEVELS = Object.freeze({
 
 // Ed25519 public keys (raw, base64) whose bundles Sadim accepts. Empty until
 // the owner makes the signing key (docs/SHIELD.md section 11): with no key
-// no bundle verifies, and Shield says it has no lists yet.
+// no bundle verifies, and SShield says it has no lists yet.
 export const PINNED_KEYS = Object.freeze([]);
 
 // The TEST key. Its private half is SHA-256 of TEST_KEY_SEED, written here on

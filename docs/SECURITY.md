@@ -21,7 +21,7 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | The browser's privileged code | The parent process, the omni jar, `browser/branding/sadim/pref/` | Runs with the user's full rights; a page must never reach it (R2) |
 | Add-on integrity | Mozilla's signature on every add-on | An add-on can read every site it has permission for (R3) |
 | The build and its inputs | Mozilla's source tarball, toolchains, this repository, CI caches | Everything users run comes from here (R5, R6) |
-| Sadim Shield's signing key | Offline, with the owner (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what Shield blocks and which scriptlets run in every page (R8) |
+| SShield's signing key | Offline, with the owner (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what SShield blocks and which scriptlets run in every page (R8) |
 | The release and update keys (M2) | GitHub secrets, an offline key | Whoever holds them can ship code to every user (updater work, `docs/ARCHITECTURE.md` section 12) |
 
 ## 2. Threat model
@@ -33,7 +33,7 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | A network attacker | See and change unencrypted traffic | Firefox's TLS, HSTS and certificate checks, unchanged; every download in the build is checked (R5) |
 | A remote service Sadim talks to (Mozilla's Remote Settings, Wasl) | Send data and configuration | No studies, experiments or system add-on updates (R4); Remote Settings content is signature-checked by Firefox |
 | Another program running as the same user | Change the profile, the install folder of a per-user install, or the browser's files | Out of scope: it can already change the browser itself. Locks still stop the simple route, a `user.js` in the profile |
-| Sadim Shield's list server, or an upstream list author | Serve files to every browser; write rules into the lists Sadim's server job fetches | Every bundle and emergency file is signed offline and checked before install; size, hash, rule-drop and canary checks refuse a broken update; scriptlets run only in the page's world (R8) |
+| SShield's list server, or an upstream list author | Serve files to every browser; write rules into the lists Sadim's server job fetches | Every bundle and emergency file is signed offline and checked before install; size, hash, rule-drop and canary checks refuse a broken update; scriptlets run only in the page's world (R8) |
 | A pull request author, or someone who can push a branch | Run code in CI with that branch's caches | Least-privilege tokens, pinned actions, no secrets in pull request builds, branch-scoped caches (R6) |
 | The machine's administrator | Everything, including enterprise policies | Intended: an administrator's policies can still change locked prefs |
 
@@ -50,7 +50,7 @@ flowchart LR
 ```
 
 - **Content process to parent process.** Web pages run in Gecko's sandboxed content processes with Fission. Sadim
-  adds no window actor, message listener, `about:` page or Experiment API that a page can reach. Sadim Shield's
+  adds no window actor, message listener, `about:` page or Experiment API that a page can reach. SShield's
   window actor runs in every web frame but listens to trusted events only (the actor default), and its parent answers
   from the frame's own document address, never an address the child sends (R8.4).
 - **The Wasl sidebar (M1).** Firefox's chatbot sidebar is a privileged page (`chrome://browser/content/genai/chat.html`)
@@ -111,7 +111,7 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | ID | Requirement | Check |
 | --- | --- | --- |
 | R5.1 | The Firefox source tarball and `SHA256SUMS` carry Mozilla's release key signature (fingerprint pinned) and the tarball matches its sum | `scripts/fetch-source.sh`; `BuildInputs.test_source_and_tool_pins` |
-| R5.2 | Every other download is pinned and checked: Python packages by sha256 (`scripts/requirements.txt`), rustup-init by sha256 (`scripts/install-rustup.sh`), actionlint by sha256, Saqr Icons and firefox-l10n by git commit, the crates of Shield's engine tests by `components/sadimshield/rust/core/Cargo.lock` and crates.io's checksums, Mozilla's Visual Studio files by the sha256 list in the verified source (`build/vs/vs2026.yaml`, checked by `vsdownload.py`) | `BuildInputs.test_python_requirements_are_hashed`, `test_source_and_tool_pins` |
+| R5.2 | Every other download is pinned and checked: Python packages by sha256 (`scripts/requirements.txt`), rustup-init by sha256 (`scripts/install-rustup.sh`), actionlint by sha256, Saqr Icons and firefox-l10n by git commit, the crates of SShield's engine tests by `components/sadimshield/rust/core/Cargo.lock` and crates.io's checksums, Mozilla's Visual Studio files by the sha256 list in the verified source (`build/vs/vs2026.yaml`, checked by `vsdownload.py`) | `BuildInputs.test_python_requirements_are_hashed`, `test_source_and_tool_pins` |
 | R5.3 | No download is piped into a shell | `BuildInputs.test_nothing_pipes_the_network_into_a_shell` |
 | R5.4 | Every shell script runs with `set -euo pipefail`, passes shellcheck, and removes its temporary files on exit | `BuildInputs.test_shell_scripts_fail_closed`; shellcheck in `security.yml` |
 
@@ -132,14 +132,14 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | --- | --- | --- |
 | R7.1 | No Mozilla or Firefox name in Sadim's branding (`brand.ftl`, `brand.properties`, `branding.nsi`, `configure.sh`, the Windows manifests, the About art) or in its brand-name overlays, in Latin or Arabic letters, except `trademarkInfo`, the "not officially associated with Mozilla" statement, which every locale must have | `scripts/check-names.sh` in `security.yml` |
 
-### R8. Sadim Shield
+### R8. SShield
 
 | ID | Requirement | Check |
 | --- | --- | --- |
 | R8.1 | A bundle or emergency file installs only if its Ed25519 signature verifies against `PINNED_KEYS`, its format, age, serial, sizes, hashes, rule counts and canaries pass, and it compiles; any failure keeps the engine in use (`docs/SHIELD.md` section 6.4) | `tests/shield/rules.test.mjs`; `tests/shield/smoke.py` (wrong key, size and hash refused in a build) |
 | R8.2 | The TEST key, whose private half is public, is accepted only with `sadim.shield.testKey` and never on the `release` update channel | `tests/shield/repo.test.mjs` |
 | R8.3 | The browser fetches lists only from `sadim.shield.server` over HTTPS, with no cookies and nothing about the user; list hosts are fetched by Sadim's server job, never by the browser | `SadimShieldBundle.sys.mjs` refuses a non-HTTPS server; `docs/NETWORK.md` row |
-| R8.4 | Shield's window actor answers no page: trusted events only, cosmetic rules for the frame's own document address, list inputs from the child clipped to 1,000 names | Review; `SadimShieldParent.sys.mjs` |
+| R8.4 | SShield's window actor answers no page: trusted events only, cosmetic rules for the frame's own document address, list inputs from the child clipped to 1,000 names | Review; `SadimShieldParent.sys.mjs` |
 | R8.5 | A page load is stopped only by a harmful-sites rule or an emergency rule, with Firefox's warning page and its "continue" | `smoke.py` |
 
 ## 5. Locked defaults
@@ -253,7 +253,7 @@ No Critical finding.
 | L11 | Settings still says "Send technical and interaction data to Saqr Tech" though nothing is sent (`-vendor-short-name`); the checkboxes are now locked off and greyed | **Open**: the privacy page rewrite in M2 (AGENTS.md section 7) |
 | L12 | Toolchains that `./mach configure` bootstraps come from Mozilla's Taskcluster over HTTPS; `mach` checks each against the digest in the task's `chain-of-trust.json`, fetched from the same server, and does not verify that file's signature (`python/mozbuild/mozbuild/artifact_commands.py`) | **Accepted**: Mozilla's own developer tooling does the same; the index is keyed by the verified source |
 | L13 | Wasl's inspector guard (Wasl `apps/web/src/features/guard/detect.ts`) treats an outer minus inner window size over 160 px as open developer tools, which is always true in Sadim (250 px with the tab sidebar, 966 px in the 400 px panel), so one main-thread stall over 150 ms covers Wasl with its warning | **Open**: the fix belongs in Wasl (AGENTS.md section 7) |
-| L14 | Sadim Shield runs list scriptlets in every page's own world, so whoever holds the Shield signing key can run script in pages (not in the browser's privileged code), and the page's Content Security Policy does not stop it (UNVERIFIED by a test). uBlock Origin and Brave carry the same power over their users | **Accepted** with R8: the key is kept offline by the owner, every update is signed and checked, the TEST key is refused in releases (R8.2). **Open**: the key does not exist yet (`docs/SHIELD.md` section 11) |
+| L14 | SShield runs list scriptlets in every page's own world, so whoever holds the SShield signing key can run script in pages (not in the browser's privileged code), and the page's Content Security Policy does not stop it (UNVERIFIED by a test). uBlock Origin and Brave carry the same power over their users | **Accepted** with R8: the key is kept offline by the owner, every update is signed and checked, the TEST key is refused in releases (R8.2). **Open**: the key does not exist yet (`docs/SHIELD.md` section 11) |
 
 ### Reviewed with no finding
 

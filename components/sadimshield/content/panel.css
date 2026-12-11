@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield's section of the site panel (content/panel.js). Plain rows on
+ * SShield's section of the site panel (content/panel.js). Plain rows on
  * the panel's surface with Firefox's panel spacing, as the "This site"
  * section (theme/browser/themes/shared/sadim/privacy-panel.css). Logical
  * properties only, so it mirrors in Arabic. No motion: the panel's own open

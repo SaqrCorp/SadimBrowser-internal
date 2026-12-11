@@ -1,6 +1,6 @@
 ---
 name: decisions-2026-12-11
-description: The owner's decisions on the combined pull request (2026-12-11): folder icons for sidebar tab groups, tab motion, --line-strong, the Arc importer first, Protection stays a design and then Sadim Shield built in, the benchmark figures.
+description: The owner's decisions on the combined pull request (2026-12-11): folder icons for sidebar tab groups, tab motion, --line-strong, the Arc importer first, the blocker stays a design and then SShield built in, the benchmark figures.
 ---
 
 # Owner decisions, 2026-12-11
@@ -16,11 +16,11 @@ were combined into one. Do not reopen them without a new owner decision.
 - **`--line-strong`** is `#6f7682` light and `#7d8390` dark (`theme/toolkit/themes/shared/sadim/tokens.css`), so
   control edges reach 3:1 on every surface.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
-- **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
+- **The blocker stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
   no shield. **Superseded later on 2026-12-11** by the next entry for the blocker itself; the two "no" parts stand.
-- **Sadim Shield is built into Sadim** (owner, 2026-12-11, relayed by the parent session of the combined pull
+- **SShield is built into Sadim** (owner, 2026-12-11, relayed by the parent session of the combined pull
   request): a content blocker inside the browser, not an add-on, on the adblock crate Firefox already vendors, with
-  signed list bundles that update without an app update or restart, an emergency rule channel, a "Shield updates"
+  signed list bundles that update without an app update or restart, an emergency rule channel, a "SShield updates"
   feed, a section in the site panel and a Settings group (`docs/SHIELD.md`). Still no bundled uBlock Origin, no
   address-bar shield and no count badge. No lists ship until the owner makes the signing key.
 - **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
@@ -35,3 +35,9 @@ were combined into one. Do not reopen them without a new owner decision.
 **Why.** Each one closes a question the combined pull request would otherwise ship open.
 
 **How to apply.** Cite this file when a change touches one of these. A change that reverses one needs the owner.
+- **The name is exactly "SShield"** (owner, 2026-12-11, final, relayed by the parent session): capital S, capital S,
+  then "hield", superseding "Sadim Shield", «درع سديم», "Protection" and the Arabic word for protection as the
+  feature's name. Arabic pages use the same Latin word between Unicode isolates, with no Arabic translation
+  (`-sshield-brand` in `components/sadimshield/locales/ar/shield.ftl`); the Arabic form is **[CONFIRM]** with the
+  owner. The website address stays `/{lang}/shield/`. Code names (`SadimShield`, `sadim-shield`, `sadim.shield.*`)
+  are unchanged.

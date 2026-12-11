@@ -1,6 +1,6 @@
-name: Shield tests
+name: SShield tests
 
-# Sadim Shield's bundle rules, publishing tools, strings and preferences
+# SShield's bundle rules, publishing tools, strings and preferences
 # (tests/shield/, Node's own test runner, no packages) and its engine set over
 # the adblock crate (components/sadimshield/rust/core, cargo test). No browser
 # build: about two minutes.

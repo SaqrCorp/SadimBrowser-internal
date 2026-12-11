@@ -1,29 +1,29 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Check Sadim Shield in a real Sadim build, end to end.
+"""Check SShield in a real Sadim build, end to end.
 
 Serves a small web (news.test, ads.test, track.test and the rest, all on this
-machine through network.dns.localDomains) and a Shield server over https with
+machine through network.dns.localDomains) and an SShield server over https with
 bundles signed by the TEST key. Then, in a fresh profile:
 
-  1. Shield downloads, verifies and installs bundle 1 with no restart.
+  1. SShield downloads, verifies and installs bundle 1 with no restart.
   2. On news.test: an ad script and a tracking pixel never reach the server; a
      script with a stand-in runs the stand-in; a tracking parameter is removed
      from a request; plain and procedural hiding rules hide their elements;
      a scriptlet runs in the page's own world.
   3. A page named by an ad rule still opens; a page named by a harmful-sites
      rule is stopped with a warning page.
-  4. The site panel shows the Shield section and what it stopped by category.
-  5. The switch pauses Shield on the site for an hour and asks whether the site
-     works now; "No" turns Shield back on. "Keep Shield off" keeps it off.
+  4. The site panel shows the SShield section and what it stopped by category.
+  5. The switch pauses SShield on the site for an hour and asks whether the site
+     works now; "No" turns SShield back on. "Keep SShield off" keeps it off.
   6. Bundle 2 is installed while the browser runs and its new rule applies.
   7. An emergency rule applies within one check; an empty emergency file
      withdraws it.
   8. A bundle signed by another key, one whose list is longer than it says
      and one whose list does not match its hash are refused, each is
      recorded with its reason, and the lists in use stay.
-  9. Settings, Privacy and Security shows the Shield group.
+  9. Settings, Privacy and Security shows the SShield group.
 
 Prints one line per check and exits 1 if any fails.
 
@@ -265,7 +265,7 @@ def run(args):
 
     o = Options()
     o.binary_location = args.binary
-    o.accept_insecure_certs = True  # the Shield server's certificate is self-signed
+    o.accept_insecure_certs = True  # the SShield server's certificate is self-signed
     o.set_preference("intl.locale.requested", "en-US")
     o.set_preference("network.dns.localDomains", ",".join(HOSTS))
     o.set_preference("dom.security.https_only_mode", False)
@@ -305,7 +305,7 @@ def run(args):
         load(d, base + "/")
 
         # 4. The site panel.
-        check("the site panel shows Shield", open_panel(d))
+        check("the site panel shows SShield", open_panel(d))
         panel = chrome(d, """const q = id => document.getElementById(id);
             const count = c => q('sadim-shield-counts').querySelector(`[data-category=${c}]`);
             return {pressed: q('sadim-shield-site').pressed, ads: !count('ads').hidden,
@@ -325,7 +325,7 @@ def run(args):
             reloaded = True
         except TimeoutException:
             reloaded = False
-        check("turning Shield off reloads the site without Shield", reloaded)
+        check("turning SShield off reloads the site without SShield", reloaded)
         check("a bar asks whether the site works now", ok)
         state = chrome(d, SHIELD + "return SadimShield.siteState(gBrowser.selectedBrowser.contentPrincipal);")
         check("the pause lasts about an hour", state["off"] and 3500e3 < state["until"] - time.time() * 1000 < 3601e3,
@@ -336,7 +336,7 @@ def run(args):
         ok = wait(d, SHIELD + "return !SadimShield.siteState(gBrowser.selectedBrowser.contentPrincipal).off;")
         WebDriverWait(d, 15).until(lambda d: d.execute_script("return window.done === 1"))
         time.sleep(0.5)
-        check("\"No\" turns Shield back on and reloads", ok and len(seen("ads.test")) == after_pause,
+        check("\"No\" turns SShield back on and reloads", ok and len(seen("ads.test")) == after_pause,
               len(seen("ads.test")) - after_pause)
 
         chrome(d, SHIELD + "SadimShield.pauseSite(gBrowser.selectedBrowser.contentPrincipal);")
@@ -345,7 +345,7 @@ def run(args):
         chrome(d, "document.getElementById('sadim-shield-keep-off').doCommand();")
         state = chrome(d, SHIELD + "return SadimShield.siteState(gBrowser.selectedBrowser.contentPrincipal);")
         note = chrome(d, "return document.getElementById('sadim-shield-note').getAttribute('data-l10n-id');")
-        check("\"Keep Shield off\" keeps it off with no end", shown and state == {"off": True, "until": 0}
+        check("\"Keep SShield off\" keeps it off with no end", shown and state == {"off": True, "until": 0}
               and note == "sadim-shield-off-here", [shown, state, note])
         close_panel(d)
         chrome(d, SHIELD + "SadimShield.resumeSite(gBrowser.selectedBrowser.contentPrincipal);")
@@ -408,7 +408,7 @@ def run(args):
                  ".map(e => e.label || e.getAttribute('label') || '');" \
                  "return l.length == 7 && l.every(Boolean) ? l : null;})()"
         ok = wait(d, labels.replace("return (", "return !!("))
-        check("Settings shows the Shield group with every control labelled", ok, ok and chrome(d, labels))
+        check("Settings shows the SShield group with every control labelled", ok, ok and chrome(d, labels))
     finally:
         d.quit()
         shutil.rmtree(tmp, ignore_errors=True)

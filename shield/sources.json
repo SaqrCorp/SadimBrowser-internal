@@ -1,5 +1,5 @@
 {
-  "comment": "The lists Sadim Shield ships, in compile order (docs/SHIELD.md section 4). Each is a separate data file in the bundle, never compiled into the browser. category decides the level: standard compiles ads, trackers, harmful and fixes; strict adds annoyances. trusted lists may use scriptlets that need trust. Licences checked 2026-12-11 (docs/SHIELD.md section 4.2).",
+  "comment": "The lists SShield ships, in compile order (docs/SHIELD.md section 4). Each is a separate data file in the bundle, never compiled into the browser. category decides the level: standard compiles ads, trackers, harmful and fixes; strict adds annoyances. trusted lists may use scriptlets that need trust. Licences checked 2026-12-11 (docs/SHIELD.md section 4.2).",
   "lists": [
     {
       "id": "easylist",

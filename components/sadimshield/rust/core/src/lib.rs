@@ -2,10 +2,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-//! Sadim Shield's engine set over Brave's adblock-rust 0.12.1, the copy
+//! SShield's engine set over Brave's adblock-rust 0.12.1, the copy
 //! Firefox ESR 153 vendors.
 //!
-//! A [`Shield`] holds two layers: the lists of the installed bundle, and the
+//! A [`SShield`] holds two layers: the lists of the installed bundle, and the
 //! emergency rules, which are published apart so a serious rule reaches users
 //! within minutes without a whole bundle (docs/SHIELD.md section 6). Both are
 //! built off the main thread and swapped in whole by the caller, so a lookup

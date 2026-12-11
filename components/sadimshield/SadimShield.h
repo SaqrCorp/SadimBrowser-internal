@@ -68,8 +68,8 @@ class SadimShieldService final : public nsISadimShield {
 
   static already_AddRefed<SadimShieldService> GetSingleton();
 
-  // Main thread. Nothing when Shield is off, has no engine, the request is
-  // not http(s) or ws(s), or the user turned Shield off for the site.
+  // Main thread. Nothing when SShield is off, has no engine, the request is
+  // not http(s) or ws(s), or the user turned SShield off for the site.
   static Maybe<SadimShieldRequest> MakeRequest(nsIChannel* aChannel);
 
   // Any thread.

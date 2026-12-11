@@ -3,15 +3,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield's part of the site panel (Firefox's trust panel): one switch
- * for this site, what Shield stopped on this page by category, and the hosts
+ * SShield's part of the site panel (Firefox's trust panel): one switch
+ * for this site, what SShield stopped on this page by category, and the hosts
  * it stopped. Loaded into every browser window by browser-main.js
  * (patches/0160-sadim-shield.patch), after privacy/chrome/sitePanel.js;
  * strings in browser/sadim/shield.ftl. docs/SHIELD.md section 7.
  *
- * Turning the switch off pauses Shield on the site for an hour and reloads.
- * A bar then asks whether the site works now: "No" turns Shield back on,
- * since Shield was not the cause. While paused, the panel says until when
+ * Turning the switch off pauses SShield on the site for an hour and reloads.
+ * A bar then asks whether the site works now: "No" turns SShield back on,
+ * since SShield was not the cause. While paused, the panel says until when
  * and offers to keep it off.
  */
 
@@ -222,7 +222,7 @@ var gSadimShieldPanel = {
         this.shield.pauseSite(principal);
       }
     } catch (e) {
-      console.error("Sadim Shield: could not change the site setting", e);
+      console.error("SShield: could not change the site setting", e);
       toggle.pressed = !toggle.pressed;
       this._note("sadim-shield-save-error");
       return;
@@ -243,7 +243,7 @@ var gSadimShieldPanel = {
     );
   },
 
-  /** After turning Shield off on a site: did that fix it? */
+  /** After turning SShield off on a site: did that fix it? */
   async _askWorking(browser, principal) {
     let box = gBrowser.getNotificationBox(browser);
     box.getNotificationWithValue("sadim-shield-working")?.close();
@@ -276,7 +276,7 @@ var gSadimShieldPanel = {
       try {
         this.shield.pauseSite(browser.contentPrincipal, { always: true });
       } catch (e) {
-        console.error("Sadim Shield: could not change the site setting", e);
+        console.error("SShield: could not change the site setting", e);
         this._note("sadim-shield-save-error");
         return;
       }

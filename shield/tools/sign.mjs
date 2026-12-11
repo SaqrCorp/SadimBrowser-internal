@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Keys and signatures for Sadim Shield's bundles and emergency rules
+// Keys and signatures for SShield's bundles and emergency rules
 // (docs/SHIELD.md section 6). Node's own crypto only; no packages.
 //
 //   node shield/tools/sign.mjs keygen <private-key.pem>

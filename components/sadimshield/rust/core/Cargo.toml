@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["Saqr Tech"]
 license = "MPL-2.0"
 edition = "2021"
-description = "Sadim Shield's engine set over Brave's adblock-rust, without XPCOM, so it can be tested with cargo test"
+description = "SShield's engine set over Brave's adblock-rust, without XPCOM, so it can be tested with cargo test"
 publish = false
 
 [lib]

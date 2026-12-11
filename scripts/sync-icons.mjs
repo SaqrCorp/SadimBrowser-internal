@@ -83,7 +83,7 @@ const ICONS = {
   'browser/themes/shared/icons/translations.svg': 'languages', // Translate page
   'browser/themes/shared/icons/window.svg': 'app-window', // New window
   'browser/themes/shared/identity-block/permissions.svg': 'sliders-horizontal', // Site permissions
-  'browser/themes/shared/identity-block/tracking-protection-disabled.svg': 'shield-off', // Protection off for a site
+  'browser/themes/shared/identity-block/tracking-protection-disabled.svg': 'shield-off', // tracking protection off for a site
   'browser/themes/shared/identity-block/tracking-protection.svg': 'shield', // Tracking protection
   'browser/themes/shared/migration/progress-mask.svg': 'clock', // Import wizard: the still icon while a resource imports (patches/0145)
   'layout/style/res/close-12.svg': 'x', // Close tab

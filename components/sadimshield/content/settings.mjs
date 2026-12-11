@@ -3,8 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Settings, Privacy and Security, Sadim Shield: on or off, the level, the
- * lists' state with a "Check now" button, and the sites where Shield is off.
+ * Settings, Privacy and Security, SShield: on or off, the level, the
+ * lists' state with a "Check now" button, and the sites where SShield is off.
  * Registered as the setting group sadimShield by Firefox's privacy.mjs and
  * listed in the privacy section of preferences.js
  * (patches/0160-sadim-shield.patch). Strings in browser/sadim/shield.ftl,
@@ -41,7 +41,7 @@ Preferences.addSetting({
 Preferences.addSetting({ id: "sadimShieldUpdates" });
 
 // The status line reads the saved state, which is async; it shows the last
-// value read and asks again when Shield reports a change.
+// value read and asks again when SShield reports a change.
 let status = null;
 let checking = false;
 
@@ -51,7 +51,7 @@ function refreshStatus(emitChange) {
       status = value;
       emitChange();
     })
-    .catch(e => console.error("Sadim Shield: status unavailable", e));
+    .catch(e => console.error("SShield: status unavailable", e));
 }
 
 /** The status line's string and arguments. */

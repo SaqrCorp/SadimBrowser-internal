@@ -1,7 +1,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Sadim Protection benchmark: what each browser's blocking costs and saves on a fixed list of real sites.
+"""SShield benchmark: what each browser's blocking costs and saves on a fixed list of real sites.
 
 Browsers (name=path for Gecko, name=chromium:path for a Chromium browser; BROWSERS below has the defaults):
   esr            stock Firefox ESR, fresh profile, defaults (ETP Standard)
@@ -10,9 +10,9 @@ Browsers (name=path for Gecko, name=chromium:path for a Chromium browser; BROWSE
   sadim-ubo      sadim-privacy plus uBlock Origin, installed in the profile
   brave          Brave, default Shields (Standard), launched by this script and driven over CDP
   esr-ubo        stock Firefox ESR plus uBlock Origin
-  shield         a Sadim build with Shield (docs/SHIELD.md), Standard level, lists from --shield-bundle
-  shield-off     the same build with Shield off
-  shield-off-ubo the same build with Shield off, plus uBlock Origin
+  shield         a Sadim build with SShield (docs/SHIELD.md), Standard level, lists from --shield-bundle
+  shield-off     the same build with SShield off
+  shield-off-ubo the same build with SShield off, plus uBlock Origin
   chrome, edge   optional Chromium entries, not run unless named in --browsers
 
 Per site and browser, in a fresh tab of a warm browser (started, lists loaded), HTTP cache cleared first:
@@ -58,7 +58,7 @@ BROWSERS = {
     "sadim-ubo": str(B / "sadim-privacy/sadim/sadim"),
     "brave": "chromium:" + str(B / "brave/brave"),
     "esr-ubo": str(B / "esr/firefox/firefox"),
-    # A Sadim build with Shield; name it as shield=<path>, and the same for the two below.
+    # A Sadim build with SShield; name it as shield=<path>, and the same for the two below.
     "shield": str(B / "sadim-shield/sadim/sadim"),
     "shield-off": str(B / "sadim-shield/sadim/sadim"),
     "shield-off-ubo": str(B / "sadim-shield/sadim/sadim"),
@@ -68,7 +68,7 @@ BROWSERS = {
 }
 DEFAULT_BROWSERS = ["esr", "sadim", "sadim-privacy", "sadim-ubo", "brave"]
 UBO = {name: B / "ubo.xpi" for name in ("sadim-ubo", "esr-ubo", "shield-off-ubo")}
-# Sadim Shield in the browsers that have it: on, with the bundle --shield-bundle serves, or off.
+# SShield in the browsers that have it: on, with the bundle --shield-bundle serves, or off.
 SHIELD = {"shield": "on", "shield-off": "off", "shield-off-ubo": "off"}
 UBO_ID = "uBlock0@raymondhill.net"
 VIEW = (1366, 900)
@@ -415,7 +415,7 @@ class Gecko:
 
     def wait_lists(self, timeout=180):
         """Firefox's tracking lists (Safe Browsing protocol, provider mozilla), as tests/privacy/blocking.py,
-        and Shield's bundle in the browser with Shield on."""
+        and SShield's bundle in the browser with SShield on."""
         self.chrome(LISTS_READY)
         t0 = time.monotonic()
         while time.monotonic() - t0 < timeout:
@@ -960,7 +960,7 @@ def setup(b, a):
 
 
 def serve_shield(root, logs):
-    """Serve a Shield bundle folder over HTTPS on localhost; returns the server address Shield reads."""
+    """Serve an SShield bundle folder over HTTPS on localhost; returns the server address SShield reads."""
     import http.server, socketserver, ssl
     key, cert = logs / "shield-key.pem", logs / "shield-cert.pem"
     subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
@@ -1007,7 +1007,7 @@ UNUSABLE = ("load error", "challenge or denied page")
 # The setups compared for the savings estimate: (without, with) protection.
 # The third isolates uBlock Origin: both setups have Strict, HTTPS-Only and DNS over HTTPS.
 PAIRS = [("sadim", "sadim-ubo"), ("sadim", "sadim-privacy"), ("sadim-privacy", "sadim-ubo"),
-         # Shield and uBlock Origin on one build (docs/SHIELD.md section 9).
+         # SShield and uBlock Origin on one build (docs/SHIELD.md section 9).
          ("shield-off", "shield"), ("shield-off", "shield-off-ubo")]
 # HTTP Archive per-request medians in KiB, for the sanity check of bytes per blocked request.
 HTTP_ARCHIVE_KIB = {"script": 4.7, "image": 7.9, "font": 22.5, "css": 1.7, "html": 0.2, "json": 0.2}
@@ -1172,13 +1172,13 @@ def report(res, notes=""):
     def f(x, scale=1, nd=0):
         return "n/a" if x is None else f"{x / scale:.{nd}f}"
 
-    L += ["# Sadim Protection benchmark: results", "",
+    L += ["# SShield benchmark: results", "",
           f"Run {res['started']} to {res.get('ended', '(running)')}. Machine: {res['machine']['nproc']} cores "
           f"({res['machine']['cpu']}), {res['machine']['ram_gb']} GB RAM, Linux {res['machine']['kernel']}, Xvfb, "
           f"no GPU, a US datacenter address. {len(rounds)} round(s) used"
           + (f" (rounds {', '.join(map(str, skip))} excluded, see the notes)" if skip else "") +
           f"; {len({x['id'] for x in res['sites'] if x['group'] != 'video'})} sites and one video. "
-          f"Battery: {res['battery']}.", "", "| Setup | Version | Protection at the start of round 1 |",
+          f"Battery: {res['battery']}.", "", "| Setup | Version | Blocking at the start of round 1 |",
           "| --- | --- | --- |"]
     for n in names:
         b, ready = res["browsers"][n], (res["rounds"][0]["ready"].get(n, {}) if res["rounds"] else {})

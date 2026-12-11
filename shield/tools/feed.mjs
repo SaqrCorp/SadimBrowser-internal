@@ -4,7 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // Make /shield/updates.json, the feed the website's update log reads for its
-// "Shield updates" section (docs/SHIELD.md section 8). Node only.
+// "SShield updates" section (docs/SHIELD.md section 8). Node only.
 //
 //   node shield/tools/feed.mjs <out.json> <payload.json>...
 //

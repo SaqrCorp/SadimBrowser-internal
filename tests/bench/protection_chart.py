@@ -76,7 +76,7 @@ def render(results, png, group="split"):
     if group == "split":
         n_int = s[names[0]]["international"]["sites"]
         n_ar = s[names[0]]["arabic"]["sites"]
-        fig.suptitle(f"Sadim Protection benchmark: {n_int} international (plain) and {n_ar} Arabic (hatched) sites, "
+        fig.suptitle(f"SShield benchmark: {n_int} international (plain) and {n_ar} Arabic (hatched) sites, "
                      f"{rounds} round{plural}. Median per site; black tick: all sites; whiskers: min to max over rounds",
                      fontsize=10)
         fig.legend(handles=[Patch(facecolor="#9ca3af", label="international"),
@@ -85,7 +85,7 @@ def render(results, png, group="split"):
         fig.tight_layout(rect=(0, 0.05, 1, 1))
     else:
         sites = s[names[0]][group]["sites"]
-        fig.suptitle(f"Sadim Protection benchmark, {TITLES[group]} ({sites} sites, {rounds} round{plural}): "
+        fig.suptitle(f"SShield benchmark, {TITLES[group]} ({sites} sites, {rounds} round{plural}): "
                      "median per site, whiskers min to max over rounds", fontsize=10)
         fig.tight_layout()
     fig.savefig(png, facecolor="white")

@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield in a page: hides elements by the lists' hiding rules and runs
+ * SShield in a page: hides elements by the lists' hiding rules and runs
  * their stand-in scripts (scriptlets). Network blocking happens before this,
  * in the parent process; this file only changes what a page shows.
  *
@@ -105,7 +105,7 @@ export class SadimShieldChild extends JSWindowActorChild {
           script.executeInGlobal(this.contentWindow, { reportExceptions: false });
         }
       } catch (e) {
-        console.warn("Sadim Shield: a stand-in script did not run:", e);
+        console.warn("SShield: a stand-in script did not run:", e);
       }
     }
     this.#sheet(hidingSheet(rules.css));
@@ -177,12 +177,12 @@ export class SadimShieldChild extends JSWindowActorChild {
       return;
     }
     this.#runs++;
-    // The observer would see Shield's own changes; pause it while applying.
+    // The observer would see SShield's own changes; pause it while applying.
     this.#observer?.disconnect();
     try {
       apply(this.document, this.#procedural);
     } catch (e) {
-      console.warn("Sadim Shield: hiding rules failed on this page:", e);
+      console.warn("SShield: hiding rules failed on this page:", e);
     }
     this.#observer?.observe(this.document, { childList: true, subtree: true });
   }

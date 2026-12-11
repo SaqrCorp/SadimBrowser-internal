@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Sadim Shield in the parent process: its preferences, its update schedule,
+ * SShield in the parent process: its preferences, its update schedule,
  * what it stopped on each tab, and the per-site switch. docs/SHIELD.md.
  *
  * Network blocking runs in C++ (SadimShield.cpp, called from Necko's URL
@@ -51,7 +51,7 @@ export const PREFS = Object.freeze({
 });
 
 // The permission the per-site switch sets. SadimShield.cpp reads the same
-// name: DENY_ACTION means Shield is off on that site.
+// name: DENY_ACTION means SShield is off on that site.
 export const SITE_PERMISSION = "sadim-shield";
 export const PAUSE_MS = 60 * 60 * 1000;
 
@@ -91,7 +91,7 @@ function bucket() {
   return value;
 }
 
-/** One tab's record: what Shield did on the page it shows. */
+/** One tab's record: what SShield did on the page it shows. */
 function emptyRecord(innerWindowId) {
   return {
     innerWindowId,
@@ -137,7 +137,7 @@ class Shield {
     this.#applyEnabled();
     this.#updater
       .loadSaved()
-      .catch(e => console.warn("Sadim Shield: saved rules not loaded:", e.message));
+      .catch(e => console.warn("SShield: saved rules not loaded:", e.message));
   }
 
   /** Called when the browser is idle after startup: start checking. */
@@ -226,7 +226,7 @@ class Shield {
     return { bundle, emergency };
   }
 
-  /** Settings' "Reset Shield": forget every saved file and download again. */
+  /** Settings' "Reset SShield": forget every saved file and download again. */
   async reset() {
     lazy.service.uninstall();
     await this.#store.clear();
@@ -249,7 +249,7 @@ class Shield {
           // A different set of lists: compile again from the saved files.
           this.#updater
             .loadSaved()
-            .catch(e => console.warn("Sadim Shield: rules not rebuilt:", e.message));
+            .catch(e => console.warn("SShield: rules not rebuilt:", e.message));
         } else if (data == PREFS.emergencyMinutes) {
           this.#schedule();
         }
@@ -298,7 +298,7 @@ class Shield {
   }
 
   /**
-   * What Shield did on the page a browser shows: counts per category, hosts
+   * What SShield did on the page a browser shows: counts per category, hosts
    * and the last rules. Counts from an earlier page in the tab are dropped.
    */
   record(browser) {
@@ -314,7 +314,7 @@ class Shield {
     this.#tabs.delete(browser.browserId);
   }
 
-  /** Whether Shield works at all: on, with lists installed. */
+  /** Whether SShield works at all: on, with lists installed. */
   get active() {
     return prefs().enabled && !!lazy.service.current;
   }
@@ -336,7 +336,7 @@ class Shield {
   }
 
   /**
-   * Whether Shield is off on a site, and until when.
+   * Whether SShield is off on a site, and until when.
    *
    * @returns {{off: boolean, until: number}} until is 0 for "until turned
    *   back on".
@@ -355,13 +355,13 @@ class Shield {
   }
 
   /**
-   * Turn Shield off on a site, for an hour or until turned back on. A private
+   * Turn SShield off on a site, for an hour or until turned back on. A private
    * window's choice ends with the private session.
    */
   pauseSite(principal, { always = false } = {}) {
     const site = this.#sitePrincipal(principal);
     if (!site) {
-      throw new Error("Shield works on web pages only");
+      throw new Error("SShield works on web pages only");
     }
     const isPrivate = site.originAttributes.privateBrowsingId > 0;
     if (always) {

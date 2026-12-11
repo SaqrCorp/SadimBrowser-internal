@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Sadim Shield's bundle rules and publishing tools, with no browser.
+// SShield's bundle rules and publishing tools, with no browser.
 // Run: node --test tests/shield/
 
 import assert from "node:assert/strict";

@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// Sadim Shield's strings, preferences and wiring, read from the repository.
+// SShield's strings, preferences and wiring, read from the repository.
 // Run: node --test tests/shield/*.test.mjs
 
 import assert from "node:assert/strict";
@@ -16,6 +16,10 @@ function ftlIds(text) {
   return [...text.matchAll(/^(-?[a-z][a-z0-9-]*)\s*=/gm)].map(m => m[1]);
 }
 
+function messageIds(text) {
+  return ftlIds(text).filter(id => !id.startsWith("-"));
+}
+
 function variables(text) {
   return [...new Set([...text.matchAll(/\{ *\$([a-zA-Z]+)/g)].map(m => m[1]))].sort();
 }
@@ -24,26 +28,35 @@ test("every string exists in English and Arabic, and Arabic is Arabic", () => {
   const en = read("components/sadimshield/locales/en-US/shield.ftl");
   const ar = read("components/sadimshield/locales/ar/shield.ftl");
   assert.deepEqual(ftlIds(ar), ftlIds(en));
-  assert.ok(ftlIds(en).every(id => id.startsWith("sadim-shield-")));
+  // Messages, and one term: the feature's name.
+  assert.deepEqual(ftlIds(en).filter(id => id.startsWith("-")), ["-sshield-brand"]);
+  assert.ok(messageIds(en).every(id => id.startsWith("sadim-shield-")));
   assert.deepEqual(variables(ar), variables(en));
-  for (const id of ftlIds(ar)) {
+  for (const id of messageIds(ar)) {
     const block = ar.split(new RegExp(`^${id}\\s*=`, "m"))[1].split(/^\S/m)[0];
-    // A bare number is formatted by locale, so it has no words.
-    if (block.trim() != "{ $count }") {
+    // A bare number is formatted by locale, and the name alone is the Latin
+    // name, so neither has Arabic words.
+    if (!["{ $count }", "{ -sshield-brand }"].includes(block.trim())) {
       assert.match(block, /[\u0600-\u06FF]/, `${id} has Arabic text`);
     }
   }
   for (const attr of [".label", ".description", ".tooltiptext", ".title", ".message"]) {
     assert.equal(ar.split(attr).length, en.split(attr).length, attr);
   }
-  // Sadim's words: «تبويب» for a tab, «التتبع» for tracking, «الدرع» for Shield.
+  // Sadim's words: «تبويب» for a tab, «التتبع» for tracking. The name is the Latin
+  // SShield in every language, isolated in Arabic, never translated (owner, 2026-12-11).
+  assert.match(en, /^-sshield-brand = SShield$/m);
+  assert.match(ar, /^-sshield-brand = \{ "\\u2068" \}SShield\{ "\\u2069" \}$/m);
+  for (const text of [en, ar]) {
+    assert.doesNotMatch(text.replace(/^#.*$/gm, ""), /(?<![A-Za-z-])Shield\b|الدرع|الحماية|درع/);
+  }
   assert.doesNotMatch(ar, /لسان|ألسن/);
   assert.doesNotMatch(ar, /تعقب|تعقّب|الملاحقة/);
-  assert.match(ar, /^sadim-shield-header = الدرع$/m);
+  assert.match(ar, /^sadim-shield-header = \{ -sshield-brand \}$/m);
 });
 
 test("every string is used, and every string the code asks for exists", () => {
-  const ids = ftlIds(read("components/sadimshield/locales/en-US/shield.ftl"));
+  const ids = messageIds(read("components/sadimshield/locales/en-US/shield.ftl"));
   const code = [
     "components/sadimshield/content/panel.js",
     "components/sadimshield/content/settings.mjs",
@@ -77,7 +90,7 @@ function prefs() {
   return values;
 }
 
-test("Shield is on at Standard and talks only to Sadim's server", () => {
+test("SShield is on at Standard and talks only to Sadim's server", () => {
   const p = prefs();
   assert.equal(p["sadim.shield.enabled"], true);
   assert.equal(p["sadim.shield.level"], "standard");
@@ -139,7 +152,7 @@ test("public strings name no other browser or blocker", () => {
   }
 });
 
-test("no em or en dashes in what Shield adds", () => {
+test("no em or en dashes in what SShield adds", () => {
   const files = [];
   const walk = dir => {
     for (const entry of readdirSync(new URL(`../../${dir}/`, import.meta.url), { withFileTypes: true })) {

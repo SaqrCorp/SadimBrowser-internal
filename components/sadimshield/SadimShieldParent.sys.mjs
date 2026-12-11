@@ -5,7 +5,7 @@
 /*
  * Answers SadimShieldChild's questions about a page: which elements to hide,
  * which stand-in scripts to run. The engine lives in the parent process, so
- * the child asks once per document. Nothing comes back when Shield is off,
+ * the child asks once per document. Nothing comes back when SShield is off,
  * paused for the site, or has no lists.
  */
 
@@ -20,7 +20,7 @@ ChromeUtils.defineLazyGetter(lazy, "service", () =>
 const MAX_NAMES = 1000;
 
 export class SadimShieldParent extends JSWindowActorParent {
-  /** The engine to use for this frame, or null when Shield must not act. */
+  /** The engine to use for this frame, or null when SShield must not act. */
   #engine() {
     if (!lazy.service.enabled) {
       return null;
