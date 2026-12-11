@@ -22,6 +22,12 @@ on:
       - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
+    inputs:
+      sccache:
+        description: "sccache: on (restore and save the cache), cold (start empty, then save), off (compile without it, to time a build)"
+        type: choice
+        options: ["on", "cold", "off"]
+        default: "on"
   # release.yml builds the release channel with it on a tag from main.
   workflow_call:
     inputs:
@@ -140,6 +146,29 @@ jobs:
           path: ${{ env.MOZBUILD_STATE_PATH }}
           key: mozbuild-win64-${{ env.CACHE_SCOPE }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
 
+      - name: sccache settings
+        # Compile through sccache (mozconfigs/common); its local cache is kept
+        # between runs in Blacksmith's Actions cache. On by default; run by hand
+        # with sccache "cold" or "off" to time a build (docs/ENGINEERING.md,
+        # "Build minutes and sccache").
+        if: inputs.sccache != 'off'
+        run: |
+          {
+            echo "SADIM_SCCACHE=1"
+            echo "SCCACHE_DIR=$HOME/.cache/sccache"
+            echo "SCCACHE_CACHE_SIZE=8G"
+          } >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.cache/sccache"
+
+      - name: Restore sccache
+        if: inputs.sccache != 'off' && inputs.sccache != 'cold'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
+          # The newest cache from any earlier run; objects are keyed by their inputs.
+          restore-keys: sccache-win64-${{ env.CACHE_SCOPE }}-
+
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
 
@@ -176,6 +205,30 @@ jobs:
       - name: Build
         working-directory: engine
         run: ./mach build
+
+      - name: sccache stats
+        # Hits and misses in the log, where the Blacksmith CI view can read them;
+        # stopping the server also flushes the cache before it is saved.
+        if: always() && inputs.sccache != 'off'
+        run: |
+          sccache="$MOZBUILD_STATE_PATH/sccache/sccache"
+          [ -x "$sccache" ] || exit 0
+          {
+            echo "### sccache"
+            echo
+            echo "Cache directory: $(du -sh "$SCCACHE_DIR" | cut -f1)"
+            echo
+            echo '```'
+            "$sccache" --stop-server || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save sccache
+        if: always() && inputs.sccache != 'off' && steps.toolchains.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
 
       - name: Package
         id: package

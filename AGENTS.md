@@ -33,6 +33,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | Package manager | `[CONFIRM]` Proposed: npm 11 workspaces and Node 24 for the Wasl add-on and the catalogue, as Wasl; Firefox builds with `./mach` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Security checks: `python3 -m unittest discover -s tests/security`, `scripts/check-names.sh`, shellcheck and actionlint (`security.yml`); benchmarks in `tests/bench/` |
 | Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Tests: `node --test tests/*.test.mjs` in `extensions/wasl/` (Node 24, no packages; `addon-tests.yml`). No lint yet |
+| Dev / build / lint / test | Builds run in CI only; the owner's computer (8 GB RAM, no GPU) builds nothing. On a Linux machine with about 40 GB free: `scripts/fetch-source.sh engine`, `scripts/apply.sh engine windows-x86_64`, then `./mach configure`, `./mach build` and `./mach package` in `engine/`. Checks without a build: `scripts/check-patches.py`, and `scripts/rebase.sh "$(cat upstream.txt)"` (dry-runs every patch and overlay on the pinned source). No unit tests yet |
 | Deploy | `[CONFIRM]` Proposed: installers on dev, alpha, beta and release channels through Firefox's updater with Sadim's own signing key and update file (`docs/ARCHITECTURE.md` section 12) |
 | CI | `build-windows.yml`: on a pull request that changes anything but documentation, or by hand (Actions, Build Windows, Run workflow); uploads `sadim-<version>.en-US.win64.zip`, kept 7 days. `security.yml` runs the static security checks (`docs/SECURITY.md`) in about a minute. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
 | CI | `build-windows.yml`: on a pull request that changes the build inputs, or by hand (Actions, Build Windows, Run workflow); puts `sadim-<version>.en-US.win64.zip` and the English and Arabic installers on the branch's draft release; `build-linux.yml` adds the tar.xz. Every run is billed Blacksmith minutes. New workflows run on Blacksmith runners (`blacksmith-4vcpu-ubuntu-2604` unless a job needs more), with actions pinned by commit. Browser builds need `blacksmith-8vcpu-ubuntu-2404` (Mozilla's toolchains on 26.04 are untested; `docs/ARCHITECTURE.md` section 11). |
@@ -81,6 +82,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/design/compare/` | Visual comparison gallery: the same screens in Sadim and eight other browsers, English, Arabic and French, light and dark, 1280 and 1920 wide; `sheets/` puts one screen side by side; `README.md` is the gallery | Dated captures, WebP under 250 KB, named `<screen>-<browser>-<lang>-<theme>-<width>.webp`; Sadim's are captioned with branch and commit |
 | `docs/INSTALL.md` | How to install and uninstall each package on Windows and Linux, silent options, what first run asks, how it was tested; English and Arabic | Change with the installer, `packaging/` or `settings/firstrun.json` |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
+| `docs/ENGINEERING.md` | For a new engineer: repository tour, the build step by step, measured build minutes and sccache, how to add a preference, a patch, a string in both languages and an icon, how to debug CI and run the benchmark | Update with the build or the workflows |
+| `docs/RELEASING.md` | From Mozilla's ESR point release to Sadim's: no public release without Sadim's own Safe Browsing key, the owner's one-time steps, security first and within two days, the rebase, budgets with `tests/bench/bench.py`, the smoke list, staged rollout (Mozilla-only fixes to everyone once dev passes) and rollback | A budget past its limit blocks the release |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
@@ -95,6 +98,10 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, the search configuration, the new tab's site icons, the built-in add-ons, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/`, and adds a message Mozilla's translators have not translated yet when en-US has its id | Fails on a missing file or id, or an unknown form of «لسان» |
+| `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
+| `scripts/rebase.sh` | Moves `upstream.txt` to a given ESR version, fetches and verifies its source and Arabic, then runs `rebase-check.py` on it; nothing is built | The rebase procedure in `docs/RELEASING.md`; exit 1 when anything failed |
+| `scripts/rebase-check.py` | Lists everything that no longer fits a Firefox tree, instead of stopping at the first: each patch (fuzz is a warning), `theme/` targets, `l10n/` files and ids, Arabic word forms, preference names, the branding base, then `scripts/apply.sh` itself; writes a Markdown report | Keep its checks in step with `scripts/apply.sh` |
+| `scripts/check-patches.py` | Fails when a patch has no reason in `patches/README.md`, a row names a missing patch, two patches share a number or a patch is not `-p1` | Run by the Upstream check workflow on pull requests |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`, and those in `ADDON_ICONS` into `extensions/wasl/extension/icons/`; fails on a missing name | Rerun and commit `theme/` and the add-on icons together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `scripts/check-nour.sh` | Checks that Nour's results page and suggestions answer in English and Arabic, the two addresses `search/nour.json` uses; `CURL_OPTS` passes curl options such as `--resolve` | Not Nour's health address, which says `degraded` while its news index has no feeds |
@@ -108,6 +115,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0010` Firefox's user agent name (`docs/SECURITY.md` M8) | Keep the set small |
+| `mozconfigs/` | `common` (sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, PGO and LTO); toolchains and sccache from `--enable-bootstrap` | Each option has a reason in a comment |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (the locks are in `settings/locked-prefs.js`): telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `settings/locked-prefs.js` | Sadim's locked prefs: add-on signing, no data upload, no studies or system add-on updates, attach-only for the chatbot sidebar, Mozilla's blocked-URI list | Appended to the branding prefs file by `scripts/apply.sh`; lock only what protects the user (`docs/SECURITY.md` section 5); no `policies.json` |
@@ -140,6 +149,10 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; makes the installers (`scripts/make-installers.sh`), fails if one is over 10% above Mozilla's ESR installer in its language, and hands the zip and installers to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/publish-draft.yml` | Puts the built packages (a space-separated `files` list) on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
 | `packaging/linux/sadim.desktop` | The Linux menu entry (English and Arabic names, new window and new private window), copied into the tarball | `desktop-file-validate` clean; `Exec` and `Icon` are `sadim` |
+| `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/build-windows.yml` | The Windows build with sccache, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml`. Run by hand with sccache `on`, `cold` or `off` to time it | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
+| `.github/workflows/publish-draft.yml` | Puts a built package on the branch's draft release (`build-<branch>`), the only job with write access | Runs no build code; the org's artifact storage is full, so builds are not uploaded as artifacts |
+| `.github/workflows/upstream-check.yml` | Daily: when Mozilla's newest ESR on Sadim's line is newer than `upstream.txt`, runs `scripts/rebase.sh` on it and opens an issue and a pull request from `upstream/<version>` with the report; when GitHub refuses the pull request, the issue links the branch and the run still passes. On pull requests that change patches, overlays or preferences: the same dry run on the pinned version, and `scripts/check-patches.py` | `blacksmith-2vcpu-ubuntu-2404`, no build; only the propose job can write, and it runs no downloaded code |
 | `.gitignore` | Ignores `engine/`, the extracted Firefox tree, and `.venv/` | |
 | `scripts/requirements-updates.txt` | Pinned Python packages (mar and its dependencies) for `sign-mar.sh` and `tests/update/` | Each has a row in `docs/DEPENDENCIES.md` |
 | `scripts/make-mar-keys.sh` | Makes the two 4096-bit MAR signing key pairs and their certificates, offline, for the owner | Never run in CI; never commit its private keys |
@@ -171,7 +184,8 @@ It then installs `msitools` and Rust with the Windows target, restores `~/.mozbu
 the cache, runs `scripts/fetch-source.sh` (Mozilla's signatures and sha256 checked), `scripts/fetch-l10n.sh engine ar` and
 `scripts/apply.sh` (English and Arabic overlays, Arabic brand names), then
 `./mach configure`, which bootstraps clang, Wine, the Visual Studio and Windows SDK files (Mozilla's `get_vs.py`) and
-the other toolchains on a cache miss. It saves the cache, builds, packages English and Arabic with
+the other toolchains, sccache included, on a cache miss. It saves the cache, builds through sccache (its directory
+restored before and saved after, from Blacksmith's Actions cache), packages English and Arabic with
 `./mach package-multi-locale`, and `publish-draft.yml` puts the zip on the branch's draft release (Releases page,
 write access only). The interface language follows the system (`intl.locale.requested` is empty in
 `settings/prefs.js`). `scripts/apply.sh` appends `settings/locked-prefs.js` to the same branding prefs file, so its
@@ -197,6 +211,8 @@ the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tab
 Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz with `packaging/linux/sadim.desktop` and the icons in
 hicolor layout added (`docs/INSTALL.md`).
+Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64, with
+PGO and LTO, and publishes a tar.xz.
 
 Updates: every build has Firefox's updater on, pointed at `sadim-updates.sqr.workers.dev` (`patches/0030`) and
 trusting only `updates/certs/` (`patches/0031`, copied by `scripts/apply.sh`). Pull request builds are on the `dev`
@@ -267,7 +283,8 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
   officially associated with Mozilla" statement stays (Mozilla's trademark policy).
 - Add-on signing stays on: `xpinstall.signatures.required` is locked true and Sadim signs no add-on. Only built-in add-ons in
   the omni jar skip Mozilla's signature.
-- Mozilla's security releases ship before feature work. Keep the patch set small and give each patch a reason in
+- Mozilla's security releases ship before feature work, within two days of Mozilla (`docs/RELEASING.md`). Keep the
+  patch set small and give each patch a reason in
   `patches/README.md`.
 - Sadim is measured against the Firefox ESR it is built from (`upstream.txt`), on the same machine: Speedometer 3,
   start time and memory with the same tabs open. Budgets against the ESR base are `[CONFIRM]`; no number is recorded
@@ -284,7 +301,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
 | See the plan, engine choice and reuse list | `docs/ARCHITECTURE.md` |
 | See why Gecko, and what must not regress | `.agents/memory/engine-gecko-fork.md` |
 | See the add-ons store plan | `docs/ARCHITECTURE.md` section 10 |
-| See build minutes and costs | `docs/ARCHITECTURE.md` section 11, `docs/ROADMAP.md` |
+| See build minutes and costs | `docs/ENGINEERING.md`, "Build minutes and sccache"; `docs/ARCHITECTURE.md` section 11 |
+| Move to a new Firefox ESR, or release | `docs/RELEASING.md`, `scripts/rebase.sh` |
+| Build, or add a preference, patch, string or icon | `docs/ENGINEERING.md` |
 | See what other AI browsers do, with sources | `docs/RESEARCH.md` |
 | See what ships next and what it costs | `docs/ROADMAP.md` |
 | Check a screen | `docs/DESIGN.md`, then Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` |
@@ -303,7 +322,7 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
   close tab, menu, downloads, extensions. Every other Firefox icon is still Mozilla's (`docs/ROADMAP.md` M2), and so
   is the short reload and stop animation. Firefox's CSS mirrors reload and menu right to left, which Saqr Icons' rule
   does not; fix it with the Arabic work in M2. The overlay replaces whole files, so a Firefox rename fails
-  `scripts/apply.sh` on rebase.
+  `scripts/apply.sh` on rebase; `scripts/rebase.sh` lists every such rename at once.
 - Arabic is built in. Mozilla's Arabic calls a tab «لسان»; `scripts/apply-l10n.py` turns every form into «تبويب»
   (about 750 words in 60 files at ESR 153.9.0). Both nouns are masculine and the plurals take feminine agreement, so
   the swap keeps the grammar, but a native review of the result is still `[CONFIRM]`. «السانغو» (Sango) is the one
@@ -399,6 +418,13 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
 - Settings' privacy section warns "Sadim recommends some security improvements" on a fresh profile, because Safe
   Browsing is off until the owner decides.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
+- Both builds compile through sccache, its directory kept in Blacksmith's Actions cache, not sccache's Actions
+  backend, so Mozilla's build code never holds the Actions runtime token (owner's decision, 2026-12-10;
+  `docs/ENGINEERING.md`, "Build minutes and sccache"). Measured on Linux: an empty cache took 49 to 65 minutes for the
+  build step, a warm one 28. On Windows an empty cache made the build step slower, 29.3 minutes against 18.0 to 23.6 without it;
+  the warm gain is measured on pull request #14's second build. Caches follow GitHub's branch scope and `main` never
+  builds, so each pull request's first build is cold. `main` is not built after each merge (about 75 runner minutes
+  a merge) until the Windows gain is known (owner's decision, 2026-12-10).
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
 - The spelling is Sadim (decided 2026-12-09). This repository's copy of `brand/SAQR_TECH.md` is corrected; the
@@ -409,6 +435,11 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
   port.
 - Firefox moved to two-week releases from Firefox 155 (2026-09-01), and ESR gets a point release every two weeks.
   The first ESR rebase window is ESR 175.0 (2027-06-29) to the end of ESR 153 (2027-09-21).
+- The Upstream check opens its pull request with the workflow's token, and GitHub starts no workflow for that: run
+  Build Linux and Build Windows on `upstream/<version>` by hand. It needs "Allow GitHub Actions to create and approve
+  pull requests" on, an owner step (`docs/RELEASING.md`, "Owner steps"; owner's decision, 2026-12-10) that the
+  workflow token cannot set (403). Until then the issue links the branch and the run passes. It runs daily, so an
+  unscheduled Mozilla security release is seen within a day (owner's decision, 2026-12-10).
 - ESR builds do not compile in `MOZ_REQUIRE_SIGNING` (release and beta only); the pref decides, so Sadim must keep
   `xpinstall.signatures.required` true.
 - Even Mozilla's `unofficial` branding says Firefox and Mozilla in `brand.ftl`; replace every value.

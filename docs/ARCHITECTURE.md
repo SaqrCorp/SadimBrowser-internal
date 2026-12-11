@@ -35,7 +35,8 @@ manages with seven people by staying close to stock Firefox. ESR costs one hard 
 a year late. Revisit at the ESR 175 rebase (mid 2027): if the patch set stayed small, following release becomes an
 option.
 
-Target: ship each ESR point release within 7 days of Mozilla's `[CONFIRM]`. For comparison, Waterfox (ESR) shipped
+Target: ship each ESR point release within two days of Mozilla's (`docs/RELEASING.md`; the budget in
+`docs/research/README.md`). For comparison, Waterfox (ESR) shipped
 0 to 8 days after Mozilla's ESR advisories in September and October 2026, and took 29 days to move to a new ESR
 major; LibreWolf (release) shipped 0 to 1 days after Firefox from October to December 2026.
 
@@ -349,10 +350,10 @@ for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
   Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
   Mozilla uses for Firefox 153 (1.94.1).
-- **sccache** with the Actions cache backend, as in Zen's mozconfig, after the first cold build is measured (not in
-  the first M1 workflow). Blacksmith's cache is free up to 25 GB per
-  repository per week. Mozilla says a warm cache builds 2 to 3 times faster; how large Sadim's cache gets is
-  UNVERIFIED.
+- **sccache** on both builds since 2026-12-10, its local directory kept in Blacksmith's Actions cache (free up to
+  25 GB per repository per week), not sccache's own Actions backend, so the build steps that run Mozilla's code never
+  hold the Actions runtime token (owner's decision, 2026-12-10). Measured on Linux: 2.1 to 2.6 GB, and a warm cache cut the build step from 49 to 28
+  minutes; the Windows gain is an estimate until measured (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Theme files.** `scripts/apply.sh` copies `theme/**/sadim/` (Sadim's tokens and styles, IBM Plex Sans Arabic, the
   Wasl mark) into Firefox's tree as new files and fails if Firefox already has a file at that path;
   `patches/0002-sadim-theme.patch` registers them in the jar manifests and imports them from Firefox's token files.
