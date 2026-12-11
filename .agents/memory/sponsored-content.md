@@ -23,4 +23,6 @@ sensitive topics; images from the list's own host or the build; campaigns in one
   sponsors off.
 - Keep `SENSITIVE_TOPICS` at least as strict as Wasl's (`packages/core/src/spotlight.ts`).
 - Counting stays off until the owner chooses the design in `docs/MONETIZATION.md`, Counting.
+- The label «إعلان» / "Sponsored" is plain text on its own line under the shortcut's name, in the muted colour
+  Firefox uses for secondary text (Saqr slate): no pill, border, background or shadow (owner, 2026-12-11).
 - The research docs may name products; Sadim's interface never names another product or advertiser it has not signed.

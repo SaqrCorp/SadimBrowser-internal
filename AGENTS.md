@@ -75,7 +75,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `sponsored/` | The sponsored shortcut: `SadimSponsoredRules.mjs` (rules, no browser API), `SadimSponsored.sys.mjs` (preferences, download, cache, menu actions), `locales/` (strings appended to `newtab.ftl`), `tests/` (Node), `test/` (a list signed with the public TEST key) | Copied in by `scripts/apply.sh`; `docs/MONETIZATION.md` |
 | `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone |
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
-| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `sponsored.css` (the sponsored shortcut's label, `patches/0113`), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `sponsored.css` (the sponsored shortcut's label: plain muted text on its own line, Firefox's own label in Saqr slate, `patches/0113`), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
@@ -140,7 +140,8 @@ Replace this paragraph with the real flow when code lands.
   kept.
 - Ads are contextual only: one sponsored shortcut from one signed list for every reader, matched on the device by
   country and language; labelled «إعلان» / "Sponsored"; never on sensitive topics; no impression or click address, no
-  identifier, no cookie; images inside the list (`.agents/memory/sponsored-content.md`).
+  identifier, no cookie; images inside the list (`.agents/memory/sponsored-content.md`). The label is plain muted text
+  on its own line under the name, never a pill, a border or a background (owner, 2026-12-11).
 - Wasl panel chats are temporary by default (decided 2026-12-09); saving them to the account is an opt-in setting.
 - The assistant never sees a page the user did not attach, and no app tool that changes anything runs without the
   user's click (`docs/ARCHITECTURE.md` sections 4 and 5).

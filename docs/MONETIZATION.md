@@ -16,8 +16,8 @@ The research behind it is `docs/research/sponsored.md`.
 ## What the reader sees
 
 At most one sponsored shortcut on the new tab, after the reader's own shortcuts and never past the sixth place
-`[CONFIRM]`. It looks like the other shortcuts, with «إعلان» or "Sponsored" in an outlined label under its name
-(`theme/toolkit/themes/shared/sadim/sponsored.css`). Its menu has:
+`[CONFIRM]`. It looks like the other shortcuts, with «إعلان» or "Sponsored" as plain text on its own line under its name, in the muted colour Firefox uses
+for secondary text (Saqr slate), with no border or background (`theme/toolkit/themes/shared/sadim/sponsored.css`). Its menu has:
 
 | English | Arabic | What it does |
 | --- | --- | --- |

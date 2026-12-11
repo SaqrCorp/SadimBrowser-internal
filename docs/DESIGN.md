@@ -85,8 +85,8 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 ## New tab
 
 A search box (Nour, or the engine the user chose) and the user's shortcuts. No feed, no news, no weather. At most one
-sponsored shortcut, after the user's own, labelled «إعلان» / "Sponsored" in a quiet outlined label, never gold and
-never animated; built and off until the owner publishes a list (`docs/MONETIZATION.md`). The search box is a raised
+sponsored shortcut, after the user's own, labelled «إعلان» / "Sponsored" as plain muted text on its own line under
+the name (Firefox's own label, in Saqr slate), never gold and never animated; built and off until the owner publishes a list (`docs/MONETIZATION.md`). The search box is a raised
 pill; shortcuts are tiles on Wasl's 16 px card radius with "Add shortcut" last. Sadim's default shortcuts replace Mozilla's list `[CONFIRM]` which sites. The concept's nebula
 photo is not shipped: its licence is unknown and `docs/DESIGN.md` allows no gradients, so the page is a plain tonal
 surface and a user can choose their own picture in the customize panel `[CONFIRM]` a default wallpaper.

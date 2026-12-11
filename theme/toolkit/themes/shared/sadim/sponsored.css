@@ -3,30 +3,21 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * The label under a sponsored shortcut on the new tab (docs/MONETIZATION.md): a quiet outlined pill in the muted
- * text colour, never gold, so it reads as a label and not as a button. Loaded as
- * chrome://global/skin/sadim/sponsored.css by tokens-brand.css (patches/0113-sadim-sponsored-style.patch). No motion.
+ * The label under a sponsored shortcut on the new tab (docs/MONETIZATION.md): plain text on its own line under the
+ * shortcut's name, in the muted colour Firefox uses for secondary text, which tokens.css and content.css set to
+ * Saqr slate. No border, no background, never gold, no motion. Firefox's own label (_TopSites.scss, .sponsored-label)
+ * is the model; only the colour and the line change. Loaded as chrome://global/skin/sadim/sponsored.css by
+ * tokens-brand.css (patches/0113-sadim-sponsored-style.patch).
  */
-@media not (forced-colors) {
-  :root body.activity-stream .top-site-outer .title.sponsored .sponsored-label {
-    display: inline-block;
-    margin-block-start: 2px;
-    padding-inline: 6px;
-    border: 1px solid var(--sadim-line-strong);
-    border-radius: 999px;
-    color: var(--sadim-text-muted);
-    font-size: var(--font-size-xsmall);
-    line-height: 1.5;
-  }
+:root body.activity-stream .top-site-outer .title.sponsored .sponsored-label {
+  display: block;
+  color: var(--newtab-text-secondary-text);
+  font-size: var(--font-size-xsmall);
 }
 
-/* High contrast: the system's colours, still outlined */
+/* High contrast: the system's text colour */
 @media (forced-colors) {
   :root body.activity-stream .top-site-outer .title.sponsored .sponsored-label {
-    display: inline-block;
-    padding-inline: 6px;
-    border: 1px solid CanvasText;
-    border-radius: 999px;
     color: CanvasText;
   }
 }
