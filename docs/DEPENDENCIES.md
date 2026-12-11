@@ -16,6 +16,16 @@ listed here.
 | rustup | 1.29.3, sha256 in `scripts/install-rustup.sh` | `build-linux.yml`, `build-windows.yml` when the runner has no rustup | Installs the Rust toolchain Mozilla builds Firefox 153 with, from a checked file instead of a piped script | MIT or Apache-2.0 |
 | actionlint | 1.7.12, sha256 in `.github/workflows/security.yml` | `security.yml` | Checks the workflows, including shellcheck on every `run:` block; CI only | MIT |
 | ShellCheck | Ubuntu's package on the runner | `security.yml` | Checks quoting and errors in `scripts/*.sh`; CI only | GPL-3.0, run as a tool, not shipped |
+| mar | 3.2.1 (`scripts/requirements-updates.txt`) | `scripts/sign-mar.sh`, `tests/update/` | Mozilla's MAR library (mardor): extracts the bytes to sign, adds and checks signatures with the same code Mozilla's signing service uses. CI and the release's signing job only; never in Sadim | MPL-2.0 |
+| construct | 2.10.70 (`scripts/requirements-updates.txt`) | mar | Parses the MAR format for mar | MIT |
+| cryptography | 51.0.1 (`scripts/requirements-updates.txt`) | mar | RSA and SHA-384 for mar | Apache-2.0 OR BSD-3-Clause |
+| click | 8.5.1 (`scripts/requirements-updates.txt`) | mar | mar's command line | BSD-3-Clause |
+| six | 1.17.0 (`scripts/requirements-updates.txt`) | mar | Required by mar | MIT |
+| cffi | 2.1.1 (`scripts/requirements-updates.txt`) | cryptography | Required by cryptography | MIT-0 |
+| pycparser | 3.12 (`scripts/requirements-updates.txt`) | cffi | Required by cffi | BSD-3-Clause |
+| wrangler | 4 (`npx wrangler@4`, run by the owner, not installed) | `updates/worker/` | Cloudflare's tool to deploy the update Worker; the Worker itself has no dependencies and its tests use Node 24's `node --test` | MIT OR Apache-2.0 |
 
-Both Python packages are pinned by sha256. They run only when the branding art is regenerated, never in the build or in Sadim.
+Every Python package is pinned by sha256. The two in `scripts/requirements.txt` run only when the branding art is
+regenerated, and the ones in `scripts/requirements-updates.txt` only in update tests and the release's signing job;
+none is in the build or in Sadim.
 `scripts/sync-icons.mjs` needs only Node 24's built-in `fetch`.

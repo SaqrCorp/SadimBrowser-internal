@@ -1,0 +1,9 @@
+# Sadim's update server on Cloudflare Workers' free plan
+# (docs/RELEASING-UPDATES.md). Not deployed yet: the owner deploys it with
+# `npx wrangler@4 deploy` from this folder once the account and the host are
+# confirmed. The host is compiled into the browser by patches/0030:
+# sadim-updates.sqr.workers.dev [CONFIRM].
+name = "sadim-updates"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

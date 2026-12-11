@@ -1,0 +1,9 @@
+# Python packages for scripts/sign-mar.sh and tests/update/ (MAR signing and
+# verification). Each has a row in docs/DEPENDENCIES.md.
+mar==3.2.1
+cffi==2.1.1
+click==8.5.1
+construct==2.10.70
+cryptography==51.0.1
+pycparser==3.12
+six==1.17.0

@@ -1,0 +1,310 @@
+name: Release
+
+# Builds the release channel from a tag on main, signs every MAR with Sadim's
+# key in the protected `release` environment, verifies each signature against
+# the committed certificate, writes update.xml and the channels.json change,
+# and stages it all on a draft release for the owner to publish
+# (docs/RELEASING-UPDATES.md; docs/research/firefox-engineering.md 7.2 to 7.5).
+#
+# Tags: v<ESR version>-<Sadim build>, for example v153.9.0-1. A release
+# candidate adds -rc<n>, for example v153.9.0-1-rc1; only candidates run the
+# Windows update test, which costs Windows runner minutes.
+#
+# Until the SADIM_MAR_KEY_PRIMARY secret exists, the signing job says so and
+# stops: nothing is signed or staged, and no other key is ever used.
+#
+# The SADIM_SAFEBROWSING_KEY repository secret is required: without it the
+# first job fails before anything is built, signed or published (owner's
+# decision, 2026-12-10; docs/SECURITY.md H1).
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Tag on main
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      candidate: ${{ steps.tag.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Owner's decision, 2026-12-10: no release ships without Safe Browsing
+      # (docs/SECURITY.md H1). This runs before any build, signing or
+      # publishing, so a missing key stops the release at once.
+      - name: Safe Browsing key
+        env:
+          SAFEBROWSING_KEY: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
+        run: |
+          if [ -z "$SAFEBROWSING_KEY" ]; then
+            echo "::error title=Safe Browsing key missing::The SADIM_SAFEBROWSING_KEY repository secret is not set, so this release would ship without phishing, malware and download warnings. Nothing was built, signed or published. Add the key as docs/SECURITY.md H1 describes (docs/RELEASING-UPDATES.md section 4) and push the tag again."
+            exit 1
+          fi
+          echo "SADIM_SAFEBROWSING_KEY is set."
+
+      - name: Tag
+        id: tag
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+(\.[0-9]+)?)-([0-9]+)(-rc([0-9]+))?$ ]]; then
+            echo "::error::$tag is not v<ESR version>-<build>[-rc<n>], for example v153.9.0-1 or v153.9.0-1-rc1"
+            exit 1
+          fi
+          esr="${BASH_REMATCH[1]}"
+          pinned="$(tr -d '[:space:]' < upstream.txt)"
+          if [ "$esr" != "${pinned%esr}" ]; then
+            echo "::error::$tag names ESR $esr but upstream.txt pins $pinned"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$tag points at $GITHUB_SHA, which is not on main. Releases are tagged on main only."
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "candidate=$([ -n "${BASH_REMATCH[4]}" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: check
+    uses: ./.github/workflows/build-windows.yml
+    # The called workflow's publish job asks for write access; it is skipped
+    # for release builds, and the build job keeps read-only access.
+    permissions:
+      contents: write
+    with:
+      channel: release
+
+  linux:
+    needs: check
+    uses: ./.github/workflows/build-linux.yml
+    permissions:
+      contents: write
+    with:
+      channel: release
+
+  sign:
+    name: Sign and stage
+    needs: [check, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    # Protected environment: required reviewer and tags v* only
+    # (docs/RELEASING-UPDATES.md). The key exists only here.
+    environment: release
+    permissions:
+      contents: write
+    outputs:
+      signed: ${{ steps.key.outputs.present }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      WIN_FILE: ${{ needs.windows.outputs.file }}
+      WIN_MAR: ${{ needs.windows.outputs.mar }}
+      LINUX_FILE: ${{ needs.linux.outputs.file }}
+      LINUX_MAR: ${{ needs.linux.outputs.mar }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Signing key
+        id: key
+        env:
+          KEY: ${{ secrets.SADIM_MAR_KEY_PRIMARY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning title=Signing skipped::The SADIM_MAR_KEY_PRIMARY secret is not set in the release environment, so nothing is signed or staged. No other key is used. Add the key as docs/RELEASING-UPDATES.md describes and push the tag again."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Certificates are Sadim's
+        if: steps.key.outputs.present == 'true'
+        run: |
+          for f in updates/certs/release_primary.der updates/certs/release_secondary.der; do
+            subject="$(openssl x509 -inform DER -in "$f" -noout -subject)"
+            echo "$f: $subject"
+            if grep -q Placeholder <<<"$subject"; then
+              echo "::error::$f is still the placeholder. Commit Sadim's certificates first (docs/RELEASING-UPDATES.md, Make the keys)."
+              exit 1
+            fi
+          done
+
+      - name: Restore the Windows build
+        if: steps.key.outputs.present == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out
+          key: ${{ needs.windows.outputs.cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Restore the Linux build
+        if: steps.key.outputs.present == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out
+          key: ${{ needs.linux.outputs.cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Python packages
+        if: steps.key.outputs.present == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements-updates.txt
+
+      - name: Sign, verify, write update.xml
+        if: steps.key.outputs.present == 'true'
+        env:
+          KEY: ${{ secrets.SADIM_MAR_KEY_PRIMARY }}
+          CANDIDATE: ${{ needs.check.outputs.candidate }}
+        run: |
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/mar-key.pem"
+          export SADIM_MAR_KEY_FILE="$RUNNER_TEMP/mar-key.pem"
+          export PYTHON="$RUNNER_TEMP/venv/bin/python"
+          umask 022
+          mkdir -p release update-test
+          cp updates/channels.json release/channels.json
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          notes="https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+          respin_id="$(date -u +%Y%m%d%H%M%S)"
+          for pair in "WINNT_x86_64-msvc-x64:$WIN_MAR" "Linux_x86_64-gcc3:$LINUX_MAR"; do
+            target="${pair%%:*}"
+            mar="${pair#*:}"
+            scripts/sign-mar.sh sign "out/$mar" "release/$mar"
+            # Every MAR must verify against the committed primary certificate.
+            scripts/sign-mar.sh verify "release/$mar" updates/certs/release_primary.der
+            "$PYTHON" scripts/make-update-xml.py write --mar "release/$mar" --channel-id sadim-release \
+              --url "$base/$mar" --display-version "$VERSION" --details-url "$notes" \
+              --output "release/update-$target.xml" \
+              --channels release/channels.json --channel release --target "$target"
+            # The update tests' N+1: this build with a newer build ID, signed
+            # the same way. Kept in the Actions cache only, never published.
+            "$PYTHON" tests/update/respin.py "out/$mar" "update-test/unsigned-$mar" "$respin_id"
+            scripts/sign-mar.sh sign "update-test/unsigned-$mar" "update-test/respin-$mar"
+            rm "update-test/unsigned-$mar"
+          done
+          cp "out/$WIN_FILE" "out/$LINUX_FILE" release/
+          cp "out/$WIN_FILE" "out/$LINUX_FILE" update-test/
+          (cd release && sha256sum -- * > SHA256SUMS)
+          {
+            echo "### Signed $VERSION"
+            echo
+            echo '```'
+            cat release/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mar-key.pem"
+
+      - name: Hand the builds to the update tests
+        if: steps.key.outputs.present == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: update-test
+          key: sadim-update-test-${{ github.run_id }}
+          enableCrossOsArchive: true
+
+      - name: Stage a draft release
+        if: steps.key.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANDIDATE: ${{ needs.check.outputs.candidate }}
+        run: |
+          flags=(--draft --verify-tag --title "Sadim $VERSION")
+          [ "$CANDIDATE" = true ] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
+            --notes "Signed build of $GITHUB_REF_NAME ($GITHUB_SHA). Publish only after the update tests pass, then merge release/channels.json into updates/channels.json and deploy the Worker (docs/RELEASING-UPDATES.md)." \
+            release/*
+
+  update-test-linux:
+    name: Update test (Linux)
+    needs: [check, sign, linux]
+    if: needs.sign.outputs.signed == 'true'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: update-test
+          key: sadim-update-test-${{ github.run_id }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+
+      - name: System packages
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y xvfb libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libx11-xcb1
+
+      - name: N to N+1
+        env:
+          FILE: ${{ needs.linux.outputs.file }}
+          MAR: ${{ needs.linux.outputs.mar }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements-updates.txt
+          mkdir -p "$RUNNER_TEMP/n"
+          tar -xf "update-test/$FILE" -C "$RUNNER_TEMP/n"
+          xvfb-run --auto-servernum "$RUNNER_TEMP/venv/bin/python" tests/update/apply_update.py \
+            --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
+            --channel release --target Linux_x86_64-gcc3
+
+  update-test-windows:
+    name: Update test (Windows)
+    needs: [check, sign, windows]
+    # Release candidates only: Windows minutes cost twice Linux ones.
+    if: needs.check.outputs.candidate == 'true' && needs.sign.outputs.signed == 'true'
+    runs-on: blacksmith-4vcpu-windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: update-test
+          key: sadim-update-test-${{ github.run_id }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+
+      - name: N to N+1
+        env:
+          FILE: ${{ needs.windows.outputs.file }}
+          MAR: ${{ needs.windows.outputs.mar }}
+        run: |
+          python -m pip install --quiet -r scripts/requirements-updates.txt
+          python -m zipfile -e "update-test/$FILE" "$RUNNER_TEMP/n"
+          python tests/update/apply_update.py --headless \
+            --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
+            --channel release --target WINNT_x86_64-msvc-x64

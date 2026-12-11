@@ -69,10 +69,25 @@ pref("browser.smartwindow.enabled", false);
 pref("browser.ai.control.smartWindow", "blocked");
 pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
 
-// Updates: Sadim's own updater arrives in M2 and the updater is not built
-// (mozconfigs/common). Nothing points at Mozilla's update pages.
-pref("app.update.url.manual", "");
-pref("app.update.url.details", "");
+// Updates: Firefox's updater from Sadim's server with Sadim's keys
+// (docs/RELEASING-UPDATES.md). This file replaces Mozilla's branding prefs,
+// so the update timings Firefox keeps there are set here, with the values of
+// Mozilla's release branding: check every 6 hours, ask after 8 days, badge
+// the menu 4 days after an update is ready. The manual download page is the
+// Releases page [CONFIRM] until Sadim has a site.
+pref("app.update.url.manual", "https://github.com/SaqrCorp/SadimBrowser/releases");
+pref("app.update.url.details", "https://github.com/SaqrCorp/SadimBrowser/releases");
+pref("app.update.interval", 21600);
+pref("app.update.promptWaitTime", 691200);
+pref("app.update.checkInstallTime.days", 63);
+pref("app.update.badgeWaitTime", 345600);
+// Windows installs are per user with no maintenance service, so background
+// updates need this (firefox.js:197; firefox-engineering.md section 4.7).
+pref("app.update.background.allowUpdatesForUnelevatedInstallations", true);
+// System add-ons update from Mozilla's server and need Mozilla's signature;
+// Sadim's built-in add-ons ship inside the browser and update with it.
+pref("extensions.systemAddon.update.enabled", false);
+pref("extensions.systemAddon.update.url", "");
 
 // Telemetry and data reporting. Upload is also compiled out: the build sets
 // neither MOZILLA_OFFICIAL nor MOZ_TELEMETRY_REPORTING.

@@ -22,6 +22,23 @@ on:
       - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Windows, Run workflow.
   workflow_dispatch:
+  # release.yml builds the release channel with it on a tag from main.
+  workflow_call:
+    inputs:
+      channel:
+        description: Update channel to build (dev or release)
+        type: string
+        default: dev
+    outputs:
+      file:
+        description: Package file name in the handed-over out/ folder
+        value: ${{ jobs.build.outputs.file }}
+      mar:
+        description: Unsigned complete MAR file name in out/
+        value: ${{ jobs.build.outputs.mar }}
+      cache-key:
+        description: Actions cache key the build job saved out/ under
+        value: ${{ jobs.build.outputs.cache-key }}
 
 # Nothing by default; each job asks for what it needs (docs/SECURITY.md, CI).
 permissions: {}
@@ -34,6 +51,9 @@ concurrency:
 env:
   # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
   RUST_VERSION: 1.94.1
+  # Read by mozconfigs/common: the update channel and MAR channel ID
+  # (sadim-dev or sadim-release). Pull request builds are dev.
+  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'dev' }}
 
 jobs:
   build:
@@ -48,6 +68,8 @@ jobs:
       # The run attempt is in the key, so a full rerun hands over its own
       # package, while rerunning only a failed publish reuses this output.
       cache-key: ${{ steps.handoff.outputs.key }}
+      file: ${{ steps.package.outputs.file }}
+      mar: ${{ steps.mar.outputs.file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,6 +148,14 @@ jobs:
       - name: Apply Sadim's files
         run: scripts/apply.sh engine windows-x86_64
 
+      - name: Build ID
+        # One build ID for the whole job. Without it, packaging regenerates
+        # application.ini and platform.ini with a later ID than the one
+        # compiled into the binaries, so the update server and the client
+        # would disagree on which build is installed and offer it again
+        # (found on the Linux build, 2026-12-10).
+        run: echo "MOZ_BUILD_DATE=$(date -u +%Y%m%d%H%M%S)" >> "$GITHUB_ENV"
+
       - name: Configure
         # Also bootstraps clang, Wine, the Visual Studio files and the other
         # toolchains into ~/.mozbuild on a cache miss.
@@ -168,6 +198,38 @@ jobs:
             echo "| Toolchain cache | ${{ steps.toolchains.outputs.cache-hit == 'true' && 'restored' || 'cold' }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Update file
+        # A complete MAR of the package for Firefox's updater, stamped with this
+        # build's MAR channel ID. Builds never hold the signing key: release.yml
+        # signs it on a tag from main (docs/RELEASING-UPDATES.md).
+        id: mar
+        working-directory: engine
+        env:
+          FILE: ${{ steps.package.outputs.file }}
+        run: |
+          base="${FILE%.zip}"
+          base="${base%.tar.*}"
+          mar="$base.complete.mar"
+          ./mach repackage mar --input "$GITHUB_WORKSPACE/out/$FILE" --mar obj-sadim/dist/host/bin/mar \
+            --output "$GITHUB_WORKSPACE/out/$mar" --arch x86_64 --mar-channel-id "sadim-$SADIM_UPDATE_CHANNEL"
+          obj-sadim/dist/host/bin/mar -T "$GITHUB_WORKSPACE/out/$mar" | sed -n 1,12p
+          info="$(python3 ../scripts/make-update-xml.py info --mar "$GITHUB_WORKSPACE/out/$mar" --channel-id "sadim-$SADIM_UPDATE_CHANNEL")"
+          echo "$info"
+          mar_id="$(python3 -c 'import json, sys; print(json.load(sys.stdin)["buildID"])' <<<"$info")"
+          if [ "$mar_id" != "$MOZ_BUILD_DATE" ] || ! grep -q -a -F "$MOZ_BUILD_DATE" obj-sadim/dist/bin/xul.dll; then
+            echo "::error title=Build ID mismatch::The MAR's application.ini says $mar_id; the build ID is $MOZ_BUILD_DATE, and xul.dll must hold it. Clients would be offered this build again after installing it."
+            exit 1
+          fi
+          echo "file=$mar" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Update file not signed::Signing skipped: $mar is unsigned because builds never get the MAR signing key. release.yml signs on a tag from main once the SADIM_MAR_KEY_PRIMARY secret exists."
+          {
+            echo
+            echo "### Update file"
+            echo
+            echo "\`$mar\`, $(du -h "$GITHUB_WORKSPACE/out/$mar" | cut -f1), MAR channel sadim-$SADIM_UPDATE_CHANNEL, unsigned."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand the zip to the publish job
       - name: Installers
         id: installers
         # A per-user installer in English and one in Arabic, from the zip
@@ -214,8 +276,9 @@ jobs:
   publish:
     needs: build
     # Only this repository's branches get a draft release: a pull request from
-    # a fork never receives a token that can write.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # a fork never receives a token that can write. Release builds go to
+    # release.yml's signing job instead of a test draft.
+    if: inputs.channel != 'release' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write
