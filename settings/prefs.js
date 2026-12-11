@@ -97,18 +97,24 @@ pref("browser.newtabpage.activity-stream.system.showSponsored", false);
 pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
 pref("browser.newtabpage.activity-stream.telemetry", false);
 pref("browser.topsites.contile.enabled", false);
-// No weather card (it calls Mozilla's Merino service). The default shortcuts
-// are Sadim's, not Mozilla's list from Remote Settings.
+// No weather card (it calls Mozilla's Merino service): showWeather for the
+// classic new tab, widgets.weather.enabled for Nova, which ignores showWeather.
+// No search shortcut tiles ("@google"): the address bar is where search goes.
+// The default shortcuts are Sadim's, not Mozilla's list from Remote Settings.
 pref("browser.newtabpage.activity-stream.showWeather", false);
+pref("browser.newtabpage.activity-stream.widgets.weather.enabled", false);
+pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", false);
 pref("browser.topsites.useRemoteSetting", false);
 // The new tab's default shortcuts (docs/research/content-and-ranking.md
 // section 3.3): Wikipedia, YouTube and one news site [CONFIRM] which, plus
-// Wasl pinned third with its name, so its tile never shows the host "wasl.sqr".
-// History fills the other slots from frecency, as in Firefox; "Add Shortcut"
-// stays visible. Every tile has a bundled icon (newtab/tippytop/), so Firefox
-// never loads a default site in a hidden tab to take a screenshot of it.
+// Wasl pinned third. History fills the other slots from frecency, as in
+// Firefox; "Add Shortcut" stays visible. Every tile has a bundled icon
+// (newtab/tippytop/), so Firefox never loads a default site in a hidden tab to
+// take a screenshot of it. Each default shortcut is named in the interface
+// language (sadim.newtab.siteLabels, read by patches/0047), never by its host.
 pref("browser.newtabpage.activity-stream.default.sites", "https://www.wikipedia.org/,https://www.youtube.com/,https://www.aljazeera.net/");
-pref("browser.newtabpage.pinned", "[null,null,{\"url\":\"https://wasl.sqr.workers.dev/\",\"label\":\"Wasl\"}]");
+pref("browser.newtabpage.pinned", "[null,null,{\"url\":\"https://wasl.sqr.workers.dev/\"}]");
+pref("sadim.newtab.siteLabels", "{\"https://www.wikipedia.org/\":{\"en\":\"Wikipedia\",\"ar\":\"ويكيبيديا\"},\"https://www.youtube.com/\":{\"en\":\"YouTube\",\"ar\":\"يوتيوب\"},\"https://wasl.sqr.workers.dev/\":{\"en\":\"Wasl\",\"ar\":\"وصل\"},\"https://www.aljazeera.net/\":{\"en\":\"Al Jazeera\",\"ar\":\"الجزيرة\"}}");
 // No wallpapers: the new tab is the theme's quiet palette surface, and its
 // customize button is hidden (content.css), so no setting lives on the page.
 pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", false);
@@ -157,14 +163,20 @@ pref("browser.settings-redesign.promo.dismissed", true);
 pref("toolkit.datacollection.infoURL", "");
 
 // Start where the user left off (docs/research/behaviour.md section 10)
-// [CONFIRM]. Crash recovery stays Firefox's: tabs return silently after one
-// crash, and the restore page lists them after a second.
+// [CONFIRM]. With this setting the last session always comes back, after a
+// crash too: Firefox reports a resumed session before it checks for repeated
+// crashes, so its "restore previous session" page does not appear
+// (SessionStartup.sys.mjs; docs/research/usable-browser-checklist.md row 54).
 pref("browser.startup.page", 3);
 
 // Settings: no Firefox Labs section (its features come from Mozilla's
-// experiment server, which is off). The account section is Settings' General
-// section in Sadim (patches/0045).
+// experiment server, which is off). Firefox's Labs page rewrites
+// browser.preferences.experimental.hidden itself, so the switch that holds is
+// sadim.labs.enabled (patches/0046), which also keeps Nimbus from fetching
+// Labs experiments. The account section is Settings' General section in Sadim
+// (patches/0045).
 pref("browser.preferences.experimental.hidden", true);
+pref("sadim.labs.enabled", false);
 
 // The toolbar on a fresh profile: sidebar, back, forward, reload, the address
 // bar, downloads (shown once there is one) and extensions; the main menu is
@@ -174,3 +186,14 @@ pref("browser.preferences.experimental.hidden", true);
 // The proton version stops an old migration from removing the sidebar button.
 pref("browser.proton.toolbar.version", 3);
 pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+
+// No requests to Mozilla at start that Sadim does not need: the region lookup
+// (location.services.mozilla.com; the search configuration and the new tab
+// fall back to the system locale's region) and system add-on updates
+// (aus5.mozilla.org, archive.mozilla.org). Widevine and OpenH264 updates stay
+// on: video and calls need them (docs/research/usable-browser-checklist.md
+// row 59).
+pref("browser.region.network.url", "");
+pref("browser.region.update.enabled", false);
+pref("extensions.systemAddon.update.enabled", false);
+pref("extensions.systemAddon.update.url", "");

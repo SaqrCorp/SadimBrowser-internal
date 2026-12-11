@@ -9,6 +9,9 @@ An overlay file has the path its original has in Mozilla's l10n repository
 message or term in it replaces the one with the same id in the original; the
 rest of the original stays. A missing original file or id is an error, so a
 rebase that renames a string fails here instead of shipping Firefox's words.
+One exception: a message Mozilla's translators have not translated yet, which
+Firefox would show in English, is added at the end of the file when en-US has
+the same id.
 
 en-US lives in the source tree: firefox-l10n's browser/browser/x.ftl is
 browser/locales/en-US/browser/x.ftl. Other locales live in an l10n checkout
@@ -116,22 +119,29 @@ def target_for(src, l10n_root, locale, rel):
     return l10n_root / locale / rel
 
 
-def apply_file(overlay, target):
+def apply_file(overlay, target, english=None):
     if not target.is_file():
         sys.exit(f"error: {overlay.relative_to(REPO)}: no original at {target}")
     over = overlay.read_text(encoding="utf-8").splitlines()
     lines = target.read_text(encoding="utf-8").splitlines()
     have = entries(lines)
+    english_ids = entries(english.read_text(encoding="utf-8").splitlines()) if english and english.is_file() else {}
     # Replace from the bottom up so earlier ranges stay valid.
     replacements = []
+    added = []
     for ident, (start, end) in entries(over).items():
-        if ident not in have:
+        if ident in have:
+            replacements.append((have[ident], over[start:end], ident))
+        elif ident in english_ids:
+            added.append((over[start:end], ident + " (added)"))
+        else:
             sys.exit(f"error: {overlay.relative_to(REPO)}: '{ident}' not in {target}")
-        replacements.append((have[ident], over[start:end], ident))
     for (start, end), new, ident in sorted(replacements, key=lambda r: r[0][0], reverse=True):
         lines[start:end] = new
+    for new, ident in added:
+        lines += [""] + new
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return [r[2] for r in replacements]
+    return [r[2] for r in replacements] + [a[1] for a in added]
 
 
 def main():
@@ -149,7 +159,8 @@ def main():
         for overlay in sorted((base / locale).rglob("*.ftl")):
             rel = overlay.relative_to(base / locale)
             target = target_for(args.src, args.l10n_root, locale, rel)
-            ids = apply_file(overlay, target)
+            english = target_for(args.src, None, "en-US", rel) if locale != "en-US" else None
+            ids = apply_file(overlay, target, english)
             print(f"{locale}: {rel}: {', '.join(ids)}")
 
 

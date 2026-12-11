@@ -52,6 +52,14 @@ echo "Theme: theme/**/sadim/"
   cp "$repo/theme/$f" "$src/$f"
   echo "  ${f#./}"
 done
+# The Sadim mark for the new tab (content.css), from brand/sadim/, never a
+# copy kept by hand; registered by patches/0048-newtab-mark.patch.
+for f in sadim-mark.svg sadim-mark-white.svg; do
+  target="$src/toolkit/themes/shared/sadim/$f"
+  [ ! -e "$target" ] || { echo "error: toolkit/themes/shared/sadim/$f would replace a Firefox file" >&2; exit 1; }
+  cp "$repo/brand/sadim/$f" "$target"
+  echo "  toolkit/themes/shared/sadim/$f (brand/sadim/)"
+done
 
 echo "Illustrations: the Sadim tile for Mozilla's mascot"
 # Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default

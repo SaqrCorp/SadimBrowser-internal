@@ -5,7 +5,8 @@
 /*
  * Sadim's frame: the few rules the tokens in chrome://global/skin/sadim/tokens.css cannot express. Imported last
  * by browser-shared.css (patches/0002-sadim-theme.patch). Surfaces are set apart by tone, not lines; gold marks
- * the focused address bar and nothing else at rest. Logical properties only, so the frame mirrors in Arabic.
+ * the focused address bar (its border, through tokens.css) and nothing else at rest. Radii, shadows and panel
+ * spacing stay Firefox's. Logical properties only, so the frame mirrors in Arabic.
  */
 
 @media not ((forced-colors) or (prefers-contrast)) {
@@ -13,16 +14,6 @@
     /* No line between the toolbar and the page, or between the tab strip and the toolbar */
     --chrome-content-separator-color: transparent;
     --tabs-navbar-separator-style: none;
-  }
-
-  :root:not([lwtheme]) #urlbar[focused] > .urlbar-background {
-    box-shadow: 0 0 0 3px var(--sadim-gold-dim), var(--sadim-elevation-2);
-  }
-
-  /* Menus and panels float on elevation, with Wasl's 12 px radius and 8 px rows */
-  :root:not([lwtheme]) menupopup,
-  :root:not([lwtheme]) panel {
-    --panel-border-radius: 12px;
   }
 }
 

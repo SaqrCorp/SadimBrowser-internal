@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Sadim's Wasl panel. Values are Wasl's tokens as theme/toolkit/themes/shared/sadim/tokens.css sets them for
  * Sadim: neutral surfaces a step of tone apart, gold #DAA842 as the one accent (never text on a light surface),
- * ink primary buttons, Wasl's radius scale. Logical properties only, so the panel mirrors in Arabic.
+ * ink primary buttons. Flat like Firefox's own sidebar panels: Firefox's 4 px control radius, no shadows, focus shown
+ * as a 2 px gold outline (docs/DESIGN.md, "Wasl panel"). Logical properties only, so the panel mirrors in Arabic.
  */
 
 @font-face {
@@ -19,7 +20,6 @@
   color-scheme: light dark;
   --gold: #daa842;
   --gold-text: light-dark(#8a6420, #daa842);
-  --gold-dim: light-dark(rgb(218 168 66 / 0.16), rgb(218 168 66 / 0.18));
   --page: light-dark(#ffffff, #18191c);
   --sidebar: light-dark(#f7f7f5, #111214);
   --raised: light-dark(#ffffff, #222328);
@@ -30,12 +30,12 @@
   --text-muted: light-dark(#535b68, #a8adb6);
   --line: light-dark(#e6e6e2, #2e2f35);
   --line-subtle: light-dark(rgb(20 23 29 / 0.06), rgb(255 255 255 / 0.06));
+  --line-strong: light-dark(#8b919c, #6b7280);
   --danger: light-dark(#b42318, #f97066);
   --primary-bg: light-dark(#14171d, #ececee);
   --primary-text: light-dark(#ffffff, #14171d);
-  --elevation-1: 0 1px 2px light-dark(rgb(20 23 29 / 0.06), rgb(0 0 0 / 0.3));
-  --radius-control: 10px;
-  --radius-card: 16px;
+  --radius-control: 4px;
+  --radius-card: 8px;
   font: 14px/1.5 system-ui, sans-serif;
   background: var(--sidebar);
   color: var(--text);
@@ -153,7 +153,7 @@ h2 {
   block-size: 44px;
 }
 
-/* Buttons: pills; ink primary; the gold ring only on keyboard focus */
+/* Buttons: Firefox's 4 px radius; ink primary; a gold outline only on keyboard focus */
 button,
 input,
 textarea {
@@ -163,8 +163,8 @@ textarea {
 button {
   cursor: pointer;
   border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 7px 14px;
+  border-radius: var(--radius-control);
+  padding: 6px 12px;
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -175,9 +175,8 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--gold-dim);
-  border-color: var(--gold);
+  outline: 2px solid var(--gold-text);
+  outline-offset: 1px;
 }
 .primary {
   background: var(--primary-bg);
@@ -277,7 +276,7 @@ textarea {
   flex: 1;
 }
 
-/* Messages: the user's on a raised card at the inline end, Wasl's on the surface */
+/* Messages: the user's on a flat tinted block at the inline end, Wasl's on the surface */
 .messages {
   list-style: none;
   margin: 0;
@@ -296,8 +295,7 @@ textarea {
 .message.user {
   align-self: flex-end;
   max-inline-size: 88%;
-  background: var(--raised);
-  box-shadow: var(--elevation-1);
+  background: var(--muted-bg);
   border-radius: var(--radius-card);
   padding: 8px 12px;
 }
@@ -332,9 +330,8 @@ textarea {
   gap: 8px;
   align-items: flex-start;
   padding: 10px 12px;
-  background: var(--raised);
+  background: var(--muted-bg);
   border-radius: var(--radius-control);
-  box-shadow: var(--elevation-1);
 }
 .notice > .icon {
   margin-block-start: 3px;
@@ -402,14 +399,13 @@ textarea {
 }
 #composer-form {
   background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
   padding: 6px;
-  box-shadow: var(--elevation-1);
 }
 #composer-form:focus-within {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-dim);
+  border-color: var(--gold-text);
+  box-shadow: inset 0 0 0 1px var(--gold-text);
 }
 #composer-form textarea {
   inline-size: 100%;
@@ -420,7 +416,7 @@ textarea {
   max-block-size: 160px;
 }
 #composer-form textarea:focus-visible {
-  box-shadow: none;
+  outline: none;
 }
 .composer-row {
   display: flex;

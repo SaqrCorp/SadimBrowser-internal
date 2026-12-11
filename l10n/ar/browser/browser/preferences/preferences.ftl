@@ -14,3 +14,19 @@ account-sync-section =
 
 pane-account-sync-title2 = عام
     .title = عام
+
+is-default-browser-2 =
+    .message = { -brand-short-name } هو متصفحك المبدئي.
+
+is-not-default-browser-2 =
+    .message = { -brand-short-name } ليس متصفحك المبدئي.
+
+# Mozilla's Arabic has no translation of this message yet, so Firefox showed it in English; added here.
+security-privacy-status-trackers-label = { $trackerCount ->
+        [zero] لم يُحجب أي متعقّب خلال الشهر الماضي
+        [one] حُجب متعقّب واحد خلال الشهر الماضي
+        [two] حُجب متعقّبان خلال الشهر الماضي
+        [few] حُجبت { $trackerCount } متعقّبات خلال الشهر الماضي
+        [many] حُجب { $trackerCount } متعقّبًا خلال الشهر الماضي
+       *[other] حُجب { $trackerCount } متعقّب خلال الشهر الماضي
+    }

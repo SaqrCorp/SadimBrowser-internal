@@ -18,3 +18,11 @@ account-sync-section =
 
 pane-account-sync-title2 = General
     .title = General
+
+# Settings, General: the default browser row says it plainly.
+
+is-default-browser-2 =
+    .message = { -brand-short-name } is your default browser.
+
+is-not-default-browser-2 =
+    .message = { -brand-short-name } is not your default browser.

@@ -72,7 +72,7 @@ section 3).
 
 | File | Site | Taken from (2026-12-10) | Owner |
 | --- | --- | --- | --- |
-| `newtab/tippytop/images/wasl@2x.png`, `favicons/wasl.png` | Wasl | `https://wasl.sqr.workers.dev/icon-192.png` (the 32 px favicon resized from it) | Saqr Tech |
+| `newtab/tippytop/images/wasl@2x.png`, `favicons/wasl.png` | Wasl | `https://wasl.sqr.workers.dev/icon-192.png`, byte for byte Wasl's `apps/web/public/icon-192.png` in SaqrCorp/Wasl (blob `ff6fd9bc`, checked 2026-12-11 at Wasl `45d93e3`); the 32 px favicon resized from it | Saqr Tech |
 | `newtab/tippytop/images/nour@2x.png`, `favicons/nour.png` | Nour | `https://search.nourengine.workers.dev/apple-touch-icon.png` (resized to 192 px) and `favicon-32.png` | Saqr Tech |
 | `search/nour.svg` | Nour | `https://search.nourengine.workers.dev/favicon.svg`, Nour's mark from `docs/design/Branding.svg` row 3 | Saqr Tech |
 | `newtab/tippytop/images/aljazeera-net@2x.png`, `favicons/aljazeera-net.ico` | Al Jazeera | `https://www.aljazeera.net/apple-touch-icon.png` (resized to 192 px) and `favicon_aja-v2.ico` | Al Jazeera Media Network; a site's icon on a shortcut to that site, as Firefox ships for Wikipedia and YouTube `[CONFIRM]` |
