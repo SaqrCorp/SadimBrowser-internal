@@ -7,8 +7,9 @@
  * browser-window-delayed-startup category (BrowserComponents.manifest,
  * patches/0090-sadim-features.patch):
  *
- * - the strings (browser/sadim/features.ftl), which the address bar uses to
- *   label Sadim's actions;
+ * - the strings (browser/sadim/features.ftl, optional so a language pack
+ *   without them keeps the window in its language), which the address bar
+ *   uses to label Sadim's actions;
  * - the styles (chrome://browser/skin/sadim/features.css): action buttons,
  *   split view;
  * - F2, which opens the address bar's list of actions, the same list ">"
@@ -21,6 +22,8 @@
  * Nothing here listens to web pages: the key belongs to the window, and the
  * actions run only when the user picks one.
  */
+
+import { FEATURES_FTL } from "./SadimDates.sys.mjs";
 
 const lazy = {};
 
@@ -35,7 +38,7 @@ const ACTIONS_TOKEN = ">";
 
 export const SadimFeatures = {
   init(win) {
-    win.MozXULElement.insertFTLIfNeeded("browser/sadim/features.ftl");
+    win.document.l10n.addResourceIds([FEATURES_FTL]);
     win.windowUtils.loadSheetUsingURIString(
       "chrome://browser/skin/sadim/features.css",
       Ci.nsIDOMWindowUtils.AUTHOR_SHEET

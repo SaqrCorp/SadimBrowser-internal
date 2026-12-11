@@ -17,6 +17,15 @@
  */
 
 export const HIJRI_PREF = "sadim.regional.hijri.enabled";
+
+/**
+ * Sadim's strings, optional: a language pack from addons.mozilla.org has no
+ * Sadim file, and a missing required file puts the whole document in English.
+ * Missing messages fall back to English one by one.
+ */
+export const FEATURES_FTL = { path: "browser/sadim/features.ftl", optional: true };
+
+const readerDocs = new WeakSet();
 export const HIJRI_CALENDAR = "islamic-umalqura";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -111,6 +120,10 @@ export const SadimDates = {
       });
       if (!meta || !line) {
         return;
+      }
+      if (!readerDocs.has(doc)) {
+        readerDocs.add(doc);
+        doc.l10n.addResourceIds([FEATURES_FTL]);
       }
       let time = doc.createElement("time");
       time.className = "sadim-reader-date";

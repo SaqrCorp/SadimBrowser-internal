@@ -16,11 +16,11 @@
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 
-const { SadimDates, HIJRI_PREF } = ChromeUtils.importESModule(
+const { SadimDates, HIJRI_PREF, FEATURES_FTL } = ChromeUtils.importESModule(
   "moz-src:///browser/components/sadimfeatures/SadimDates.sys.mjs"
 );
 
-window.MozXULElement.insertFTLIfNeeded("browser/sadim/features.ftl");
+document.l10n.addResourceIds([FEATURES_FTL]);
 
 Preferences.addAll([{ id: HIJRI_PREF, type: "bool" }]);
 

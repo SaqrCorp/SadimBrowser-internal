@@ -7,10 +7,10 @@ Research, choices and what was deferred: `docs/research/unique-features.md`.
 
 | File | What it does |
 | --- | --- |
-| `SadimFeatures.sys.mjs` | Runs for every browser window at delayed startup (`patches/0090`): links `features.ftl`, loads `chrome://browser/skin/sadim/features.css`, adds the F2 key (`key_sadimActions`), and refreshes the actions |
+| `SadimFeatures.sys.mjs` | Runs for every browser window at delayed startup (`patches/0090`): adds `features.ftl` as an optional Fluent resource, loads `chrome://browser/skin/sadim/features.css`, adds the F2 key (`key_sadimActions`), and refreshes the actions |
 | `SadimQuickActions.sys.mjs` | Sadim's address bar actions, added to Firefox's quick actions provider from `QuickActionsLoaderDefault.load()` (`patches/0090`); removes Firefox's help and Labs actions |
 | `SadimActionsList.sys.mjs` | The list ">" and F2 open: the groups (Tabs, Page, Sadim, Settings) and their order, each group's heading, and each action's shortcut from its Firefox `<key>`; called by Firefox's actions-mode provider (`patches/0095`) |
-| `SadimDates.sys.mjs` | Hijri date helpers and the publication date line in reader view (`patches/0091`); the Hijri date only with the preference on |
+| `SadimDates.sys.mjs` | Hijri date helpers and the publication date line in reader view (`patches/0091`); the Hijri date only with the preference on. `FEATURES_FTL`, the optional Fluent resource every Sadim document adds |
 | `sadim-regional.mjs` | The Settings, Languages, Regional group («إقليمي», group id `sadimRegional`) with Hijri dates, `sadim.regional.hijri.enabled`, off by default (`patches/0093`). Other regional features join this group with `sadim.regional.*` preferences |
 | `moz.build`, `jar.mn` | Register the modules (`moz-src:///browser/components/sadimfeatures/`) and the Settings file |
 | `locales/en-US/features.ftl`, `locales/ar/features.ftl` | Every string, English and Arabic; the Arabic word lists also carry the English words |

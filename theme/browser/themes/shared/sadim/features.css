@@ -137,9 +137,3 @@
 .urlbarView-action-btn[data-action="sadim-sidebar-tabs"]:dir(rtl) > img {
   transform: scaleX(-1);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  #tabbrowser-tabpanels[splitview] .split-view-splitter {
-    transition: none;
-  }
-}

@@ -26,6 +26,8 @@
  * translate-page action, which is Firefox Translations.
  */
 
+import { FEATURES_FTL } from "./SadimDates.sys.mjs";
+
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -35,7 +37,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 ChromeUtils.defineLazyGetter(
   lazy,
   "l10n",
-  () => new Localization(["browser/sadim/features.ftl"], true)
+  () => new Localization([FEATURES_FTL], true)
 );
 
 const ICONS = "chrome://browser/skin/sadim/icons/";

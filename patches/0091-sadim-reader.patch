@@ -1,6 +1,6 @@
 --- a/toolkit/components/reader/content/aboutReader.html
 +++ b/toolkit/components/reader/content/aboutReader.html
-@@ -21,7 +21,13 @@
+@@ -21,7 +21,12 @@
        href="chrome://global/skin/aboutReader.css"
        type="text/css"
      />
@@ -10,7 +10,6 @@
 +      type="text/css"
 +    />
      <link rel="localization" href="toolkit/about/aboutReader.ftl" />
-+    <link rel="localization" href="browser/sadim/features.ftl" />
      <link rel="localization" href="toolkit/branding/brandings.ftl" />
      <script
        type="module"

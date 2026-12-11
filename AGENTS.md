@@ -259,6 +259,12 @@ date; the Settings, Languages, Regional group («إقليمي», `sadimRegional`
 - Firefox 153's reader view sets the font type as `--font-family` in the root's style attribute, not as a body class,
   so `reader.css` matches `:root[style*="--font-family: sans-serif;"]`; a change there in Firefox drops the Arabic
   font silently.
+- `features.ftl` loads as an optional Fluent resource (`FEATURES_FTL` in `features/SadimDates.sys.mjs`,
+  `{ path, optional: true }`) in the browser window, Settings, the reader and the actions' word lists. A language pack
+  from addons.mozilla.org has no Sadim file, and a required one would put the whole document in English; optional,
+  only Sadim's messages fall back to English. Never load it with `insertFTLIfNeeded` or `<link rel="localization">`.
+- The Settings group id `sadimRegional` is shared with the international work (#25), which adds its switches there;
+  keep the id and the pref names (`sadim.regional.*`).
 - The features' Node tests (`features/tests/`) are not run in CI. The Settings group, the reader date line and the
   feature styles can be checked only in a built browser, by hand.
 - `sadim.regional.hijri.enabled` appears quoted in the patched `mozIntl.sys.mjs` and in `SadimDates.sys.mjs`, so a check that

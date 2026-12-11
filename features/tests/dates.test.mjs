@@ -56,11 +56,17 @@ test('showReaderDate adds one <time> before the reading time, and never throws',
   const doc = {
     querySelector: (sel) => (sel == '.reader-header .meta-data' ? meta : null),
     createElement: () => ({}),
-    l10n: { setAttributes: (el, id, args) => Object.assign(el, { l10nId: id, l10nArgs: args }) },
+    l10n: {
+      resources: [],
+      addResourceIds(ids) { this.resources.push(...ids); },
+      setAttributes: (el, id, args) => Object.assign(el, { l10nId: id, l10nArgs: args }),
+    },
   };
   prefs.set(HIJRI_PREF, false);
   SadimDates.showReaderDate(doc, { publishedTime: '2026-12-10', lang: 'ar' });
   assert.equal(made.length, 1);
+  assert.deepEqual(doc.l10n.resources, [{ path: 'browser/sadim/features.ftl', optional: true }],
+    'optional, so a language pack without Sadim strings keeps the page in its language');
   assert.equal(made[0].className, 'sadim-reader-date');
   assert.equal(made[0].dateTime, '2026-12-10');
   assert.equal(made[0].l10nId, 'sadim-reader-published', 'an Arabic article alone adds no Hijri date');
@@ -70,6 +76,7 @@ test('showReaderDate adds one <time> before the reading time, and never throws',
   SadimDates.showReaderDate(doc, { publishedTime: '2026-12-10', lang: 'en' });
   assert.equal(made.length, 2);
   assert.equal(made[1].l10nId, 'sadim-reader-published-hijri');
+  assert.equal(doc.l10n.resources.length, 1, 'added once per document');
   assert.deepEqual(made[1].l10nArgs, { date: 'December 10, 2026', hijri: 'Rajab 1, 1448 AH' });
   prefs.set(HIJRI_PREF, false);
 
