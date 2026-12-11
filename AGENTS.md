@@ -239,7 +239,8 @@ Replace this paragraph with the real flow when code lands.
 - Tab layouts (`tabs/`): horizontal by default `[CONFIRM]`. Spaces and the Settings items for the sidebar layout apply
   only with vertical tabs; with horizontal tabs every tab shows. Ctrl+Alt+C (compact) and Ctrl+Alt+PageDown/PageUp
   (spaces) may clash with AltGr letters on Windows layouts `[CONFIRM]`. The toolbar over the sidebar relies on
-  Firefox's element ids (`#navigator-toolbox`, `#nav-bar-customization-target`, `#urlbar-container`); recheck both
+  Firefox's element ids (`#navigator-toolbox`, `#nav-bar-customization-target`, `#urlbar-container`) and on the open
+  address bar being a top-layer popover that `tabs/tabs.css` places over the page; recheck both
   layouts on every rebase. `sidebar.animation.expand-on-hover.duration-ms` is 200 (Firefox: 400, over
   `docs/design/SYSTEM.md`'s 250 ms cap); recheck the pref name on a rebase.
 - Not verified: AMO terms for forks and for API use, AMO API rate limits, Mozilla's position on forks using Remote

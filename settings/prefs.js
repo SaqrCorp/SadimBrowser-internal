@@ -143,14 +143,17 @@ pref("browser.safebrowsing.downloads.remote.enabled", false);
 // layout would start with the tab list in the empty sidebar.
 pref("sidebar.verticalTabs", false);
 // The toolbar on a fresh profile: the tab list, new tab and all tabs above;
-// below them sidebar, back, forward, reload, the address bar, downloads (shown
-// once there is one) and extensions, the main menu beside them. Firefox ESR 153
+// below them sidebar, back, forward, reload, the address bar between Firefox's
+// two springs, downloads (shown once there is one) and extensions, the main
+// menu beside them. The springs keep the address bar and its list over the
+// page, clear of a tab column (#17's checklist row 70); in the Arc-style
+// sidebar tabs/tabs.css hides them, since the address field has its own row. Firefox ESR 153
 // builds a broken toolbar when it has none to start from (see the AGENTS.md
 // note on toolbar order), so it is given here; a user's own layout replaces
 // it. Turning on vertical tabs moves the tab list into the sidebar and the two
 // buttons into the toolbar, and turning them off puts them back (Firefox's
 // CustomizableUI does both).
-pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"vertical-spacer\",\"urlbar-container\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
 // Stops an old toolbar migration from removing the sidebar button.
 pref("browser.proton.toolbar.version", 3);
 // The sidebar layout, Arc-style, when vertical tabs are on: the address bar at

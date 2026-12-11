@@ -60,13 +60,15 @@ or hides; a set of tabs that shows in every space (Arc's Favorites, Zen's Essent
 
 Firefox's tab strip above the toolbar. A fresh profile gets the toolbar from `browser.uiCustomization.state` in
 `settings/prefs.js`: the tab list, new tab and list-all-tabs in `TabsToolbar`; sidebar, back, forward, reload, the
-address bar, downloads and extensions in `nav-bar`. The selected tab is marked by tone, with no shadow.
+address bar between Firefox's two springs, downloads and extensions in `nav-bar`. The springs keep the address bar
+and its list clear of a tab column (#17's checklist row 70). The selected tab is marked by tone, with no shadow.
 
 ### Sidebar (Arc-style)
 
 - The toolbar sits at the top of the sidebar, as wide as it: the buttons on one row, the address field across the
-  next (`sadim.tabs.addressInSidebar`, on). The page starts at the top of the window. While typing, the results open
-  over the page at up to 42 rem. Collapsed to icons, customizing or in full screen, the toolbar goes back above the
+  next (`sadim.tabs.addressInSidebar`, on). The page starts at the top of the window. Opened, the address field and its
+  list move over the page, 16 px from the sidebar and up to 75 rem wide (Firefox's own width at 1440 px), clear of the
+  tab column, as Arc's and Zen's do; the springs are hidden, since the field has its own row. Collapsed to icons, customizing or in full screen, the toolbar goes back above the
   page.
 - Pinned tabs: Firefox's grid of icons, with no fill until hovered; the selected one on the page's tone.
 - Tab groups read as folders: a folder icon (open or closed) in the group's colour, the name in bold, no filled label.
@@ -156,8 +158,9 @@ Gaps left for #28 or the owner:
 
 ## 7. Other pull requests
 
-- **#17** sets `browser.uiCustomization.state` for vertical tabs (nav-bar: sidebar, back, forward, reload, spacer,
-  address bar, downloads, extensions). This change replaces it with the horizontal state: the same nav-bar row, and
+- **#17** (62a9dce) sets `browser.uiCustomization.state` for vertical tabs (nav-bar: sidebar, back, forward, reload,
+  spring, spacer, address bar, spring, downloads, extensions). This change replaces it with the horizontal state: the
+  same nav-bar row, springs included, and
   the tab list, new tab and list-all-tabs in `TabsToolbar`. Firefox moves them when vertical tabs are turned on and
   back when turned off. `browser.proton.toolbar.version` stays 3. Whichever merges second resolves `settings/prefs.js`
   to this change's block.
@@ -169,8 +172,10 @@ Gaps left for #28 or the owner:
   - 33: "Arabic | Horizontal: the strip runs right to left; vertical: the sidebar is on the right with the toolbar over
     it; the Wasl panel follows `[CONFIRM]`".
   - 68: "Toolbar order on starts 1 to 3, both layouts | Horizontal: tab strip above; sidebar, back, forward, reload,
-    the address bar, downloads, extensions below. Vertical from the first start: the same row plus new tab and
-    list-all-tabs, the tab list in the sidebar".
+    the address bar between two springs, downloads, extensions below. Vertical from the first start: the same row plus
+    new tab and list-all-tabs, the tab list in the sidebar".
+  - 70: "Type a word in a 1440 px window, both layouts | The list stays inside the content area, clear of the tab
+    column, in English and Arabic; in the sidebar layout the field moves over the page to do so".
 - **#18** first run offers the layout (`settings/firstrun.json`, `"selected": "side"`). Follow-up for #18: select
   `"top"` so the first-run default matches this one, and set `sidebar.verticalTabs` from the choice as it does now.
 - **#19**: no overlap found; its split view splitter is in `features.css`.
@@ -185,8 +190,11 @@ Gaps left for #28 or the owner:
   check.
 - Run on stock Firefox ESR 153.9.0 with Sadim's preferences and `tabs/` loaded as a resource (no build), on
   2026-12-11: every check passes except "a new tab opens in the space", which needs patch 0151 and so a build. Row 68
-  on that setup: horizontal and vertical-from-first-start each kept their order on three starts; switching at run
-  time moved the items and put them back.
+  on that setup: horizontal and vertical-from-first-start each kept their order, springs included, on three starts;
+  switching at run time moved the items and put them back. Row 70 (type "nebula", 1440 by 900), list against content
+  area: horizontal 269 to 1243 in 0 to 1440, Arabic 192 to 1166; vertical with the address field above the page 269 to
+  1171 in 250 to 1440; sidebar layout 263 to 1249 in 250 to 1440, Arabic 186 to 1172 in 0 to 1190, compact 263 to 1249
+  with the tab column at 0 to 247.
 
 ## 9. Not done
 

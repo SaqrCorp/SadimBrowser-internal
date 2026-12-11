@@ -87,12 +87,15 @@
       display: none;
     }
 
-    /* While typing, the address field opens over the page, wide enough to read the results. */
+    /* While open, the address field and its list move over the page, clear of the tab column (#17's checklist row
+     * 70), as Arc's and Zen's do. Firefox shows it in the top layer, placed from the window's start. */
     #urlbar[breakout][breakout-extend] {
-      width: max(
-        calc(var(--urlbar-width) + 2 * var(--urlbar-margin-inline)),
-        min(42rem, 100vw - 2 * var(--space-large))
-      );
+      inset-inline-start: calc(var(--sadim-sidebar-inline-size) + var(--space-large));
+      width: min(75rem, 100vw - var(--sadim-sidebar-inline-size) - 2 * var(--space-large));
+    }
+
+    &:has(#sidebar-container[sidebar-positionend]) #urlbar[breakout][breakout-extend] {
+      inset-inline-start: var(--space-large);
     }
 
     /* The page sits beside the sidebar with no line or shadow between them. */
