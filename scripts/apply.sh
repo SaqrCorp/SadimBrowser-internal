@@ -52,6 +52,31 @@ echo "Theme: theme/**/sadim/"
   echo "  ${f#./}"
 done
 
+# --- Arc import (arcimport/, docs/research/arc-import.md) ---------------------
+# The Arc migrator, new in Firefox's tree as browser/components/migration/sadim
+# and added to the build by patches/0140. Its Fluent file is read by the
+# import wizard (patches/0142); Arabic needs scripts/fetch-l10n.sh first. A
+# target that exists fails here.
+echo "Arc import: arcimport/ to browser/components/migration/sadim"
+arc="$src/browser/components/migration/sadim"
+[ ! -e "$arc" ] || { echo "error: browser/components/migration/sadim already exists in Firefox" >&2; exit 1; }
+mkdir -p "$arc"
+cp "$repo"/arcimport/moz.build "$repo"/arcimport/*.sys.mjs "$arc/"
+for dir in "$repo"/arcimport/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    ftl="$src/browser/locales/en-US/browser/sadim/arc-import.ftl"
+  else
+    [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+    ftl="$src/l10n-base/$locale/browser/browser/sadim/arc-import.ftl"
+  fi
+  [ ! -e "$ftl" ] || { echo "error: ${ftl#"$src"/} already exists" >&2; exit 1; }
+  mkdir -p "$(dirname "$ftl")"
+  cp "$dir/arc-import.ftl" "$ftl"
+  echo "  arc-import.ftl ($locale)"
+done
+# --- end of Arc import --------------------------------------------------------
+
 echo "Illustrations: the Sadim tile for Mozilla's mascot"
 # Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default
 # browser card and the PDF viewer's promo. The Sadim tile takes its place.

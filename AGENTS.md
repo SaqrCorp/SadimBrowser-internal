@@ -56,6 +56,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `.editorconfig`, `.gitattributes` | Editor settings and line endings | |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
 | `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
+| `docs/research/arc-import.md` | Arc's files and format, Firefox's upstream Arc migrator and the ESR 153 gap, other exporters and their licences, how a space maps to a container, pinned tabs and tab groups, what is not imported, the UNVERIFIED list | Update with the importer; re-check Arc's pages before relying on them |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
@@ -64,7 +65,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
 | `scripts/keys/mozilla-software-releases.asc` | Mozilla's release signing key (`KEY` from archive.mozilla.org) | Replace only with Mozilla's published key |
-| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Arc importer (`arcimport/`), the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id from `l10n/<locale>/` | Fails on a missing file or id, or an unknown form of «لسان» |
 | `scripts/make-branding-art.py` | Exports the Sadim mark from `docs/design/Branding.svg` to `brand/sadim/`, then renders every image in `branding/sadim/` from it (resvg, Pillow) | Rerun and commit its output together; run it in `.venv` from `scripts/requirements.txt` |
@@ -75,11 +76,13 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
 | `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge | Keep the set small |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0140` to `0142` the Arc importer | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; the Arc import block at the end | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
+| `arcimport/` | The Arc importer: Mozilla's Arc parser backported from Firefox 162 (`ArcMigrationUtils.sys.mjs`), Sadim's additions (`SadimArcMigrationUtils`, `SadimArcMapping`, `SadimArcWorkspaces`), the migrator (`ArcProfileMigrator`), `moz.build` and `locales/` (English and Arabic) | Copied to `browser/components/migration/sadim` by `scripts/apply.sh`; MPL-2.0; `docs/research/arc-import.md` |
+| `arcimport/tests/` | Node unit tests with stubs for Firefox's modules; `make-fixtures.mjs` writes `fixtures/` (Arc's Windows folder, corrupt, not Arc, no sidebar) from `sidebar-builder.mjs` | `node arcimport/tests/make-fixtures.mjs`, then `node --test 'arcimport/tests/*.test.mjs'`; commit the fixtures with the builder; not run in CI yet |
 | `tests/bench/` | `bench.py` compares Sadim with stock Firefox ESR on one machine: cold start, memory with five sites, Speedometer 3.1, the ten-site smoke list, startup console errors | Run before calling a build ready; a regression over 5% blocks it |
 | `.github/workflows/build-linux.yml` | The Linux x64 build (native, sccache, PGO and LTO under Xvfb), English and Arabic; hands the tar.xz to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
 | `.github/workflows/build-windows.yml` | The Windows build, after a check that the committed branding art matches the script; hands the zip to `publish-draft.yml` | Actions pinned by commit; `blacksmith-8vcpu-ubuntu-2404` |
@@ -102,6 +105,8 @@ write access only). The interface language follows the system (`intl.locale.requ
 the frame, Firefox's pages and the new tab. Firefox's sidebar holds vertical tabs and the chatbot panel, which shows
 Wasl's web app (`patches/0003-wasl-provider.patch`). `build-linux.yml` does the same natively for Linux x64 with sccache, whose cache is saved
 after every build, and PGO and LTO, and publishes a tar.xz.
+
+Import from Arc: the import wizard lists Arc (`patches/0140`) when its folder exists (`patches/0141`; or `sadim.arcImport.dataDir`). `ArcProfileMigrator` imports Arc's Chromium data per profile, its Favorites and spaces as toolbar bookmarks, and, as the SESSION resource, each space as a container with its pinned tabs and its top-level folders as collapsed tab groups (`docs/research/arc-import.md` section 6).
 
 The planned rest (`docs/ARCHITECTURE.md`): built-in add-ons join the build. In the browser, pages run in Gecko's sandboxed content processes; the browser frame runs in the parent process; the
 built-in Wasl add-on runs in the extension process and shows its panel in Firefox's sidebar. When the user attaches a
@@ -213,6 +218,17 @@ Replace this paragraph with the real flow when code lands.
 - The About dialog's bottom links still go to Mozilla's terms of use and privacy notice (`aboutDialog.xhtml`);
   changing them needs a patch (M2).
 - Preferences in `settings/prefs.js` are defaults, not locks; locking (autoconfig or policies) is M2.
+- The Arc importer has no interface of its own yet: the wizard has no SESSION checkbox (Firefox keeps SESSION for
+  profile reset, `content/migration-wizard-constants.mjs` `PROFILE_RESET_ONLY_RESOURCE_TYPES`), so spaces open as
+  workspaces only from code until phase 2 adds a "Spaces and pinned tabs" option, the preview and the first-run entry.
+  Bookmarks and Chromium data import through the wizard as for Chrome.
+- `arcimport/ArcMigrationUtils.sys.mjs` is Mozilla's file from Firefox 162; at the ESR 175 rebase delete it and
+  patches `0140` and `0141`, and keep only Sadim's subclass, mapping and workspace resource on top of Mozilla's.
+- The Arc importer has run in Node against fixtures and in stock Firefox ESR 153.9.0 with the same fixture, never
+  against a real Arc install or in a Sadim build. Arc for Windows may encrypt passwords and cookies with app-bound
+  `v20`, which ESR 153 cannot read (UNVERIFIED). Arc stops working on 2026-12-22.
+- Sadim has no workspace object (PR #19 deferred it), so an Arc space becomes a container plus tab groups; space
+  colours land on the nine colours containers and tab groups share.
 - No sccache yet: every build compiles from scratch. Measure a cold build first, then add it.
 - `brand/SAQR_TECH.md` section 4 lists "Sadim (browser)" and "Nour (search)" as parked. Both stay off the public
   website until a demo exists (decided 2026-12-09 for "a browser that opens pages"; mapped to M2 `[CONFIRM]`).
