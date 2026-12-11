@@ -32,7 +32,7 @@ test("defaults are international: a plain page with nothing on", () => {
   for (const name of ["clock", "stats", "weather", "news", "hijri", "prayer", "ramadan"]) {
     assert.equal(defaults[name], false, name);
   }
-  assert.equal(defaults.digits, "latn");
+  assert.equal(defaults.digits, false);
   assert.equal(defaults.city, "");
   assert.equal(layoutOf(defaults), "focused");
 });

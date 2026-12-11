@@ -43,7 +43,8 @@ export const SETTINGS = {
   method: { pref: "sadim.regional.prayer.method", type: "string", oneOf: PRAYER_METHODS, default: "auto" },
   madhab: { pref: "sadim.regional.prayer.madhab", type: "string", oneOf: ["shafi", "hanafi"], default: "shafi" },
   ramadan: { pref: "sadim.regional.ramadan.enabled", type: "boolean", default: false },
-  digits: { pref: "sadim.regional.digits", type: "string", oneOf: ["latn", "arab"], default: "latn" },
+  // One pref with Settings, Regional (#25, patches/0132): true is Arabic-Indic digits.
+  digits: { pref: "sadim.regional.arabicIndicDigits", type: "boolean", default: false },
 };
 
 /** Firefox's own new tab prefs the panel also changes, relative to browser.newtabpage.activity-stream. */

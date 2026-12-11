@@ -86,7 +86,7 @@ function t(id, args) {
 }
 
 function digits() {
-  return state.settings?.digits ?? "latn";
+  return state.settings?.digits ? "arab" : "latn";
 }
 
 function cityName(city) {
@@ -505,7 +505,7 @@ function renderPanel() {
         )
       : null,
     toggle("sadim-toggle-ramadan", t("sadim-home-ramadan"), s.ramadan, v => set("ramadan", v), t("sadim-home-ramadan-description")),
-    toggle("sadim-toggle-digits", t("sadim-home-digits"), s.digits === "arab", v => set("digits", v ? "arab" : "latn"), t("sadim-home-digits-description")),
+    toggle("sadim-toggle-digits", t("sadim-home-digits"), s.digits === true, v => set("digits", v), t("sadim-home-digits-description")),
     needsCity ? cityPicker() : null,
     el(
       "div",

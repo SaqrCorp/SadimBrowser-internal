@@ -171,9 +171,6 @@ pref("browser.contentblocking.report.hide_vpn_banner", true);
 // Passwords stay on the device. Relay masks need a Mozilla account.
 pref("signon.firefoxRelay.feature", "disabled");
 
-// English and Arabic are built in; no language packs from Mozilla's add-ons site.
-pref("intl.multilingual.downloadEnabled", false);
-
 // Add-ons come from addons.mozilla.org and must carry Mozilla's signature.
 pref("xpinstall.signatures.required", true);
 pref("extensions.getAddons.showPane", false);
@@ -367,13 +364,15 @@ pref("sadim.home.weather.units", "c");
 pref("sadim.home.news", false);
 pref("sadim.home.city", "");
 // Regional blocks, in the sadim.regional. branch that Settings, Regional uses
-// (iiGreenFOXYT/international): off for everyone. Digits are Western unless
-// the user picks Arabic-Indic, whatever the interface language.
+// (#25): off for everyone. Digits are Western unless the user picks
+// Arabic-Indic, whatever the interface language: the home page reads
+// sadim.regional.arabicIndicDigits, set in the international block below
+// (decided when #25 and #27 were combined, 2026-12-11; #27's own
+// sadim.regional.digits is gone, so one switch is one pref).
 pref("sadim.regional.prayer.enabled", false);
 pref("sadim.regional.prayer.method", "auto");
 pref("sadim.regional.prayer.madhab", "shafi");
 pref("sadim.regional.ramadan.enabled", false);
-pref("sadim.regional.digits", "latn");
 // The Hijri date block reads sadim.regional.hijri.enabled, set once above in
 // the features block (#19), so one switch turns it on everywhere.
 // Where the blocks that are on fetch from (docs/research/home-page.md,
@@ -382,3 +381,30 @@ pref("sadim.regional.digits", "latn");
 // for [CONFIRM] a public address of Saqr Tech's.
 pref("sadim.home.news.endpoint", "https://search.nourengine.workers.dev/api/v1/search");
 pref("sadim.home.contact", "https://github.com/SaqrCorp/SadimBrowser");
+
+// International (international/, docs/research/international.md). The same
+// defaults for everyone; regional features are switches in Settings,
+// Languages, Regional, off for every user and every interface language
+// (owner, 2026-12-11).
+//
+// Languages beyond English and Arabic: Mozilla's signed language packs from
+// addons.mozilla.org, offered in Settings, Languages. They install on
+// demand because all 103 built in would add about 16.7 MB. Sadim's names
+// replace Mozilla's in them (patches/0130-sadim-langpack-branding.patch).
+pref("intl.multilingual.downloadEnabled", true);
+// The search region follows the system's locale (patches/0131), with no
+// request to Mozilla's location service.
+pref("browser.region.network.url", "");
+pref("browser.region.update.enabled", false);
+// Arabic-Indic digits (١٢٣): off, so an Arabic interface shows Western digits
+// in dates and numbers (patches/0132). The switch also sets
+// bidi.numeral for digits in web pages.
+pref("sadim.regional.arabicIndicDigits", false);
+// Franco-Arabic help in the address bar ("3arabi" offers a search for
+// «عربي»): off.
+pref("sadim.regional.francoArabic.enabled", false);
+// Arabic pages use the bundled IBM Plex Sans Arabic first (patches/0136). In
+// text boxes (monospace), Linux's usual DejaVu Sans Mono leaves Arabic
+// letters unjoined, so IBM Plex Sans Arabic follows Windows' Courier New.
+pref("font.name-list.sans-serif.ar", "IBM Plex Sans Arabic, Segoe UI, Tahoma, Arial, Geeza Pro, sans-serif");
+pref("font.name-list.monospace.ar", "Courier New, IBM Plex Sans Arabic, monospace");

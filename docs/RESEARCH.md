@@ -659,7 +659,7 @@ section "Regional" («إقليمي») and every `sadim.regional.*` preference. N
 | Gregorian dates, Western digits, no Hijri anywhere | Yes, as the default | Hijri dates optional, off; moves from Languages to Regional | `sadim.regional.hijri.enabled` false (#19) |
 | Western digits in Arabic | Yes, as the default | Arabic-Indic digits optional, off | `sadim.regional.arabicIndicDigits` `[CONFIRM]`, international PR |
 | No regional section in Settings | No | One "Regional" («إقليمي») section holds every regional switch, all off | International PR |
-| No prayer times or Ramadan mode | Yes, by default | Both optional, off | `sadim.regional.prayerTimes.enabled`, `sadim.regional.ramadan.enabled` `[CONFIRM]`, international PR |
+| No prayer times or Ramadan mode | Yes, by default | Both optional, off | `sadim.regional.prayer.enabled`, `sadim.regional.ramadan.enabled` `[CONFIRM]`, international PR |
 | No help for Arabic typed in Latin letters (Franco-Arabic) | Yes, by default | Optional, off | `sadim.regional.francoArabic.enabled` `[CONFIRM]`, international PR |
 | No sponsored tiles on the new tab (observed) | Yes, by default | Regional sponsored tiles optional, off | `sadim.regional.sponsored.enabled` false (#24) |
 

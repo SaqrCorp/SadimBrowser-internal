@@ -13,7 +13,7 @@
 +      { id: "sadim.regional.hijri.enabled", type: "bool" },
 +      { id: "sadim.regional.prayer.enabled", type: "bool" },
 +      { id: "sadim.regional.ramadan.enabled", type: "bool" },
-+      { id: "sadim.regional.digits", type: "string" },
++      { id: "sadim.regional.arabicIndicDigits", type: "bool" },
        { id: "browser.newtabpage.activity-stream.showSearch", type: "bool" },
        {
          id: "browser.newtabpage.activity-stream.hideLogo",
@@ -52,11 +52,11 @@
 +    }
 +    Preferences.addSetting({
 +      id: "sadimDigits",
-+      pref: "sadim.regional.digits",
++      pref: "sadim.regional.arabicIndicDigits",
 +      deps: firefoxHomeDeps,
 +      disabled: deps => !firefoxHomeActive(deps),
-+      get: value => value === "arab",
-+      set: pressed => (pressed ? "arab" : "latn"),
++      // The same pref as Settings, Regional (patches/0132), which also sets
++      // bidi.numeral for web pages; true is Arabic-Indic digits.
 +    });
 +
      // Base shape used when Weather is nested inside the Widgets group, where it
