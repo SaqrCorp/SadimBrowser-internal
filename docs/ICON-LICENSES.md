@@ -43,6 +43,11 @@ direction (back, forward).
 To move to a newer Saqr Icons release, change `COMMIT` in the script, re-run it, and check that every name still
 exists.
 
+The Private window with Tor has its own icons in `components/tor/content/icons/`, pulled the same way at the same
+commit by `node components/tor/sync-icons.mjs`: `globe-lock` (the Tor window), `waypoints` (onion sites),
+`bridge`, `circle-exclamation-point`, `refresh-cw` and `shield-check` (`about:sadim-tor`). Never edit them by hand;
+change both scripts' `COMMIT` together.
+
 ## Attribution
 
 Attribution, as Saqr Icons asks for it:

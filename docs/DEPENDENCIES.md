@@ -27,6 +27,11 @@ listed here.
 | pycparser | 3.12 (`scripts/requirements-updates.txt`) | cffi | Required by cffi | BSD-3-Clause |
 | wrangler | 4 (`npx wrangler@4`, run by the owner, not installed) | `updates/worker/` | Cloudflare's tool to deploy the update Worker; the Worker itself has no dependencies and its tests use Node 24's `node --test` | MIT OR Apache-2.0 |
 | Site icons | Taken 2026-12-10; Wasl's checked against SaqrCorp/Wasl `apps/web/public/icon-192.png` on 2026-12-11 (`docs/ICON-LICENSES.md`, Site icons) | `newtab/tippytop/`, `search/nour.svg`, added to Firefox's bundled site icons and search icons by `scripts/apply.sh` | Every default new tab shortcut and Nour show the site's own icon, with no network request | Each site's own mark |
+| tor expert bundle | Tor Browser 16.0.4 (`components/tor/tor-bundle.txt`, sha256 per platform, Tor Browser Developers signature) | the Private window with Tor, packaged in `browser/tor/` by `scripts/fetch-tor.sh` | The Tor Project's own build of tor and its transports for Linux x64 and Windows x64; Sadim compiles none of it (`docs/research/tor-window.md` section 5) | see the four rows below |
+| tor | 0.4.9.18, in the expert bundle | the Tor window's connection | Connects to the Tor network, resolves names, builds a circuit per site | 3-clause BSD source; this build prints "covered by the GNU General Public License" (built with `--enable-gpl`), so GPL-3.0 with a source offer `[CONFIRM]` |
+| lyrebird | 0.10.0, in the expert bundle | bridges | Runs obfs4, meek, webtunnel and Snowflake bridges for networks that block Tor | BSD-2-Clause (lyrebird), BSD-3-Clause (Snowflake code inside it) |
+| OpenSSL | 3.5.10, in the expert bundle | tor | tor's TLS | Apache-2.0 |
+| libevent | 2.1.13, in the expert bundle | tor | tor's event loop | BSD-3-Clause |
 
 Every Python package is pinned by sha256. The two in `scripts/requirements.txt` run only when the branding art is
 regenerated, and the ones in `scripts/requirements-updates.txt` only in update tests and the release's signing job;

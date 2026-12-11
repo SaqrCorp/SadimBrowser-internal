@@ -73,6 +73,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>-<date>.png`; build pull requests cite the section they follow |
 | `docs/SECURITY.md` | Threat model, assets, trust boundaries, the testable requirements R1 to R7 (attach-only, no page to chrome, add-on signing, no data upload, checked build inputs, CI least privilege, names), locked defaults and the audit's findings by severity | Update with every finding, lock or boundary change; `.github/SECURITY.md` stays the reporting policy |
+| `docs/research/tor-window.md` | The Private window with Tor: what Brave and Tor Browser do, with sources; why a second process and profile; every preference with its reason (section 4); tor, bridges, circuits, onion sites; the leak test and its numbers; what it does not do | Re-measure on a built Sadim before M1 is done; mark UNVERIFIED claims |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks; ranked proposals from user feedback and the paid wishes with estimates (2026-12-11) | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
@@ -92,6 +93,10 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/check-names.sh` | Fails if Sadim's branding or brand-name overlays name Mozilla or Firefox (Latin or Arabic) outside `trademarkInfo`; run by `security.yml` | Comments and the MPL header are skipped |
 | `scripts/install-rustup.sh` | Installs rustup from a pinned rustup-init after checking its sha256, when the runner has none | Never a script piped into a shell |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences (with `settings/firstrun.json` appended as `browser.aboutwelcome.screens`), string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
+| `scripts/fetch-tor.sh` | Downloads the tor expert bundle pinned in `components/tor/tor-bundle.txt` for a platform, checks the Tor Browser Developers signature and the sha256, lays it out with its licences and writes `bundle.mozbuild` | Called by `scripts/apply.sh`; never skip a check |
+| `scripts/check-tor.sh` | Reports whether the Tor Project has published a newer Tor Browser release than the pin; `--update` rewrites the pin from the release's signed sums | Exit 10 means a newer release; review the bundle before committing the pin |
+| `scripts/keys/tor-browser-developers.asc` | The Tor Browser Developers signing key (primary `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`) | Replace only with the Tor Project's published key; the signing subkey expires 2028-11-28 |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays, the Private window with Tor (`components/tor/` and the verified tor bundle) and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files; last, puts a right-to-left mark after the closing punctuation of the Arabic installer strings (`rtl_marks`) | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
 | `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
@@ -120,6 +125,18 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences (the locks are in `settings/locked-prefs.js`): telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `settings/locked-prefs.js` | Sadim's locked prefs: add-on signing, no data upload, no studies or system add-on updates, attach-only for the chatbot sidebar, Mozilla's blocked-URI list | Appended to the branding prefs file by `scripts/apply.sh`; lock only what protects the user (`docs/SECURITY.md` section 5); no `policies.json` |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
+| `components/tor/` | The Private window with Tor: `modules/` (tor's process and control port, paths, the window, Settings, startup hooks, `about:sadim-tor`), `content/` (the page, icons, the Tor window and onion button styles), `profile/tor-window-prefs.js`, `locales/` (English and Arabic), build files, `tor-bundle.txt` | Copied to `browser/components/sadimtor/` by `scripts/apply.sh`; registered by patches `0060` to `0062`; no content-process code. `about:sadim-tor` uses Firefox's own controls (`moz-card`, `moz-fieldset`, `moz-radio-group`, `moz-textarea`, `moz-button`) and design tokens as Settings does; the badge and onion button have no fill of their own |
+| `components/tor/profile/tor-window-prefs.js` | The Tor window profile's preferences, written to its `user.js` before every launch | Every name must exist in the pinned source (`components/tor/tests/prefs-exist.sh`); each group has a reason in `docs/research/tor-window.md` section 4 |
+| `components/tor/tests/` | `TorConfig.test.mjs` (bridge lines, tor's command line, control replies, onion addresses, Onion-Location; `node --test components/tor/tests/*.test.mjs`) and `prefs-exist.sh` | Not in CI yet |
+| `components/tor/sync-icons.mjs` | Fetches the Tor window's Saqr Icons into `components/tor/content/icons/` at the same pinned commit as `scripts/sync-icons.mjs` | Rerun and commit its output together |
+| `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
+| `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
+| `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0060` to `0062` the Private window with Tor (build and packaging, menus and shortcut, Settings group) | Keep the set small |
+| `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; the ".onion available" button on | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/security/` | `test_security.py`: static checks of `docs/SECURITY.md`'s requirements (locks, patches, downloads, workflows); stdlib only | Run in `security.yml`; a new forbidden pattern needs a reason in the test |
@@ -246,6 +263,15 @@ The planned rest (`docs/ARCHITECTURE.md`): the chat carries Sadim's app tools; W
 `client_tool` event, Sadim shows a card, and runs it through WebExtension APIs only after the user presses Run.
 Add-ons come from addons.mozilla.org, signed by Mozilla.
 
+Private window with Tor (`docs/research/tor-window.md`): File, New private window with Tor (Alt+Shift+N) runs a
+second Sadim process on `<profile local folder>/tor-window/profile`, after writing its `user.js` from
+`components/tor/profile/tor-window-prefs.js`. That process starts the bundled tor from `browser/tor/` with no torrc,
+owns it through the control port (tor exits with it), points the SOCKS proxy at tor's port once tor reports one and
+holds page loads on `about:sadim-tor` until then. A proxy filter gives each site its own circuit. Bridges are saved in
+`tor-window/bridges.json` by Settings or `about:sadim-tor` and applied to a running tor at once. In normal windows a
+`.onion` load is stopped with an offer to open it in a Tor window, and an `Onion-Location` header shows ".onion
+available" in the address bar.
+
 ## 5. Invariants
 
 - English and Arabic are equal. Every user-facing string exists in both;
@@ -268,6 +294,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
   `docs/DEPENDENCIES.md`.
 - Report results honestly. Never claim something works that was not run.
 - Never commit secrets.
+- The Tor window connects only through tor and fails closed: its proxy points at a closed port until tor answers,
+  name lookups and UDP are off, and a load made before tor is ready waits on `about:sadim-tor`. Its preferences are
+  rewritten before every launch (`docs/research/tor-window.md` sections 3 and 4).
 - The code is MPL-2.0 (`LICENSE`). Wasl is proprietary (`UNLICENSED`): copying its code here needs the owner's
   release under MPL-2.0 first. twlm-playground is Apache-2.0: its code may be reused with its licence and notices
   kept.
@@ -305,6 +334,7 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
 | Move to a new Firefox ESR, or release | `docs/RELEASING.md`, `scripts/rebase.sh` |
 | Build, or add a preference, patch, string or icon | `docs/ENGINEERING.md` |
 | See what other AI browsers do, with sources | `docs/RESEARCH.md` |
+| See how the Private window with Tor works and what it does not do | `docs/research/tor-window.md` |
 | See what ships next and what it costs | `docs/ROADMAP.md` |
 | Check a screen | `docs/DESIGN.md`, then Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` |
 
@@ -557,6 +587,27 @@ Add-ons come from addons.mozilla.org, signed by Mozilla.
 - The installers are named like Mozilla's (`sadim-<version>.<locale>.win64.installer.exe`), not
   `sadim-<version>-ar.exe` as the research proposed. Their size is checked on every Windows build; the cross-build
   has no PGO or LTO, so it is not yet comparable with Mozilla's.
+- The Private window with Tor (`components/tor/`): 0 packets outside loopback in seven runs on stock ESR 153.9.0 with
+  its files added and one run on the CI build (2026-12-11, `docs/research/tor-window.md` section 7). Windows is
+  untested.
+- In an Arabic Tor window, Firefox's fingerprinting protection asks once whether to request English pages
+  (`privacy.spoof_english`). Sadim keeps Firefox's question; a fixed answer is `[CONFIRM]`.
+- The Tor window has its own profile, so it cannot see the main window's theme. At launch `TorWindow._userJS()` copies
+  the main window's resolved light or dark look as `ui.systemUsesDarkTheme`, so its frame and `about:sadim-tor` match.
+  A theme change while a Tor window is open reaches it at the next launch. Web pages in it stay light
+  (resistFingerprinting).
+- Opening a second Tor window reaches the running one through Firefox's remote service, which on Linux needs a D-Bus
+  session bus (without one the second launch hangs). Windows remoting is untested.
+- The Tor window reads Onion-Location from the response header only; the `<meta http-equiv>` form would need
+  content-process code, which R2.1 rules out `[CONFIRM]`.
+- The bundled tor is built with `--enable-gpl` and says it is GPL-3.0: each release must offer tor's source
+  `[CONFIRM]`. tor adds 29 MB unpacked on Linux and Windows `[CONFIRM]` the size budget. No macOS bundle yet, so the
+  Tor window items are hidden there.
+- Alt+Shift+N may be taken by the Windows keyboard-layout switch (Alt+Shift) `[CONFIRM]`.
+- The build workflows' `paths:` filters do not include `components/**`, so a change only there does not start a
+  build `[CONFIRM]` with the workflow owners.
+- The Tor window has no "New identity" yet, and an `http://` onion site shows as not secure in the identity block
+  `[CONFIRM]`.
 - `SAQR_AGENT_INSTRUCTIONS.md` and `brand/SAQR_TECH.md` are copies. When the
   originals change in SaqrCorp/Wasl or SaqrCorp/saqrcorp.github.io, copy them
   again.

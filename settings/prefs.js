@@ -236,3 +236,12 @@ pref("browser.region.network.url", "");
 pref("browser.region.update.enabled", false);
 pref("extensions.systemAddon.update.enabled", false);
 pref("extensions.systemAddon.update.url", "");
+
+// ---- Private window with Tor (components/tor/, docs/research/tor-window.md) ----
+// The Tor window runs as its own Sadim process on its own profile; its
+// preferences are components/tor/profile/tor-window-prefs.js, written to that
+// profile's user.js at every launch, so nothing here changes how it connects.
+// Show a ".onion available" button in the address bar when an HTTPS site sends
+// an Onion-Location header. Nothing opens until the user presses it.
+pref("sadim.tor.onionLocation.enabled", true);
+// ---- end of Private window with Tor ----
