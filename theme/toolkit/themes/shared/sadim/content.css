@@ -185,6 +185,95 @@
   }
 }
 
+/*
+ * The first run, about:welcome (owner, 2026-12-11; docs/design/IDENTITY.md row I29): no gradient. The page is the
+ * frame's flat colour and the screen is the page's colour inside a thin muted line, with no shadow; the mark stays
+ * the plain one-colour mark. Text is Sadim's faces, not system-ui. aboutwelcome.css loads after this file, so each
+ * rule starts with ":root body" to outrank its ".onboardingContainer" rules; the page's backdrop is an inline style
+ * built from the two variables set here.
+ */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root body .onboardingContainer {
+    --mr-welcome-background-color: var(--sadim-frame);
+    --mr-welcome-background-gradient: none;
+    --mr-smart-window-background-gradient: none;
+    font-family: var(--sadim-font);
+  }
+  /* Firefox darkens a centred screen's page with a 50% scrim, which turned the flat page grey */
+  :root body .onboardingContainer .screen[pos="center"] {
+    background-color: transparent;
+  }
+  :root body .onboardingContainer .main-content {
+    background-color: var(--sadim-page);
+    border: 1px solid var(--sadim-line);
+    box-shadow: none;
+  }
+}
+
+/*
+ * A private window's page, about:privatebrowsing (owner, 2026-12-11; docs/design/IDENTITY.md row I30): like the new
+ * tab, flat. One private tone, #2b203d (the mark's violet #6c4f98 at its hue and saturation, lightness 18%), in both
+ * schemes as Firefox's own page is; no gradient, no boxed card and no wordmark; the plain mark in white (15.25:1).
+ * The search box is the new tab's: 52 px, round, a 1 px line (#9279b9, the violet at 60%: 4.11:1 on the page and
+ * 3.48:1 on the box's #392a51, the violet at 24%), the steel focus line (#899caf: 5.40:1 and 4.58:1), no glow. The
+ * note under it is plain text in #c9bcdc (the violet at 80%: 8.51:1). aboutPrivateBrowsing.css loads after this
+ * file, so each rule starts with ":root.private" to outrank its "html.private" and class rules.
+ */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root.private {
+    --background-color-canvas: #2b203d;
+    --link-color: #ececee;
+    --link-color-hover: #ffffff;
+    --link-color-active: #ffffff;
+    background: #2b203d;
+    color: #ececee;
+  }
+  :root.private .logo-and-wordmark .logo {
+    background: #ffffff;
+    mask: url("chrome://global/skin/sadim/sadim-mark-white.svg") no-repeat center / contain;
+    inline-size: 41px;
+    block-size: 64px;
+  }
+  :root.private .logo-and-wordmark .wordmark {
+    display: none;
+  }
+  :root.private content-search-handoff-ui {
+    --box-shadow-level-3: none;
+    --content-search-handoff-ui-border-radius: 26px;
+    --content-search-handoff-ui-border-width: 1px;
+    --content-search-handoff-ui-background-color: #392a51;
+    --content-search-handoff-ui-color: #ececee;
+    --content-search-handoff-ui-fill: #ececee;
+    --content-search-handoff-ui-caret-color: #ececee;
+    --content-search-handoff-ui-unfocused-border-color: #9279b9;
+    --content-search-handoff-ui-fakefocus-border-color: #899caf;
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
+  }
+  :root.private .search-inner-wrapper {
+    block-size: 52px;
+    box-shadow: none;
+  }
+  :root.private .info-border,
+  :root.private .info {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  :root.private .info-border {
+    margin-block-start: var(--space-xxlarge);
+  }
+  :root.private .info {
+    color: #c9bcdc;
+    text-align: center;
+  }
+  :root.private .info h1 {
+    color: #ececee;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root body.activity-stream * {
     transition-duration: 0ms !important;
