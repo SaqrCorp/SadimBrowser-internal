@@ -44,6 +44,30 @@ Idle, one tab, 10 minutes:
 | Wakeups a second | 367 | 367 | 496 |
 | Disk writes an hour | 446.5 MB | 451.8 MB | 404 MB |
 
+### Before and after the combined pull request, 4 GB and 2 GB (2026-12-11)
+
+The same method, one bench run each: "before" is d2236a1, "after" is a5237f7 (the Linux tar.xz from pull request
+#31, built on GitHub's `ubuntu-24.04` with PGO and LTO), Brave as above. The 2 GB rows use `MemoryMax=2G`. Memory is
+the sum over processes with the `sites.json` pages open. Medians, IQR in brackets; n is the rounds per browser.
+
+| Measure | Sadim before, 4 GB | Sadim after, 4 GB | Brave, 4 GB | Sadim before, 2 GB | Brave, 2 GB |
+| --- | --- | --- | --- | --- | --- |
+| Cold start (n 10) | 636 ms | 679 ms (640 to 717) | 364 ms (344 to 378) | 880 ms (824 to 965) | 407 ms (369 to 452) |
+| Memory (n 3) | not taken | 1,107.6 MB (1,064.6 to 1,115.6) | 945.1 MB (929.7 to 947.0) | 1,099.0 MB (1,091.8 to 1,146.5) | 932.4 MB (927.2 to 951.7) |
+| Speedometer 3.1 (n 3) | 22.5 (22.2 to 23.6) | 22.7 (21.2 to 23.6) | 26.4 (26.3 to 26.7) | 22.8 (22.8 to 23.2) | 30.8 (30.4 to 31.3) |
+| Page load, round sum (n 5) | 4,807 ms | 5,835 ms (5,037 to 6,045) | 4,561 ms (3,540 to 5,155) | 3,753 ms (3,737 to 4,166) | 3,364 ms (3,288 to 3,385) |
+| New tab: first contentful paint (n 5) | 229 ms | 207 ms (182 to 237) | 132 ms (120 to 156) | 236 ms (233 to 245) | 124 ms (116 to 136) |
+| New tab: elements | 110 | 119 | 133 | 119 | 133 |
+| New tab: web fonts | 1 | 1 | 0 | 1 | 0 |
+| New tab: pictures decoded | 9,600 KB | 9,600 KB | 14,400 KB | 9,600 KB | 14,400 KB |
+
+- Before and after are within each other's spread on start, Speedometer and the new tab's first paint: the combined
+  pull request neither won nor lost measurable speed. Page load goes over the network, and Brave's own sums moved
+  from 3,468 to 4,561 ms between runs, so those rows compare browsers within one run only.
+- Sadim is behind Brave on start, memory, Speedometer and the new tab's first paint at both sizes. It is ahead only on
+  the new tab's element count and decoded picture size.
+- The 2 GB run of a5237f7 is not in this table: it had not finished when this was written.
+
 ## 3. Pictures and packages
 
 - **Picture of the day:** the new tab now asks Wikimedia Commons for 1280 px on a screen up to 1280 px wide and 1920 px
