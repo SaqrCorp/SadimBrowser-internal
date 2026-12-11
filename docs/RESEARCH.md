@@ -1563,8 +1563,9 @@ medium an "aggregate" that does not put the rest under the GPL. Sadim's duties w
   Sadim if GitHub moves;
 - let users turn it off.
 
-Filter lists: EasyList and EasyPrivacy (GPL-3.0 or CC BY-SA 3.0, with attribution), uBO's own (GPL-3.0) and URLhaus
-(CC0 and MIT) are fine. **Peter Lowe's list**, on by default, says it is for "noncommercial uses only": ask him or
+Filter lists: EasyList and EasyPrivacy (GPL-3.0 or CC BY-SA 3.0, with attribution), and uBO's own (GPL-3.0) are fine. The URLhaus list (CC0 and MIT) was first judged fine too, then
+dropped on 2026-12-11: its data comes from abuse.ch, whose API terms allow not-for-profit use only
+(`docs/SHIELD.md` section 4.3). **Peter Lowe's list**, on by default, says it is for "noncommercial uses only": ask him or
 turn it off. Liste AR is CC BY-SA 3.0; uBO turns it on only when the interface is Arabic (and Liste FR too, whose
 language tags include `ar`).
 
