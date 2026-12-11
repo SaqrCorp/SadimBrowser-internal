@@ -15,6 +15,12 @@
     <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
     <link rel="stylesheet" href="chrome://browser/content/sadimtor/aboutSadimTor.css" />
     <link rel="icon" href="chrome://browser/content/sadimtor/icons/tor-window.svg" />
+    <!-- Firefox's own controls, as about:preferences uses them. -->
+    <script type="module" src="chrome://global/content/elements/moz-card.mjs"></script>
+    <script type="module" src="chrome://global/content/elements/moz-fieldset.mjs"></script>
+    <script type="module" src="chrome://global/content/elements/moz-radio-group.mjs"></script>
+    <script type="module" src="chrome://global/content/elements/moz-textarea.mjs"></script>
+    <script type="module" src="chrome://global/content/elements/moz-button.mjs"></script>
     <script type="module" src="chrome://browser/content/sadimtor/aboutSadimTor.mjs"></script>
   </head>
   <body>
@@ -26,54 +32,62 @@
 
       <p id="intro" data-l10n-id="sadim-tor-intro"></p>
 
-      <section id="status" class="card" aria-live="polite" hidden>
-        <img id="status-icon" class="status-icon" alt="" />
-        <div class="status-body">
-          <p id="status-text" class="status-text"></p>
-          <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-            <div id="progress-fill"></div>
+      <moz-card id="status" aria-live="polite" hidden>
+        <div class="status-row">
+          <img id="status-icon" class="status-icon" alt="" />
+          <div class="status-body">
+            <p id="status-text" class="status-text"></p>
+            <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <div id="progress-fill"></div>
+            </div>
+            <p id="status-detail" class="text-deemphasized"></p>
           </div>
-          <p id="status-detail" class="detail"></p>
+          <moz-button id="retry" hidden data-l10n-id="sadim-tor-retry"></moz-button>
         </div>
-        <button id="retry" hidden data-l10n-id="sadim-tor-retry"></button>
-      </section>
+      </moz-card>
 
-      <section id="open-section" hidden>
-        <button id="open" class="primary" data-l10n-id="sadim-tor-open-button"></button>
-      </section>
+      <div id="open-section" hidden>
+        <moz-button id="open" type="primary" data-l10n-id="sadim-tor-open-button"></moz-button>
+      </div>
 
-      <section id="bridges" class="card">
-        <h2>
-          <img class="section-icon" src="chrome://browser/content/sadimtor/icons/bridge.svg" alt="" />
-          <span data-l10n-id="sadim-tor-bridges-heading"></span>
-        </h2>
-        <p data-l10n-id="sadim-tor-bridges-intro"></p>
-        <form id="bridge-form">
-          <div class="choices" role="radiogroup">
-            <label><input type="radio" name="type" value="none" /><span data-l10n-id="sadim-tor-bridges-none"></span></label>
-            <label><input type="radio" name="type" value="obfs4" /><span data-l10n-id="sadim-tor-bridges-obfs4"></span></label>
-            <label><input type="radio" name="type" value="snowflake" /><span data-l10n-id="sadim-tor-bridges-snowflake"></span></label>
-            <label><input type="radio" name="type" value="meek" /><span data-l10n-id="sadim-tor-bridges-meek"></span></label>
-            <label><input type="radio" name="type" value="custom" /><span data-l10n-id="sadim-tor-bridges-custom"></span></label>
-          </div>
-          <label id="custom-label" for="custom" data-l10n-id="sadim-tor-bridges-custom-label" hidden></label>
-          <textarea id="custom" rows="4" dir="ltr" spellcheck="false" hidden></textarea>
+      <moz-card id="bridges">
+        <moz-fieldset
+          data-l10n-id="sadim-tor-bridges-group"
+          headinglevel="3"
+          iconsrc="chrome://browser/content/sadimtor/icons/bridge.svg"
+        >
+          <moz-radio-group id="bridge-type" name="type" data-l10n-id="sadim-tor-bridges-choice">
+            <moz-radio value="none" data-l10n-id="sadim-tor-settings-bridges-none"></moz-radio>
+            <moz-radio value="obfs4" data-l10n-id="sadim-tor-settings-bridges-obfs4"></moz-radio>
+            <moz-radio value="snowflake" data-l10n-id="sadim-tor-settings-bridges-snowflake"></moz-radio>
+            <moz-radio value="meek" data-l10n-id="sadim-tor-settings-bridges-meek"></moz-radio>
+            <moz-radio value="custom" data-l10n-id="sadim-tor-settings-bridges-custom">
+              <moz-textarea
+                slot="nested"
+                id="custom"
+                rows="4"
+                spellcheck="false"
+                data-l10n-id="sadim-tor-settings-custom-lines"
+              ></moz-textarea>
+            </moz-radio>
+          </moz-radio-group>
           <div class="actions">
-            <button id="save" type="submit" data-l10n-id="sadim-tor-bridges-save"></button>
-            <p id="bridges-result" class="detail" aria-live="polite"></p>
+            <moz-button id="save" type="primary" data-l10n-id="sadim-tor-bridges-save"></moz-button>
+            <p id="bridges-result" class="text-deemphasized" aria-live="polite"></p>
           </div>
-        </form>
-      </section>
+        </moz-fieldset>
+      </moz-card>
 
-      <section id="limits">
-        <h2 data-l10n-id="sadim-tor-limits-heading"></h2>
-        <ul>
-          <li data-l10n-id="sadim-tor-limits-network"></li>
-          <li data-l10n-id="sadim-tor-limits-signin"></li>
-          <li data-l10n-id="sadim-tor-limits-fingerprint"></li>
-          <li data-l10n-id="sadim-tor-limits-addons"></li>
-        </ul>
-      </section>
+      <moz-card id="limits">
+        <moz-fieldset data-l10n-id="sadim-tor-limits" headinglevel="3">
+          <ul>
+            <li data-l10n-id="sadim-tor-limits-network"></li>
+            <li data-l10n-id="sadim-tor-limits-signin"></li>
+            <li data-l10n-id="sadim-tor-limits-fingerprint"></li>
+            <li data-l10n-id="sadim-tor-limits-addons"></li>
+          </ul>
+        </moz-fieldset>
+      </moz-card>
     </main>
   </body>
 </html>

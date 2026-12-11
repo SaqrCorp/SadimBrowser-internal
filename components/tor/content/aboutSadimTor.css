@@ -2,130 +2,97 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* about:sadim-tor. Colours come from common.css, which carries Sadim's
- * tokens (theme/toolkit/themes/shared/sadim/tokens.css); the --sadim-*
- * fallbacks are Wasl's values for a build without them. Logical properties
- * only, so the page mirrors in Arabic. */
+/* about:sadim-tor. Laid out like an about:preferences pane: the same
+ * 600 px column, page top space, moz-card sections and design tokens, so it
+ * sits beside Settings without its own look. Logical properties only, so the
+ * page mirrors in Arabic. */
 
 body {
   display: flex;
   justify-content: center;
-  padding-block: 48px;
-  padding-inline: 24px;
+  padding-block: var(--page-space-block-start) var(--space-xxlarge);
+  padding-inline: var(--space-xxlarge);
 }
 
 main {
-  inline-size: min(640px, 100%);
+  inline-size: min(100%, 600px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-xlarge);
 }
 
 header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-medium);
 }
 
 h1 {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 600;
-}
-
-h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-block: 0 8px;
-  font-size: 1.1rem;
-  font-weight: 600;
 }
 
 p {
   margin: 0;
-  line-height: 1.6;
 }
 
 .mark,
-.status-icon,
-.section-icon {
-  -moz-context-properties: fill, fill-opacity;
+.status-icon {
+  -moz-context-properties: fill;
   fill: currentColor;
+  flex: none;
+  inline-size: var(--icon-size-large);
+  block-size: var(--icon-size-large);
 }
 
 .mark {
-  inline-size: 32px;
-  block-size: 32px;
-  color: var(--sadim-gold-text, #8a6420);
+  color: var(--color-accent-primary);
 }
 
-.section-icon {
-  inline-size: 18px;
-  block-size: 18px;
+[hidden] {
+  display: none !important;
 }
 
-.card {
-  padding: 20px;
-  border-radius: 16px;
-  background-color: var(--sadim-raised, var(--background-color-box));
-  box-shadow: var(--sadim-elevation-1, none);
-}
-
-#status {
+.status-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-#status[hidden],
-.card[hidden],
-section[hidden] {
-  display: none;
+  gap: var(--space-large);
 }
 
 .status-icon {
-  inline-size: 28px;
-  block-size: 28px;
-  flex: none;
-  color: var(--sadim-gold-text, #8a6420);
+  color: var(--icon-color);
 }
 
 #status[data-state="connected"] .status-icon {
-  color: var(--sadim-success, #2e7d4f);
+  color: var(--icon-color-success);
 }
 
 #status[data-state="error"] .status-icon {
-  color: var(--sadim-danger, #b3261e);
+  color: var(--icon-color-critical);
 }
 
 .status-body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-small);
 }
 
 .status-text {
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
 }
 
 .progress {
-  block-size: 6px;
-  border-radius: 3px;
-  background-color: var(--sadim-line, rgba(83, 91, 104, 0.2));
+  block-size: 4px;
+  border-radius: var(--border-radius-small);
+  background-color: var(--border-color);
   overflow: hidden;
-}
-
-.progress[hidden] {
-  display: none;
 }
 
 #progress-fill {
   block-size: 100%;
   inline-size: 0;
-  background-color: var(--sadim-gold, #daa842);
-  transition: inline-size var(--sadim-duration, 150ms) ease-out;
+  background-color: var(--color-accent-primary);
+  transition: inline-size 150ms ease-out;
 }
 
 @media (prefers-reduced-motion) {
@@ -134,51 +101,14 @@ section[hidden] {
   }
 }
 
-.detail {
-  color: var(--sadim-text-muted, #535b68);
-  font-size: 0.9rem;
-}
-
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-block: 12px;
-}
-
-.choices label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#custom-label {
-  display: block;
-  margin-block-end: 4px;
-}
-
-#custom-label[hidden],
-#custom[hidden] {
-  display: none;
-}
-
-#custom {
-  box-sizing: border-box;
-  inline-size: 100%;
-  font-family: monospace;
-  font-size: 0.85rem;
-}
-
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-block-start: 12px;
+  gap: var(--space-medium);
 }
 
 #limits ul {
   margin: 0;
-  padding-inline-start: 20px;
+  padding-inline-start: var(--space-xlarge);
   line-height: 1.6;
-  color: var(--sadim-text-muted, #535b68);
 }

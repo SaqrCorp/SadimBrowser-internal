@@ -109,20 +109,13 @@ async function initMainInstance() {
 }
 
 async function initBridges() {
-  let form = $("bridge-form");
+  let group = $("bridge-type");
+  let custom = $("custom");
   let saved = await TorWindow.readBridges();
-  form.elements.type.value = saved.type;
-  $("custom").value = saved.custom;
-  let syncCustom = () => {
-    let custom = form.elements.type.value == "custom";
-    $("custom").hidden = !custom;
-    $("custom-label").hidden = !custom;
-  };
-  syncCustom();
-  form.addEventListener("change", syncCustom);
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    let choice = { type: form.elements.type.value, custom: $("custom").value };
+  group.value = saved.type;
+  custom.value = saved.custom;
+  $("save").addEventListener("click", async () => {
+    let choice = { type: group.value, custom: custom.value };
     let result = $("bridges-result");
     let { invalid } = parseBridgeLines(choice.custom);
     try {
@@ -134,7 +127,7 @@ async function initBridges() {
       } else {
         document.l10n.setAttributes(result, "sadim-tor-bridges-saved");
       }
-      $("custom").value = (await TorWindow.readBridges()).custom;
+      custom.value = (await TorWindow.readBridges()).custom;
     } catch (e) {
       console.error(e);
       document.l10n.setAttributes(result, "sadim-tor-error-detail", {

@@ -76,7 +76,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
 | `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's palette, radii and buttons as Firefox's design tokens, light and dark, unlayered so they win; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
 | `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`) | Hand-written; the Wasl mark is never redrawn |
-| `components/tor/` | The Private window with Tor: `modules/` (tor's process and control port, paths, the window, Settings, startup hooks, `about:sadim-tor`), `content/` (the page, icons, the Tor window and onion button styles), `profile/tor-window-prefs.js`, `locales/` (English and Arabic), build files, `tor-bundle.txt` | Copied to `browser/components/sadimtor/` by `scripts/apply.sh`; registered by patches `0060` to `0062`; no content-process code |
+| `components/tor/` | The Private window with Tor: `modules/` (tor's process and control port, paths, the window, Settings, startup hooks, `about:sadim-tor`), `content/` (the page, icons, the Tor window and onion button styles), `profile/tor-window-prefs.js`, `locales/` (English and Arabic), build files, `tor-bundle.txt` | Copied to `browser/components/sadimtor/` by `scripts/apply.sh`; registered by patches `0060` to `0062`; no content-process code. `about:sadim-tor` uses Firefox's own controls (`moz-card`, `moz-fieldset`, `moz-radio-group`, `moz-textarea`, `moz-button`) and design tokens as Settings does; the badge and onion button have no fill of their own |
 | `components/tor/profile/tor-window-prefs.js` | The Tor window profile's preferences, written to its `user.js` before every launch | Every name must exist in the pinned source (`components/tor/tests/prefs-exist.sh`); each group has a reason in `docs/research/tor-window.md` section 4 |
 | `components/tor/tests/` | `TorConfig.test.mjs` (bridge lines, tor's command line, control replies, onion addresses, Onion-Location; `node --test components/tor/tests/*.test.mjs`) and `prefs-exist.sh` | Not in CI yet |
 | `components/tor/sync-icons.mjs` | Fetches the Tor window's Saqr Icons into `components/tor/content/icons/` at the same pinned commit as `scripts/sync-icons.mjs` | Rerun and commit its output together |
@@ -263,8 +263,11 @@ available" in the address bar.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).
-- The Private window with Tor (`components/tor/`) was tested on stock ESR 153.9.0 with its files added, not on a
-  built Sadim: 0 packets outside loopback in seven runs. Repeat the leak test on a build before M1 is done.
+- The Private window with Tor (`components/tor/`): 0 packets outside loopback in seven runs on stock ESR 153.9.0 with
+  its files added and one run on the CI build (2026-12-11, `docs/research/tor-window.md` section 7). Windows is
+  untested.
+- In an Arabic Tor window, Firefox's fingerprinting protection asks once whether to request English pages
+  (`privacy.spoof_english`). Sadim keeps Firefox's question; a fixed answer is `[CONFIRM]`.
 - Opening a second Tor window reaches the running one through Firefox's remote service, which on Linux needs a D-Bus
   session bus (without one the second launch hangs). Windows remoting is untested.
 - The Tor window reads Onion-Location from the response header only; the `<meta http-equiv>` form would need

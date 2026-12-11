@@ -50,21 +50,27 @@ sadim-tor-status-error = Could not connect to the Tor network
 sadim-tor-status-stopped = Tor is not running
 sadim-tor-warning = Tor reports a problem: { $warning }
 sadim-tor-error-detail = Details: { $error }
-sadim-tor-open-button = Open a private window with Tor
+sadim-tor-open-button =
+    .label = Open a private window with Tor
 sadim-tor-main-intro = A private window with Tor is a separate window. It reaches sites through the Tor network, shares nothing with your other windows and keeps nothing after it closes.
-sadim-tor-retry = Try again
+sadim-tor-retry =
+    .label = Try again
 sadim-tor-waiting-for = { $host } opens when the connection is ready.
 sadim-tor-ready = You can type an address or search in the address bar.
 
-sadim-tor-bridges-heading = Bridges
-sadim-tor-bridges-intro = If the Tor network is blocked where you are, a bridge can reach it for you. The choice is shared with Settings.
+sadim-tor-bridges-group =
+    .label = Bridges
+    .description = If the Tor network is blocked where you are, a bridge can reach it for you. The choice is shared with Settings.
+sadim-tor-bridges-choice =
+    .aria-label = Bridges
 sadim-tor-bridges-none = Connect directly
 sadim-tor-bridges-obfs4 = Built-in obfs4 bridges
 sadim-tor-bridges-snowflake = Snowflake
 sadim-tor-bridges-meek = meek, through a cloud provider
 sadim-tor-bridges-custom = Bridges I provide
 sadim-tor-bridges-custom-label = Bridge lines, one per line
-sadim-tor-bridges-save = Use these bridges
+sadim-tor-bridges-save =
+    .label = Use these bridges
 sadim-tor-bridges-saved = Saved. Tor is connecting again.
 sadim-tor-bridges-invalid =
     { $count ->
@@ -72,7 +78,8 @@ sadim-tor-bridges-invalid =
        *[other] { $count } lines are not bridges and were left out.
     }
 
-sadim-tor-limits-heading = What this window does not do
+sadim-tor-limits =
+    .label = What this window does not do
 sadim-tor-limits-network = It does not hide from your network provider that you use Tor.
 sadim-tor-limits-signin = It does not stop a site from knowing who you are once you sign in or tell it.
 sadim-tor-limits-fingerprint = It looks like other windows of its kind, but not like every Tor user. For the strongest protection, use a browser built only for Tor.

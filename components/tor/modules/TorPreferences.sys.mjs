@@ -184,7 +184,7 @@ const GROUP = {
               id: "sadimTorCustomLines",
               control: "moz-textarea",
               l10nId: "sadim-tor-settings-custom-lines",
-              controlAttrs: { dir: "ltr", rows: "4", spellcheck: "false" },
+              controlAttrs: { rows: "4", spellcheck: "false" },
             },
             {
               id: "sadimTorCustomSave",

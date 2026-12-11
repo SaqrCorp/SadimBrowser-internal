@@ -50,21 +50,27 @@ sadim-tor-status-error = تعذّر الاتصال بشبكة تور
 sadim-tor-status-stopped = تور لا يعمل
 sadim-tor-warning = أبلغ تور عن مشكلة: { $warning }
 sadim-tor-error-detail = التفاصيل: { $error }
-sadim-tor-open-button = افتح نافذة خاصة عبر تور
+sadim-tor-open-button =
+    .label = افتح نافذة خاصة عبر تور
 sadim-tor-main-intro = النافذة الخاصة عبر تور نافذة منفصلة، تصل إلى المواقع عبر شبكة تور، ولا تشارك نوافذك الأخرى شيئًا، ولا تحفظ شيئًا بعد إغلاقها.
-sadim-tor-retry = أعد المحاولة
+sadim-tor-retry =
+    .label = أعد المحاولة
 sadim-tor-waiting-for = يُفتح { $host } حين يجهز الاتصال.
 sadim-tor-ready = يمكنك كتابة عنوان أو البحث في شريط العنوان.
 
-sadim-tor-bridges-heading = الجسور
-sadim-tor-bridges-intro = إن كانت شبكة تور محجوبة حيث أنت، فقد يصل إليها جسر نيابةً عنك. وهذا الاختيار مشترك مع الإعدادات.
+sadim-tor-bridges-group =
+    .label = الجسور
+    .description = إن كانت شبكة تور محجوبة حيث أنت، فقد يصل إليها جسر نيابةً عنك. وهذا الاختيار مشترك مع الإعدادات.
+sadim-tor-bridges-choice =
+    .aria-label = الجسور
 sadim-tor-bridges-none = الاتصال المباشر
 sadim-tor-bridges-obfs4 = جسور obfs4 المضمّنة
 sadim-tor-bridges-snowflake = Snowflake
 sadim-tor-bridges-meek = meek عبر مزوّد سحابي
 sadim-tor-bridges-custom = جسور أضيفها بنفسي
 sadim-tor-bridges-custom-label = أسطر الجسور، سطر لكل جسر
-sadim-tor-bridges-save = استخدم هذه الجسور
+sadim-tor-bridges-save =
+    .label = استخدم هذه الجسور
 sadim-tor-bridges-saved = حُفظ الاختيار. يعيد تور الاتصال الآن.
 sadim-tor-bridges-invalid =
     { $count ->
@@ -76,7 +82,8 @@ sadim-tor-bridges-invalid =
        *[other] { $count } سطر ليست جسورًا فتُركت.
     }
 
-sadim-tor-limits-heading = ما لا تفعله هذه النافذة
+sadim-tor-limits =
+    .label = ما لا تفعله هذه النافذة
 sadim-tor-limits-network = لا تُخفي عن مزوّد الشبكة أنك تستخدم تور.
 sadim-tor-limits-signin = لا تمنع موقعًا من معرفة هويتك بعد أن تسجّل الدخول إليه أو تخبره بها.
 sadim-tor-limits-fingerprint = تبدو مثل غيرها من نوافذ هذا النوع، لكنها لا تبدو مثل كل مستخدمي تور. ولأقوى حماية استخدم متصفحًا مبنيًا لتور وحده.

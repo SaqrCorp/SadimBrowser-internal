@@ -24,22 +24,19 @@
   font-weight: 600;
 }
 
+/* One hover area for icon and label, with the toolbar's own colour and radius,
+ * instead of a separate one behind each. */
 #sadim-tor-badge > .toolbarbutton-icon,
 #sadim-tor-badge > .toolbarbutton-text {
   background-color: transparent !important;
 }
 
-#sadim-tor-badge {
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--sadim-gold, #daa842) 18%, transparent);
-}
-
 #sadim-tor-badge:hover {
-  background-color: color-mix(in srgb, var(--sadim-gold, #daa842) 30%, transparent);
+  border-radius: var(--toolbarbutton-border-radius);
+  background-color: var(--toolbarbutton-hover-background);
 }
 
 #sadim-tor-badge[state="error"],
 #sadim-tor-badge[state="stopped"] {
   color: var(--sadim-danger, #b3261e);
-  background-color: color-mix(in srgb, var(--sadim-danger, #b3261e) 14%, transparent);
 }
