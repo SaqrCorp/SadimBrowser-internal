@@ -12,10 +12,12 @@ names the first cost.
 
 This starts at M1 and never stops. It is the largest recurring cost of a fork, and it comes before features.
 
-- **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day. A
-  scheduled workflow opens a pull request with the new version; CI builds it (Windows: about 40 to 50 minutes, 160
-  to 200 free-tier minutes); the owner installs it, runs the smoke list and merges. Target: shipped within 7 days of
-  Mozilla `[CONFIRM]`. Owner time: estimate 1 to 2 hours each, measured in M1.
+- **Every two weeks:** Mozilla ships a Firefox ESR point release with security fixes on every Firefox release day.
+  The Upstream check workflow tries it daily (owner's decision, 2026-12-10) and opens an issue and a pull request
+  with the report (`scripts/rebase.sh`); CI builds it (measured 2026-12-10: Windows 21 to 25 minutes, 176 to 208 billed minutes;
+  Linux 30 to 53 minutes, 248 to 424); the owner installs it, runs the budgets and the smoke list and merges
+  (`docs/RELEASING.md`). Target: shipped within two days of Mozilla (`docs/research/README.md`, "Budgets"). Owner
+  time: estimate 1 to 2 hours each, measured on the first release.
 - **Once a year:** rebase onto the next ESR. ESR 175.0 ships 2027-06-29 and ESR 153 ends 2027-09-21, so the first
   rebase must land in that window. Budget weeks, not days: Tor calls this work "several months each year" for its
   team.
@@ -68,10 +70,19 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   Plex Sans Arabic and with «تبويب»; vertical tabs, tab groups and split view on; Wasl in the sidebar; Mozilla's
   remaining AI features, weather and default shortcuts off. Measured against the feature matrix in
   `docs/RESEARCH.md` section 9: Sadim misses only sync of the shared minimum.
+- **Performance features (2026-12-10, in review):** a memory saver that unloads tabs not used for a chosen time (2
+  hours by default `[CONFIRM]`) with a "Sites that stay active" list, an energy saver on battery (30 frames a second,
+  slower background timers, no frame animations), and two preloads turned off that tell a server about a page the
+  user has not chosen (`docs/research/performance.md`). Budgets against the same ESR on the same machine stay as
+  above: no regression over 5% in cold start, memory with five sites or Speedometer 3.1; page load on five Arabic and
+  English sites is now measured too. Measured 2026-12-11 on `e00dc01` (`docs/research/performance.md` section 6, 10
+  pinned rounds, medians with interquartile ranges): cold start 8% faster, memory 1% lower and Speedometer 3.4% lower,
+  all within the budget; page load cannot be judged in the sandbox.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
-  `theme/`), preferences and English string overlays are in review. sccache and the upstream-check workflow follow in their own pull requests, after a cold
-  build is measured.
+  `theme/`), preferences and English string overlays are in review. sccache (both builds) and the upstream-check
+  workflow are in review in their own pull request, with the build minutes measured from the CI logs
+  (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Free:** Blacksmith, 3,000 minutes a month; one Windows build on 8 vCPU is an estimated 160 to 200 free-tier
   minutes. First builds are cold and some will fail: budget about 1,000 minutes for M1 (estimate). Blacksmith's cache,
   25 GB per repository per week.
@@ -93,12 +104,52 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   bookmark star, sidebar, page actions, the overflow and panel menus, context menus, the reload and stop animation)
   and for every page Sadim adds (new tab, search choice screen, settings and privacy page), with reload and menu no
   longer mirrored right to left; new tab page; Sadim's search list with no partner codes; Firefox's
-  Windows installer rebranded; Sadim's update-signing key and `update.xml` on R2; privacy defaults
+  Windows installer rebranded; Sadim's update-signing keys made offline and the first dev release published (the
+  updater, update files, signing and release workflow are built, `docs/RELEASING-UPDATES.md`); privacy defaults
   (`docs/ARCHITECTURE.md` section 8) and the privacy page in Settings; the geolocation and region lookups tested.
-- **Free:** Cloudflare R2, 10 GB a month and free egress; Blacksmith as above.
+- **Free:** update files and MARs on this repository's GitHub Releases (public), no Cloudflare request per update
+  check; the website as Cloudflare static assets; crash summaries on a Worker and D1 within the free limits
+  (`docs/RELEASE_ENGINEERING.md` sections 4 and 10); Blacksmith as above.
 - **Later:** none.
-- **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Safe Browsing off
-  until the owner decides.
+- **Gate:** no public release, the dev channel included, until Sadim has its own Google Safe Browsing key and Google's
+  agreement for commercial use (owner's decision, 2026-12-10). `release.yml` fails without the `SADIM_SAFEBROWSING_KEY`
+  secret. The owner's steps (Google Cloud project, the Safe Browsing API, the commercial-use agreement or Web Risk
+  terms, a key restricted to that API, a repository secret that only `release.yml` names) are in `docs/SECURITY.md`
+  section 6. Google's terms decide the cost; Web Risk is billed through Google Cloud and needs a patch to Firefox's
+  client.
+- **Risks:** the size of the Arabic overlay and its upkeep on each rebase; losing the update key; Google's answer on
+  Safe Browsing, which blocks the first public build until it comes.
+- **Status, product UI (2026-12-10, `iiGreenFOXYT/product-ui`, in review):** Settings without Firefox's redesign
+  card; the data collection section says Sadim sends nothing and hides the switches for reporting the build does not
+  have (`patches/0042`); the About dialog's Mozilla terms link removed and its privacy link opens Sadim's privacy
+  settings (`patches/0040`); Settings' About icon is the Sadim mark; `about:glean` and `about:third-party` name
+  Mozilla where Mozilla is meant. Then, following the browser research (`docs/research/`): Nour as the default
+  engine and suggestion source (`patches/0043`, `search/`); no trending searches; the new tab's four default shortcuts
+  with bundled icons and Wasl named (`newtab/tippytop/`); Settings' first section called General, with no account
+  card or Firefox Labs (`patches/0045`); the default browser question at most twice (`patches/0044`); the crash
+  restore page in Sadim's words; the session restored on every start; the toolbar's reload and sidebar buttons kept
+  with vertical tabs; Firefox's "Ask" chatbot items hidden and the Wasl page actions in their place (Summarise and
+  Ask on a page, Explain and Translate on a selection, and the same actions for the address bar through
+  `window.SadimWasl`).
+- **Owner decisions for the product UI (2026-12-10), each `[CONFIRM]` once seen in a build:**
+
+  | Question | Decision | Where |
+  | --- | --- | --- |
+  | Wasl's address | `https://wasl.sqr.workers.dev` | `settings/prefs.js`, `patches/0003`, `extensions/wasl/extension/lib/address.js` |
+  | Tabs | Vertical tabs by default | `settings/prefs.js` |
+  | Side of the Wasl panel | The sidebar's side, mirrored in Arabic | `docs/DESIGN.md`, Wasl panel |
+  | New tab background | A quiet palette colour, no picture | `theme/toolkit/themes/shared/sadim/content.css` |
+  | Default search | Nour, decided 2026-12-10: web search and suggestions answer (`scripts/check-nour.sh`), and Nour's health address says `degraded` only because its news index has no feeds. Suggestions took 0.33 s at the median from the build machine, under Firefox's 500 ms limit. Firefox's engines stay in the list as the fallback | `search/nour.json`, `patches/0043`, `docs/ARCHITECTURE.md` section 8 |
+  | Translations | Firefox Translations, on the device | `docs/ARCHITECTURE.md` section 3 |
+  | Arabic wordmark «سديم» | Left to the owner; the Latin wordmark stays | `docs/DESIGN.md`, Concepts |
+  | Tiles | Rounded, Saqr tokens (16 px cards) | `docs/DESIGN.md`, New tab |
+  | Default shortcuts | Wikipedia, YouTube, Wasl and one news site, Al Jazeera `[CONFIRM]`; history fills the rest; no sponsored tile in this change | `settings/prefs.js`, `newtab/tippytop/` |
+  | Start | Restore the last session on every start `[CONFIRM]` | `settings/prefs.js` |
+  | Default browser question | At most twice, nothing pre-ticked `[CONFIRM]` | `patches/0044` |
+  | Whole-page translation | Firefox Translations; Wasl translates a selection `[CONFIRM]` | `extensions/wasl/` |
+
+  Open: measure Nour's suggestion time from the region Sadim's users are in; the build machine is not there.
+
 - **Website:** once this demo is recorded, Sadim may be listed on the Saqr Tech website with its status label
   (decided 2026-12-09 for "a browser that opens pages"; that demo is now M2 `[CONFIRM]`).
 
@@ -129,7 +180,12 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - **Free:** Wasl's guest and account allowances; Groq free plan behind Wasl (30 RPM, 1,000 requests a day per model,
   organization-wide, shared with every Wasl user); Workers AI 10,000 neurons a day.
 - **Later:** if Sadim's users push Wasl past Groq's free plan, Groq's Developer plan or Wasl's paid plans.
-- **Risks:** Turnstile inside an extension page (UNVERIFIED); the Wasl gateway must accept a Sadim client; Sadim
+- **Status (2026-12-10, `iiGreenFOXYT/product-ui`, in review):** the built-in add-on with sign-in, attach with
+  preview, streamed answers, Stop, temporary chats and Wasl's error sentences in English and Arabic, plus its rule
+  tests (`addon-tests.yml`). The client is JavaScript, not TypeScript, so the add-on needs no build step. Not yet:
+  app tools and cards, the sensitive-site list, the injection test pages.
+- **Risks:** Wasl requires Turnstile for every sign-in and guest session (checked 2026-12-10), which an add-on page
+  cannot run, so the panel cannot sign in to Wasl until Wasl accepts a Sadim client another way; Sadim
   traffic competes with Wasl's own users for the same free model quota; indirect prompt injection (reduced by
   confirm-first and attach-only context, not removed); Wasl's proprietary modules need the owner's release under
   MPL-2.0.
@@ -184,9 +240,14 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - Three months in a row of ESR point releases shipped within the target.
 - The add-ons catalogue's terms with Mozilla settled, or the catalogue replaced by AMO directly.
 - A security policy and a way to report issues (`.github/SECURITY.md`) tested end to end.
+- Safe Browsing on with Sadim's own key and Google's commercial-use agreement (from M2; owner's decision,
+  2026-12-10).
 - Signed installers on Windows and macOS. **This is the first milestone that needs money:** Apple Developer Program
   99 USD a year and a Windows certificate (SignPath free if accepted; otherwise about $150 to 300 a year).
 - The website listing (from M2, with its status label) gains the release date.
+- Sponsored shortcut, if the owner turns it on (`docs/MONETIZATION.md`, built and off since 2026-12-10): the signing
+  key made on the owner's computer, its public half in `PINNED_KEYS`, a signed list on a static host, the list address
+  in `settings/prefs.js`. Free on Cloudflare's static assets; the counting design waits for a sponsor who needs it.
 
 ## After the first stable release: sync
 
@@ -209,3 +270,97 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
 - **Later:** Play Console US$25 once, when it opens beyond 50 testers.
 - **Risks:** a second fork to keep current every two weeks; Android builds use more CI minutes (UNVERIFIED how many);
   developer verification goes global in 2027.
+
+## Proposals from user feedback (2026-12-11)
+
+These are ranked proposals, not commitments. Nothing here is built until the owner picks it.
+- **Evidence:** `docs/RESEARCH.md` sections 11 to 13; the "Sources" column cites the threads behind each row.
+- **Cost:** on today's free tiers.
+- **Effort:** S is days, M is one to two weeks, L is longer.
+- **Risk:** privacy, licence, and upkeep across Firefox rebases.
+- **Ranking:** user pain first, then cost and effort. The owner put the Arc importer first (2026-12-11).
+
+| Rank | Feature | User pain (sources) | Open PR | Cost | Effort | Risk | Recommendation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Arc importer**: Arc's spaces, pinned tabs and folders through Firefox's import wizard | Arc's end ([1xcn06q](https://www.reddit.com/r/ArcBrowser/comments/1xcn06q/), 1,118); Arc shuts down on 2026-12-22 | #26 (`arcimport/`) | $0 | S, Windows first | Upkeep: Arc's file format is UNVERIFIED [N3] | **First** (owner, 2026-12-11) |
+| 2 | **Quiet by default, with a "what's on" list at first run** that names every network service Sadim uses and its switch | AI and bloat switched on by default: r/technology [1prfcid](https://www.reddit.com/r/technology/comments/1prfcid/) (16,354), r/brave_browser [1q3p9aj](https://www.reddit.com/r/brave_browser/comments/1q3p9aj/), Brave Community [600951](https://community.brave.com/t/600951) | Partly #17 (data collection section), #18 (`settings/firstrun.json`, nothing ticked), #21; checklist 59 | $0 | S | Low; the list must be checked against the prefs on each rebase | Do in M2, with the privacy page |
+| 3 | **uBlock Origin offered at first run**: an unticked box that installs it from AMO | The top ask: [r/browsers 1tm0p6w](https://www.reddit.com/r/browsers/comments/1tm0p6w/), [1iuwj21](https://www.reddit.com/r/browsers/comments/1iuwj21/), [HN 43322922](https://news.ycombinator.com/item?id=43322922) (1,972) | Partly #21 (Strict tracking protection; a link to AMO from the site panel) | $0 (AMO hosts and updates it) | S | Licence: uBO is GPL-3.0, so installing it from AMO avoids shipping it [N1] | Do with #18's first run; keep #21's no-bundle decision [N2] |
+| 4 | **Tab sleep, then a "Later" list** for tabs untouched for days, with undo; never deletes | [r/productivity 1pwhfk3](https://www.reddit.com/r/productivity/comments/1pwhfk3/), Mozilla Connect [July 2026 top list](https://connect.mozilla.org/t5/discussions/mozilla-connect-monthly-recap-top-voted-ideas-for-july-2026/m-p/133701), Zen [#8822](https://github.com/zen-browser/desktop/issues/8822) | #22 memory saver covers the sleep part (unloads after a set time; "Sites that stay active") | $0 | M | Privacy none. Losing tabs is the mistake to avoid ([Zen #11994](https://github.com/zen-browser/desktop/issues/11994)) | After #22 merges; off by default |
+| 5 | **Workspaces on Firefox's containers and tab groups** | [Vivaldi 25289](https://forum.vivaldi.net/topic/25289) (695 votes), [Brave 598107](https://community.brave.com/t/598107) (278 likes), Arc's end ([1xcn06q](https://www.reddit.com/r/ArcBrowser/comments/1xcn06q/), 1,118) | None; containers and tab groups are on in Firefox 153 | $0 | M | Upkeep: Arc's file format is UNVERIFIED [N3]; Arc shuts down on 2026-12-22, before Sadim ships | After M6; the importer is rank 1 |
+| 6 | **Ask Wasl about the attached page, with each claim citing a paragraph** | Made-up AI answers: [HN 45092925](https://news.ycombinator.com/item?id=45092925) (698), [r/google 1las2mk](https://www.reddit.com/r/google/comments/1las2mk/) (744) | #17 (Wasl add-on, attach-only); M4 demo cites `[1]` | Wasl's free model quota (Groq, 1,000 requests a day per model, shared) | M | Prompt injection; a shared quota | Keep in M4; make citations link to the paragraph |
+| 7 | **Offline translation, Arabic included** | Praised, not asked for: [Mozilla Connect](https://connect.mozilla.org/t5/ideas/urdu-language-support/idc-p/124849) (2026-05-09) | None needed; Firefox 153 has it, Sadim keeps it | $0 from Mozilla. Hosting it ourselves: 118 directions at a median 24 MB is about 2.8 GB, inside R2's free 10 GB (ESTIMATE) | S | Depends on Mozilla's Remote Settings | Keep; list the download on the privacy page; decide on hosting in M2 |
+| 8 | **Low-data mode**: one switch that blocks autoplay, preloading and large images | Thin: one Mozilla Connect idea (2025-10-09); metered connections in the region (no source) | None; Firefox has the parts (`media.autoplay.default`, `permissions.default.image`) | $0 | S | Low; sites that break with images off | Later, as a Settings switch |
+| 9 | **Local full-text history search** | Thin: [Vivaldi 116801](https://forum.vivaldi.net/topic/116801) (4 votes) | None; Firefox's semantic history search is English-only and reads titles, not page text [N4] | $0; about 7 MB per 1,000 pages with text, or 2.6 MB as an index only (measured) [N5] | M to L | Privacy: it stores the text of every page, including sensitive ones. Arabic needs its own normalisation | Not now; reconsider as opt-in |
+| 10 | **Watch this page for changes** | None in browsers; [Kagi 330](https://kagifeedback.org/d/330) (147, 2022) | None | $0 on the device | M | Background requests the user must see | Not now; add-ons do it |
+| 11 | **Focus timer** | None found; nearest is [Brave 650039](https://community.brave.com/t/650039) (block short videos) | None; Firefox's `WebsiteFilter` policy can block sites | $0 | S | Low | Not now |
+
+Sadim's own ideas, each tied to a source:
+
+| Idea | Source | Cost | Effort | Recommendation |
+| --- | --- | --- | --- | --- |
+| **Network receipt**: a page listing every request Sadim itself made since start (not the pages'), grouped by purpose | "I do not care if there is a 'kill switch'" ([Mozilla Connect 117052](https://connect.mozilla.org/t5/discussions/keep-ai-off-my-browser/m-p/117052)); checklist 59 | $0 | M | Pairs with rank 1; M2 or M3 |
+| **Update safety net**: keep the session from before each update and offer "Restore tabs from before the update" for 7 days | [Zen #11994](https://github.com/zen-browser/desktop/issues/11994) (119 comments), [Opera 89279](https://forums.opera.com/topic/89279) | $0 | S | Do with #16 (updater) |
+| **What changed in this update**: release notes that name every default changed and feature removed, with the switch back | Edge's removals ([Q&A 6006705](https://learn.microsoft.com/en-us/answers/questions/6006705)), Firefox Nova locked ([Mozilla Connect 151200](https://connect.mozilla.org/t5/discussions/you-disabled-our-option-to-opt-out-of-round-corners-with-nova/m-p/151200)) | $0 | S | Every release from M2 |
+| **Leave with everything**: a Settings button that explains how to open a Sadim profile in Firefox and exports bookmarks and passwords | Arc's end: "projects for people that can be abandoned" ([1xd5v20](https://www.reddit.com/r/browsers/comments/1xd5v20/)) | $0 | S | M2 |
+| **Arabic-aware history and bookmark matching** in the address bar: ignore harakat and hamza forms (Regional) | The FTS5 test in `docs/RESEARCH.md` 11.3; [r/googleads 1s41ffw](https://www.reddit.com/r/googleads/comments/1s41ffw/) | $0 | M | First check whether Firefox already folds Arabic (UNVERIFIED) |
+
+Notes for the proposals tables (read on 2026-12-11):
+
+- [N1] uBlock Origin is GPL-3.0 (https://raw.githubusercontent.com/gorhill/uBlock/master/LICENSE.txt). Shipping it
+  inside Sadim would likely be "aggregation" under GPL-3.0 section 5, which MPL-2.0 section 3.3 also allows, but
+  Sadim would then owe uBO's source and notices (a reading, not legal advice). How others do it: LibreWolf installs
+  it from AMO by enterprise policy, which makes Settings say "Your browser is being managed by your organization";
+  Mullvad Browser puts the AMO-signed file in `distribution/extensions/`; Waterfox ships no uBO and blocks with
+  Brave's `adblock-rs`.
+- [N2] #21's measurement (`docs/research/privacy-security.md` on that branch): with uBO, ten sites made 14% fewer
+  requests and transferred 6% fewer bytes, and memory with five tabs rose by 62 MB. The first page after start took
+  2,944 ms instead of 714 ms. uBO's "Suspend network activity until all filter lists are loaded" is on by default in
+  Firefox (https://github.com/gorhill/uBlock/wiki/Dashboard:-Filter-lists), which explains the wait.
+- [N3] Arc keeps its sidebar in `StorableSidebar.json`. On macOS it is under `~/Library/Application Support/Arc/`;
+  on Windows under `%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc*\LocalCache\Local\Arc\`
+  (https://github.com/ivnvxd/arc-export, MIT). arc.net says the latest Arc can export all data, but it does not
+  document the format.
+- [N4] Firefox ESR 153 source: `browser/app/profile/firefox.js` 720 to 737 and
+  `PlacesSemanticHistoryManager.sys.mjs` 778.
+- [N5] SQLite 3.45.1 FTS5, `unicode61`, 200 English and 50 Arabic Wikipedia articles trimmed to 20,000 characters,
+  optimised and vacuumed. A trigram index is 15.6 MB per 1,000 pages.
+- [N6] Hetzner cost-optimized servers (https://www.hetzner.com/cloud/cost-optimized/) and their traffic rules
+  (https://docs.hetzner.com/robot/general/traffic/); DigitalOcean managed MySQL
+  (https://docs.digitalocean.com/products/databases/mysql/details/pricing/); syncstorage-rs with Docker
+  (https://mozilla-services.github.io/syncstorage-rs/how-to/how-to-run-with-docker.html); Firefox's sync timing
+  (ESR 153 source, `all.js` 3753 to 3758).
+
+### Paid wishes
+
+These are the only proposals that cost money. Every figure is an **ESTIMATE**, built from vendor prices read on
+2026-12-11 [N6].
+
+**Cross-device sync** uses self-hosted syncstorage-rs (MPL-2.0), which bundles the token server and runs on MySQL or
+PostgreSQL. The assumptions:
+- 5 MB stored per user (UNVERIFIED).
+- About 200 requests per user a day: Firefox syncs every 10 minutes when active and hourly when idle.
+- Hetzner CX23 at €5.99 a month with 20 TB of traffic included; a managed database from $15 a month.
+
+| Users | Data | Setup | Per month |
+| --- | --- | --- | --- |
+| 1,000 | 5 GB | One server with its own database | €6 to 8, or about €20 with a managed database |
+| 10,000 | 50 GB | Two servers, a managed database | €40 to 80 |
+| 100,000 | 500 GB | Three or four servers, a large database | €150 to 300 (database tier UNVERIFIED) |
+
+**The accounts server is the harder part.** syncstorage-rs trusts Mozilla accounts by default, and using them for a
+fork at scale is UNVERIFIED. There are three ways out:
+- Run Mozilla's accounts stack (many services plus email sending; no self-hosting guide).
+- Patch the token server to trust Wasl accounts `[CONFIRM]`.
+- Start with bookmarks only.
+
+**Saqr-run VPN** assumes WireGuard on Hetzner CX23 and 30 GB per user a month (UNVERIFIED). Overage is €1 per TB.
+
+| Users | Traffic | Servers | Per month |
+| --- | --- | --- | --- |
+| 1,000 | 30 TB | 2 | about €12 |
+| 10,000 | 300 TB | 15 | about €90 |
+| 100,000 | 3 PB | 150 | about €900 |
+
+Not counted: abuse handling, IP reputation, US servers (1 TB included), peak throughput, and countries that restrict
+VPNs (Regional). Hetzner showed these servers as "not available" on 2026-12-11. #20 already lets users bring their
+own WireGuard, at no cost to Saqr Tech; recommend staying there until there is revenue.

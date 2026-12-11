@@ -35,7 +35,8 @@ manages with seven people by staying close to stock Firefox. ESR costs one hard 
 a year late. Revisit at the ESR 175 rebase (mid 2027): if the patch set stayed small, following release becomes an
 option.
 
-Target: ship each ESR point release within 7 days of Mozilla's `[CONFIRM]`. For comparison, Waterfox (ESR) shipped
+Target: ship each ESR point release within two days of Mozilla's (`docs/RELEASING.md`; the budget in
+`docs/research/README.md`). For comparison, Waterfox (ESR) shipped
 0 to 8 days after Mozilla's ESR advisories in September and October 2026, and took 29 days to move to a new ESR
 major; LibreWolf (release) shipped 0 to 1 days after Firefox from October to December 2026.
 
@@ -108,14 +109,14 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Telemetry, studies | Sent only when `MOZ_TELEMETRY_REPORTING` and `MOZILLA_OFFICIAL` are defined | Built without them; `datareporting.*`, studies and Normandy prefs locked off |
 | Crash reporter | Sends to Mozilla | Built without it |
 | Mozilla accounts and Sync | Mozilla's servers | Off. Mozilla's Sync terms for other clients ask for a privacy policy, encrypted data and no implied endorsement; whether a fork may use it by default is UNVERIFIED. Zen and Floorp use it; LibreWolf turns it off by default `[CONFIRM]` later |
-| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off until the owner decides: it needs Sadim's own Google key, and Google's terms bar commercial use without a separate agreement. Without it there are no phishing or malware warnings `[CONFIRM]` |
+| Safe Browsing | Mozilla's Google key; self-built Firefox gets the invalid `no-google-api-key` | Off in test builds. Owner's decision, 2026-12-10: no public release until Sadim has its own Google key and Google's agreement for commercial use; the release build reads the key from the `SADIM_SAFEBROWSING_KEY` secret and turns Safe Browsing on (`docs/SECURITY.md` section 6) |
 | Region lookup | Mozilla's classify-client | A key of the form `firefox-downstream-<id>`, which Mozilla accepts from downstream builds |
 | Geolocation | Mozilla Location Service is retired (third-party keys removed 2024-06-12) | Provider without a key: UNVERIFIED; test in M2 |
-| Pocket, sponsored content | Pocket shut down 2025-07-08 | Removed; the new tab is a search box (`docs/DESIGN.md`) |
+| Pocket, sponsored content | Pocket shut down 2025-07-08; sponsored shortcuts and stories from Mozilla's ad proxy (MARS) | Removed, with Mozilla's frecency-boosted sponsors (`patches/0110`). Sadim's own sponsored shortcut takes the place of Mozilla's: one list signed by Saqr Tech, matched on the device by country and language, built and off (`docs/MONETIZATION.md`) |
 | Remote Settings (add-on blocklist and other lists) | Synced from Mozilla's servers | Kept for the add-on blocklist; whether Mozilla allows forks to use it is UNVERIFIED, LibreWolf does |
 | Web push | Mozilla's push server | Kept, as LibreWolf does; permission UNVERIFIED |
 | Search | Mozilla's search config with partner codes, from Remote Settings | Sadim's own list (Nour first, then DuckDuckGo, Google, Bing, Brave) with no partner codes; not pulled from Mozilla's config (how to stop the Remote Settings download: UNVERIFIED, M2) |
-| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Shows Wasl only: `patches/0003-wasl-provider.patch` adds Wasl to the provider list and `browser.ml.chat.providers` lists nothing else (section 5) |
+| Firefox's AI chatbot sidebar (`browser.ml.chat.*`) | On, with outside providers | Shows Wasl only: `patches/0003-wasl-provider.patch` adds Wasl to the provider list and `browser.ml.chat.providers` lists nothing else; it goes when the built-in add-on can sign in (section 5) |
 | Other AI features (smart tab groups, link preview key points, smart window) | Mozilla's model hub and LLM proxy | Blocked with `browser.ai.control.*`; the new tab's weather card (Mozilla's Merino) off |
 | New tab shortcuts | Mozilla's list from Remote Settings, including "Add-ons for Firefox" | Sadim's own list (`browser.newtabpage.activity-stream.default.sites`), Remote Settings off for it |
 
@@ -132,7 +133,7 @@ equally prominently that it is not officially associated with Mozilla (`docs/RES
 | Locales and direction | `packages/core/src/locales.ts` | Wasl | Same licence condition |
 | Strings with compile-time parity | `en.ts`, `ar.ts`, `CATALOGUES` pattern | Wasl, playground | For the Wasl add-on and the catalogue. Browser chrome strings are Fluent (`.ftl`), with a parity check script |
 | Tokens and icons | `tokens.css`; Saqr Icons via `scripts/sync-icons.mjs` | Wasl | In the add-on, the catalogue and Sadim's chrome theme. Sadim's own `scripts/sync-icons.mjs` copies Wasl's approach at the same pinned commit; since M1 it replaces the frame's toolbar icons (`theme/`, `docs/ICON-LICENSES.md`) |
-| Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Same channels on Firefox's updater (section 12) |
+| Release channels | `docs/RELEASING.md` section 1 (dev, alpha, beta, release) | twlm-playground | Dev and release so far on Firefox's updater; alpha and beta when there are testers (section 12) |
 | Browser, tabs, history, downloads, permissions, session restore, find in page, tracking protection, password manager | Firefox | Gecko and Firefox front end | Kept; restyled, not rebuilt |
 
 The Tauri-only modules in the earlier plan (`tabs/`, `reader/`, `blocker/`, `store/`, `main_window.rs`,
@@ -179,17 +180,46 @@ sequenceDiagram
   a system message.
 - **Allowances.** Each assistant message is one Wasl message against the guest or account daily allowance; a chain
   of up to six app tools is one message.
-- **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token. Whether Turnstile renders in an
-  extension page is UNVERIFIED; the fallback is signing in on Wasl's own site in a tab and handing the session to the
-  add-on `[CONFIRM]` with the Wasl repository.
-- **First step, M1 (2026-12-10):** before the add-on exists, Firefox's AI chatbot sidebar shows Wasl's web app
-  (`https://wasl.sqr.workers.dev/` `[CONFIRM]` the address). `patches/0003-wasl-provider.patch` adds Wasl, with its
-  mark, to Firefox's provider list and `browser.ml.chat.providers` hides the others. The sidebar loads the provider in
-  a separate content process as a top-level page, so Wasl's `x-frame-options: DENY` does not block it (checked on a
-  stock ESR 153.9.0 with the patch: Wasl's home opened in the panel). The shortcuts that send selected text or the
-  page are off, so Wasl sees only what the user types. Chats follow the Wasl web app's own settings, not temporary by
-  default, and there are no app tools: both come with the built-in add-on in M4, which replaces this step.
-- **Placement.** Firefox's sidebar holds the vertical tabs and the panels together, at the inline start
+- **Sign-in.** Wasl's sign-in and guest session send a Cloudflare Turnstile token, and Wasl requires it: on
+  2026-12-10 `POST /api/auth/login`, `/api/auth/firebase` and `/api/guest/session` with `client: "desktop"` and no
+  token all answered `turnstile_required`. An add-on page cannot run Turnstile (MV2 pages load no remote script, and
+  the widget checks the page's host), so the panel sends no token and, when Wasl asks for one, says so and offers
+  Wasl's website. Until Wasl accepts the panel another way (a sign-in on Wasl's site in a tab that hands the session
+  to the add-on, or a desktop client allowance) `[CONFIRM]` with the Wasl repository, the M1 chatbot sidebar stays
+  as the working way to use Wasl. The tab-handoff sign-in is follow-up work on the Wasl side; the chatbot entry goes
+  once it lands.
+- **The add-on (2026-12-10).** `extensions/wasl/` ports twlm-playground's Wasl client (`src-tauri/src/wasl/`) and
+  assistant panel (`src/features/assistant/`) to a Manifest V2 WebExtension, under Apache-2.0 with its `NOTICE`.
+  `background.js` is the only part that touches the network, reads a tab or holds the token; it answers one
+  `runtime.connect` port, and only from its own panel page in the sidebar (`lib/guard.js`: same add-on id, no tab,
+  the panel's URL). The manifest has no content scripts, `externally_connectable` or web-accessible resources, and no
+  code registers `onMessageExternal` or `onConnectExternal`, so a page has no channel to it. A tab is read in one
+  place, `readTab()`, only after the user asked: "Attach this page" in the panel, or a page action (below); only for
+  an http or https page, with `scripting.executeScript` reading `innerText` or the selection (no form values),
+  clipped to 24,000 characters. Requests
+  follow the playground's: no cookies, no redirects followed, 10 s to connect, 120 s idle, 32 MiB per answer,
+  `temporary: true`, `webSearch: false`, model `auto`. `incognito` is `not_allowed`, so the panel never sees a private
+  window. `extensions/wasl/tests/` checks each of these rules on every pull request (`addon-tests.yml`). Not ported
+  yet: app tools and action cards (section 6), saved chats.
+- **Page actions (2026-12-10).** The page's context menu has a Wasl submenu (the `menus` API): Summarise this page
+  and Ask about this page on a page, Explain and Translate on selected text (`docs/research/ai-page-actions.md`). A
+  click opens the panel and reads that tab's page or selection, nothing else; the panel shows what was read and
+  marks the message "Page sent" or "Selection sent". Summarise, Explain and Translate send at once; Ask only attaches
+  and waits for the question. Translate works on a selection; a whole page goes to Firefox Translations in the main
+  menu `[CONFIRM]`. The same four actions reach the browser frame through `window.SadimWasl.run(action, window)`, set
+  on every browser window by the add-on's one experiment API (`api/parent.js`, parent process only; built-in add-ons
+  are privileged, so it needs no flag). Sadim's address bar actions call it (pull request 19, `SadimQuickActions`).
+  The hook is on the chrome window object, which no page or content script can reach, and returns nothing.
+  Firefox's own "Ask Wasl" chatbot items are hidden in `browser.css`.
+- **First step, M1 (2026-12-10), kept until the add-on signs in (2026-12-11):** Firefox's AI chatbot sidebar shows
+  Wasl's web app (`https://wasl.sqr.workers.dev/` `[CONFIRM]` the address). `patches/0003-wasl-provider.patch` adds
+  Wasl, with its mark, to Firefox's provider list and `browser.ml.chat.providers` hides the others. The sidebar loads
+  the provider in a separate content process as a top-level page, so Wasl's `x-frame-options: DENY` does not block it
+  (checked on a stock ESR 153.9.0 with the patch: Wasl's home opened in the panel). The shortcuts that send selected
+  text or the page are off, so Wasl sees only what the user types. Ctrl+Alt+X (Control+X on macOS), Firefox's chatbot
+  key, opens this entry. So the sidebar has two Wasl entries, the chatbot's and the add-on's, until Wasl's
+  tab-handoff sign-in lands; then the chatbot entry and the patch go (`.agents/memory/assistant-is-wasl.md`).
+- **Placement.** Firefox's sidebar holds the panels, and the vertical tabs when they are on, at the inline start
   (`sidebar.position_start`: left in English, right in Arabic), and a user can move it to the end in its settings.
   The owner's concept shows the assistant at the end and the tabs at the start; two sidebars need a patch to Firefox's
   sidebar code `[CONFIRM]` for M4.
@@ -237,20 +267,27 @@ Tool descriptions are written for the model and stay English in every interface 
 
 | Setting | Default | Note |
 | --- | --- | --- |
-| Assistant | Off until the user opens the panel; off in private windows | M1: Wasl's web app in Firefox's chatbot sidebar, with the selection and page shortcuts off (section 5) |
-| Page context | Never sent unless attached | Chip shows the exact text |
+| Assistant | Off until the user opens the panel; off in private windows | The built-in Wasl add-on, and Wasl's web app in Firefox's chatbot sidebar with the selection and page shortcuts off until the add-on can sign in (section 5) |
+| Page context | Never sent unless attached | Chip shows the exact text (Preview); the add-on reads only http and https pages |
 | Assistant chats | Temporary | Decided 2026-12-09; saving to the Wasl account is an opt-in setting |
 | Mozilla telemetry, studies, crash reports | Built out | Section 3 |
 | Sadim telemetry | None; later an opt-in daily count (Wasl's `insights/consent.ts` pattern) | `[CONFIRM]` |
-| Default search | Nour, with a choice screen on first run (Nour, DuckDuckGo, Google, Bing, Brave) | `[CONFIRM]` |
-| Tracking protection | Firefox's Enhanced Tracking Protection on Strict | `[CONFIRM]`; what Strict blocks to be checked on Mozilla's page before shipping (it did not load for this research) |
-| HTTPS | Firefox's HTTPS-Only Mode on | Setting name to confirm in the ESR source |
-| Content blocking beyond tracking protection | uBlock Origin from the add-ons catalogue, not bundled | LibreWolf bundles it; bundling a GPL-3.0 add-on `[CONFIRM]` |
-| Safe Browsing | Off until decided | Section 3 |
+| Default search | Nour, with its suggestions; «نور» with Arabic results when Sadim is in Arabic. Firefox's engines stay in the list, so the user can pick another in Settings | Owner, 2026-12-10. A built-in add-on cannot add an engine (`SearchService.addEngineFromExtension` refuses app-provided add-ons) and an enterprise policy makes Settings say "managed by your organisation", so `patches/0043` renames the three search collections Firefox reads from Remote Settings to `sadim-*`. Mozilla's server has no collections by those names, so they never sync and only the copies in the build are read; `scripts/make-search-config.py` writes them from Mozilla's records plus `search/nour.json`. The cost: Mozilla's engine updates arrive only with a Sadim release. Checked with Firefox's own engine selector on stock ESR 153.9.0: Nour is the default for en-US, de, zh-CN in China and en-GB, and «نور» for Arabic in Saudi Arabia and Egypt. A first-run choice screen is not built `[CONFIRM]` |
+| Trending searches | Off | They are chosen by a server; top sites and the user's own recent searches stay (`docs/research/content-and-ranking.md` section 2.3) |
+| Tracking protection | Firefox's Enhanced Tracking Protection on Strict, set once per profile by `privacy/chrome/SadimPrivacy.sys.mjs` | Measured against Standard and an ad blocker add-on in `docs/research/privacy-security.md` section 2 |
+| HTTPS | HTTPS-Only Mode in every window (`dom.security.https_only_mode`) | Per-site exception in the site panel |
+| Cookie banners | Rejected where Firefox has a rule (`cookiebanners.service.mode` 1) | Mozilla may stop updating the rules |
+| Global Privacy Control | On | |
+| DNS | The system's resolver; DNS over HTTPS off (`network.trr.mode` 0), offered in Settings with Quad9 first | Off since 2026-12-11: 3 to 8 s page loads in stretches on Quad9 in the benchmark (`docs/research/protection-benchmark.md` section 4, "Slow windows"). `[CONFIRM]` on after a real-network test, and the resolver; `docs/research/privacy-security.md` section 5 |
+| Per-site controls | "This site" in the site panel: scripts, secure connection only, forget on close, permissions, reset | `docs/research/privacy-security.md` section 6 |
+| Clear on exit | Off; per site through "Forget this site" | `[CONFIRM]` |
+| Content blocking beyond tracking protection | SShield, built in and on at Standard: ads, trackers and harmful sites, from signed list bundles that update without a restart; Strict adds annoyances; off per site in the site panel | Owner, 2026-12-11 (`docs/SHIELD.md`), replacing the add-on link; no lists ship until the owner makes the signing key. uBlock Origin is still not bundled |
+| Safe Browsing | Off in test builds; on in releases with Sadim's own key, which no release ships without (owner's decision, 2026-12-10) | Section 3, `docs/SECURITY.md` section 6 |
 | Sync | Off | Section 3 |
 | History, bookmarks, passwords | On the device only; Firefox's password manager | |
-| Requests to Saqr Tech without the assistant | The update check only | Sends what Firefox's update URL carries (version, build target, locale, channel, OS version); listed exactly in M2 |
-| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist (Remote Settings), web push | Listed on the privacy page in Settings |
+| Requests to the DNS resolver | Every site name, to the system's resolver; over HTTPS to Quad9 (or the user's pick) when DNS over HTTPS is on | `[CONFIRM]` |
+| Requests to Saqr Tech without the assistant | The update check; SShield's list checks; searches and suggestions to Nour | The update check sends what Firefox's update URL carries (version, build target, locale, channel, OS version); SShield's checks are plain GETs of `manifest.json`, `emergency.json` and the files they name, with no cookies and nothing about the user (`docs/SHIELD.md` section 6.1); Nour gets what is typed in the address bar after the second character, as any default engine does. Listed exactly in M2 |
+| Requests to Mozilla | Add-on updates and catalogue data (AMO), the add-on blocklist and cookie banner rules (Remote Settings), tracking protection lists, web push | Listed on the privacy page in Settings |
 
 ## 9. Arabic and right to left
 
@@ -298,8 +335,8 @@ How option c works:
    permission, so the user sees only the normal add-on permission prompt.
 4. **Signing stays required.** Gecko compiles in Mozilla's add-ons root, so AMO-signed files verify. ESR builds do
    not compile in the signing requirement (`MOZ_REQUIRE_SIGNING` is set only for release and beta, not ESR), so the
-   `xpinstall.signatures.required` pref decides: Sadim keeps it true. Lock it, or let advanced users turn it off
-   `[CONFIRM]`.
+   `xpinstall.signatures.required` pref decides: Sadim keeps it true and locks it (`settings/locked-prefs.js`,
+   `docs/SECURITY.md` R3).
 5. `extensions.getAddons.link.url` ("Find more add-ons" in `about:addons`) points to the catalogue.
 
 What it needs from the owner: accept AMO as the source of every add-on; ask Mozilla's add-ons team for written
@@ -312,19 +349,21 @@ says no, Sadim falls back to option a.
 The owner's computer (8 GB RAM, 8th-generation i5, no GPU) builds nothing; it runs and tests builds. Mozilla asks
 for 30 GB free disk on Linux and macOS, 40 GB on Windows, 8 GB+ RAM and at least 4 physical cores.
 
-- **Where:** Blacksmith Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. Proposed
-  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk), the size and image Zen's Windows builds use; 26.04 is
-  untested with Mozilla's toolchains. GitHub's hosted runners do not fit: a private repository gets 2 CPUs, 8 GB and
-  a 14 GB disk.
+- **Where:** Linux runners, cross-compiling Windows, as Mozilla's own CI and Zen do. The repository is public since
+  2026-12-11 (owner's decision), so both builds run on GitHub's free `ubuntu-24.04` by default (4 vCPU, 16 GB, about
+  14 GB free on `/`, a 6-hour job limit;
+  https://docs.github.com/en/actions/using-github-hosted-runners/using-github-hosted-runners/about-github-hosted-runners#standard-github-hosted-runners-for-public-repositories).
+  `blacksmith-8vcpu-ubuntu-2404` (32 GB RAM, 160 GB disk) stays one switch away (below). 26.04 is untested with
+  Mozilla's toolchains.
 - **Windows first.** Linux and macOS join in M5.
 - **No PGO at first.** It needs native Windows and macOS runners for profiling and roughly doubles the minutes.
 - **Toolchains** come from `--enable-bootstrap` (clang, Wine, nasm, node, cbindgen, the `windows` crate, and the
   Visual Studio files through `get_vs.py`) into `~/.mozbuild`, which CI caches; Rust comes from rustup at the version
   Mozilla uses for Firefox 153 (1.94.1).
-- **sccache** with the Actions cache backend, as in Zen's mozconfig, after the first cold build is measured (not in
-  the first M1 workflow). Blacksmith's cache is free up to 25 GB per
-  repository per week. Mozilla says a warm cache builds 2 to 3 times faster; how large Sadim's cache gets is
-  UNVERIFIED.
+- **sccache** on both builds since 2026-12-10, its local directory kept in Blacksmith's Actions cache (free up to
+  25 GB per repository per week), not sccache's own Actions backend, so the build steps that run Mozilla's code never
+  hold the Actions runtime token (owner's decision, 2026-12-10). Measured on Linux: 2.1 to 2.6 GB, and a warm cache cut the build step from 49 to 28
+  minutes; the Windows gain is an estimate until measured (`docs/ENGINEERING.md`, "Build minutes and sccache").
 - **Theme files.** `scripts/apply.sh` copies `theme/**/sadim/` (Sadim's tokens and styles, IBM Plex Sans Arabic, the
   Wasl mark) into Firefox's tree as new files and fails if Firefox already has a file at that path;
   `patches/0002-sadim-theme.patch` registers them in the jar manifests and imports them from Firefox's token files.
@@ -350,22 +389,104 @@ A month has about two ESR point releases. Windows only: about 320 to 600 of the 
 platforms: about 840 to 1,620. The rest is for development builds. Blacksmith's time limit for a standard job is
 UNVERIFIED (GitHub's hosted runners stop a job at 6 hours).
 
+Measured, 30 days to 2026-12-11 (Blacksmith's usage report for SadimBrowser; prices from
+https://www.blacksmith.sh/pricing and Blacksmith's runner list, read 2026-12-11: $0.004 a minute at 2 vCPU, $0.016 at
+8 vCPU on Ubuntu x64):
+
+| Build | Runs | p50 minutes | Cost at p50 | 30-day cost |
+| --- | --- | --- | --- | --- |
+| Windows x64 | 75 | 23 | 23 x $0.016 = $0.37 | $25.79 |
+| Linux x64 | 67 | 37 | 37 x $0.016 = $0.59 | $42.10 |
+| Both, one push | | | $0.96 | $67.89 of the repository's $68.77 |
+
+All but $0.02 of it came from `pull_request` events: every push to a pull request built both targets. Since 2026-12-11 a pull request builds
+only while it carries the `build` label, and a pull request from a fork never builds (`build-linux.yml`,
+`build-windows.yml`; `tests/security` checks both gates):
+
+- **Request a build:** `gh pr edit <n> --add-label build` (or add the label on the pull request page). Adding it
+  starts both builds; each push while it is on builds again. Remove the label when the build you need has run.
+- **Always build:** a push to `main`, a run by hand (Actions, Run workflow) and `release.yml`.
+- **Without the label** the build and publish jobs show as skipped, which does not fail the pull request's checks.
+- **Every push still runs** the cheap checks, on GitHub's `ubuntu-24.04` since 2026-12-11: the `Generated files` job
+  (branding art and Saqr Icons), the Upstream check's dry run (p50 61.5 s on Blacksmith's 2 vCPU, so not gated),
+  security and the folders' tests. The release's Windows update test runs on `windows-2025`. A build skipped by the gate reports "skipped", which GitHub counts as passing for a required
+  check.
+- A run that will not build gets a concurrency group of its own, so a push or another label never cancels a build
+  already running.
+
+### Which runner builds
+
+| Run | Runner |
+| --- | --- |
+| By hand (Actions, Run workflow) | The `runner` input: `github` (default, `ubuntu-24.04`) or `blacksmith` (`blacksmith-8vcpu-ubuntu-2404`) |
+| Pull request with the `build` label, push to `main` | The repository variable `SADIM_RUNNER` (`github` or `blacksmith`); `github` when it is not set |
+| `release.yml` (`workflow_call`) | Its `runner` input when given, else `SADIM_RUNNER`, else `github` |
+
+On a GitHub-hosted runner the Runner step calls `scripts/ci-disk.sh`: it deletes `/usr/share/dotnet`,
+`/usr/local/lib/android`, `/opt/ghc` and `/opt/hostedtoolcache/CodeQL`, prunes Docker images, prints `df -h` before
+and after, and puts the source tree (with the object directory inside it), `~/.mozbuild` and sccache on whichever of
+`/` and `/mnt` has more free space, mounting `/mnt` at the source folder's path so relative paths stay the same. Every
+cache key carries `RUNNER_KIND` (`github` or `blacksmith`), so the two runners never restore each other's toolchains
+or sccache. The last step, Resources, writes free disk, the sizes of the tree, the toolchains and sccache, and the job
+cgroup's peak memory (page cache included) to the step summary.
+
+Fit on `ubuntu-24.04`, estimated from the Blacksmith builds of `d2236a1` (2026-12-11), UNVERIFIED until one run by hand
+per platform:
+
+| | Linux x64 (PGO, LTO) | Windows x64 (cross) |
+| --- | --- | --- |
+| Blacksmith 8 vCPU: job, build step | 37.7 min, 30.9 min (sccache 22.5% hits) | 9.6 min, 3.2 min (sccache 99.8% hits) |
+| Blacksmith: earlier cold build step | 49 min (`docs/ENGINEERING.md`) | not measured |
+| Blacksmith: peak memory used | 8.3 GB of 32 GB, no OOM | 3.0 GB of 32 GB |
+| Estimate on 4 vCPU, cold cache | 2 to 3 hours (half the cores, slower cores) | 1 to 2 hours |
+| Within 6 hours, 16 GB | yes, estimated | yes, estimated |
+| Disk needed | about 35 GB: source 4.7 GB, object directory, toolchains (1.2 GB cached), sccache (up to 8 GB) | about 30 GB: toolchains with the Visual Studio files (3.7 GB cached) |
+
+Disk available: `/` has about 14 GB free on a fresh runner, and the deletions free roughly 25 GB more by public
+reports (UNVERIFIED here). Whether `/mnt` is larger on `ubuntu-24.04` is read by the first run: public reports list a
+second disk at `/mnt` on x64 runners, but its size is not in GitHub's documentation. If a build does not fit, the
+numbers go here and `SADIM_RUNNER` is set to `blacksmith`.
+
+GitHub's Actions cache holds 10 GB per repository (docs.github.com, "Dependency caching reference"). One branch's
+Blacksmith caches for both builds were 9.8 GB on 2026-12-11 (sccache 3.4 and 0.9 GB, toolchains 1.2 and 3.7 GB,
+handoffs 0.6 GB), so on GitHub's cache the oldest entries will be evicted after each pair of builds; a build that loses
+its toolchains bootstraps them again in configure.
+
 Later savings: Blacksmith's open source programme (it lists Zen, which is MPL-2.0) once the repository is public
 `[CONFIRM]`; its startup discount.
 
 ## 12. Updates and releases
 
-- Channels: dev, alpha, beta, release, as twlm-playground's `docs/RELEASING.md` section 1.
-- Updater: Firefox's own. Sadim replaces Mozilla's update-signing certificates (`release_primary.der`,
-  `release_secondary.der` in `toolkit/mozapps/update/updater/`) with its own, and signs each complete update file
-  (MAR) in CI. The private key lives in a CI secret with an offline copy: losing it strands installs.
-- Server: an `update.xml` per channel and build target. Mozilla's docs point a test build at another `update.xml`
-  with the `AppUpdateURL` policy, and Zen runs its own update host; whether a static file per target is enough in
-  production is UNVERIFIED (M2). Hosting: GitHub Releases if the repository becomes public, otherwise Cloudflare R2
-  (10 GB free, free egress). Complete update files only at first, no partial ones.
+Built on 2026-12-10; nothing released yet. The procedure is `docs/RELEASING-UPDATES.md`.
+
+- Versions and channels (owner, 2026-12-11, after twlm-playground): `version.txt` holds `153.9.0.1`, the ESR version
+  and Sadim's build number. `test` (pull request and hand builds, `153.9.0.1a0`, never updated), `dev` (the rolling
+  `dev` prerelease, `153.9.0.1a1`), `beta` (`153.9.0.1b<n>`) and `release` (`153.9.0.1`), each with its own MAR
+  channel ID, set by `SADIM_UPDATE_CHANNEL` in `mozconfigs/common` and named by `scripts/sadim-version.py`
+  (`docs/RELEASE_ENGINEERING.md` sections 2 and 3).
+- Updater: Firefox's own, on in every build. `patches/0031-sadim-mar-certificates.patch` makes every channel trust
+  `release_primary.der` and `release_secondary.der`, which `scripts/apply.sh` copies from `updates/certs/`. Those are
+  placeholders until the owner makes the real keys offline (`docs/RELEASING-UPDATES.md` section 3). The primary
+  private key lives only in the `release` environment's secret, the secondary only offline; losing both strands every
+  install.
+- Update files: `patches/0030-sadim-update-host.patch` points the compiled update URL at
+  `github.com/SaqrCorp/SadimBrowser/releases/download/updates/%CHANNEL%-%BUILD_TARGET%.xml` (owner, 2026-12-11):
+  static files that `publish-updates.yml` writes from `updates/channels.json`, with a stop per channel. Complete
+  update files only, no partial ones, on each version's release. No server runs code for an update check
+  (`docs/RELEASE_ENGINEERING.md` section 4).
+- Release: `release.yml`, run by hand on `main` with a channel, builds both platforms (Linux with PGO and LTO, both
+  with crash report symbols), signs and verifies each MAR after the owner approves the `release` environment, writes
+  the update files, stages a draft (beta, release) or replaces the `dev` prerelease, and runs the N to N+1 update test
+  (Linux every run, Windows on beta).
+- Pace: beta first, release after 48 hours; a release with only Mozilla's fixes goes to release at once (owner's
+  decision, 2026-12-10). A rollback is the last good source as the next build number.
+- Crash reports: opt-in summaries without the memory dump, to the Worker `sadimbrowser` (`worker/`), published daily
+  as counts (`patches/0035` to `0037`, `docs/RELEASE_ENGINEERING.md` section 10).
+- No release without Safe Browsing: `release.yml` fails first when the `SADIM_SAFEBROWSING_KEY` secret is missing
+  (owner's decision, 2026-12-10; `docs/SECURITY.md` H1).
 - Every two weeks: a scheduled workflow sees Mozilla's new ESR point release, bumps `upstream.txt` and opens a pull
   request; CI builds it; the owner installs it, runs the smoke list (10 sites, an add-on install, the Wasl panel),
-  merges, and the release workflow publishes it.
+  merges, and runs the release.
 
 ## 13. Signing
 
@@ -404,7 +525,7 @@ theme/              Saqr Icons at the paths of the Firefox icons they replace (s
 mozconfigs/         common, windows-x86_64 (cross), linux-x86_64, macos-aarch64
 patches/            Firefox front-end patches; patches/README.md gives each one's reason
 branding/sadim/     icons, brand.ftl in English and Arabic, installer art
-settings/           prefs.js (defaults, M1); later sadim.cfg locks and distribution/policies.json
+settings/           prefs.js (defaults) and locked-prefs.js (locks); no policies.json (docs/SECURITY.md section 5)
 l10n/en-US/, l10n/ar/  Sadim's Fluent string overlays, at their firefox-l10n paths
 extensions/wasl/    built-in Wasl add-on: background (Wasl client), sidebar (React panel), i18n
 catalogue/          the add-ons catalogue site, Arabic and English `[CONFIRM]` here or its own repository

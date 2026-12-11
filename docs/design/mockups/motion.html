@@ -1,0 +1,376 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: motion</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="nour.css">
+<style>
+  /*
+   * Each demo below uses only the motions in SYSTEM.md's animation table and only the --dur-* and --ease-* tokens.
+   * ?demo=<name>&lang=en|ar&theme=light|dark&motion=full|reduced. tools/record-motion.mjs steps through DEMO.steps,
+   * pausing every running animation and capturing it frame by frame; a person can press Space to play the steps.
+   */
+  body {
+    margin: 0;
+  }
+  .stage {
+    inline-size: 1440px;
+    block-size: 900px;
+    position: relative;
+    overflow: hidden;
+  }
+  .label {
+    inline-size: 1440px;
+    block-size: 48px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    padding-inline: var(--s-6);
+    background: var(--ink);
+    color: #fff;
+    font-size: var(--t-ui);
+  }
+  .label b {
+    font-weight: 700;
+  }
+  .label .spec {
+    opacity: 0.75;
+  }
+  .label .sp {
+    flex: 1;
+  }
+
+  /* A notice: opacity and a 4 px move, 200 ms in with ease-enter, 150 ms out with ease-exit. Menus have no motion. */
+  .pop {
+    transition:
+      opacity var(--dur-close) var(--ease-exit),
+      translate var(--dur-close) var(--ease-exit);
+  }
+  .pop.shut {
+    opacity: 0;
+    translate: 0 -4px;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-close) var(--ease-exit),
+      translate var(--dur-close) var(--ease-exit),
+      visibility 0s linear var(--dur-close);
+  }
+  .pop:not(.shut) {
+    transition:
+      opacity var(--dur-open) var(--ease-enter),
+      translate var(--dur-open) var(--ease-enter);
+  }
+
+  /*
+   * Vertical tabs: a row appears and leaves with no motion, as in Firefox, which skips its tab open and close motion in
+   * vertical mode (tabbrowser.js). Horizontal tabs keep Firefox's own: 100 ms width, ease-out, none when the strip
+   * overflows or with reduced motion.
+   */
+  .vtab.zero {
+    display: none;
+  }
+  .htab.hgrow {
+    transition:
+      min-inline-size 100ms ease-out,
+      max-inline-size 100ms ease-out,
+      padding 100ms ease-out;
+  }
+  .reduced .htab.hgrow {
+    transition: none;
+  }
+  .htab.hgrow.zero {
+    min-inline-size: 0;
+    max-inline-size: 0;
+    padding-inline: 0;
+  }
+
+  /*
+   * The Wasl panel slides in from the inline end over the page, then the page narrows once. Animating the panel's width
+   * instead reflows the page on every frame (?panel=width, kept to measure it: SYSTEM.md, Frame times).
+   */
+  .endpanel {
+    overflow: hidden;
+  }
+  .endpanel.zero {
+    inline-size: 0;
+    border-inline-start-width: 0;
+  }
+  .endpanel.over {
+    position: absolute;
+    inset-block: var(--toolbar) 0;
+    inset-inline-end: 0;
+    inline-size: 400px;
+    border-inline-start-width: 1px;
+    translate: calc(100% * var(--dir)) 0;
+    transition: translate var(--dur-close) var(--ease-exit);
+  }
+  .endpanel.over.in {
+    translate: 0 0;
+    transition: translate var(--dur-open) var(--ease-enter);
+  }
+  .widthmode .endpanel {
+    transition: inline-size var(--dur-move) var(--ease-move);
+  }
+  .endpanel .wp {
+    inline-size: 400px;
+    padding: var(--s-5);
+    box-sizing: border-box;
+  }
+  .endpanel h2 {
+    margin: 0 0 var(--s-4);
+    font-size: var(--t-title);
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .endpanel .att {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    padding: var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    font-size: var(--t-ui);
+    margin-block-end: var(--s-4);
+  }
+  .endpanel .compose {
+    position: absolute;
+    inset-block-end: var(--s-5);
+    inline-size: 368px;
+  }
+
+  .toast.pop.shut {
+    translate: calc(-50% * var(--dir)) 4px;
+  }
+  .appmenu {
+    inset-block-start: 38px;
+    inset-inline-end: 150px;
+    inline-size: 300px;
+  }
+  .palette {
+    inset-block-start: 36px;
+    inset-inline-start: 158px;
+    inline-size: 760px;
+  }
+  .palette .row {
+    font-size: var(--t-ui);
+  }
+  .palette .row .ic {
+    color: var(--text-muted);
+  }
+  .typed {
+    color: var(--text);
+  }
+  .mode {
+    font-size: var(--t-caption);
+    line-height: 20px;
+    padding-inline: var(--s-3);
+    border-radius: var(--r-sm);
+    background: var(--active);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .ntp {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+  }
+  .ntp .field {
+    inline-size: 560px;
+    block-size: 44px;
+  }
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+  .placeholder i {
+    display: block;
+    block-size: 14px;
+    border-radius: var(--r-sm);
+    background: var(--muted);
+  }
+  .placeholder .msg {
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script src="nour.js"></script>
+<script>
+  const { t, n, icon, frame, sidebar, q, TABS, title, bdi, fav } = Mock;
+  const demo = q.get("demo") || "sidebar";
+  const reduced = document.documentElement.classList.contains("reduced");
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const DEMOS = {};
+  const spec = (s) => (reduced ? t("Reduced motion: instant", "تقليل الحركة: فوري") : s);
+
+  DEMOS.sidebar = {
+    name: t("Sidebar: rail to expanded and back", "الشريط الجانبي: من الشريط الضيق إلى الموسّع وبالعكس"),
+    spec: t("width, 200 ms, ease-move", "العرض، ٢٠٠ مللي ثانية، ease-move"),
+    html: () => frame({ layout: "rail", sel: 0, sb: { count: 14 } }),
+    steps: [{ hold: 700 }, { act: () => $(".sidebar").classList.remove("rail") }, { hold: 1000 }, // Collapse keeps the expanded layout while the width moves, then switches to the rail at the end, so the pins do not jump.
+      { act: () => ($(".sidebar").style.inlineSize = "var(--rail-w)") }, { act: () => { $(".sidebar").classList.add("rail"); $(".sidebar").style.inlineSize = ""; } }, { hold: 800 }],
+  };
+
+  DEMOS.wasl = {
+    name: t("Wasl panel opens from the inline end", "لوحة وصل تُفتح من نهاية السطر"),
+    spec: t("slides over the page, 200 ms ease-enter in, 150 ms ease-exit out; the page narrows once", "تنزلق فوق الصفحة، ٢٠٠ مللي ثانية للفتح و١٥٠ للإغلاق؛ وتضيق الصفحة مرة واحدة"),
+    html: () =>
+      frame({
+        layout: "vertical",
+        sel: 0,
+        sb: { count: 14 },
+        end: `<div class="wp"><h2><img class="fav" src="assets/sites/wasl.png" alt="">${t("Wasl", "وصل")}</h2>
+          <div class="att">${fav("wikipedia")}<span>${t("Attached: Cairo Metro - Wikipedia", "مرفق: مترو القاهرة - ويكيبيديا")}</span></div>
+          <div class="field compose">${t("Ask about this page", "اسأل عن هذه الصفحة")}</div></div>`,
+      }),
+    setup: () => $(".endpanel").classList.add("zero"),
+    steps: (() => {
+      const p = () => $(".endpanel");
+      const btn = (on) => $(".toolbar .tb:nth-last-of-type(2)").classList.toggle("on", on);
+      if (q.get("panel") === "width") {
+        document.documentElement.classList.add("widthmode");
+        return [{ hold: 700 }, { act: () => { p().classList.remove("zero"); btn(true); } }, { hold: 1000 }, { act: () => { p().classList.add("zero"); btn(false); } }, { hold: 800 }];
+      }
+      return [
+        { hold: 700 },
+        { act: () => { btn(true); p().classList.add("over"); p().getBoundingClientRect(); p().classList.add("in"); } },
+        { act: () => p().classList.remove("over", "in", "zero") },
+        { hold: 1000 },
+        { act: () => { btn(false); p().classList.add("zero", "over", "in"); p().getBoundingClientRect(); p().classList.remove("in"); } },
+        { act: () => p().classList.remove("over") },
+        { hold: 800 },
+      ];
+    })(),
+  };
+
+  DEMOS.menu = {
+    name: t("App menu opens and closes", "قائمة التطبيق تُفتح وتُغلق"),
+    spec: t("no motion: it opens and closes at once, as Chrome's and Edge's menus do", "بلا حركة: تُفتح وتُغلق فورًا، كقوائم كروم وإيدج"),
+    html: () => frame({ layout: "vertical", sel: 0, sb: { count: 14 } }),
+    setup: () => {
+      const rows = [["plus", t("New tab", "تبويب جديد"), "Ctrl+T"], ["app-window", t("New window", "نافذة جديدة"), "Ctrl+N"], ["shield", t("New private window", "نافذة خاصة جديدة"), "Ctrl+Shift+P"], [], ["bookmark", t("Bookmarks", "الإشارات المرجعية"), ""], ["clock", t("History", "السجل"), ""], ["download", t("Downloads", "التنزيلات"), "Ctrl+J"], ["puzzle", t("Add-ons and themes", "الإضافات والسمات"), ""], [], ["file-text", t("Print", "اطبع"), "Ctrl+P"], ["settings", t("Settings", "الإعدادات"), ""]];
+      $(".window").insertAdjacentHTML("beforeend", `<div class="menu appmenu" hidden>${rows.map(([ic, l, k]) => (ic ? `<div class="row">${icon(ic)}<span>${l}</span>${k ? `<span class="k ltr">${k}</span>` : ""}</div>` : `<div style="border-block-start:1px solid var(--line);margin:var(--s-2) 0"></div>`)).join("")}</div>`);
+    },
+    steps: [{ hold: 700 }, { act: () => { $(".appmenu").hidden = false; $(".toolbar .tb:nth-last-of-type(1)").classList.add("on"); } }, { hold: 400 }, { act: () => $$(".appmenu .row")[5].classList.add("hi") }, { hold: 700 }, { act: () => { $(".appmenu").hidden = true; $(".toolbar .tb:nth-last-of-type(1)").classList.remove("on"); } }, { hold: 800 }],
+  };
+
+  DEMOS.f2 = {
+    name: t("F2 actions list opens and filters", "قائمة الإجراءات (F2) تُفتح وتُصفّى"),
+    spec: t("no motion: the list and its rows change at once", "بلا حركة: القائمة وصفوفها تتغير فورًا"),
+    html: () => frame({ layout: "vertical", sel: 0, sb: { count: 14 } }),
+    setup: () => {
+      const rows = [["text-search", t("Search open tabs", "ابحث في التبويبات المفتوحة")], ["copy", t("Close duplicate tabs", "أغلِق التبويبات المكرّرة")], ["columns-2", t("Open split view", "افتح عرضًا منقسمًا")], ["file-text", t("Open or close reader view", "افتح وضع القراءة أو أغلقه")], ["languages", t("Translate this page", "ترجم هذه الصفحة")], ["shield", t("Open privacy settings", "افتح إعدادات الخصوصية")], ["calendar", t("Open Hijri date settings", "افتح إعدادات التاريخ الهجري")]];
+      $(".window").insertAdjacentHTML("beforeend", `<div class="menu palette" hidden>${rows.map(([ic, l], i) => `<div class="row ${i === 0 ? "hi" : ""}" data-l="${l}">${icon(ic)}<span>${l}</span></div>`).join("")}</div>`);
+      window.__url = $(".urlbar").innerHTML;
+    },
+    steps: (() => {
+      const word = t("dupl", "مكرر");
+      const open = () => { $(".urlbar").classList.add("focus"); $(".urlbar").innerHTML = `<span class="mode">${t("Actions", "الإجراءات")}</span><span class="typed"></span>`; $(".palette").hidden = false; };
+      const type = (k) => () => {
+        const s = word.slice(0, k);
+        $(".typed").textContent = s;
+        const key = t("duplicate", "المكرّرة");
+        let first = true;
+        $$(".palette .row").forEach((r) => { const show = r.dataset.l.includes(key) || k === 0; r.hidden = !show; r.classList.toggle("hi", show && first); if (show) first = false; });
+      };
+      const close = () => { $(".palette").hidden = true; $(".urlbar").classList.remove("focus"); $(".urlbar").innerHTML = window.__url; };
+      const s = [{ hold: 700 }, { act: open }, { hold: 600 }];
+      for (let k = 1; k <= word.length; k++) s.push({ act: type(k) }, { hold: 160 });
+      s.push({ hold: 800 }, { act: close }, { hold: 700 });
+      return s;
+    })(),
+  };
+
+  DEMOS.newtab = {
+    name: t("New tab in vertical tabs", "تبويب جديد في التبويبات العمودية"),
+    spec: t("no motion: the row and the page appear at once, as in Firefox", "بلا حركة: يظهر الصف والصفحة فورًا، كما في فايرفوكس"),
+    html: () => frame({ layout: "vertical", sel: 0, sb: { count: 12 } }),
+    setup: () => {
+      $(".newtab-row").insertAdjacentHTML("beforebegin", `<div class="vtab zero" id="nt"><img class="fav" src="../../../brand/sadim/sadim-tile-small.svg" alt="">${bdi(t("New tab", "تبويب جديد"))}<span class="x">${icon("x")}</span></div>`);
+    },
+    steps: [{ hold: 700 }, {
+      act: () => {
+        $$(".vtab.sel").forEach((x) => x.classList.remove("sel"));
+        const nt = $("#nt");
+        nt.classList.remove("zero");
+        nt.classList.add("sel");
+        $(".toolbar .urlbar").classList.add("focus");
+        $(".toolbar .urlbar").innerHTML = `<span class="muted">${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}</span>`;
+        $(".content").innerHTML = `<div class="ntp"><img src="../../../brand/sadim/sadim-mark.svg" alt="" style="block-size:56px"></div>`;
+      },
+    }, { hold: 1200 }],
+  };
+
+  DEMOS.htabs = {
+    name: t("New tab and close in horizontal tabs", "فتح تبويب وإغلاقه في التبويبات الأفقية"),
+    spec: t("Firefox's own: width, 100 ms, ease-out", "حركة فايرفوكس نفسها: العرض، ١٠٠ مللي ثانية، ease-out"),
+    html: () => frame({ layout: "horizontal", sel: 0, ht: { count: 6 } }),
+    setup: () => {
+      $(".tabstrip .tabs").insertAdjacentHTML("beforeend", `<div class="htab hgrow zero" id="nh"><img class="fav" src="../../../brand/sadim/sadim-tile-small.svg" alt="">${bdi(t("New tab", "تبويب جديد"))}<span class="x">${icon("x")}</span></div>`);
+    },
+    steps: [{ hold: 700 }, { act: () => { $$(".htab.sel").forEach((x) => x.classList.remove("sel")); $("#nh").classList.remove("zero"); $("#nh").classList.add("sel"); } }, { hold: 900 }, { act: () => { $("#nh").classList.add("zero"); $("#nh").classList.remove("sel"); $$(".htab:not(.pinned)")[0].classList.add("sel"); } }, { hold: 800 }],
+  };
+
+  DEMOS.switch = {
+    name: t("Switching tabs", "التبديل بين التبويبات"),
+    spec: t("no motion: the selection and the page change at once", "بلا حركة: التحديد والصفحة يتغيران فورًا"),
+    html: () => frame({ layout: "vertical", sel: 0, sb: { count: 14 } }),
+    steps: (() => {
+      const go = (i, html) => () => {
+        $$(".vtab.sel").forEach((x) => x.classList.remove("sel"));
+        $(`.vtab[data-i="${i}"]`).classList.add("sel");
+        const tab = TABS[i];
+        $(".urlbar").innerHTML = `${icon("lock")}<span class="addr ltr"><b>${tab.host}</b>/</span>`;
+        $(".content").innerHTML = html;
+      };
+      const page = (h, p) => `<article class="article" dir="auto"><h1>${h}</h1><p>${p}</p></article>`;
+      return [{ hold: 700 }, { act: go(4, page("CSS logical properties and values", "CSS logical properties and values let you control layout through logical rather than physical direction and dimension mappings.")) }, { hold: 700 }, { act: go(1, page("الجزيرة نت", "آخر الأخبار والتقارير من العالم العربي والعالم.")) }, { hold: 700 }, { act: go(0, Mock.article()) }, { hold: 700 }];
+    })(),
+  };
+
+  DEMOS.later = {
+    name: t("Moving a tab to Later", "نقل تبويب إلى لاحقًا"),
+    spec: t("the tab closes as any tab does (no motion); the notice opens in 200 ms", "يُغلق التبويب كأي تبويب (بلا حركة)؛ الإشعار يُفتح في ٢٠٠ مللي ثانية"),
+    html: () => frame({ layout: "vertical", sel: 0, sb: { count: 14 } }),
+    setup: () => {
+      $$(".vtab")[8].classList.add("fold");
+      $(".content").insertAdjacentHTML("beforeend", `<div class="toast pop shut" role="status">${t("Moved to Later", "نُقل إلى لاحقًا")}<button class="btn quiet">${t("Undo", "تراجع")}</button></div>`);
+    },
+    steps: [{ hold: 700 }, { act: () => { $$(".vtab")[8].style.background = "var(--hover)"; } }, { hold: 400 }, { act: () => { $(".vtab.fold").classList.add("zero"); $(".toast").classList.remove("shut"); } }, { hold: 1400 }],
+  };
+
+  DEMOS.nour = {
+    name: t("Nour: results arrive", "نور: وصول النتائج"),
+    spec: t("no motion: results replace the page at once; a still placeholder only after 300 ms", "بلا حركة: تظهر النتائج دفعة واحدة؛ عنصر نائب ثابت بعد ٣٠٠ مللي ثانية فقط"),
+    nour: true,
+    html: () => `<div class="npage">${Nour.header(t("Cairo metro line 4", "مترو القاهرة الخط الرابع"), "all")}<div class="nbody"><main id="r"></main><aside></aside></div></div>`,
+    steps: (() => {
+      const wait = `<div class="placeholder"><div class="msg">${t("Searching", "جارٍ البحث")}</div>${[90, 70, 80, 60, 75].map((w) => `<i style="inline-size:${w}%"></i>`).join("")}</div>`;
+      const res = () => {
+        const R = Mock.lang === "ar"
+          ? [["و", "ويكيبيديا", "مترو القاهرة - ويكيبيديا", "مترو أنفاق القاهرة شبكة النقل السريع في القاهرة الكبرى، والخط الرابع قيد الإنشاء."], ["ا", "الجزيرة نت", "ما الذي نعرفه عن مترو القاهرة الخط الرابع؟", "تشرح المادة مسار الخط الرابع ومحطاته في المرحلة الأولى."], ["ب", "بي بي سي عربي", "خطوط مترو القاهرة: خريطة الشبكة وخطط التوسع", "تتقاطع الخطوط الثلاثة الحالية في محطات الشهداء والعتبة."]]
+          : [["W", "Wikipedia", "Cairo Metro - Wikipedia", "The Cairo Metro is the rapid transit system in Greater Cairo, Egypt. Line 4 is under construction."], ["N", "National Authority for Tunnels", "Greater Cairo Metro Line 4 project", "Line 4 will link 6th of October City with New Cairo through Giza and the city centre."], ["R", "Reuters", "What to know about Cairo's fourth metro line", "The first phase of line 4 has 16 stations."]];
+        return `<div class="nmeta">${t("About 1,240 results", "نحو ١٬٢٤٠ نتيجة")}</div>` + R.map(([l, s, h, p], i) => `<div class="res"><div class="src">${Nour.letter(l, i + 1)}<span class="site">${s}</span></div><h3><a href="#">${h}</a></h3><p class="snip">${p}</p></div>`).join("");
+      };
+      return [{ hold: 700 }, { act: () => { $("#r").innerHTML = ""; } }, { hold: 300 }, { act: () => { $("#r").innerHTML = wait; } }, { hold: 400 }, { act: () => { $("#r").innerHTML = res(); } }, { hold: 1200 }];
+    })(),
+  };
+
+  const D = DEMOS[demo];
+  if (D.nour) document.body.classList.add("nour");
+  Mock.render(`<div class="stage">${D.html()}</div><div class="label" dir="${document.documentElement.dir}"><b>${D.name}</b><span class="sp"></span><span class="spec">${spec(D.spec)}</span></div>`);
+  D.setup?.();
+  window.DEMO = D;
+  let k = 0;
+  addEventListener("keydown", (e) => {
+    if (e.key !== " ") return;
+    while (k < D.steps.length && !D.steps[k].act) k++;
+    if (k < D.steps.length) D.steps[k++].act();
+  });
+</script>
+</body>

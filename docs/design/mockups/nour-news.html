@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nour mockup: news results</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="nour.css">
+<style>
+  .nbody { grid-template-columns: 680px 360px; }
+  .story .src .when::before { content: "·"; margin-inline-end: var(--s-3); }
+</style>
+<body class="nour">
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script src="nour.js"></script>
+<script>
+  const { t, icon } = Mock;
+  const ar = Mock.lang === "ar";
+  const N = ar ? [
+    ["ا", 3, "الجزيرة نت", "منذ ٢٠ دقيقة", "وفود قمة المناخ تتفق على مسودة أولى لتمويل التكيّف", "اتفقت الوفود المشاركة في <b>قمة المناخ</b> على مسودة أولى لصندوق تمويل التكيّف، على أن تُعرض للتصويت في الجلسة الختامية."],
+    ["س", 1, "سكاي نيوز عربية", "منذ ساعة", "ما الذي تريده الدول العربية من قمة المناخ هذا العام؟", "تطرح الدول العربية ثلاثة ملفات على طاولة <b>قمة المناخ</b>: المياه والطاقة المتجددة وتمويل المدن الساحلية."],
+    ["ب", 5, "بي بي سي عربي", "منذ ٣ ساعات", "خمسة أرقام تشرح موقع العالم من أهداف باريس", "يعرض التقرير أرقام الانبعاثات والتمويل التي تُناقش في <b>قمة المناخ</b>، ومدى ابتعادها عن أهداف اتفاق باريس."],
+    ["ه", 2, "هسبريس", "منذ ٥ ساعات", "المغرب يعرض خطته للطاقة الشمسية أمام قمة المناخ", "قدّم الوفد المغربي أمام <b>قمة المناخ</b> خطة لرفع حصة الطاقة الشمسية في إنتاج الكهرباء خلال العقد المقبل."],
+    ["R", 4, "Reuters", "١٠ ديسمبر", "Climate summit talks run into the night over finance text", "<span class=\"muted\">بالإنجليزية</span> · <bdi dir=\"ltr\">Negotiators at the <b>climate summit</b> worked past midnight on the finance text.</bdi>"],
+  ] : [
+    ["R", 4, "Reuters", "20 minutes ago", "Climate summit delegates agree first draft on adaptation finance", "Delegations at the <b>climate summit</b> agreed a first draft for an adaptation fund, to be put to a vote in the closing session."],
+    ["A", 3, "Al Jazeera English", "1 hour ago", "What Arab states want from this year's climate summit", "Arab states bring three files to the <b>climate summit</b>: water, renewable power and finance for coastal cities."],
+    ["B", 5, "BBC News", "3 hours ago", "Five numbers that show how far the world is from the Paris goals", "The figures on emissions and finance under discussion at the <b>climate summit</b>, set against the Paris Agreement."],
+    ["ا", 1, "الجزيرة نت", "5 hours ago", "وفود قمة المناخ تتفق على مسودة أولى لتمويل التكيّف", "<span class=\"muted\">In Arabic</span> · <bdi dir=\"rtl\">اتفقت الوفود المشاركة في <b>قمة المناخ</b> على مسودة أولى لصندوق تمويل التكيّف.</bdi>"],
+    ["T", 2, "The Guardian", "Dec 10", "Climate summit: talks run late over finance text", "Negotiators worked past midnight on the finance text as the <b>climate summit</b> entered its last days."],
+  ];
+  const res = N.map(([l, h, site, when, ti, snip]) => `<div class="res story"><div class="src">${Nour.letter(l, h)}<span class="site" dir="auto">${site}</span><span class="when">${when}</span></div><h3><a href="#" dir="auto">${ti}</a></h3><p class="snip" dir="auto">${snip}</p></div>`).join("");
+  const side = `<aside class="side"><section class="related"><h2>${t("Related searches", "عمليات بحث ذات صلة")}</h2>${(ar ? ["تمويل التكيّف", "اتفاق باريس", "الطاقة الشمسية في المغرب", "انبعاثات الكربون"] : ["Adaptation finance", "Paris Agreement", "Solar power in Morocco", "Carbon emissions"]).map((x) => `<a href="#">${x}</a>`).join("")}</section></aside>`;
+  Mock.render(`<div class="npage">${Nour.header(t("climate summit", "قمة المناخ"), "news")}
+    <div class="nbody"><main><div class="nmeta">${t("Newest first · 86 stories from the past week", "الأحدث أولًا · ٨٦ خبرًا من الأسبوع الماضي")}</div>${res}</main>${side}</div></div>`);
+</script>
+</body>

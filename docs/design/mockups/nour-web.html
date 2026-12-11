@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nour mockup: web results</title>
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="nour.css">
+<body class="nour">
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script src="nour.js"></script>
+<script>
+  const { t, n, icon } = Mock;
+  const ar = Mock.lang === "ar";
+  const R = ar ? [
+    ["و", 1, "ويكيبيديا", "ar.wikipedia.org › wiki › مترو_القاهرة", "مترو القاهرة - ويكيبيديا", "مترو أنفاق القاهرة شبكة النقل السريع في القاهرة الكبرى. افتُتح خطه الأول عام 1987، وتضم ثلاثة خطوط عاملة، و<b>الخط الرابع</b> قيد الإنشاء."],
+    ["ا", 2, "الهيئة القومية للأنفاق", "nat.gov.eg › projects › metro-line-4", "مشروع الخط الرابع لمترو أنفاق القاهرة الكبرى", "يربط <b>الخط الرابع</b> مدينة 6 أكتوبر بالقاهرة الجديدة مرورًا بالجيزة ووسط المدينة. تعرض الصفحة مراحل التنفيذ والمحطات."],
+    ["ا", 3, "الجزيرة نت", "aljazeera.net › ebusiness", "ما الذي نعرفه عن مترو القاهرة الخط الرابع؟", "منذ ٣ ساعات · تشرح المادة مسار <b>الخط الرابع</b> ومحطاته ال١٦ في المرحلة الأولى وموعد التشغيل المتوقع."],
+    ["W", 4, "Wikipedia", "en.wikipedia.org › wiki › Cairo_Metro", "Cairo Metro - Wikipedia", "<span class=\"muted\">بالإنجليزية</span> · <bdi dir=\"ltr\">The Cairo Metro is the rapid transit system in Greater Cairo, Egypt. <b>Line 4</b> is under construction.</bdi>"],
+    ["ب", 5, "بي بي سي عربي", "bbc.com › arabic › business", "خطوط مترو القاهرة: خريطة الشبكة وخطط التوسع", "تتقاطع الخطوط الثلاثة الحالية في محطات الشهداء والعتبة وجمال عبد الناصر، ويضيف <b>الخط الرابع</b> تقاطعين جديدين."],
+  ] : [
+    ["W", 1, "Wikipedia", "en.wikipedia.org › wiki › Cairo_Metro", "Cairo Metro - Wikipedia", "The Cairo Metro is the rapid transit system in Greater Cairo, Egypt. Its first line opened in 1987; three lines are in service and <b>Line 4</b> is under construction."],
+    ["N", 2, "National Authority for Tunnels", "nat.gov.eg › projects › metro-line-4", "Greater Cairo Metro Line 4 project", "<b>Line 4</b> will link 6th of October City with New Cairo through Giza and the city centre. The page lists the phases and stations."],
+    ["R", 3, "Reuters", "reuters.com › world › africa", "What to know about Cairo's fourth metro line", "3 hours ago · The first phase of <b>line 4</b> has 16 stations, from El Ashgar to the Grand Egyptian Museum."],
+    ["و", 4, "ويكيبيديا", "ar.wikipedia.org › wiki › مترو_القاهرة", "مترو القاهرة - ويكيبيديا", "<span class=\"muted\">In Arabic</span> · <bdi dir=\"rtl\">مترو أنفاق القاهرة شبكة النقل السريع في القاهرة الكبرى، و<b>الخط الرابع</b> قيد الإنشاء.</bdi>"],
+    ["M", 5, "Metro Report International", "railjournal.com › metros", "Cairo metro Line 4 tunnelling reaches Giza", "The tunnel boring machines working on <b>Line 4</b> have reached Giza station, the contractor said."],
+  ];
+  const res = R.map(([l, h, site, crumb, ti, snip], i) => `<div class="res ${i === 0 ? "hover" : ""}"><div class="src">${Nour.letter(l, h)}<span class="site" dir="auto">${site}</span><span class="crumb" dir="auto">${crumb}</span></div><h3><a href="#" dir="auto">${ti}</a></h3><p class="snip" dir="auto">${snip}</p></div>`).join("");
+  const side = `<aside class="side"><section class="wiki"><h2>${t("Cairo Metro", "مترو القاهرة")}</h2><div class="en">${t("مترو القاهرة", "Cairo Metro")}</div>
+      <p>${t("The rapid transit system in Greater Cairo, Egypt. Its first line opened in 1987; three lines are in service and a fourth is under construction.", "شبكة النقل السريع في القاهرة الكبرى بمصر. افتُتح خطها الأول عام 1987، وتعمل ثلاثة خطوط، والرابع قيد الإنشاء.")}</p>
+      <a href="#">${t("Read on Wikipedia", "اقرأ في ويكيبيديا")}</a><div class="lic">CC BY-SA 4.0</div></section>
+    <section class="related"><h2>${t("Related searches", "عمليات بحث ذات صلة")}</h2>${(ar ? ["مترو القاهرة الخط الثالث", "محطة عدلي منصور", "المتحف المصري الكبير", "مونوريل القاهرة"] : ["Cairo Metro Line 3", "Adly Mansour station", "Grand Egyptian Museum", "Cairo Monorail"]).map((x) => `<a href="#">${x}</a>`).join("")}</section></aside>`;
+  Mock.render(`<div class="npage">${Nour.header(t("Cairo metro line 4", "مترو القاهرة الخط الرابع"), "all")}
+    <div class="nbody"><main><div class="nmeta">${t("About 1,240 results", "نحو ١٬٢٤٠ نتيجة")}</div>${res}</main>${side}</div></div>`);
+</script>
+</body>

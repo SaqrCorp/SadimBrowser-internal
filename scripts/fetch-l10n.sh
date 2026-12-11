@@ -21,6 +21,8 @@ for locale in "$@"; do
   rev="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["revision"])' "$changesets" "$locale")"
   echo "firefox-l10n $locale at $rev"
   work="$(mktemp -d)"
+  # Remove the checkout on any exit, so a failed fetch leaves nothing behind.
+  trap 'rm -rf "$work"' EXIT
   git -C "$work" init --quiet
   git -C "$work" remote add origin https://github.com/mozilla-l10n/firefox-l10n.git
   git -C "$work" sparse-checkout set --no-cone "/$locale/"

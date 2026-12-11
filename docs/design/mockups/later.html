@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: Later</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .body-row.with-panel {
+    grid-template-columns: auto 320px 1fr auto;
+  }
+  .panel {
+    background: var(--sidebar);
+    border-inline-end: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    padding: var(--s-4) var(--s-4) 0;
+    gap: var(--s-4);
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: var(--t-title);
+    line-height: var(--l-title);
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .panel h2 .tb {
+    margin-inline-start: auto;
+  }
+  .panel .note {
+    color: var(--text-muted);
+    font-size: var(--t-caption);
+    line-height: var(--l-caption);
+    margin: 0;
+  }
+  .panel .list {
+    overflow: hidden;
+    flex: 1;
+    margin-inline: calc(-1 * var(--s-2));
+  }
+  .panel h3 {
+    margin: var(--s-4) var(--s-2) var(--s-2);
+    font-size: var(--t-caption);
+    line-height: var(--l-caption);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    gap: 0 var(--s-3);
+    align-items: start;
+    padding: var(--s-3) var(--s-2);
+    border-radius: var(--r-md);
+  }
+  .item img {
+    margin-block-start: 3px;
+  }
+  .item .ti {
+    text-align: match-parent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item .sub {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: var(--t-caption);
+    line-height: var(--l-caption);
+  }
+  .item .when {
+    grid-row: 1;
+    grid-column: 3;
+    color: var(--text-muted);
+    font-size: var(--t-caption);
+  }
+  .item.hover {
+    background: var(--hover);
+  }
+  .item .acts {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    display: flex;
+    gap: var(--s-1);
+  }
+  .item .acts .tb {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, n, icon, frame, TABS, title, dirOf } = Mock;
+  const items = [
+    [t("Today", "اليوم"), [[7, t("09:12", "٠٩:١٢")], [8, t("08:40", "٠٨:٤٠")]]],
+    [t("This week", "هذا الأسبوع"), [[14, t("Tue", "الثلاثاء")], [10, t("Mon", "الاثنين")], [15, t("Mon", "الاثنين")], [16, t("Sun", "الأحد")]]],
+    [t("Earlier", "قبل ذلك"), [[12, t("Nov 28", "٢٨ نوفمبر")], [13, t("Nov 21", "٢١ نوفمبر")], [17, t("Nov 14", "١٤ نوفمبر")]]],
+  ];
+  let k = 0;
+  const list = items
+    .map(([h, rows]) => `<h3>${h}</h3>` + rows.map(([i, when]) => {
+      const tab = TABS[i];
+      const s = title(tab);
+      const hover = k++ === 1;
+      return `<div class="item ${hover ? "hover" : ""}"><img class="fav" src="assets/sites/${tab.site}.png" alt=""><span class="ti" dir="${dirOf(s)}">${s}</span>${hover ? `<span class="acts"><button class="tb" title="${t("Open", "افتح")}">${icon("arrow-up-right")}</button><button class="tb" title="${t("Remove", "أزِل")}">${icon("x")}</button></span>` : `<span class="when">${when}</span>`}<span class="sub ltr">${tab.host}</span></div>`;
+    }).join(""))
+    .join("");
+  const panel = `<section class="panel" aria-label="${t("Later", "لاحقًا")}">
+    <h2>${icon("inbox")}${t("Later", "لاحقًا")} <span class="muted">${n(9)}</span><button class="tb" title="${t("Close", "أغلق")}">${icon("x")}</button></h2>
+    <div class="field">${icon("search")}<span>${t("Search Later", "ابحث في لاحقًا")}</span></div>
+    <p class="note">${t("Tabs you have not opened for 7 days move here, with their place and history. Change this in Settings, Tabs.", "تنتقل إلى هنا التبويبات التي لم تفتحها منذ ٧ أيام، بمكانها وسجلها. غيّر ذلك من الإعدادات، التبويبات.")}</p>
+    <div class="list">${list}</div></section>`;
+  Mock.render(frame({ layout: "vertical", sel: 0, sb: { count: 7, groups: false } }));
+  const row = document.querySelector(".body-row");
+  row.classList.add("with-panel");
+  row.querySelector(".sidebar").insertAdjacentHTML("afterend", panel);
+  row.querySelector(".launcher .tb").classList.add("on");
+  document.querySelector(".window").insertAdjacentHTML("beforeend",
+    `<div class="toast" role="status">${t("3 tabs moved to Later", "نُقلت ٣ تبويبات إلى لاحقًا")}<button class="btn quiet">${t("Undo", "تراجع")}</button></div>`);
+</script>
+</body>

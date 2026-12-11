@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: sidebar, groups and workspaces</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .ws {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    block-size: var(--row);
+    padding-inline: var(--s-3);
+    border-radius: var(--r-md);
+    font-weight: 700;
+    flex: none;
+  }
+  .ws .ic {
+    --icon: 14px;
+    margin-inline-start: auto;
+    color: var(--text-muted);
+  }
+  .grpmenu {
+    inset-block-start: 286px;
+    inset-inline-start: 196px;
+    inline-size: 260px;
+  }
+  .grpmenu .name {
+    margin: var(--s-2) var(--s-2) var(--s-3);
+  }
+  .grpmenu hr {
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    margin: var(--s-2) 0;
+  }
+  .wsmenu {
+    inset-block-start: 76px;
+    inset-inline-start: 8px;
+    inline-size: 232px;
+  }
+  .wsmenu .row .ic:last-child {
+    margin-inline-start: auto;
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame } = Mock;
+  // Workspaces are Firefox profiles (one window set each) and tab groups (one level): no new concept (#19, research 7.1).
+  const ws = `<div class="ws">${t("Personal", "شخصي")}${icon("chevron-down")}</div>`;
+  Mock.render(frame({ layout: "vertical", sel: 5, sb: { count: 16 } }));
+  document.querySelector(".sidebar .pins").insertAdjacentHTML("afterend", ws);
+  document.querySelector(".window").insertAdjacentHTML("beforeend", `
+    <div class="menu grpmenu" role="menu" aria-label="${t("Group", "المجموعة")}">
+      <div class="field focus name"><span class="typed">${t("Sadim work", "عمل سديم")}</span></div>
+      <div class="row hi">${t("New tab in group", "تبويب جديد في المجموعة")}</div>
+      <div class="row">${t("Move group to new window", "انقل المجموعة إلى نافذة جديدة")}</div>
+      <div class="row">${t("Save and close group", "احفظ المجموعة وأغلقها")}</div>
+      <hr><div class="row">${t("Ungroup tabs", "ألغِ تجميع التبويبات")}</div>
+      <div class="row">${t("Delete group", "احذف المجموعة")}</div>
+    </div>`);
+  document.querySelector(".group-h:nth-of-type(2), .group-h + .group-tabs + .group-h")?.classList.add("hi");
+</script>
+</body>

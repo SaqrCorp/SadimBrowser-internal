@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: Settings, Languages and Regional</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .prefs {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    block-size: 100%;
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .nav {
+    padding: var(--s-7) var(--s-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-block-size: 40px;
+    padding-inline: var(--s-4);
+    border-radius: var(--r-md);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav a .ic {
+    color: var(--text-muted);
+  }
+  .nav a.cur {
+    background: var(--active);
+    font-weight: 700;
+  }
+  .nav a.cur .ic {
+    color: var(--text);
+  }
+  .main {
+    padding: var(--s-6) var(--s-7);
+    max-inline-size: 760px;
+  }
+  .main .find {
+    inline-size: 320px;
+    margin-inline-start: auto;
+    margin-block-end: var(--s-6);
+  }
+  .main h1 {
+    font-size: var(--t-heading);
+    line-height: var(--l-heading);
+    margin: 0 0 var(--s-6);
+  }
+  .group {
+    padding-block: var(--s-5);
+    border-block-start: 1px solid var(--line);
+  }
+  .group h2 {
+    font-size: var(--t-title);
+    line-height: var(--l-title);
+    margin: 0 0 var(--s-2);
+  }
+  .group .desc {
+    color: var(--text-muted);
+    margin: 0 0 var(--s-4);
+    font-size: var(--t-ui);
+    line-height: var(--l-ui);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-block-size: 40px;
+  }
+  .line + .line {
+    margin-block-start: var(--s-4);
+  }
+  .line .grow {
+    flex: 1;
+  }
+  .line .sub {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--t-ui);
+    line-height: var(--l-ui);
+  }
+  .select {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-inline-size: 220px;
+    block-size: 32px;
+    padding-inline: var(--s-4) var(--s-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--raised);
+    font-size: var(--t-ui);
+  }
+  .select .ic {
+    margin-inline-start: auto;
+    --icon: 14px;
+  }
+  .focusring.toggle {
+    outline-offset: 3px;
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame } = Mock;
+  const nav = [
+    ["settings", t("General", "عام")],
+    ["house", t("Home", "الصفحة الرئيسية")],
+    ["search", t("Search", "البحث")],
+    ["app-window", t("Tabs", "التبويبات")],
+    ["lock", t("Privacy and security", "الخصوصية والأمان")],
+    ["languages", t("Languages and region", "اللغات والمنطقة"), true],
+    ["wasl", t("Wasl", "وصل")],
+    ["download", t("Downloads", "التنزيلات")],
+    ["info", t("About Sadim", "عن سديم")],
+  ].map(([ic, l, cur]) => `<a href="#" class="${cur ? "cur" : ""}">${ic === "wasl" ? `<img class="fav" src="assets/sites/wasl.png" alt="">` : icon(ic)}${l}</a>`).join("");
+  const content = `<div class="prefs"><nav class="nav" aria-label="${t("Settings", "الإعدادات")}">${nav}</nav>
+  <div class="main">
+    <div class="field find">${icon("search")}<span>${t("Find in Settings", "ابحث في الإعدادات")}</span></div>
+    <h1>${t("Languages and region", "اللغات والمنطقة")}</h1>
+    <section class="group"><h2>${t("Language", "اللغة")}</h2>
+      <p class="desc">${t("Menus, messages and Sadim's own pages.", "القوائم والرسائل وصفحات سديم.")}</p>
+      <div class="line"><span class="grow">${t("Interface language", "لغة الواجهة")}<span class="sub">${t("Follows your system unless you choose one", "تتبع نظامك ما لم تختر لغة")}</span></span><span class="select">${t("System (English)", "النظام (العربية)")}${icon("chevron-down")}</span></div>
+      <div class="line"><span class="grow">${t("Languages websites should use", "اللغات التي تستخدمها المواقع")}<span class="sub">${t("English, Arabic", "العربية، الإنجليزية")}</span></span><button class="btn">${t("Choose", "اختر")}</button></div>
+    </section>
+    <section class="group"><h2>${t("Translation", "الترجمة")}</h2>
+      <p class="desc">${t("Pages are translated on this device. The language files download once.", "تُترجم الصفحات على هذا الجهاز، وتُنزَّل ملفات اللغة مرة واحدة.")}</p>
+      <div class="line"><span class="grow">${t("Offer to translate pages in other languages", "اعرض ترجمة الصفحات المكتوبة بلغات أخرى")}</span><span class="toggle on"></span></div>
+    </section>
+    <section class="group"><h2>${t("Regional", "إقليمي")}</h2>
+      <p class="desc">${t("Optional features for your region. Each is off until you turn it on.", "ميزات اختيارية لمنطقتك، وكل منها مغلقة حتى تفعّلها.")}</p>
+      <div class="line"><span class="grow">${t("Show dates in the Hijri calendar (Umm al-Qura)", "اعرض التواريخ بالتقويم الهجري (أم القرى)")}<span class="sub">${t("Today is Rajab 2, 1448 AH. History, downloads and page details use it; the reader view shows both calendars.", "اليوم ٢ رجب ١٤٤٨ هـ. يظهر في السجل والتنزيلات وتفاصيل الصفحة، ويعرض وضع القراءة التقويمين معًا.")}</span></span><span class="toggle focusring"></span></div>
+    </section>
+  </div></div>`;
+  Mock.render(frame({ layout: "vertical", sel: -1, content, tb: { url: `<span class="addr ltr"><b>about:preferences</b>#languages</span>` }, sb: { count: 8, groups: false } }));
+</script>
+</body>

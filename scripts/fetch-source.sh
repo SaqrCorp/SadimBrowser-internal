@@ -10,6 +10,8 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck disable=SC1091 # the path is built at run time
+source "$repo/scripts/gpg-status.sh"
 dest="${1:?usage: scripts/fetch-source.sh <destination>}"
 version="$(tr -d '[:space:]' < "$repo/upstream.txt")"
 
@@ -40,8 +42,7 @@ gpg --batch --quiet --import "$repo/scripts/keys/mozilla-software-releases.asc"
 verify() {
   local status
   status="$(gpg --batch --status-fd 1 --verify "$1" "$2" 2>/dev/null || true)"
-  # VALIDSIG <signing key fpr> ... <primary key fpr>
-  if ! grep -Eq "^\[GNUPG:\] VALIDSIG [0-9A-F]{40} .* ${mozilla_fpr}\$" <<<"$status"; then
+  if ! signed_by "$status" "$mozilla_fpr"; then
     echo "error: $2 is not signed by Mozilla's release key ${mozilla_fpr}" >&2
     exit 1
   fi
@@ -59,7 +60,9 @@ if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
 fi
 echo "sha256 matches SHA256SUMS: $actual"
 
-rm -rf "$dest"
+# Emptied rather than removed: on a GitHub-hosted runner the folder is a
+# mount point (scripts/ci-disk.sh).
 mkdir -p "$dest"
+find "$dest" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -xJf "$work/$tarball" -C "$dest" --strip-components=1
 echo "Extracted to $dest"

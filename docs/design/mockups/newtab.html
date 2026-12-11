@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: new tab</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  .nt {
+    block-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block-start: 168px;
+    gap: var(--s-7);
+  }
+  .nt .mark {
+    block-size: 56px;
+  }
+  .search {
+    inline-size: 640px;
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    block-size: 52px;
+    padding-inline: var(--s-5);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--raised);
+    color: var(--text-muted);
+    font-size: var(--t-body);
+  }
+  .search .ic {
+    --icon: 20px;
+  }
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(8, 88px);
+    gap: var(--s-3);
+  }
+  .sc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-3);
+    padding-block: var(--s-3);
+    border-radius: var(--r-md);
+  }
+  .sc .tile {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: var(--r-md);
+    background: var(--favicon-well);
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+  }
+  .sc .tile img {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  .sc .tile.rich img {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: var(--r-md);
+  }
+  .sc .label {
+    max-inline-size: 80px;
+    font-size: var(--t-caption);
+    line-height: var(--l-caption);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sc.hover {
+    background: var(--hover);
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, icon, frame } = Mock;
+  const dark = document.documentElement.classList.contains("dark");
+  const shortcuts = [
+    ["wikipedia", "Wikipedia", "ويكيبيديا", true],
+    ["youtube", "YouTube", "يوتيوب"],
+    ["wasl", "Wasl", "وصل", true],
+    ["aljazeera", "Al Jazeera", "الجزيرة"],
+    ["github", "GitHub", "GitHub", true],
+    ["bbc", "BBC News Arabic", "بي بي سي عربي", true],
+    ["mdn", "MDN Web Docs", "MDN Web Docs", true],
+  ];
+  const tiles = shortcuts
+    .map(([s, en, ar, rich], i) => `<div class="sc ${i === 2 ? "hover" : ""}"><div class="tile ${rich ? "rich" : ""}"><img src="assets/sites/${s}.png" alt=""></div><div class="label" dir="auto">${t(en, ar)}</div></div>`)
+    .join("") + `<div class="sc"><div class="tile">${icon("plus", "ic-20")}</div><div class="label">${t("Add shortcut", "أضف اختصارًا")}</div></div>`;
+  const content = `<div class="nt">
+    <img class="mark" src="../../../brand/sadim/${dark ? "sadim-mark-white" : "sadim-mark"}.svg" alt="${t("Sadim", "سديم")}">
+    <div class="search" role="search">${icon("search")}<span>${t("Search with Nour or enter an address", "ابحث مع نور أو اكتب عنوانًا")}</span></div>
+    <div class="shortcuts">${tiles}</div>
+  </div>`;
+  Mock.render(frame({ layout: "vertical", sel: -1, content, tb: { url: `<span class="addr">${t("Search with Nour or enter an address", "ابحث مع نور أو اكتب عنوانًا")}</span>` }, sb: { count: 15 } }));
+</script>
+</body>

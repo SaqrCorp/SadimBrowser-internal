@@ -2,13 +2,23 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
-"""Apply Sadim's Fluent overlays from l10n/<locale>/ onto Firefox's strings.
+"""Apply Sadim's string overlays from l10n/<locale>/ onto Firefox's strings.
 
 An overlay file has the path its original has in Mozilla's l10n repository
 (firefox-l10n), for example l10n/en-US/browser/browser/aboutDialog.ftl. Each
 message or term in it replaces the one with the same id in the original; the
 rest of the original stays. A missing original file or id is an error, so a
 rebase that renames a string fails here instead of shipping Firefox's words.
+One exception: a message Mozilla's translators have not translated yet, which
+Firefox would show in English, is added at the end of the file when en-US has
+the same id.
+
+Overlays are Fluent (.ftl) or, for the Windows installer, .properties files.
+A .properties overlay may also add keys that start with SADIM_, Sadim's own
+installer strings; any other new key is an error.
+
+A file in a folder named sadim/ is Sadim's own, new in Firefox's tree, and is
+copied whole. Firefox having a file there already is an error.
 
 en-US lives in the source tree: firefox-l10n's browser/browser/x.ftl is
 browser/locales/en-US/browser/x.ftl. Other locales live in an l10n checkout
@@ -17,7 +27,8 @@ given with --l10n-root, laid out as <root>/<locale>/<path>.
 For Arabic, every Mozilla string first gets Sadim's word for a tab, «تبويب»,
 in place of Mozilla's «لسان» (docs/ARCHITECTURE.md section 9; docs/DESIGN.md,
 Words). An unknown form of the word is an error, so a new string is not
-shipped half converted.
+shipped half converted. After the overlays, the Arabic installer strings get
+right-to-left marks after their closing punctuation (rtl_marks).
 
 Usage: apply-l10n.py <firefox-source> [--l10n-root DIR] [--locale LOCALE ...]
 """
@@ -29,6 +40,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 ENTRY = re.compile(r"^(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=")
+PROPERTY = re.compile(r"^([A-Za-z0-9_.-]+)[ \t]*=")
 
 
 def entries(lines):
@@ -107,6 +119,36 @@ def arabic_tabs(root):
     return count
 
 
+# Right-to-left locales: their Windows installer strings get a right-to-left
+# mark (U+200F) after each mark that ends a sentence, line or label. NSIS lays
+# an RTL installer out mirrored and gives every control WS_EX_RTLREADING, so
+# Windows draws each line right to left. Wine's static control ignores that
+# style (Wine 9.0 dlls/comctl32/static.c) and draws each line left to right,
+# which puts a closing full stop or colon at the right end, where an Arabic
+# line starts. Followed by the mark, it sits between two right-to-left
+# characters and stays at the end of the sentence; on Windows nothing moves.
+RTL_LOCALES = {"ar"}
+RLM = "\u200f"
+END_MARK = re.compile(r'([.:!?؟،؛…])(?!' + RLM + r')(?=[ \t]|\\[rn]|"?$)')
+
+
+def rtl_marks(root):
+    """Add right-to-left marks to the installer's .properties values; return the count."""
+    count = 0
+    for path in sorted((root / "browser" / "installer").glob("*.properties")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if not PROPERTY.match(line):
+                continue
+            key, value = line.split("=", 1)
+            value, n = END_MARK.subn(r"\1" + RLM, value.rstrip())
+            if n:
+                lines[i] = f"{key}={value}"
+                count += n
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return count
+
+
 def target_for(src, l10n_root, locale, rel):
     if locale == "en-US":
         top, rest = rel.parts[0], Path(*rel.parts[1:])
@@ -116,22 +158,60 @@ def target_for(src, l10n_root, locale, rel):
     return l10n_root / locale / rel
 
 
-def apply_file(overlay, target):
+def properties(lines):
+    """Map each key of a .properties file to its line number."""
+    return {m.group(1): i for i, line in enumerate(lines) if (m := PROPERTY.match(line))}
+
+
+def apply_properties(overlay, target):
+    over = overlay.read_text(encoding="utf-8").splitlines()
+    lines = target.read_text(encoding="utf-8").splitlines()
+    have = properties(lines)
+    added = []
+    for key, i in properties(over).items():
+        if key in have:
+            lines[have[key]] = over[i]
+        elif key.startswith("SADIM_"):
+            added.append(over[i])
+        else:
+            sys.exit(f"error: {overlay.relative_to(REPO)}: '{key}' not in {target}")
+    if added:
+        lines += ["", "# Sadim's own strings (scripts/apply-l10n.py)."] + added
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return list(properties(over))
+
+
+def apply_file(overlay, target, english=None):
+    if "sadim" in overlay.relative_to(REPO).parts:
+        if target.exists():
+            sys.exit(f"error: {overlay.relative_to(REPO)} would replace Firefox's {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(overlay.read_text(encoding="utf-8"), encoding="utf-8")
+        return ["new file"]
     if not target.is_file():
         sys.exit(f"error: {overlay.relative_to(REPO)}: no original at {target}")
+    if overlay.suffix == ".properties":
+        return apply_properties(overlay, target)
     over = overlay.read_text(encoding="utf-8").splitlines()
     lines = target.read_text(encoding="utf-8").splitlines()
     have = entries(lines)
+    english_ids = entries(english.read_text(encoding="utf-8").splitlines()) if english and english.is_file() else {}
     # Replace from the bottom up so earlier ranges stay valid.
     replacements = []
+    added = []
     for ident, (start, end) in entries(over).items():
-        if ident not in have:
+        if ident in have:
+            replacements.append((have[ident], over[start:end], ident))
+        elif ident in english_ids:
+            added.append((over[start:end], ident + " (added)"))
+        else:
             sys.exit(f"error: {overlay.relative_to(REPO)}: '{ident}' not in {target}")
-        replacements.append((have[ident], over[start:end], ident))
     for (start, end), new, ident in sorted(replacements, key=lambda r: r[0][0], reverse=True):
         lines[start:end] = new
+    for new, ident in added:
+        lines += [""] + new
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return [r[2] for r in replacements]
+    return [r[2] for r in replacements] + [a[1] for a in added]
 
 
 def main():
@@ -146,11 +226,15 @@ def main():
     for locale in locales:
         if locale == "ar" and args.l10n_root:
             print(f"ar: «تبويب» for «لسان» in {arabic_tabs(args.l10n_root / locale)} words")
-        for overlay in sorted((base / locale).rglob("*.ftl")):
+        overlays = [p for p in (base / locale).rglob("*") if p.suffix in (".ftl", ".properties")]
+        for overlay in sorted(overlays):
             rel = overlay.relative_to(base / locale)
             target = target_for(args.src, args.l10n_root, locale, rel)
-            ids = apply_file(overlay, target)
+            english = target_for(args.src, None, "en-US", rel) if locale != "en-US" else None
+            ids = apply_file(overlay, target, english)
             print(f"{locale}: {rel}: {', '.join(ids)}")
+        if locale in RTL_LOCALES and args.l10n_root:
+            print(f"{locale}: right-to-left marks in the installer: {rtl_marks(args.l10n_root / locale)}")
 
 
 if __name__ == "__main__":

@@ -31,14 +31,12 @@
  body {
 --- a/toolkit/themes/shared/desktop-jar.inc.mn
 +++ b/toolkit/themes/shared/desktop-jar.inc.mn
-@@ -35,6 +35,11 @@
+@@ -35,6 +35,9 @@
    skin/classic/global/design-system/tokens-brand.css       (../../shared/design-system/dist/tokens-brand.css)
    skin/classic/global/design-system/tokens-platform.css    (../../shared/design-system/dist/tokens-platform.css)
    skin/classic/global/design-system/tokens-shared.css      (../../shared/design-system/dist/tokens-shared.css)
 +  skin/classic/global/sadim/tokens.css                     (../../shared/sadim/tokens.css)
 +  skin/classic/global/sadim/content.css                    (../../shared/sadim/content.css)
-+  skin/classic/global/sadim/fonts/IBMPlexSansArabic-Regular.ttf (../../shared/sadim/fonts/IBMPlexSansArabic-Regular.ttf)
-+  skin/classic/global/sadim/fonts/IBMPlexSansArabic-Bold.ttf    (../../shared/sadim/fonts/IBMPlexSansArabic-Bold.ttf)
 +  skin/classic/global/sadim/fonts/IBMPlexSansArabic-OFL.txt    (../../shared/sadim/fonts/IBMPlexSansArabic-OFL.txt)
    skin/classic/global/error-pages.css                      (../../shared/error-pages.css)
    skin/classic/global/findbar.css                          (../../shared/findbar.css)

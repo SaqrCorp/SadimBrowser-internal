@@ -10,3 +10,7 @@ community-exp = { -brand-short-name } is made by { -vendor-short-name } from Moz
 community-2 = { -brand-short-name } is made by { -vendor-short-name } from Mozilla Firefox source code, the work of a <label data-l10n-name="community-creditsLink">global community</label>.
 
 helpus = Firefox is made by Mozilla. You can <label data-l10n-name="helpus-donateLink">donate to the Mozilla Foundation</label> or <label data-l10n-name="helpus-getInvolvedLink">get involved with Firefox</label>.
+
+# patches/0040-about-dialog-links.patch drops Mozilla's terms of use link and points this one at Sadim's own
+# privacy settings.
+bottom-links-privacy = Privacy settings

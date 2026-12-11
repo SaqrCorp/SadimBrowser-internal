@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: compact mode</title>
+<link rel="stylesheet" href="system.css">
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  // Compact mode: the sidebar folds to a 48 px rail of icons, rows and the toolbar drop to 28 and 34 px.
+  document.documentElement.classList.add("compact");
+  Mock.render(Mock.frame({ layout: "rail", sel: 0, sb: { count: 18 } }));
+</script>
+</body>

@@ -4,3 +4,8 @@ __pycache__/
 
 # Python virtual environment for scripts/requirements.txt
 .venv/
+
+# Cloudflare Worker tooling for worker/
+worker/.wrangler/
+worker/node_modules/
+site/dist/

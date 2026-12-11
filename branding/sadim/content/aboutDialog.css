@@ -2,17 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-@media not ((prefers-contrast) and (prefers-color-scheme: light)) {
-  #aboutDialogContainer {
-    background-color: #3A5A7A;
-    color: #fff;
-    color-scheme: dark;
-  }
-
-  #bottomBox {
-    background-color: rgba(0, 0, 0, 0.3);
-  }
-}
+/* The dialog follows the system's theme, with the plain mark (about-logo.svg),
+ * black on light and white on dark (docs/design/IDENTITY.md row I20). */
 
 #rightBox {
   background-size: auto 44px;
@@ -22,4 +13,5 @@
 
 #bottomBox {
   padding: 15px 10px;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
 }

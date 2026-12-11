@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: installer</title>
+<link rel="stylesheet" href="system.css">
+<style>
+  body {
+    background: #2b3038;
+  }
+  .desk {
+    inline-size: 1440px;
+    block-size: 900px;
+    display: grid;
+    place-items: center;
+  }
+  .inst {
+    inline-size: 600px;
+    background: var(--page);
+    border-radius: var(--r-md);
+    box-shadow: var(--elevation-menu);
+    overflow: hidden;
+    font-size: var(--t-body);
+    line-height: var(--l-body);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    block-size: 32px;
+    padding-inline-start: var(--s-4);
+    background: var(--frame);
+    font-size: var(--t-caption);
+  }
+  .bar img {
+    inline-size: 16px;
+  }
+  .bar .sp {
+    flex: 1;
+  }
+  .bar span.c {
+    display: grid;
+    place-items: center;
+    inline-size: 46px;
+    block-size: 32px;
+  }
+  .bar .ic {
+    --icon: 14px;
+  }
+  .in {
+    padding: var(--s-7) var(--s-7) var(--s-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .in h1 {
+    margin: 0;
+    font-size: var(--t-heading);
+    line-height: var(--l-heading);
+  }
+  .in p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .prog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin-block: var(--s-4);
+  }
+  .prog .lab {
+    display: flex;
+    font-size: var(--t-ui);
+  }
+  .prog .lab .sp {
+    flex: 1;
+  }
+  .p62 {
+    inline-size: 62%;
+  }
+  .where {
+    font-size: var(--t-ui);
+    color: var(--text-muted);
+  }
+  .acts {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-7) var(--s-6);
+  }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const { t, n, icon } = Mock;
+  const ar = Mock.lang === "ar";
+  Mock.render(`<div class="desk"><div class="inst" role="dialog" aria-labelledby="h">
+    <div class="bar"><img src="../../../brand/sadim/sadim-tile-small.svg" alt="">${t("Sadim Setup", "إعداد سديم")}<span class="sp"></span><span class="c">${icon("minus")}</span><span class="c">${icon("x")}</span></div>
+    <div class="in">
+      <h1 id="h">${t("Installing Sadim", "جارٍ تثبيت سديم")}</h1>
+      <p>${t("Sadim 153.9.0 is being installed for your account only. No administrator rights are needed.", "يُثبَّت سديم 153.9.0 لحسابك فقط، ولا يحتاج صلاحيات المسؤول.")}</p>
+      <div class="prog"><div class="lab"><span>${t("Copying files", "جارٍ نسخ الملفات")}</span><span class="sp"></span><span>${t("62%", "٪٦٢")}</span></div>
+        <div class="progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i class="p62"></i></div></div>
+      <div class="where">${t("Folder:", "المجلد:")} <span class="ltr">C:\\Users\\Layla\\AppData\\Local\\Sadim</span></div>
+    </div>
+    <div class="acts"><button class="btn">${t("Cancel", "إلغاء")}</button></div>
+  </div></div>`);
+</script>
+</body>
