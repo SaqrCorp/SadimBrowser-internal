@@ -55,7 +55,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `LICENSE` | The full Mozilla Public License 2.0 text | Unchanged from mozilla.org; new source files may carry the MPL-2.0 header from its Exhibit A |
 | `.editorconfig`, `.gitattributes` | Editor settings and line endings | |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
-| `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
+| `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, the feature matrix against the four major browsers (section 9), and how Chrome and Google Search handle international and regional use, mapped to Sadim and Nour (section 10), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>[-<light or dark>]-<date>.png`; build pull requests cite the section they follow |
 | `docs/research/behaviour.md` | Hands-on comparison of Firefox ESR 153, Firefox 162, Chrome, Brave, Edge and Vivaldi (Safari and Arc from their guides): address bar, new tab, tabs, menus, settings, prompts, sessions, first run, shortcuts, with Sadim today and Sadim's decision per row | Rule: keep Firefox's tested behaviour; change the look, and behaviour only where research shows a better convention |
 | `docs/research/content-and-ranking.md` | Frecency, top sites, tile icons, fresh-profile network calls, Nour as the search engine, the Wasl panel and the curated empty state | Update when a ranking, tile or network default changes |
@@ -64,6 +64,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
+| `docs/design/compare/chrome-i18n/` | Chrome 159 captured in en-US, ar-EG, ar-SA and fr-FR on 2026-12-11: first run, the EEA choice screen, new tab, languages, search engines, Translate, history, menus; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP; names `chrome-<view>-<locale>-<date>.png` |
+| `docs/design/compare/google-search-i18n/` | Google Search captured in the same four locales on 2026-12-11: home, weather, a football club, an Arabic query, Language and region settings; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
@@ -202,6 +204,9 @@ Replace this paragraph with the real flow when code lands.
 - Wasl's address in the sidebar is `https://wasl.sqr.workers.dev/` `[CONFIRM]`; it changes in `settings/prefs.js`,
   `patches/0003-wasl-provider.patch` and the default shortcuts together.
 - Translation works on the device, but its language models download from Mozilla's Remote Settings `[CONFIRM]`.
+- Chrome on Linux has no Arabic spell check (Arabic is not in Chromium's dictionary list). Shipping an Arabic
+  dictionary in Sadim is `[CONFIRM]`, its licence UNVERIFIED (`docs/RESEARCH.md` section 10). Every capture in `docs/design/compare/chrome-i18n/` and `google-search-i18n/` came from a US IP, so
+  what Google decides from the IP is the US answer.
 - Sync is the one row of the major browsers' shared minimum Sadim lacks (`docs/RESEARCH.md` section 9); plan after
   the first stable release in `docs/ROADMAP.md`.
 - Linux is built with PGO and LTO like Mozilla's; the Windows cross-build has neither (the training run needs

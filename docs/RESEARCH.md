@@ -1,13 +1,15 @@
 # Sadim: research
 
 The reference teardown behind `docs/ARCHITECTURE.md`. Every claim about another product cites the page it was
-read from; sources were checked from 2026-12-08 to 2026-12-10 (sections 3 and 6 to 8 on 2026-12-10). **UNVERIFIED**
+read from; sources were checked from 2026-12-08 to 2026-12-11 (sections 3 and 6 to 9 on 2026-12-10, section 10 on
+2026-12-11). **UNVERIFIED**
 marks anything not confirmed on a page that was opened. Prices are as shown on the vendor's page on that date.
 Re-check before relying on any of it: this market changed several times in 2026.
 
 Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork. 4. Signing, distribution and
 updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
-relies on. 9. Feature matrix: the minimum every major browser ships.
+relies on. 9. Feature matrix: the minimum every major browser ships. 10. How Google handles international and
+regional use.
 
 Deeper studies of how browsers are built, installed, updated and maintained, and how they look and behave in English
 and Arabic, with captures, are in [docs/research/](research/README.md) (2026-12-10). That folder also maps each build
@@ -543,4 +545,161 @@ Sources (all opened on 2026-12-10):
   `customize-your-start-page-ibrw01514823` ; [S13] `browse-privately-ibrw1069` ; [S14]
   `import-bookmarks-and-passwords-ibrw1015` ; [S15] `keyboard-shortcuts-and-gestures-cpsh003`
 - Firefox: the ESR 153.9.0 source tarball (`upstream.txt`); support.mozilla.org returned a bot check and was not used.
+
+## 10. How Google handles international and regional use
+
+Checked on 2026-12-11, hands-on, in four locales: English in the United States (en-US), Arabic in Egypt (ar-EG),
+Arabic in Saudi Arabia (ar-SA) and French in France (fr-FR, the EEA case). Captures: Chrome in
+[design/compare/chrome-i18n/](design/compare/chrome-i18n/README.md) (52), Google Search in
+[design/compare/google-search-i18n/](design/compare/google-search-i18n/README.md) (18). Every capture came from a US IP,
+so whatever Google decides from the IP is the US answer; the galleries say how each locale was set. The question is
+which of Google's choices Sadim and Nour copy, under the owner's rule that the defaults are international for everyone,
+MENA included, and every regional feature is optional and off (`.agents/memory/international-defaults.md`).
+
+### 10.1 Chrome
+
+Google Chrome 159.0.8154.58 (Official Build) for Linux, a fresh profile per locale. Chromium source read at the same
+tag.
+
+- **The interface language follows the system** (`--lang`, else the system locale). Chrome adds English after it in
+  the preferred languages: `ar,en-US,en` for Arabic, `fr-FR,fr,en-US,en` for French. "Never offer to translate"
+  starts with the interface language.
+- **The search country is fixed at install.** `GetCountryIdInternal()` takes a command-line override first, else the
+  country saved at install (`kCountryIDAtInstall`) (`components/regional_capabilities/regional_capabilities_service.cc`
+  lines 646 to 655; the override is read in `regional_capabilities_utils.cc` lines 150 to 180). On Linux the client
+  fetches the variations "permanent country", which comes from Google's servers (`chrome/browser/regional_capabilities/
+  regional_capabilities_service_client_linux.cc` lines 31 to 34), and falls back to the system locale's country
+  (`regional_capabilities_service_client.cc` lines 30 and 31; `components/country_codes/country_codes.cc` lines 137
+  to 157 read `LC_MESSAGES`). Local State's `variations_country` was `us` in all four profiles, even with
+  `--variations-override-country`: the server's view of the IP wins there.
+- **The engine list is per country.** `regional_settings.json` in Chromium's search engine data
+  (`third_party/search_engines_data/resources/definitions/`, from `chromium.googlesource.com/external/
+  search_engines_data.git` at `54e52a25f58421c226805a39507a42e2ff364b28`, pinned in `DEPS` line 3066) lists five
+  engines per country: US line 1339, Egypt line 490, Saudi Arabia line 1141, France line 532 (the UAE, line 133, and
+  Morocco, line 880, are other examples). Settings, Search engine, Change says "These search engines are popular in
+  your region": the US got Google, DuckDuckGo, Brave, Microsoft Bing, Ecosia; Egypt Google, Brave, Microsoft Bing,
+  DuckDuckGo, Yandex; Saudi Arabia Google, Brave, Microsoft Bing, DuckDuckGo, Ecosia.
+- **The EEA gets a choice screen.** `kEeaChoiceCountriesIds` (`components/regional_capabilities/eea_countries_ids.h`
+  line 16, France at line 31) triggers chrome://search-engine-choice before the new tab: eight engines in a random
+  order, none selected, and the button stays disabled until one is picked. Google says "Based on a law in your
+  region... Search providers listed vary by country" [GG4]. The US, Egypt and Saudi Arabia got no choice screen and
+  Google as the engine.
+- **First run is the same everywhere**: the terms; then "Make Google Chrome the default browser" and "Automatically
+  send usage statistics and crash reports to Google", both ticked before the user acts, France included; then a
+  Google sign-in with "Stay signed out".
+- **The new tab has no regional content.** It is the same page in every locale apart from language and mirroring. A
+  doodle showed on the ar-SA new tab and not on ar-EG; who gets one is UNVERIFIED.
+- **Spell check follows the language list, and Arabic has none on Linux.** French downloaded `fr-FR-3-1.bdic` on its
+  own; both Arabic profiles got only `en-US-10-2.bdic`. Arabic is not in `kSupportedSpellCheckerLanguages`
+  (`components/spellcheck/common/spellcheck_common.cc` lines 33 to 95). On Windows and macOS Chrome uses the system's
+  spell checker [GG5], so Arabic may work there: UNVERIFIED.
+- **Translate is Google's cloud service and offers itself.** On an Arabic page in an English or French interface the
+  bubble offers Arabic to the interface language; in an Arabic interface on an English page it offers English to
+  Arabic. Its menu has Always translate, Never translate the language, Never translate this site, Page not in this
+  language and Open language settings. An Arabic page in an Arabic interface gets no offer. Results: Arabic to English
+  kept the right-to-left layout and read «شاهد» ("Watch") as "a witness"; English to Arabic gave literal labels
+  ("Home" «بيت», "Travel" «يسافر», "Live" «يعيش», "Earth" «أرض») and kept the page left to right.
+- **Right to left**: tabs, toolbar, settings, the app and context menus, the Translate bubble and dialogs all mirror;
+  shortcuts such as Ctrl+Shift+N stay left to right.
+- **Dates and digits are Gregorian and Western in every locale**: History reads «اليوم - الجمعة، 11 ديسمبر 2026» and
+  «1:05 ص», "Today - Friday, December 11, 2026" and "1:04 AM", "Aujourd'hui - vendredi 11 décembre 2026" and
+  "01:10"; dialogs read «5.3 ميغابايت» and «آخر 15 دقيقة». Settings has no regional or Hijri section.
+
+### 10.2 Google Search
+
+Driven in the same Chrome; Playwright's own Chromium was sent to Google's "unusual traffic" page (`/sorry`).
+
+- **One domain.** google.com.eg, google.com.sa and google.fr answer with a 301 to google.com. Google, 2025-04-15:
+  "we'll begin redirecting traffic from these ccTLDs to google.com" and "In 2017, we began providing the same
+  experience with local results" [GG1]. From the US IP, google.com.eg showed the English google.com.
+- **Language and region are separate.** `hl` sets the display language and `gl` the results region; Settings,
+  Language and region has Display language, a Results language filter and Results region ("Current region" by
+  default, then a list of countries). Results' language comes from the query, the display language, the device
+  language, the location and site owners [GG2]; the display language from the account or the browser [GG3].
+- **Location comes from many signals.** The device, saved home and work, past activity and the IP; shown as a
+  general area larger than 3 square km with at least 1,000 users; a location cookie lasts 6 hours [GG6].
+- **The home page offers the other language.** In Arabic: «محرّك بحث Google متوفّر باللغة: English» and the country
+  in the footer (`lang` is `ar` for Egypt, `ar-SA` for Saudi Arabia). French: no such line, "France" in the footer.
+- **Answers are local by default.** طقس for Egypt gave an AI overview «الطقس في مصر اليوم الجمعة 11 ديسمبر 2026», a
+  note that the location was unknown and a chip to use the precise location; for Saudi Arabia, Taif and Mecca. الأهلي
+  for Egypt showed the Egyptian league «حسب توقيت مصر»; الهلال for Saudi Arabia the Saudi league «جميع الأوقات حسب
+  التوقيت العربي». The interface language wins over the query's: كشري with `hl=en` gave an English "Koshary(كشري)"
+  panel.
+- **Digits are mixed in Arabic.** Scores, widgets and dates use Western digits; relative times and some labels use
+  Arabic-Indic ones («قبل ٣ ساعات», «رقم ١», «٢٠٢٦/١٢/١٠»), sometimes on one page. Every date is Gregorian.
+- **Personalisation is on.** "Search customization" (from search history) is on by default; "Autocomplete with
+  trending searches" is a setting.
+
+### 10.3 What Sadim copies and what it does differently
+
+Owners: #17 product UI and Nour as the default (`iiGreenFOXYT/product-ui`), the home page pull request, #18 first run
+(`iiGreenFOXYT/installer`), #19 Hijri dates and reader (`iiGreenFOXYT/unique-features`), #24 sponsored
+(`iiGreenFOXYT/sponsored`), and the international pull request (`iiGreenFOXYT/international`), which owns the Settings
+section "Regional" («إقليمي») and every `sadim.regional.*` preference. Names marked `[CONFIRM]` are proposed.
+
+| Chrome or Google behaviour | Sadim copies | Sadim does differently | Setting or preference, owner |
+| --- | --- | --- | --- |
+| Interface language follows the system | Yes | Arabic and English are built in; no language pack to download | `intl.locale.requested` `""` (`settings/prefs.js` line 14, main) |
+| English added after the interface language in the preferred languages | Yes, Firefox does the same from its locale | Arabic's default list is UNVERIFIED; check it gives `ar, en-US, en` | `intl.accept_languages`, international PR |
+| Search country from the IP (variations) or the install-time locale | The locale part | No IP lookup: the region is the system locale's country | `browser.region.network.url` `""`, `browser.region.update.enabled` false, `browser.search.region`, #17 |
+| Engine list "popular in your region" (Yandex in Egypt) | No | Nour is the default in every country; the other engines are the same list everywhere `[CONFIRM]` | Nour as the default and its suggestions (`patches/0043`), #17 |
+| EEA choice screen, nothing preselected | No: the law that requires it binds designated gatekeepers, which Sadim is not (UNVERIFIED legal reading) | First run names Nour and shows where to change it | #18 |
+| Default browser and usage statistics ticked before the user acts | No | Nothing is pre-ticked; telemetry is compiled out; making Sadim the default is its own unticked choice | #18 |
+| Sign-in in first run | No | No sign-in in first run; Wasl's sign-in lives in its panel | #18 |
+| New tab the same in every locale | Yes | The customise panel offers regional cards (Hijri date, prayer times, Arabic news), each off | Home page PR, `sadim.regional.news.enabled` `[CONFIRM]`, international PR |
+| Doodles that differ by region | No | No regional decoration | |
+| Spell check downloads the interface language's dictionary; none for Arabic on Linux | The English dictionary built in, as Firefox | Ship an Arabic dictionary in the build, with no download `[CONFIRM]`; its licence (Ayaspell) is UNVERIFIED | `spellchecker.dictionary`, `layout.spellcheckDefault`, international PR |
+| Translate offers itself when the page language differs | Yes | On the device (Firefox Translations); no page text leaves the computer | `browser.translations.enable`, `browser.translations.automaticallyPopup`, `browser.translations.quickAction.enabled` true (#19) |
+| "Never offer to translate" starts with the interface language | Yes | | `browser.translations.neverTranslateLanguages`, international PR |
+| A translated page keeps the source's direction | No: test it | An Arabic result should read right to left; test Firefox Translations on both directions before M2 `[CONFIRM]` | `docs/research/usable-browser-checklist.md`, international PR |
+| Frame mirrors; shortcuts stay left to right | Yes, as Firefox | Icons mirror only when they point a direction (`.agents/memory/saqr-icons.md`) | M2 Arabic work |
+| Gregorian dates, Western digits, no Hijri anywhere | Yes, as the default | Hijri dates optional, off; moves from Languages to Regional | `sadim.dates.hijri` false (#19) |
+| Western digits in Arabic | Yes, as the default | Arabic-Indic digits optional, off | `sadim.regional.arabicIndicDigits` `[CONFIRM]`, international PR |
+| No regional section in Settings | No | One "Regional" («إقليمي») section holds every regional switch, all off | International PR |
+| No prayer times or Ramadan mode | Yes, by default | Both optional, off | `sadim.regional.prayerTimes.enabled`, `sadim.regional.ramadan.enabled` `[CONFIRM]`, international PR |
+| No help for Arabic typed in Latin letters (Franco-Arabic) | Yes, by default | Optional, off | `sadim.regional.francoArabic.enabled` `[CONFIRM]`, international PR |
+| No sponsored tiles on the new tab (observed) | Yes, by default | Regional sponsored tiles optional, off | `sadim.regional.sponsored.enabled` false (#24) |
+
+### 10.4 What Nour copies and what it does differently
+
+For `SaqrCorp/NourSearch`, under the same rule: international by default, regional on request. The default region is
+the one Sadim sends from the system locale, not the IP.
+
+| Google Search behaviour | Nour copies | Nour does differently |
+| --- | --- | --- |
+| One domain; country domains redirect to it | Yes: one address for every country | |
+| Display language (`hl`) and results region (`gl`) are separate settings | Yes | The region defaults to the locale Sadim sends, never the IP `[CONFIRM]` |
+| Location from the IP, the device, saved places and history; a 6-hour location cookie | No | No location by default; a precise location only when the user asks for it, not stored `[CONFIRM]` |
+| The home page offers the other language («متوفّر باللغة: English») | Yes, Arabic and English both ways | |
+| Local answers by default (weather by IP, the local league) | Only from the region setting or a place named in the query | With no region and no place, answers stay international `[CONFIRM]` |
+| Match times labelled with the time zone («حسب توقيت مصر») | Yes | The device's time zone, labelled |
+| Mixed Western and Arabic-Indic digits on one page | No | One digit system per page: Western by default, Arabic-Indic when the Regional setting is on |
+| Gregorian dates only | Yes, by default | A Hijri date beside it when the Hijri setting is on |
+| The interface language wins over the query's language in panels | No | A panel follows the query's language when it is Arabic or English `[CONFIRM]` |
+| AI overview at the top, in the query's language | Yes, Wasl's answer with its sources | |
+| Results personalised from history by default | No | Off; no account history shapes results |
+| Trending searches in autocomplete | No | Off by default |
+| Regional doodles | No | |
+| Automated traffic sent to a captcha | A limit is needed; the design is `[CONFIRM]` | |
+
+### 10.5 Not verified
+
+- Real Egyptian, Saudi and French IPs: every capture came from a US IP, so IP-based choices are the US answer.
+- The EU consent page for Google Search.
+- Spell check on Windows and macOS, where Chrome uses the system's checker, which may cover Arabic.
+- The dark theme; only light was captured.
+- Who gets a doodle.
+- Firefox's default `intl.accept_languages` for Arabic: `intl.properties` was not found in firefox-l10n.
+- The licence of an Arabic dictionary (Ayaspell) for shipping in Sadim.
+- Whether Mozilla's translation models cover Arabic in both directions.
+- Whether Chrome has a Hijri option behind a flag; none in Settings.
+
+Sources (all opened on 2026-12-11):
+
+- [GG1] https://blog.google/products-and-platforms/products/search/country-code-top-level-domains/
+- [GG2] https://support.google.com/websearch/answer/13511324 ; [GG3] https://support.google.com/websearch/answer/3333234
+- [GG4] https://support.google.com/chrome/answer/15290248 ; [GG5] https://support.google.com/chrome/answer/12027911
+- [GG6] https://support.google.com/websearch/answer/179386
+- Chromium at tag 159.0.8154.58 (https://chromium.googlesource.com/chromium/src/ ) and its search engine data at the
+  commit above, read for the paths and lines named in section 10.1.
 
