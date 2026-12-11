@@ -408,3 +408,17 @@ pref("sadim.regional.francoArabic.enabled", false);
 // letters unjoined, so IBM Plex Sans Arabic follows Windows' Courier New.
 pref("font.name-list.sans-serif.ar", "IBM Plex Sans Arabic, Segoe UI, Tahoma, Arial, Geeza Pro, sans-serif");
 pref("font.name-list.monospace.ar", "Courier New, IBM Plex Sans Arabic, monospace");
+
+// --- Arc import (arcimport/, docs/research/arc-import.md) -------------------
+// List Arc in the import wizard when Arc's data is found (MigratorBase reads
+// browser.migrate.<key>.enabled; Firefox ESR 153 has no Arc migrator, so the
+// name is Sadim's).
+pref("browser.migrate.arc.enabled", true);
+// A folder that stands in for Arc's own (StorableSidebar.json and "User Data"),
+// for tests and screenshots on Linux, where Arc does not exist. Empty: Arc's
+// real folder on Windows and macOS.
+pref("sadim.arcImport.dataDir", "");
+// The most tabs one import opens as pinned tabs and tab groups; every pinned
+// item is also a bookmark, so nothing is lost past it. [CONFIRM] the number.
+pref("sadim.arcImport.maxTabs", 500);
+// --- end of Arc import ------------------------------------------------------

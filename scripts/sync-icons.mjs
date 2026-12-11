@@ -43,6 +43,7 @@ const ICONS = {
   'browser/themes/shared/icons/menu.svg': 'menu', // Menu button
   'browser/themes/shared/icons/new-tab.svg': 'plus', // New tab toolbar button
   'browser/themes/shared/icons/tabs.svg': 'chevron-down', // List all tabs
+  'browser/themes/shared/migration/progress-mask.svg': 'clock', // Import wizard: the still icon while a resource imports (patches/0145)
   'layout/style/res/close-12.svg': 'x', // Close tab
   'toolkit/themes/shared/extensions/extension.svg': 'puzzle', // Extensions button
   'toolkit/themes/shared/icons/close.svg': 'x', // Stop, and close buttons
