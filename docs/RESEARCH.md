@@ -508,6 +508,9 @@ devices. Reading list misses it (Edge removed Collections in 153). Sadim meets e
 - **Reading list** is not in the minimum but three of the four have one: a small built-in add-on (save the page,
   read later offline) is planned for M6.
 
+Section 14 goes past this minimum: every feature Edge, Brave and Opera have, as an international track and a
+regional one, with a plan per row.
+
 Sources (all opened on 2026-12-10):
 
 - [C1] https://support.google.com/chrome/answer/2391819 ; [C2] https://support.google.com/chrome/answer/16971124 ;
@@ -648,12 +651,12 @@ section "Regional" («إقليمي») and every `sadim.regional.*` preference. N
 | Sign-in in first run | No | No sign-in in first run; Wasl's sign-in lives in its panel | #18 |
 | New tab the same in every locale | Yes | The customise panel offers regional cards (Hijri date, prayer times, Arabic news), each off | Home page PR, `sadim.regional.news.enabled` `[CONFIRM]`, international PR |
 | Doodles that differ by region | No | No regional decoration | |
-| Spell check downloads the interface language's dictionary; none for Arabic on Linux | The English dictionary built in, as Firefox | Ship an Arabic dictionary in the build, with no download `[CONFIRM]`; its licence (Ayaspell) is UNVERIFIED | `spellchecker.dictionary`, `layout.spellcheckDefault`, international PR |
+| Spell check downloads the interface language's dictionary; none for Arabic on Linux | The English dictionary built in, as Firefox | Ship an Arabic dictionary in the build, with no download `[CONFIRM]`; Ayaspell is GPL, LGPL or MPL (section 14.2) | `spellchecker.dictionary`, `layout.spellcheckDefault`, international PR |
 | Translate offers itself when the page language differs | Yes | On the device (Firefox Translations); no page text leaves the computer | `browser.translations.enable`, `browser.translations.automaticallyPopup`, `browser.translations.quickAction.enabled` true (#19) |
 | "Never offer to translate" starts with the interface language | Yes | | `browser.translations.neverTranslateLanguages`, international PR |
 | A translated page keeps the source's direction | No: test it | An Arabic result should read right to left; test Firefox Translations on both directions before M2 `[CONFIRM]` | `docs/research/usable-browser-checklist.md`, international PR |
 | Frame mirrors; shortcuts stay left to right | Yes, as Firefox | Icons mirror only when they point a direction (`.agents/memory/saqr-icons.md`) | M2 Arabic work |
-| Gregorian dates, Western digits, no Hijri anywhere | Yes, as the default | Hijri dates optional, off; moves from Languages to Regional | `sadim.dates.hijri` false (#19) |
+| Gregorian dates, Western digits, no Hijri anywhere | Yes, as the default | Hijri dates optional, off; moves from Languages to Regional | `sadim.regional.hijri.enabled` false (#19) |
 | Western digits in Arabic | Yes, as the default | Arabic-Indic digits optional, off | `sadim.regional.arabicIndicDigits` `[CONFIRM]`, international PR |
 | No regional section in Settings | No | One "Regional" («إقليمي») section holds every regional switch, all off | International PR |
 | No prayer times or Ramadan mode | Yes, by default | Both optional, off | `sadim.regional.prayerTimes.enabled`, `sadim.regional.ramadan.enabled` `[CONFIRM]`, international PR |
@@ -690,8 +693,7 @@ the one Sadim sends from the system locale, not the IP.
 - The dark theme; only light was captured.
 - Who gets a doodle.
 - Firefox's default `intl.accept_languages` for Arabic: `intl.properties` was not found in firefox-l10n.
-- The licence of an Arabic dictionary (Ayaspell) for shipping in Sadim.
-- Whether Mozilla's translation models cover Arabic in both directions.
+- Resolved in section 14: Ayaspell's licence (GPL, LGPL or MPL) and Mozilla's Arabic models (both directions).
 - Whether Chrome has a Hijri option behind a flag; none in Settings.
 
 Sources (all opened on 2026-12-11):
@@ -1079,3 +1081,307 @@ quote is linked and dated. `docs/ROADMAP.md`, Proposals, turns them into a ranke
 - A low-data mode: one Mozilla Connect idea, 2025-10-09.
 - An Arc importer by name: none. The migration tool above is the nearest.
 - A focus timer: none.
+
+## 14. Feature parity: international and regional tracks
+
+The owner, 2026-12-11: "Make the browser home page like in Edge and Brave and Opera. Make Sadim as professional as
+them on everything they have, plus our unique options, and also as them in UI/UX", "compare them visually too", and
+"keep Arabic, keep the Hijri date and every feature we need for our region ... but also make Sadim more international
+... compare on the international market". The rule that follows is `.agents/memory/international-defaults.md`:
+defaults are international for everyone, and every regional feature is optional and off.
+
+Checked on 2026-12-11. Versions: Edge 159 (Stable, 2026-12-10), Opera 142.0.6098.32, Brave 1.101.63 (brave-core read
+at `a3fc0268`), Chrome 159.0.8154.58, Vivaldi 8.3, Firefox ESR 153.9.0 (Sadim's base) and Firefox 162.0. Edge,
+Opera and Brave are the columns the owner named; "Also" gives Chrome, Vivaldi and Firefox. "Sadim today" names the
+open pull request that adds a feature (#14 to #24 were open on 2026-12-11; `main` means merged). Plan is one of
+**have**, **build now**, **later** or **won't**, with the reason. UNVERIFIED means no vendor page, source file or test
+said so; it does not mean the feature is missing. Screens side by side: [design/compare/](design/compare/README.md). Edge, Brave and Opera were also run by hand
+on Linux, one feature at a time, on 2026-12-11; those captures are in [research/img/](research/img/), named
+`<product>-<view>-<lang>-<theme>-2026-12-11.webp`, and a file name in a cell points to one. Opera for Linux ships no
+Arabic interface, so its Arabic captures show the English frame. Where a capture and a vendor page disagree, the
+cell gives both: Microsoft's pages describe Windows and macOS.
+This section extends section 9 and does not repeat its rows (profiles, import, find in page, address bar suggestions).
+
+### 14.1 International track
+
+The features people use in every market, against Chrome, Edge, Brave, Opera, Firefox and Vivaldi.
+
+| Feature | Edge | Brave | Opera | Also | Sadim today | Plan |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Home and new tab** | | | | | | |
+| Background image, with credit | Image of the day in the Inspirational layout [ME1] [ME2]; credit UNVERIFIED | A rotating set with the photographer's name and link [BR1] [BR2]; sponsored images every few tabs, off switch [BR3] | Wallpapers and your own image, no daily image [OP1] | Vivaldi: daily Unsplash image [VV1]. Chrome: daily refresh, needs a Google sign-in [CH1]. Firefox: wallpapers from Remote Settings (`firefox.js:1903-1915`) | Off: Firefox's wallpapers are Mozilla's service (#17) | **Build now**: a Sadim set bundled in the build, credit on the page, rotated on the device |
+| Layout presets | Focused, Inspirational, Informational, Custom [ME1] [ME3]; Edge 158 on Linux offered Full page, Partial view, Headings and Content off instead (`edge-layout-*-2026-12-11.webp`) | No; widgets one by one [BR1] | No; columns and toggles [OP1] | None in Chrome or Vivaldi | No | **Build now**: Focused (default), Inspirational, Informational, each a set of existing switches |
+| Customise panel | Page settings [ME4] | Customize dashboard [BR1] | Easy Setup [OP2] | Chrome side panel [CH1]; Vivaldi Quick Settings [VV1]; Firefox panel | Firefox's panel in Sadim's style (#17) | **Have**; presets and regional cards join it |
+| Shortcut tiles | Quick links [ME3] | 6 to 24, add, edit, drag [BR4] | Speed Dial, add, edit, drag [OP2] | Chrome 10 custom (`components/ntp_tiles/constants.cc:11-19`); Vivaldi Speed Dial [VV3] | Wikipedia, YouTube, Al Jazeera, Wasl (#17) | **Have**; the defaults are a `[CONFIRM]` below |
+| Search box | Yes [ME5] | Yes, several engines [BR1] | Yes, with Google Lens [OP4] | All | Nour (#17) | **Have** |
+| Clock and date | UNVERIFIED | Clock only (`clock.tsx:16-28`) | UNVERIFIED | Vivaldi date widget [VV2]; Chrome none; Firefox a clock widget with time zones, behind a Mozilla experiment (`widgets.system.clocks.enabled` false, newtab `lib/ActivityStream.sys.mjs:1389-1403`) | No | **Build now**: Firefox's clock widget turned on, with the Gregorian date; the Hijri line is regional (14.2) |
+| Weather | UNVERIFIED (MSN) | No | No (an extension) [OP20] | Vivaldi yes [VV2]; Firefox in 33 regions from Mozilla's Merino (`firefox.js:1885-1898`) | Off (#17) | **Later**: needs a weather source that allows commercial use on a free tier `[CONFIRM]` |
+| News feed | Microsoft News [ME1] [ME3] | Brave News: 1,224 sources, 13 locales, no Arabic [BR5] [BR22] | Personal News, off until turned on [OP3] | Chrome none; Vivaldi your own RSS feeds [VV2] | No | **Later**: Nour's news index has 27 feeds, all about the Middle East (section 14.2 has the Arabic card); an international feed needs international sources in Nour |
+| Privacy stats | No | Trackers and ads blocked, bandwidth, time saved at 50 ms per item (`stats_widget.tsx:80-81`) | Per-site badge only [OP3] | Vivaldi widget [VV2]; Firefox in about:protections | Site panel (#21); none on the new tab | **Build now**: Firefox's tracker count (TrackingDBService) on the new tab, no estimated time |
+| Shortcut groups | No | No [BR4] | Speed Dial folders [OP2] | Vivaldi groups [VV3] | No | **Later** |
+| **Tabs** | | | | | | |
+| Vertical tabs | Yes, Windows and macOS [ME6] | Yes [BR6] | Yes, since July 2026 [OP4] | Chrome since April 2026 [CH13]; Vivaldi any side; Firefox off | On (`main`) | **Have** |
+| Tab groups, colours | Yes [ME7] | Yes [BR6] | Tab Islands, colour and name [OP5] | All; Firefox 9 colours | On (`main`) | **Have** |
+| Workspaces | Yes: Microsoft says Windows and macOS with a Microsoft account [ME8]; Edge 158 on Linux created one without sign-in (`edge-workspaces-en-light`) | No | Up to 5, no account [OP3] | Vivaldi yes [VV4]; Firefox containers only | No; containers as Firefox | **Later**: a new tab model on top of Firefox's; section 13 ranks it the third ask |
+| Split view | Two pages [ME9] | Two [BR7] | Two, four announced [OP5] | Chrome two [CH3]; Vivaldi grid [VV5]; Firefox two | On, restyled (#19) | **Have** |
+| Tab search | Yes [ME6] | Yes [BR6] | Ctrl+Space [OP3] | All | F2 actions and tab search (#19) | **Have** |
+| Unload idle tabs | After 15 minutes [ME10] | Memory Saver [BR8] | Tab Snoozing [OP3] | Chrome, Vivaldi; Firefox on low memory | After 2 hours idle (#22) | **Have** |
+| Pinned tabs | UNVERIFIED | Yes | Yes [OP11] | All | As Firefox | **Have** |
+| Reading list | Removed with Collections in Edge 149 [ME11] | Yes [BR9] | No; Pinboards [OP3] | Chrome, Vivaldi yes; Firefox none | No | **Later** (M6, section 9) |
+| **Sidebar** | | | | | | |
+| Assistant | Copilot, Microsoft account [ME12] | Leo, no account [BR19] | Opera AI, no account, not in 24 countries and 3 regions [OP7] | Chrome Gemini: sign-in, no Linux, no Arabic [CH8] [CH9]; Vivaldi none by policy [VV12] | Wasl (#17) | **Have** |
+| Messaging sites in the sidebar | Being retired [ME13]; Edge 158 on Linux has no sidebar (`edge-sidebar-en-light`) | Any site [BR10] | WhatsApp, Telegram, Discord, Slack and more [OP1] [OP18] | Vivaldi Web Panels [VV6]; Chrome none; Firefox only the chatbot panel | No | **Build now** |
+| History, bookmarks, downloads | UNVERIFIED as panels [ME14] | Bookmarks only [BR10] | All three [OP1] | Vivaldi all; Chrome history and bookmarks; Firefox history and bookmarks | As Firefox | **Have** (history, bookmarks); downloads panel **later** |
+| **Privacy** | | | | | | |
+| Tracker blocking, per-site counts | Basic, Balanced, Strict; count per site [ME15] | Shields: Standard, Aggressive, per site [BR11] | On or off, count badge [OP3] | Vivaldi four levels [VV7]; Chrome none; Firefox Standard, Strict, Custom | Strict and a site panel (#21) | **Have** |
+| Ad blocking built in | No; recommends an extension [ME16]; Balanced blocked 0 trackers on bbc.com (`edge-shields-en-light`) | Yes, on: 12 items blocked on bbc.com (`brave-shields-advanced-en-light`) | Yes, but off until turned on; then 16 ads on bbc.com (`opera-shields-on-en-light`) [OP17] | Vivaldi yes [VV7]; Chrome, Firefox no | Link to an ad blocker add-on in the site panel (#21) | **Build now**: offer uBlock Origin from addons.mozilla.org, unticked, on first run and in the site panel |
+| HTTPS upgrade | On [ME17] | On [BR12] | UNVERIFIED | All | HTTPS-Only (#21) | **Have** |
+| DNS over HTTPS | A setting [ME16] | UNVERIFIED (desktop) | Yes (2020) [OP16] | Chrome automatic; Firefox off outside four regions | On, Quad9, mode 2 (#21) | **Have** |
+| Private window | InPrivate | Yes | Yes | All | As Firefox | **Have** |
+| Tor window | No | Yes, desktop [BR13] | No | None | Yes, bundled tor 0.4.9.18 (#23) | **Have** (Sadim's own) |
+| Free VPN or proxy | 5 GB a month, Microsoft account [ME18] (`edge-vpn-en-light`) | Paid, $9.99 a month, no Linux [BR14] | Free, no account, no cap, 3 regions, one click (`opera-vpn-on-en-light`) [OP6] | Vivaldi free Proton proxy with an account [VV8]; Chrome none | Your own WireGuard file or proxy, kill switch (#20) | **Won't** host one: traffic costs money no free tier covers (Opera says search deals pay for its VPN [OP6]); #20 stays |
+| **Tools** | | | | | | |
+| Screenshot, annotate | Yes, draw in 30 colours and erase [ME19] (`edge-screenshot-en-light`) | Preview with Copy and Download only, no markup (`brave-screenshot-preview-en-light`) | Snapshot: arrow, blur, pen, stickers, text [OP3] (`opera-screenshot-en-light`) | Vivaldi capture, no markup; Firefox capture, no drawing (`screenshots-preview.mjs:25-28`) | As Firefox | **Build now** |
+| PDF: highlight, draw, fill, sign | Highlight, ink, text [ME20] | Chromium viewer | UNVERIFIED | Chrome all [CH12]; Firefox PDF.js highlight, ink, text, stamp, signature, forms | As Firefox | **Have** |
+| Reader view, read aloud | Reading mode and online natural voices [ME21]; Edge 158 on Linux has Reader Mode (F9) with Translate and Summarize but no Read aloud (`edge-reader-en-light`) | Speedreader [BR15] | Reader mode (2021), read aloud none | Chrome: Google voices, none for Arabic (`voice_language_conversions.ts:483-518`); Vivaldi no read aloud; Firefox Narrate with the system's voices | Reader restyled (#19); Narrate as Firefox | **Have**; Arabic voices in 14.2 |
+| Translate page | Microsoft's cloud, 70+ languages [ME22] | Lingvanex, 108 languages [BR16] | Lingvanex on Opera's servers, 44 [OP9] | Chrome Google's cloud; Vivaldi Lingvanex; Firefox on the device, 58 languages | As Firefox, plus an address bar action (#19) | **Have** |
+| Picture in picture | Yes [ME23] | Yes | Video popout [OP3] | All | As Firefox | **Have** |
+| Passwords and generator | Generator needs sync [ME24] | Manager; generator UNVERIFIED | Both [OP22] | Chrome both; Firefox both, breach alerts | As Firefox | **Have** |
+| Address and card autofill | Yes [ME25] | Yes | Yes | Chrome yes; Firefox addresses in 14 countries, cards in 10, none in the Arab world (`all.js:4016`, `4022`) | As Firefox | **Later**: test address formats per country before widening the lists |
+| Sync | Microsoft account [ME25] | Sync chain, no account [BR17] | Opera account [OP3] | Chrome Google account; Vivaldi account, end to end; Firefox Mozilla account | Off: no Mozilla account (`settings/prefs.js:126`) | **Later**: after the first stable release (`docs/ROADMAP.md`); cost below |
+| Themes, accent colour | Light, dark [ME26] | Themes [BR6] | Colour picker, dynamic themes [OP1] | Chrome colour picker [CH1]; Vivaldi editor [VV11]; Firefox light, dark, Alpenglow | Wasl's palette, light and dark | **Build now**: a few accents from the Saqr palette |
+| Custom shortcuts | No [ME14] | Yes [BR18] | Yes, and mouse gestures [OP10] | Vivaldi yes [VV10]; Chrome no; Firefox `about:keyboard`, not linked from Settings | As Firefox (hidden) | **Build now**: link `about:keyboard` from Settings |
+| Faster start | Startup boost, Windows only [ME28] | No | No | Firefox skeleton UI on Windows (`firefox.js:320-335`) | As Firefox | **Won't**: a preloaded background process costs memory on every machine |
+| Energy saver | Yes [ME29] | Yes [BR8] | Battery saver [OP3] | All | Below 20% battery (#22) | **Have** |
+| **AI** | | | | | | |
+| Summarise the page | Copilot [ME12] | Leo [BR19] | Opera AI [OP7] | Chrome Gemini, signed in | Wasl, on the user's click (#17) | **Have** |
+| Ask about the selection | Yes | Rewrite menu (`ai_chat_ui_strings.grdp:744-790`) | AI Prompts on selection [OP5] | Chrome Gemini | Explain the selection (#17) | **Have** |
+| Writing help in text fields | Writing assistance [ME30] | Leo's Rewrite menu | Retired in November 2025 [OP8] | Chrome Help me write: US, English, cloud [CH10] | No | **Build now**, through Wasl, only on click |
+| What the assistant keeps | Chats saved to the account [ME12] | On the device; can be off [BR19] | One year signed in, six hours otherwise [OP7] | | Temporary by default (`AGENTS.md` section 5) | **Have** |
+| **Languages** | | | | | | |
+| Interface languages | 84 on Windows [ME31] | 68 (`build/config/locales.gni:10-26`) | 43 on Linux, no Arabic (tested) [OP1] | Chrome 55; Vivaldi 46 (2021); Firefox 103 packs for 153.9.0 [MZ4] | 2: English and Arabic | **Build now**: the most used languages built into the package (14.4) |
+| Language from the system on first run | Yes [ME31] | Yes | Yes [OP1] | All | Yes; a French or German system gets English (tested, 14.5) | **Have**, wider with more languages |
+| Default search follows the language | Bing | Brave Search in 13 countries, Google elsewhere (`regional_capabilities_utils.cc:646-699`) | Google [OP23] | Chrome five per country (section 10.1); Firefox by locale and region | Nour in every language (#17); Nour serves Arabic and English only | **Build now** `[CONFIRM]`: a fallback where Nour cannot serve the language (14.5) |
+| Spell check for the interface language | Follows the languages [ME31] | Chromium | UNVERIFIED | Chrome downloads one per language, no Arabic on Linux (section 10.1); Firefox's Arabic build ships Arabic | English only: the Arabic dictionary is missing from the package (14.5) | **Build now** |
+| Sadim's own strings in a third language | n/a | n/a | n/a | | English fallback through Fluent | **Have**; translations come with each language |
+| Regional blocks off by default | MSN follows the market | Brave News on for some locales | News off until turned on | | Hijri (#19) and regional sponsored (#24) off | **Have** |
+
+### 14.2 Regional track
+
+Sadim's own features for the Arab world. The regional ones are off, live in Settings, Regional («إقليمي»), owned by
+the international pull request (`iiGreenFOXYT/international`, not opened yet), and on the new tab's customise panel,
+one click each. Three rows are localisation, not regional features: they follow the interface language for everyone
+(`.agents/memory/international-defaults.md`).
+
+| Feature | Edge | Brave | Opera | Also | Sadim today | Default | Plan |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Arabic interface, right to left everywhere | Arabic display language [ME31] | Arabic, Brave's strings complete (`brave_generated_resources_ar.xtb`) | None on Linux: Opera 142's `localization/` has 43 languages and no `ar` (tested); Windows and macOS UNVERIFIED; iOS added right to left in July 2026 [OP15] | Chrome yes; Vivaldi under 20% translated [VV13]; Firefox Arabic build | Built in, «تبويب» for tab (`main`); Arabic installer (#18); reload and menu icons mirror wrongly (`AGENTS.md` section 7) | Localisation | **Have**; the icon mirroring and a test of mixed Arabic and Latin in the address bar, find in page, PDFs and the reader are **later** (M2) |
+| Arabic fonts | System fonts | System fonts | System fonts | Firefox: Segoe UI, Tahoma, Arial on Windows (`all.js:2064-2071`), fontconfig on Linux | IBM Plex Sans Arabic in the frame and Firefox's pages (`main`); web pages unchanged | Localisation | **Have** |
+| Arabic spell check | UNVERIFIED | UNVERIFIED | UNVERIFIED | Chrome none on Linux; Firefox's Arabic build ships Ayaspell; an older Arabic dictionary on AMO (GPL-2.0) [MZ9] | Missing from the package | Localisation | **Build now**: Ayaspell 3.7 from firefox-l10n, GPL, LGPL or MPL [MZ9] |
+| Hijri date | None | None | None | None in Chrome; Vivaldi users ask for it [VV18]; Firefox has the calendar in `Intl` (`islamic-umalqura`) | History, Library, downloads, page info, the reader (#19) | Off (`sadim.regional.hijri.enabled`) | **Have**; a line under the new tab clock **build now**; date pickers **won't**: a form's value is Gregorian by the HTML standard and Firefox's picker is Gregorian only (`DateTimePickerPanel.sys.mjs:67-73`) |
+| Prayer times and qibla | None | None | None; a 2015 post pointed to phone apps [OP19] | None | No | Off | **Build now**: adhan-js (MIT, no network) [MZ11]; the method named (Umm al-Qura, Egyptian, Muslim World League, ISNA, Karachi, Dubai, Qatar, Kuwait, Singapore, Turkey, Tehran, Moonsighting Committee); the user types a city, since Sadim has no location key on Linux |
+| Ramadan mode | None | None | None | None | A Ramadan sponsored campaign is possible only with the regional switch (#24) | Off | **Build now**, after prayer times: iftar and suhoor in the new tab clock from the same calculation |
+| Arabic-Indic digits | No setting | Follows the locale's ICU default | No setting | Google Search mixes both on one page (section 10.2); Firefox `bidi.numeral` and `Intl` `-u-nu-arab` | Follows the system's regional format (#19) | Off: Western digits | **Build now** `[CONFIRM]` scope: Sadim's own pages only (with `Intl`), or every page (`bidi.numeral` 4, display only) |
+| Franco-Arabic help | None | None | None | None | No; Wasl's `detectDialect` skips Latin text | Off | **Later**: needs a transliteration model that runs on the device; none chosen `[CONFIRM]` |
+| Arabic translation | Arabic, cloud [ME22] | Arabic, cloud [BR16] | Arabic, cloud [OP9] | Chrome cloud; Firefox on the device, both directions released [MZ5] | As Firefox | Localisation (translation is on for everyone) | **Have**; quality trails Google's (14.5) |
+| Arabic read aloud | Arabic (Egypt, Saudi Arabia), online voices [ME21] | UNVERIFIED | None | Chrome: no Arabic Google voice; Firefox: the system's voice, and Narrate hides itself when none matches | As Firefox | Localisation | **Later**: an Arabic voice that runs on the device, licence to check `[CONFIRM]` |
+| Arabic news on the new tab | Markets UNVERIFIED | No Arabic source [BR22] | Region choice; Arabic UNVERIFIED [OP3] | Chrome none | No | Off | **Build now**: a card from Nour's news (27 feeds, 21 Arabic and 6 English, live on 2026-12-11) |
+| Assistant that knows the dialect | Copilot answers in Arabic [ME32] | UNVERIFIED | Opera AI is not offered in Iraq, Libya, Sudan, Somalia, Syria, Yemen [OP7] | Gemini in Chrome has no Arabic [CH9] | Wasl detects Egyptian, Gulf, Levantine, Maghrebi and Modern Standard Arabic (Wasl `packages/core/src/dialect.ts`) (#17 shows Wasl) | Follows what the user writes | **Have** (in Wasl) |
+| Regional sponsored tiles | MSN | Sponsored images by region [BR3] | Promoted Speed Dials [OP1] | | Built, no list (#24) | Off (`sadim.regional.sponsored.enabled`) | **Have** |
+
+### 14.3 Counts
+
+| Plan | International (50 rows) | Regional (13 rows) |
+| --- | --- | --- |
+| Have | 28 | 6 |
+| Build now | 13 | 5 |
+| Later | 7 | 2 |
+| Won't | 2 | 0 |
+
+A row can hold two plans (for example "have, downloads panel later"); the count uses the first. Rows with a second
+plan: downloads panel, Arabic right to left checks, Hijri on the new tab and Hijri date pickers.
+
+### 14.4 Build now, in order
+
+Ranked by how many people use or ask for each, from vendor data where it exists and marked as a judgement where it
+does not. International first; the regional items follow and are off by default. Each builds on Firefox code that
+already exists, so the rebase cost stays small (`patches/README.md`).
+
+1. **More interface languages, with their dictionaries.** Firefox desktop's languages worldwide in the week of
+   2026-11-30: English (US) 41.9%, German 10.3%, French 7.9%, Spanish (Spain) 5.5%, Chinese (Simplified) 4.9% [MZ13];
+   so about a third of Firefox's users would get a language Sadim does not have. In Saudi Arabia 44.3% use Arabic and
+   52.6% English (US); in Egypt 18.3% and 78.8%. Base: Mozilla's translations at the release's `l10n-changesets.json`
+   (`scripts/fetch-l10n.sh`), packed with `./mach package-multi-locale` as Arabic is today; each language's Hunspell
+   dictionary from firefox-l10n. Not language packs from addons.mozilla.org: they install, but bring Firefox's name
+   with them (14.5). Rebase: `l10n-changesets.json` moves with each ESR; Sadim's `brand.ftl` and `features.ftl` need
+   each language. Cost: build time and package size only, no service. Sadim's own strings need a native translator per
+   language `[CONFIRM]` (the English fallback works meanwhile).
+2. **A search fallback where Nour cannot serve the language** `[CONFIRM]`. A French user's query gets Arabic Wikipedia
+   results today (14.5). Base: `search/nour.json` and `scripts/make-search-config.py` (#17) set the default per locale;
+   Nour stays the default for Arabic and English and stays in every list. Rebase: Mozilla's `search-config-v2` format.
+   Cost: none.
+3. **An ad blocker, one click away.** Section 13 ranks a full ad blocker the first ask; 19% of 925 US adults named a
+   built-in ad blocker as what their browser lacks [OP13]; Brave has 133.7 million monthly users [BR20]. Base:
+   uBlock Origin from addons.mozilla.org, signed by Mozilla and updated by it, offered unticked in first run (#18) and
+   in the site panel (#21). No bundled copy: signing stays on (`AGENTS.md` section 5). Cost: none.
+4. **The new tab, as the three do it**: clock and date, privacy stats, layout presets, a bundled wallpaper set with
+   credits. Judgement: Edge, Brave and Opera all make it their home page, and the owner asked for it; no usage number
+   was found. Base: Firefox's new tab (`browser/extensions/newtab`): its clock widget (on behind a Mozilla experiment,
+   so one pref), its customise panel and TrackingDBService; the wallpapers replace `newtab-wallpapers-v2` with files
+   in the build. Rebase: the new tab add-on changes often, so the
+   blocks go in Sadim's own files with a small patch. Cost: none.
+5. **Messaging sites in the sidebar.** Opera calls its sidebar "one of the most popular features" [OP5], no number:
+   judgement. Base: the chatbot panel already loads a site as a top-level content browser (`AGENTS.md` section 7), so
+   a list of user-chosen sites reuses it. Rebase: `browser/components/sidebar/`. Cost: none.
+6. **Writing help in text fields**, through Wasl, only when the user picks it from the context menu. Judgement: Edge
+   and Brave have it; Chrome limits it to the US in English [CH10]. Base: #17's Wasl add-on and its context menu. Cost:
+   Wasl's model costs, on Wasl's side.
+7. **Screenshot markup**: arrow, box, pen, text, blur in the preview. Judgement. Base:
+   `browser/components/screenshots/`. Cost: none.
+8. **Accent colours** from the Saqr palette. Judgement. Base: `theme/toolkit/themes/shared/sadim/tokens.css`. Cost:
+   none.
+9. **Custom shortcuts linked from Settings.** Judgement. Base: `about:keyboard` (`AboutRedirector.cpp:171-175`),
+   one link. Cost: none.
+
+Regional, each off until the user turns it on:
+
+10. **Arabic spell check** (localisation, so it is on with the Arabic interface). The AMO Arabic dictionary has about
+    39,533 daily users [MZ9]. Base: the firefox-l10n Ayaspell files, as item 1. Cost: 7.2 MB in the package.
+11. **Hijri date under the new tab clock**, from #19's `SadimDates.sys.mjs`. Cost: none.
+12. **Prayer times and qibla**, then **Ramadan mode**, as new tab cards with adhan-js. Cost: none; no network.
+13. **Arabic news on the new tab** from Nour's news API. Cost: Nour's Workers free tier `[CONFIRM]` request volume.
+14. **Arabic-Indic digits**, scope `[CONFIRM]`. Cost: none.
+
+Sync is the largest item not in the list: Mozilla's hosted Sync takes third-party clients under its terms [MZ10], or
+Sadim runs syncstorage-rs (MPL-2.0, MySQL or PostgreSQL, sign-in still through Mozilla accounts unless Sadim runs that
+too). One free virtual machine with PostgreSQL could hold a pilot of hundreds of users: an estimate, UNVERIFIED.
+
+### 14.5 Where Sadim is behind for an international user
+
+In order of impact.
+
+1. **Search returns Arabic results to everyone else.** Nour serves Arabic and English only: a French query
+   (`fromage`, `élection présidentielle`) returned Arabic Wikipedia, `lang=fr` is refused, and `hl=fr` gives the Arabic
+   interface (live, 2026-12-11; NourSearch `worker/src/params.ts`, `packages/text/src/query.ts`). Fix: item 2 of 14.4
+   in #17 or the international pull request; French, German and Spanish in Nour belong to NourSearch's roadmap.
+2. **Two interface languages.** A French or German system starts Sadim in English (tested: `LANG=fr_FR.UTF-8` gives
+   `en-US`; LocaleService appends `en-US` as the last fallback, `intl/locale/LocaleService.cpp:150-164`). Language packs
+   from addons.mozilla.org install, because Sadim keeps Firefox's application ID and the check is the Gecko version
+   (`XPIInstall.sys.mjs:492-506`), but Mozilla's French pack turned the window title into "Mozilla Firefox": it carries
+   its own `brand.ftl`. Fix: item 1, in a new pull request (`iiGreenFOXYT/languages` `[CONFIRM]`); until then keep
+   `intl.multilingual.downloadEnabled` false.
+3. **No ad blocker without a search.** Fix: item 3, in #18 and #21.
+4. **The Arabic dictionary is missing even for Arabic users.** Mozilla's Arabic build ships `ar.dic` (465,914 words);
+   Sadim's multi-locale package carries only `en-US.dic`. Fix: item 10, in the international pull request.
+5. **The new tab is thinner than the three**: no clock, wallpaper, presets or stats. Fix: item 4, in a home page pull
+   request (`iiGreenFOXYT/home` `[CONFIRM]`).
+6. **Default shortcuts lean regional.** Al Jazeera is one of three defaults (#17) `[CONFIRM]`: under the international
+   rule, a default set chosen for every market, with regional sites in the Regional section.
+7. **Autofill stops at Mozilla's country lists**: no address autofill outside 14 countries, cards outside 10. Fix:
+   later, per country after a form test, in the international pull request.
+8. **Translation quality.** Firefox's on-device Arabic models (3.0) score COMET 0.860 from Arabic and 0.860 into
+   Arabic on FLORES, against Google's 0.887 and 0.890 [MZ6]. A trade for privacy; say so on the privacy page.
+9. **Read aloud has no voice on most machines.** Narrate uses the system's voices; Linux needs speech-dispatcher, and
+   Arabic needs a voice the user adds (Windows "Hoda" and "Naayf" [MZ7]; espeak-ng reads only fully vowelled Arabic
+   [MZ8]). Later.
+10. **No sync.** Later, as above.
+
+### 14.6 Not verified
+
+- Edge: weather and clock on the new tab, photo credit, pinned tabs, Microsoft News markets for Arabic, which Azure
+  voices Read aloud uses.
+- Opera: Arabic as an interface language on Windows and macOS (none on Linux), HTTPS upgrade, PDF tools, its free VPN's country list.
+- Brave: desktop tab groups and DNS over HTTPS pages, annotation in its screenshot tool; support.brave.app answers
+  pages with 403, so its articles were read through its Help Center API.
+- Arc stops working on 2026-12-22 [MZ12] and never ran on Linux; it is not in the comparison.
+- Which digits Brave shows Arabic users; whether `bidi.numeral` changes the frame's digits.
+- Whether Mozilla allows forks to rely on its region lookup and hosted Sync; the cost of a Sync server.
+- This section resolves two items of 10.5: Ayaspell's licence (GPL, LGPL or MPL [MZ9]) and Mozilla's Arabic models
+  (both directions released [MZ5]).
+
+Sources (all opened on 2026-12-11):
+
+- Microsoft: [ME1] https://support.microsoft.com/en-us/accessibility/edge/accessibility-with-the-new-microsoft-edge ;
+  [ME2] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/newtabpageallowedbackgroundtypes ;
+  [ME3] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/newtabpagecontentenabled ;
+  [ME4] https://support.microsoft.com/en-us/edge/make-the-switch-to-microsoft-edge ;
+  [ME5] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/newtabpagesearchbox ;
+  [ME6] https://explore.microsoft.com/en-us/edge/features/vertical-tabs ;
+  [ME7] https://explore.microsoft.com/en-us/edge/features/tab-groups ;
+  [ME8] https://support.microsoft.com/en-us/edge/getting-started-with-microsoft-edge-workspaces ;
+  [ME9] https://explore.microsoft.com/en-us/edge/features/split-screen ;
+  [ME10] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/sleepingtabstimeout ;
+  [ME11] https://support.microsoft.com/en-us/microsoft-edge/organize-your-ideas-with-collections-in-microsoft-edge-60fd7bba-6cfd-00b9-3787-b197231b507e ;
+  [ME12] https://support.microsoft.com/en-us/edge/copilot/getting-started-with-copilot-in-microsoft-edge and
+  https://support.microsoft.com/en-us/edge/copilot/how-context-clues-work-copilot-edge ;
+  [ME13] https://support.microsoft.com/en-us/edge/streamline-access-to-your-favorite-sites-and-apps-with-sidebar-in-microsoft-edge ;
+  [ME14] https://support.microsoft.com/en-us/edge/keyboard-shortcuts-in-microsoft-edge ;
+  [ME15] https://support.microsoft.com/en-us/help/4533959 ;
+  [ME16] https://support.microsoft.com/en-us/edge/securely-browse-the-web-in-microsoft-edge ;
+  [ME17] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/httpsupgradesenabled ;
+  [ME18] https://support.microsoft.com/en-us/edge/use-the-microsoft-edge-secure-network-to-protect-your-browsing ;
+  [ME19] https://explore.microsoft.com/en-us/edge/features/screenshot ;
+  [ME20] https://explore.microsoft.com/en-us/edge/features/pdf-reader ;
+  [ME21] https://explore.microsoft.com/en-us/edge/features/read-aloud and
+  https://support.microsoft.com/en-us/education/learning-accelerators/languages-and-products-supported-by-immersive-reader ;
+  [ME22] https://explore.microsoft.com/en-us/edge/features/translate ;
+  [ME23] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/pictureinpictureoverlayenabled ;
+  [ME24] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/passwordgeneratorenabled ;
+  [ME25] https://support.microsoft.com/en-us/help/4534424 ;
+  [ME26] https://support.microsoft.com/en-us/edge/visual-changes-to-microsoft-edge ;
+  [ME28] https://explore.microsoft.com/en-us/edge/features/startup-boost ;
+  [ME29] https://explore.microsoft.com/en-us/edge/features/energy-saver ;
+  [ME30] https://support.microsoft.com/en-us/edge/microsoft-edge-inline-compose-responsible-ai-faq ;
+  [ME31] https://learn.microsoft.com/en-us/deployedge/microsoft-edge-supported-languages ;
+  [ME32] https://support.microsoft.com/en-us/microsoft-copilot/supported-regions-and-languages-in-microsoft-copilot
+- Opera: [OP1] https://help.opera.com/en/latest/customization/ ; [OP2] https://help.opera.com/en/latest/start-page/ ;
+  [OP3] https://help.opera.com/en/latest/features/ ;
+  [OP4] https://blogs.opera.com/news/2026/07/vertical-tabs-upgraded-google-lens-opera-one/ ;
+  [OP5] https://blogs.opera.com/desktop/2026/01/opera-one-r3-new-browser-update/ ;
+  [OP6] https://www.opera.com/features/free-vpn ; [OP7] https://help.opera.com/en/browser-ai-faq/ ;
+  [OP8] https://blogs.opera.com/news/2025/11/how-to-opt-in-and-upgrade-to-the-new-opera-ai-in-your-browser/ ;
+  [OP9] https://blogs.opera.com/desktop/2025/07/opera-translate-announcement/ ;
+  [OP10] https://help.opera.com/en/latest/shortcuts/ ; [OP11] https://help.opera.com/en/latest/browser-window/ ;
+  [OP13] https://blogs.opera.com/news/2026/11/state-of-browser-choice/ ;
+  [OP15] https://blogs.opera.com/mobile/2026/07/opera-one-for-ios-tab-media-controls-full-synchronization/ ;
+  [OP16] https://blogs.opera.com/desktop/2020/02/r2020-opera67-tidy-your-browsing/ ;
+  [OP17] https://www.opera.com/features/ad-blocker ; [OP18] https://www.opera.com/features/integrated-messengers ;
+  [OP19] https://blogs.opera.com/news/2015/07/5-apps-to-accompany-your-ramadan-fasting/ ;
+  [OP20] https://help.opera.com/en/latest/security-and-privacy/ ;
+  [OP22] https://blogs.opera.com/desktop/2023/10/introducing-opera-103/ ; [OP23] https://help.opera.com/en/latest/search/
+- Brave, help articles under https://support.brave.app/hc/en-us/articles/ (read through
+  `https://support.brave.app/api/v2/help_center/en-us/articles.json`): [BR1] 360040912932 ; [BR2] 360020844371 ;
+  [BR3] 35182999599501 ; [BR4] 360057909891 ; [BR5] 360056341952 ; [BR6] 15872271230221 ; [BR7] 35087087593997 ;
+  [BR8] 13383683902733 ; [BR9] 39269576876685 ; [BR10] 5181998802061 ; [BR11] 360022806212 ; [BR12] 15513090104717 ;
+  [BR13] 360018121491 ; [BR14] 19299479052045 ; [BR15] 360045031392 ; [BR16] 8963107404813 ; [BR17] 360047642371 ;
+  [BR18] 360032272171 ; [BR19] 20958609786637 and 32663367857549 ; [BR20] https://brave.com/transparency/ ;
+  [BR22] https://brave-today-cdn.brave.com/sources.global.json (counted 2026-12-11). Source paths are brave-core at
+  `a3fc0268520330bae8dda76cc3b55e59cbf01eb2` (https://github.com/brave/brave-core).
+- Google: [CH1] https://support.google.com/chrome/answer/11032183 ; [CH3] https://support.google.com/chrome/answer/16971124 ;
+  [CH8] https://support.google.com/chrome/answer/16283624 ; [CH9] https://support.google.com/chrome/answer/17140089 ;
+  [CH10] https://support.google.com/chrome/answer/14582048 ; [CH12] https://support.google.com/chrome/answer/16215622 ;
+  [CH13] https://blog.google/products-and-platforms/products/chrome/new-chrome-productivity-features/ . Source paths
+  are Chromium `main` on https://chromium.googlesource.com/chromium/src/ .
+- Vivaldi: [VV1] https://help.vivaldi.com/desktop/navigation/start-page/ ;
+  [VV2] https://help.vivaldi.com/desktop/tools/start-page-dashboard/ ;
+  [VV3] https://help.vivaldi.com/desktop/bookmarks-speed-dial/speed-dials/ ;
+  [VV4] https://help.vivaldi.com/desktop/tabs/workspaces/ ; [VV5] https://help.vivaldi.com/desktop/tabs/tab-tiling/ ;
+  [VV6] https://help.vivaldi.com/desktop/panels/web-panels/ ;
+  [VV7] https://help.vivaldi.com/desktop/privacy/tracking-and-ad-blocking/ ;
+  [VV8] https://help.vivaldi.com/desktop/privacy/proton-vpn-for-vivaldi/ ;
+  [VV10] https://help.vivaldi.com/desktop/shortcuts/keyboard-shortcuts/ ;
+  [VV11] https://help.vivaldi.com/desktop/appearance-customization/browser-themes/ ;
+  [VV12] https://vivaldi.com/blog/keep-exploring/ ; [VV13] https://forum.vivaldi.net/topic/116474 (a volunteer
+  translator, not Vivaldi) ; [VV18] https://forum.vivaldi.net/topic/78433
+- Mozilla and others: [MZ4] https://archive.mozilla.org/pub/firefox/releases/153.9.0esr/linux-x86_64/xpi/ (103 files) ;
+  [MZ5] https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models-v2/records
+  (ar-en and en-ar 3.0, no channel filter) ; [MZ6] https://mozilla.github.io/translations/model-registry/ ;
+  [MZ7] https://support.microsoft.com/en-us/accessibility/windows/narrator/appendix-a-supported-languages-and-voices ;
+  [MZ8] https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md ;
+  [MZ9] https://github.com/mozilla-l10n/firefox-l10n/blob/main/ar/extensions/spellcheck/hunspell/README.txt and
+  https://addons.mozilla.org/en-US/firefox/addon/arabic-spell-checking-dictiona/ ;
+  [MZ10] https://mozilla-services.github.io/syncstorage-rs/terms-of-service.html and
+  https://github.com/mozilla-services/syncstorage-rs ; [MZ11] https://github.com/batoulapps/adhan-js ;
+  [MZ12] https://resources.arc.net/hc/en-us/articles/44412972248471 ;
+  [MZ13] https://data.firefox.com/datasets/desktop/usage-behavior/Worldwide/locale/index.json (and the Egypt and
+  Saudi Arabia files beside it). Firefox paths are ESR 153.9.0 at `f358a201fbf6d2eac0fbb60c7b3cc5a44a864fc2`.

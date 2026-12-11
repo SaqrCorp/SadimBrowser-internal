@@ -20,10 +20,12 @@ with software rendering, so motion and GPU effects are not visible in them.
 | [behaviour.md](behaviour.md) | Firefox ESR 153, Firefox 162, Chrome, Brave, Edge and Vivaldi tested by hand, with Safari and Arc from their guides: address bar, new tab, tabs, menus, settings, prompts, sessions, first run, shortcuts; what Sadim does today and what it should do |
 | [content-and-ranking.md](content-and-ranking.md) | How Firefox and Chrome rank address bar results and new tab tiles, where tile icons come from, what a fresh profile fetches, Nour as the search engine, the Wasl panel, and a curated empty state |
 | [usable-browser-checklist.md](usable-browser-checklist.md) | 67 checks a Sadim build must pass before it is called usable, each tied to the research |
-| [img/](img/) | 149 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0 |
+| [img/](img/) | 267 captures. The first 40 are named `<product>-<view>-<en or ar>-2026-12-10.png`; the hands-on set adds the scheme: `<product>-<view>-<en or ar>-<light or dark>-2026-12-10.png`, where `firefox-esr` is ESR 153.9.0 and `firefox` is Firefox 162.0. The 118 WebP files dated 2026-12-11 are Edge 158, Brave 1.101 and Opera 142 one feature at a time (new tab and customise panel, layouts, sidebar, tab groups, workspaces, split view, shields, screenshot, PDF, reader, AI, VPN) for `docs/RESEARCH.md` section 14 |
 
 `docs/RESEARCH.md` (AI browsers, the Firefox fork decision, stores, Android, the feature matrix) stays the overview;
-this folder goes deeper on engineering, UI and UX.
+this folder goes deeper on engineering, UI and UX. Feature parity with Edge, Brave and Opera, in an international and
+a regional track, is `docs/RESEARCH.md` section 14; the screens side by side are
+[../design/compare/](../design/compare/README.md).
 
 ## Ten findings that change the plan
 
