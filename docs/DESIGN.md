@@ -129,7 +129,9 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 ## New tab
 
 The Sadim mark, a search box (Nour, or the engine the user chose), the user's shortcuts, and nothing else. No feed,
-no news, no weather, no search shortcut tiles, no sponsored tiles. The default shortcuts are Wikipedia, YouTube, Wasl
+no news, no weather, no search shortcut tiles. At most one sponsored shortcut, after the user's own, labelled «إعلان» /
+"Sponsored" as plain muted text on its own line under the name (Firefox's own label, in Saqr slate), never gold and
+never animated; built and off until the owner publishes a list (`docs/MONETIZATION.md`, #24). The default shortcuts are Wikipedia, YouTube, Wasl
 and Al Jazeera `[CONFIRM]` the news site; the sites the user visits most fill the other places, ranked by Firefox's
 frecency. Every default tile has the site's own icon, bundled (`newtab/tippytop/`), so none is a letter, a host name
 or a screenshot. Each is named in the interface language: Wikipedia «ويكيبيديا», YouTube «يوتيوب», Wasl «وصل», Al

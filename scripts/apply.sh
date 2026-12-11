@@ -323,6 +323,34 @@ for f in release_primary.der release_secondary.der; do
   cp "$repo/updates/certs/$f" "$target"
   echo "  $f"
 done
+echo "Sponsored shortcut: sponsored/"
+# Sadim's sponsored shortcut (docs/MONETIZATION.md). Its modules join the new
+# tab's lib/ (resource://newtab/lib/), where patches/0110 to 0112 load them,
+# and its strings join the new tab's newtab.ftl in each built-in locale. A
+# file or string id Firefox already has fails here.
+for f in SadimSponsored.sys.mjs SadimSponsoredRules.mjs; do
+  target="$src/browser/extensions/newtab/lib/$f"
+  [ ! -e "$target" ] || { echo "error: sponsored/$f would replace a Firefox file" >&2; exit 1; }
+  cp "$repo/sponsored/$f" "$target"
+  echo "  $f"
+done
+for dir in "$repo"/sponsored/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    target="$src/browser/locales/en-US/browser/newtab/newtab.ftl"
+  else
+    target="$src/l10n-base/$locale/browser/browser/newtab/newtab.ftl"
+  fi
+  [ -f "$target" ] || { echo "error: no newtab.ftl for $locale at $target" >&2; exit 1; }
+  for id in $(grep -oE '^[a-z][a-z0-9-]* *=' "$dir/newtab.ftl" | tr -d ' ='); do
+    if grep -qE "^$id *=" "$target"; then
+      echo "error: $id is already in $target" >&2
+      exit 1
+    fi
+  done
+  cat "$dir/newtab.ftl" >> "$target"
+  echo "  $locale: newtab.ftl"
+done
 
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"
