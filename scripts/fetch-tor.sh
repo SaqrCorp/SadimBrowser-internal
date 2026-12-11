@@ -16,6 +16,8 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck disable=SC1091 # the path is built at run time
+source "$repo/scripts/gpg-status.sh"
 src="$(cd "${1:?usage: scripts/fetch-tor.sh <firefox-source> <platform>}" && pwd)"
 platform="${2:?usage: scripts/fetch-tor.sh <firefox-source> <platform>}"
 pins="$repo/components/tor/tor-bundle.txt"
@@ -60,8 +62,7 @@ export GNUPGHOME="$work/gnupg"
 mkdir -m 700 "$GNUPGHOME"
 gpg --batch --quiet --import "$repo/scripts/keys/tor-browser-developers.asc"
 status="$(gpg --batch --status-fd 1 --verify "$work/$tarball.asc" "$work/$tarball" 2>/dev/null || true)"
-# VALIDSIG <signing key fpr> ... <primary key fpr>
-if ! grep -Eq "^\[GNUPG:\] VALIDSIG [0-9A-F]{40} .* ${tor_fpr}\$" <<<"$status"; then
+if ! signed_by "$status" "$tor_fpr"; then
   echo "error: $tarball is not signed by the Tor Browser Developers key ${tor_fpr}" >&2
   exit 1
 fi

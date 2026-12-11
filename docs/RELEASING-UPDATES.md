@@ -88,6 +88,12 @@ they are committed. These steps replace them.
 
 The primary private key lives only in an environment secret, so only a job in that environment can read it.
 
+**Paused (`docs/AUDIT-2026-12.md` S1).** A private repository on the organisation's free plan has no environments, so
+there is nowhere safe to put this secret: a repository secret is readable by any workflow a writer pushes.
+`release.yml`'s sign job is off until the repository is public or on a paid plan, the steps below are done, and an
+admin sets the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true`. Until then, do not add the key to GitHub. Sign each MAR offline with `scripts/sign-mar.sh sign` and
+`verify`, then upload the signed files to the draft release by hand.
+
 1. Repository Settings, Environments, New environment, name it `release`.
 2. Deployment protection: tick Required reviewers and add yourself; under Deployment branches and tags choose Selected
    branches and tags and add the tag rule `v*`. Do this before adding the secret: GitHub creates an environment with

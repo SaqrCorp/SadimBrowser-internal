@@ -33,9 +33,11 @@ Decisions are proposals, `[CONFIRM]` with the owner. Update this file in the sam
 | `ciscobinary.openh264.org` | 1 | Downloads OpenH264 (Cisco pays its patent licence only for this download) | `media.gmp-gmpopenh264.enabled` | Keep, same reason |
 | `update.googleapis.com`, `www.google.com/dl` (and `edgedl.me.gvt1.com` in the #21 build) | 1 to 2 | Downloads Widevine from Google | `media.gmp-widevinecdm.enabled`, `media.eme.enabled` | Keep `[CONFIRM]`. Alternative: download only when a site first asks for DRM, as Firefox does on first use in some builds (UNVERIFIED in ESR 153) |
 | `aus5.mozilla.org` (SystemAddons) and `archive.mozilla.org` | 2 | Mozilla's system add-on updates; downloaded `ipp-activator.xpi`, Mozilla's IP Protection (VPN) activator | `extensions.systemAddon.update.enabled` | Off. `settings/locked-prefs.js` on `iiGreenFOXYT/security-audit` (#15) locks it false; `main` does not yet, so today's builds fetch Mozilla's VPN promotion code |
-| `services.addons.mozilla.org` | 1 | Metadata for Firefox's four built-in themes | `extensions.getAddons.cache.enabled` | Off `[CONFIRM]`: Sadim's themes are its own |
+| `services.addons.mozilla.org` | 1 | Metadata for Firefox's four built-in themes | `extensions.getAddons.cache.enabled` | Off `[CONFIRM]`: Sadim's themes are its own. Not done yet: the build of 63866be still asks at start (`addons.repository` error for `guid=default-theme...` in the console, `docs/AUDIT-2026-12.md` S12), and the pref is still true |
 | `push.services.mozilla.com` | 1 | WebSocket for site notifications (Web Push) | `dom.push.serverURL`, `dom.push.enabled` | Keep: sites that the user allowed to send notifications need it. It carries a random ID, not the profile |
 | `wasl.sqr.workers.dev` | 1 | The Wasl panel's web app in Firefox's chatbot sidebar, loaded at start; also the Wasl add-on's gateway (sign-in and chat, from its background) | `browser.ml.chat.provider`; `extensions/wasl/extension/lib/address.js` (`DEFAULT_SERVER`) | Load only when the user opens the panel `[CONFIRM]`; check whether the sidebar restores it at start. The chatbot entry goes once the add-on can sign in |
+| A partner DNS over HTTPS resolver (Remote Settings `doh-config`) | 0 here; conditional | Mozilla's DNS over HTTPS rollout, on by region (the United States, Canada, Ukraine and Russia on 2026-12-11), through `doh-rollout.mode` even with `network.trr.mode` 0 | `doh-rollout.enabled` | Off since `docs/AUDIT-2026-12.md` (S7): DNS over HTTPS starts only from Settings |
+| `www.googleapis.com/geolocation/v1/geolocate` | 0 here; on a site's location request | Firefox's network location lookup: posts the nearby Wi-Fi networks. Sadim has no Google location key | `geo.provider.network.url` | Off since `docs/AUDIT-2026-12.md` (S8). The weather asks Nour by IP or a picked city |
 | `dns.quad9.net` | 100 (#21 build only) | DNS over HTTPS, mode 2 (Quad9 first, the system's DNS if it fails) | `network.trr.mode`, `network.trr.uri` | Off by default since 2026-12-11 (`network.trr.mode` 0): the benchmark's Quad9 setups had 3 to 8 s page loads in stretches. Settings offers Quad9 first; when on, Quad9 sees every host name and the system resolver no longer does. `[CONFIRM]` on after a real-network test |
 
 DNS lookups with no HTTP request (unique build): `www.youtube.com` and `www.wikipedia.org` (the new tab's default
@@ -77,8 +79,10 @@ servers is UNVERIFIED (`AGENTS.md` section 7).
 Checked by the absence of any request in the logs above: no telemetry (`incoming.telemetry.mozilla.org`), no crash
 reports, no Normandy or Shield studies (`normandy.cdn.mozilla.net`), no sponsored tiles or stories (`ads.mozilla.org`,
 Contile, Pocket), no Safe Browsing (`safebrowsing.googleapis.com`), no Firefox Accounts or Sync, no search suggestions
-until the user types, no app update check (the `unofficial` channel has none; the `iiGreenFOXYT/updater` branch adds
-Sadim's own).
+until the user types, and no update check from Mozilla. Since #16 every build has Sadim's own updater on: it asks
+`sadim-updates.sqr.workers.dev` every 6 hours (`app.update.interval` 21600, `patches/0030`) with the version, build ID,
+channel, OS and locale in the address. The Worker is not deployed, so today the check fails; it is not in the 60 s
+log because the first check waits for the update timer (`docs/AUDIT-2026-12.md` S11, row to measure).
 
 ## Rules
 

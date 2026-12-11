@@ -9,6 +9,7 @@ repository only: no Firefox source, no network, no build. Run them with
 """
 
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -111,7 +112,17 @@ class AssistantBoundary(unittest.TestCase):
         "externally_connectable": "lets a web page message an add-on",
         "runtime.onMessageExternal": "an add-on answering other senders",
     }
-    ALLOWED = {}  # {(patch name, pattern): reason}
+    ALLOWED = {
+        # {(patch name or repository path, pattern): reason}
+        ("homepage/lib/SadimHome.mjs", "RPMAddMessageListener"):
+            "about:newtab's own page hears its feed's SADIM_HOME_STATE; the page is privileged and loads no web content",
+        ("extensions/wasl/extension/manifest.json", "experiment_apis"):
+            "window.SadimWasl in the parent; it answers the built-in add-on only (docs/SECURITY.md R2)",
+    }
+    # Sadim's own code copied into the tree by scripts/apply.sh, beside the patches.
+    CODE = ("arcimport", "components", "extensions", "features", "homepage", "international", "privacy",
+            "sponsored", "tabs", "vpn")
+    CODE_SUFFIXES = {".mjs", ".js", ".json", ".manifest", ".mn", ".build", ".html", ".xhtml"}
 
     def test_patches_open_no_page_to_chrome_path(self):
         for patch in sorted((REPO / "patches").glob("*.patch")):
@@ -119,6 +130,25 @@ class AssistantBoundary(unittest.TestCase):
                 for pattern, why in self.FORBIDDEN.items():
                     if pattern in line and (patch.name, pattern) not in self.ALLOWED:
                         self.fail(f"{patch.name} adds {pattern} ({why}): {line.strip()}")
+
+    def test_sadim_code_opens_no_page_to_chrome_path(self):
+        # The same rule for the files apply.sh copies in whole, which no patch
+        # shows (docs/AUDIT-2026-12.md S9). Comments may name a pattern.
+        seen = set()
+        for folder in self.CODE:
+            for path in sorted((REPO / folder).rglob("*")):
+                if path.suffix not in self.CODE_SUFFIXES or "tests" in path.parts or not path.is_file():
+                    continue
+                rel = path.relative_to(REPO).as_posix()
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    if line.lstrip().startswith(("//", "*", "/*", "#")):
+                        continue
+                    for pattern, why in self.FORBIDDEN.items():
+                        if pattern in line:
+                            self.assertIn((rel, pattern), self.ALLOWED, f"{rel} uses {pattern} ({why}): {line.strip()}")
+                            seen.add((rel, pattern))
+        stale = {k for k in self.ALLOWED if not k[0].endswith(".patch")} - seen
+        self.assertEqual(stale, set(), "ALLOWED names a use that is gone; remove it")
 
     def test_wasl_provider_is_https_and_matches_prefs(self):
         patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")
@@ -164,12 +194,23 @@ class BuildInputs(unittest.TestCase):
                 self.assertIsNone(pattern.search(text.replace("\\\n", " ")), f"{path.name} pipes a download into a shell")
 
     def test_python_requirements_are_hashed(self):
-        lines = (REPO / "scripts/requirements.txt").read_text(encoding="utf-8").replace("\\\n", " ").splitlines()
-        reqs = [l for l in lines if l.strip() and not l.lstrip().startswith("#")]
-        self.assertTrue(reqs)
-        for req in reqs:
-            self.assertRegex(req, r"^[A-Za-z0-9_.-]+==[0-9][^ ]* ", req)
-            self.assertIn("--hash=sha256:", req, req)
+        files = sorted((REPO / "scripts").glob("requirements*.txt"))
+        self.assertGreaterEqual(len(files), 2)
+        for path in files:
+            lines = path.read_text(encoding="utf-8").replace("\\\n", " ").splitlines()
+            reqs = [l for l in lines if l.strip() and not l.lstrip().startswith("#")]
+            self.assertTrue(reqs, path.name)
+            for req in reqs:
+                self.assertRegex(req, r"^[A-Za-z0-9_.-]+==[0-9][^ ]* ", f"{path.name}: {req}")
+                self.assertIn("--hash=sha256:", req, f"{path.name}: {req}")
+
+    def test_update_tools_install_only_hashed_wheels(self):
+        # S3: the signing job runs these packages next to the MAR key.
+        for wf in sorted((REPO / ".github/workflows").glob("*.yml")):
+            for line in wf.read_text(encoding="utf-8").splitlines():
+                if "requirements-updates.txt" in line and "pip" in line and "install" in line:
+                    for flag in ("--require-hashes", "--no-deps", "--only-binary=:all:"):
+                        self.assertIn(flag, line, f"{wf.name}: {line.strip()}")
 
     def test_user_agent_matches_firefox(self):
         # M8: a Sadim/<version> user agent singles out Sadim's users and
@@ -333,7 +374,7 @@ class Workflows(unittest.TestCase):
     def test_no_untrusted_expressions_in_scripts(self):
         # ${{ }} inside run: is pasted into the script before it runs, so
         # anything a pull request author controls must go through env: instead.
-        risky = re.compile(r"\$\{\{[^}]*(github\.event\.|github\.head_ref|inputs\.)")
+        risky = re.compile(r"\$\{\{[^}]*(github\.event\.|github\.head_ref|github\.ref_name|inputs\.|needs\.[^}]*outputs)")
         for wf in self.files:
             in_run, indent = False, 0
             for n, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), 1):
@@ -354,6 +395,105 @@ class Workflows(unittest.TestCase):
         for name in ("build-linux.yml", "build-windows.yml"):
             text = (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
             self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", text, name)
+
+
+class GpgStatus(unittest.TestCase):
+    """R5: a signature counts only if gpg calls it good and it is the pinned key's (S6)."""
+
+    FPR = "14F26682D0916CDD81E37B6D61B7B526D98F0353"
+    # gpg 2.4's status lines for Mozilla's signature on 153.9.0esr's SHA256SUMS (2026-12-11).
+    GOOD = (
+        "[GNUPG:] NEWSIG\n"
+        "[GNUPG:] KEYEXPIRED 1684354261\n"
+        "[GNUPG:] KEY_CONSIDERED 14F26682D0916CDD81E37B6D61B7B526D98F0353 0\n"
+        "[GNUPG:] GOODSIG 678E455D76767AA3 Mozilla Software Releases <release@mozilla.com>\n"
+        "[GNUPG:] VALIDSIG 827E658608679618CD349F93678E455D76767AA3 2026-12-02 1796217197 0 4 0 1 10 00 "
+        "14F26682D0916CDD81E37B6D61B7B526D98F0353\n"
+        "[GNUPG:] TRUST_UNDEFINED 0 pgp\n"
+    )
+
+    def signed_by(self, status, fpr=FPR):
+        script = 'source "$1"; signed_by "$2" "$3"'
+        run = subprocess.run(["bash", "-c", script, "_", str(REPO / "scripts/gpg-status.sh"), status, fpr])
+        return run.returncode == 0
+
+    def test_good_signature_by_the_pinned_key(self):
+        self.assertTrue(self.signed_by(self.GOOD))
+
+    def test_expired_unused_subkeys_do_not_matter(self):
+        self.assertIn("KEYEXPIRED", self.GOOD)
+        self.assertTrue(self.signed_by(self.GOOD))
+
+    def test_revoked_or_expired_signing_key_is_refused(self):
+        for word in ("REVKEYSIG", "EXPKEYSIG", "EXPSIG", "BADSIG"):
+            self.assertFalse(self.signed_by(self.GOOD.replace("GOODSIG", word)), word)
+
+    def test_validsig_alone_is_refused(self):
+        self.assertFalse(self.signed_by(self.GOOD.replace("[GNUPG:] GOODSIG", "[GNUPG:] NOTE")))
+
+    def test_a_second_bad_signature_is_refused(self):
+        self.assertFalse(self.signed_by(self.GOOD + "[GNUPG:] ERRSIG 0000000000000000 1 10 00 1796217197 9 -\n"))
+
+    def test_another_key_is_refused(self):
+        self.assertFalse(self.signed_by(self.GOOD, "EF6E286DDA85EA2A4BA7DE684E2C6E8793298290"))
+
+    def test_empty_status_is_refused(self):
+        self.assertFalse(self.signed_by(""))
+
+    def test_every_download_uses_it(self):
+        for name in ("fetch-source.sh", "fetch-tor.sh", "check-tor.sh"):
+            text = (REPO / "scripts" / name).read_text(encoding="utf-8")
+            self.assertIn('source "$repo/scripts/gpg-status.sh"', text, name)
+            self.assertIn("signed_by ", text, name)
+            self.assertNotIn("VALIDSIG", text, f"{name} checks VALIDSIG itself")
+
+
+class ReleaseChain(unittest.TestCase):
+    """R5, R6: what reaches a signed release (docs/AUDIT-2026-12.md S1, S2, S4)."""
+
+    def wf(self, name):
+        return (REPO / ".github/workflows" / name).read_text(encoding="utf-8")
+
+    def job(self, text, name):
+        body = text.split(f"\n  {name}:\n", 1)[1]
+        return re.split(r"(?m)^  [\w-]+:\n", body, maxsplit=1)[0]
+
+    def test_signing_in_ci_is_off_until_the_environment_is_protected(self):
+        # S1: with no protected environment the MAR key would be readable by
+        # any workflow a writer pushes. Only the owner turns it on, by setting
+        # an admin-only repository variable once `release` has a reviewer.
+        sign = self.job(self.wf("release.yml"), "sign")
+        self.assertRegex(sign, r"(?m)^    if: vars\.SADIM_RELEASE_ENV_PROTECTED == 'true'$")
+        self.assertIn("environment: release", sign)
+        self.assertIn("docs/AUDIT-2026-12.md S1", sign)
+
+    def test_release_builds_use_no_cache(self):
+        # S2: a release compiles from nothing, so no branch can plant an object
+        # or a toolchain in the signed package.
+        for name in ("build-linux.yml", "build-windows.yml"):
+            lines = self.wf(name).splitlines()
+            steps = [i for i, l in enumerate(lines) if re.match(r"^      - (name|uses):", l)]
+            for start, end in zip(steps, steps[1:] + [len(lines)]):
+                block = "\n".join(lines[start:end])
+                caches_build = ("SCCACHE_DIR" in block or "MOZBUILD_STATE_PATH" in block) and "actions/cache/" in block
+                if caches_build or "SADIM_SCCACHE=1" in block or "--stop-server" in block:
+                    self.assertIn("inputs.channel != 'release'", block, f"{name}: {lines[start].strip()}")
+
+    def test_release_needs_safe_browsing_built_in(self):
+        # S4: a set secret that the build never reads ships Safe Browsing off.
+        check = self.job(self.wf("release.yml"), "check")
+        self.assertIn("SADIM_SAFEBROWSING_KEY", check)
+        self.assertIn("--with-google-safebrowsing-api-keyfile", check)
+        self.assertIn("mozconfigs/common", check)
+
+
+class VpnBridge(unittest.TestCase):
+    """The VPN never keeps or logs the bridge's output, which names every host it resolves (S17)."""
+
+    def test_bridge_output_is_drained_not_kept(self):
+        text = (REPO / "vpn/SadimVPNBridge.sys.mjs").read_text(encoding="utf-8")
+        self.assertIn("while (await pipe.readString())", text)
+        self.assertNotRegex(text, r"=\s*await\s+pipe\.readString\(")
 
 
 if __name__ == "__main__":
