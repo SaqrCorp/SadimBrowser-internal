@@ -107,6 +107,11 @@ pref("app.update.background.allowUpdatesForUnelevatedInstallations", true);
 // row 59).
 pref("extensions.systemAddon.update.enabled", false);
 pref("extensions.systemAddon.update.url", "");
+// No location lookup through Google: Sadim has no Google location key, so
+// Firefox's default would post the nearby Wi-Fi networks to googleapis.com for
+// an answer it cannot get (docs/AUDIT-2026-12.md S8). The weather asks Nour by
+// IP or a picked city and never uses geolocation.
+pref("geo.provider.network.url", "");
 
 // Telemetry and data reporting. Upload is also compiled out: the build sets
 // neither MOZILLA_OFFICIAL nor MOZ_TELEMETRY_REPORTING.
@@ -276,6 +281,12 @@ pref("network.trr.mode", 0);
 pref("network.trr.uri", "https://dns.quad9.net/dns-query");
 pref("network.trr.default_provider_uri", "https://dns.quad9.net/dns-query");
 pref("doh-rollout.provider-list", "[{\"uri\":\"https://dns.quad9.net/dns-query\",\"UIName\":\"Quad9\"},{\"uri\":\"https://mozilla.cloudflare-dns.com/dns-query\",\"UIName\":\"Cloudflare\"},{\"uri\":\"https://dns.nextdns.io/dns-query\",\"UIName\":\"NextDNS\"}]");
+// Mozilla's DoH rollout stays off in every region. Remote Settings' doh-config
+// turns it on by region (the United States, Canada, Ukraine and Russia on
+// 2026-12-11), which sets doh-rollout.mode and resolves through a partner even
+// with network.trr.mode 0 above. DoHConfig reads this pref before the remote
+// record, so DNS over HTTPS starts only from Settings (docs/AUDIT-2026-12.md S7).
+pref("doh-rollout.enabled", false);
 // --- end of privacy ------------------------------------------------------------
 
 // Sadim's features (features/, docs/research/unique-features.md).

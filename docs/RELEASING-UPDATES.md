@@ -88,6 +88,12 @@ they are committed. These steps replace them.
 
 The primary private key lives only in an environment secret, so only a job in that environment can read it.
 
+**Paused (`docs/AUDIT-2026-12.md` S1).** The repository has no `release` environment yet (checked 2026-12-11), so
+there is nowhere safe to put this secret: a repository secret is readable by any workflow a writer pushes.
+`release.yml`'s sign job is off until the steps below are done (the repository is public, so environments are free), and an
+admin sets the repository variable `SADIM_RELEASE_ENV_PROTECTED` to `true`. Until then, do not add the key to GitHub. Sign each MAR offline with `scripts/sign-mar.sh sign` and
+`verify`, then upload the signed files to the draft release by hand.
+
 1. Repository Settings, Environments, New environment, name it `release`.
 2. Deployment protection: tick Required reviewers and add yourself; under Deployment branches and tags choose Selected
    branches and tags and add the tag rule `v*`. Do this before adding the secret: GitHub creates an environment with
@@ -141,9 +147,8 @@ number; the version Firefox sees stays the ESR's, so add-ons and security adviso
 7. Open a pull request that copies the draft's `channels.json` over `updates/channels.json`. The review is the
    second sign-off. Merge it, then deploy the Worker (section 6).
 
-**The repository is private.** GitHub serves a private repository's release files only to signed-in members, so
-clients cannot download MARs from it. Either the repository becomes public before the first release, or the MARs
-move to Cloudflare R2 (10 GB free, no egress fees; `docs/RESEARCH.md` section 4) and `--url` points there
+**The repository is public (since 2026-12-11).** Clients can download MARs from its releases. If it goes private
+again, GitHub serves release files only to signed-in members, and the MARs move to Cloudflare R2 (10 GB free, no egress fees; `docs/RESEARCH.md` section 4) and `--url` points there
 `[CONFIRM]`.
 
 ## 6. The update server

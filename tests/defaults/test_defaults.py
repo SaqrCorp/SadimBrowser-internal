@@ -81,6 +81,19 @@ class FreshProfile(unittest.TestCase):
         self.assertIs(self.prefs["sadim.home.news"], False)
         self.assertEqual(self.prefs["sadim.home.city"], "")
 
+    def test_dns_over_https_only_from_settings(self):
+        # Off, and Mozilla's regional rollout cannot turn it on (docs/AUDIT-2026-12.md S7).
+        self.assertEqual(self.prefs["network.trr.mode"], 0)
+        self.assertIs(self.prefs["doh-rollout.enabled"], False)
+
+    def test_no_network_geolocation(self):
+        # No Wi-Fi networks posted to a location service Sadim has no key for (S8).
+        self.assertEqual(self.prefs["geo.provider.network.url"], "")
+
+    def test_no_region_lookup(self):
+        self.assertEqual(self.prefs["browser.region.network.url"], "")
+        self.assertIs(self.prefs["browser.region.update.enabled"], False)
+
     def test_unloaded_tabs_and_compact_density(self):
         # docs/research/browser-ux-feedback.md, A4 and B1.
         self.assertIs(self.prefs["browser.tabs.fadeOutUnloadedTabs"], True)

@@ -79,12 +79,14 @@ def run(d, spaces_module=SPACES_MODULE):
         d,
         """let r=id=>document.getElementById(id).getBoundingClientRect();
            let u=r('urlbar-container'), s=r('sidebar-container'), t=r('tabbrowser-tabbox'), tabs=r('tabbrowser-tabs');
-           return {u:[u.left,u.right,u.bottom], s:[s.left,s.right], t:[t.left,t.top], tabsTop: tabs.top, rtl: window.RTL_UI};""",
+           // The page panel sits --sadim-inset in from the window (browser.css, row I2).
+           return {u:[u.left,u.right,u.bottom], s:[s.left,s.right], t:[t.left,t.top], tabsTop: tabs.top, rtl: window.RTL_UI,
+                   inset: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sadim-inset')) || 0};""",
     )
     u, s, t = rects["u"], rects["s"], rects["t"]
     check("address field inside the sidebar", u[0] >= s[0] - 1 and u[1] <= s[1] + 1, str(rects))
     check("address field above the tabs", u[2] <= rects["tabsTop"] + 1, str(rects))
-    check("page starts at the top of the window", t[1] <= 1, str(rects))
+    check("page starts at the top of the window", t[1] <= rects["inset"] + 1, str(rects))
     side_ok = s[0] > t[0] if rects["rtl"] else s[1] <= t[0] + 8
     check("sidebar on the inline-start side", side_ok, str(rects))
     check(
@@ -143,14 +145,20 @@ def run(d, spaces_module=SPACES_MODULE):
         d,
         """let s=document.getElementById('sidebar-container').getBoundingClientRect();
            let t=document.getElementById('tabbrowser-tabbox').getBoundingClientRect();
-           return {s:[s.left,s.right], t:[t.left,t.right], w: innerWidth};""",
+           return {s:[s.left,s.right], t:[t.left,t.right], w: innerWidth,
+                   inset: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sadim-inset')) || 0};""",
     )
     check(
         "compact: sidebar out of the window",
         offscreen["s"][1] <= 1 or offscreen["s"][0] >= offscreen["w"] - 1,
         str(offscreen),
     )
-    check("compact: page fills the window", offscreen["t"][0] <= 1 and offscreen["t"][1] >= offscreen["w"] - 1, str(offscreen))
+    edge = offscreen["inset"] + 1
+    check(
+        "compact: page fills the window",
+        offscreen["t"][0] <= edge and offscreen["t"][1] >= offscreen["w"] - edge,
+        str(offscreen),
+    )
     chrome(d, "gURLBar.focus()")
     check("compact: focus in the address field shows it", wait(d, "return document.documentElement.hasAttribute('sadim-compact-shown')"))
     chrome(d, "gBrowser.selectedBrowser.focus()")

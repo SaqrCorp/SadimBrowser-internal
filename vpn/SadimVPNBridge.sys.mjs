@@ -199,17 +199,13 @@ export class WireGuardBridge {
     });
     // Drain output so the bridge never blocks on a full pipe. Even with
     // --silent, wireproxy logs every host name it resolves ("Resolving
-    // address for ..."), so its output is never shown or kept, except the
-    // last lines when it fails to start.
-    let tail = "";
+    // address for ..."), so its output is never shown, kept or logged, not
+    // even when it fails to start (AGENTS.md, vpn/ contract).
     let listening = false;
     for (let pipe of [this.#process.stdout, this.#process.stderr]) {
       (async () => {
-        let text;
-        while ((text = await pipe.readString())) {
-          if (!listening) {
-            tail = (tail + text).slice(-2000);
-          }
+        while (await pipe.readString()) {
+          // discarded
         }
       })().catch(() => {});
     }
@@ -224,7 +220,7 @@ export class WireGuardBridge {
     await IOUtils.remove(confPath, { ignoreAbsent: true });
     if (!listening) {
       this.stop();
-      console.error("Sadim VPN: the WireGuard bridge did not listen.", tail.trim());
+      console.error(`Sadim VPN: the WireGuard bridge did not listen (${exited ? "it exited" : "timed out"}).`);
       throw new Error(exited ? "start" : "timeout");
     }
   }
