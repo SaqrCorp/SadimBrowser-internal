@@ -183,6 +183,29 @@ for dir in "$repo"/privacy/locales/*/; do
 done
 # --- end of privacy --------------------------------------------------------
 
+echo "Features: features/ to browser/components/sadimfeatures"
+# Sadim's own chrome code (address bar actions, F2, Hijri dates, the reader's
+# date line), listed in Firefox's build by patches/0090 to 0094. Its strings
+# are new files in each locale, read as browser/sadim/features.ftl; Arabic
+# needs scripts/fetch-l10n.sh first. A target that exists fails here.
+target="$src/browser/components/sadimfeatures"
+[ ! -e "$target" ] || { echo "error: browser/components/sadimfeatures already exists in Firefox" >&2; exit 1; }
+mkdir -p "$target"
+cp "$repo"/features/moz.build "$repo"/features/jar.mn "$repo"/features/*.mjs "$target/"
+for dir in "$repo"/features/locales/*/; do
+  locale="$(basename "$dir")"
+  if [ "$locale" = en-US ]; then
+    ftl="$src/browser/locales/en-US/browser/sadim/features.ftl"
+  else
+    [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+    ftl="$src/l10n-base/$locale/browser/browser/sadim/features.ftl"
+  fi
+  [ ! -e "$ftl" ] || { echo "error: ${ftl#"$src"/} already exists" >&2; exit 1; }
+  mkdir -p "$(dirname "$ftl")"
+  cp "$dir/features.ftl" "$ftl"
+  echo "  features.ftl ($locale)"
+done
+
 echo "Illustrations: the Sadim tile for Mozilla's mascot"
 # Firefox shows its fox mascot (Kit, a Mozilla mark) in Settings' default
 # browser card and the PDF viewer's promo. The Sadim tile takes its place.

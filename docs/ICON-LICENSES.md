@@ -43,8 +43,11 @@ direction (back, forward).
 1. Find the icon on https://icons.sqr.workers.dev/ and copy its name.
 2. Add the Firefox path it replaces and the name to `ICONS` in `scripts/sync-icons.mjs`, keeping the list sorted.
    An icon for the Wasl panel goes in `ADDON_ICONS` instead: it is written to `extensions/wasl/extension/icons/` in
-   `currentColor` (the panel draws it as a CSS mask), with the same three notices beside it. Icons for Sadim's other
-   pages (search choice, the catalogue) get their own output when those pages land.
+   `currentColor` (the panel draws it as a CSS mask), with the same three notices beside it. Icons for Sadim's
+   address bar actions go in `FEATURE_ICONS`, by name only; the script rewrites
+   `theme/browser/themes/shared/sadim/icons/` whole from that list (served as
+   `chrome://browser/skin/sadim/icons/<name>.svg`, registered by `patches/0094-sadim-feature-styles.patch`). Icons
+   for Sadim's other pages (search choice, the catalogue) get their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/` and `extensions/wasl/extension/icons/` files together. Never edit
    them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and `wasl-16.svg`, a copy of the theme's one-colour

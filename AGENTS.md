@@ -70,6 +70,8 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `docs/research/content-and-ranking.md` | Frecency, top sites, tile icons, fresh-profile network calls, Nour as the search engine, the Wasl panel and the curated empty state | Update when a ranking, tile or network default changes |
 | `docs/research/ai-page-actions.md` | How Brave, Edge, Opera and Firefox ESR offer AI page and selection actions, what each sends and their English and Arabic labels, beside Sadim's Wasl page actions | Research only; re-test before relying on vendor behaviour |
 | `docs/research/usable-browser-checklist.md` | 67 checks a build must pass before it is called usable | Replace "to test in Sadim" with date, commit and result as checks run |
+| `docs/research/unique-features.md` | Address bar actions, tab search, split view, Arabic reader view, Hijri dates, Arabic defaults, workspaces and spell check: how others do them, threats, cost, licence, Sadim's choice, rebase cost | Cite a URL, a source path or a dated run; mark the rest UNVERIFIED; other browsers' names stay out of the interface |
+| `docs/research/img/` | Dated screenshots cited by the research pages | Name `<what>-<YYYY-MM-DD>.png` |
 | `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, and the feature matrix against the four major browsers (section 9), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>-<date>.png`; build pull requests cite the section they follow |
 | `docs/SECURITY.md` | Threat model, assets, trust boundaries, the testable requirements R1 to R7 (attach-only, no page to chrome, add-on signing, no data upload, checked build inputs, CI least privilege, names), locked defaults and the audit's findings by severity | Update with every finding, lock or boundary change; `.github/SECURITY.md` stays the reporting policy |
@@ -100,6 +102,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `scripts/keys/tor-browser-developers.asc` | The Tor Browser Developers signing key (primary `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`) | Replace only with the Tor Project's published key; the signing subkey expires 2028-11-28 |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays, the Private window with Tor (`components/tor/` and the verified tor bundle) and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it. The VPN block (between the patches and Branding) copies `vpn/` and downloads the sha256-pinned wireproxy |
+| `scripts/apply.sh` | Applies patches, branding, the `theme/` icons and `theme/**/sadim/` files, the Sadim tile over Mozilla's fox illustrations, `features/` (to `browser/components/sadimfeatures`, its Fluent into `browser/locales/en-US` and `l10n-base`), preferences, string overlays and a platform mozconfig to an extracted tree | One entry point for CI and people; a `sadim/` file that Firefox already has fails it |
 | `scripts/fetch-l10n.sh` | Checks out Mozilla's translations for given locales (`ar`) into `<source>/l10n-base` at the firefox-l10n commit in the pinned release's `l10n-changesets.json` | Never a different commit than the release's |
 | `scripts/apply-l10n.py` | For Arabic, first rewrites every form of «لسان» to «تبويب» in Mozilla's files (`arabic_tabs`); then replaces Fluent messages by id and `.properties` keys from `l10n/<locale>/`, appends `.properties` keys named `SADIM_*`, and copies files under a `sadim/` folder as new files; last, puts a right-to-left mark after the closing punctuation of the Arabic installer strings (`rtl_marks`) | Fails on a missing file, id or key, a new key not named `SADIM_*`, a `sadim/` file Firefox already has, or an unknown form of «لسان» |
 | `scripts/make-installers.sh` | Builds the English and Arabic Windows installers from the packaged zip: `setup.exe` per language through Mozilla's objdir make targets, the Arabic `helper.exe` and `distribution/setup.ini` («سديم») in a copy of the zip, then `./mach repackage installer` with Sadim's 7-Zip tag | Runs in CI after `./mach package-multi-locale`; prints each installer's name and bytes; fails if the Arabic package lacks its `helper.exe` or `setup.ini` |
@@ -148,6 +151,19 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0060` to `0062` the Private window with Tor (build and packaging, menus and shortcut, Settings group) | Keep the set small |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; the ".onion available" button on | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `scripts/sync-icons.mjs` | Fetches the Saqr Icons named in its `ICONS` list at the pinned commit into `theme/`, and those in `FEATURE_ICONS` into `theme/browser/themes/shared/sadim/icons/`; fails on a missing name | Rerun and commit `theme/` together; never edit `theme/` by hand outside `sadim/` folders, which it leaves alone except `sadim/icons/` |
+| `theme/` | Saqr Icons at the paths of the Firefox toolbar icons they replace, plus Saqr Icons' licence notices | Generated; `scripts/apply.sh` fails if Firefox no longer has a target file |
+| `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Wasl's colours as Firefox's design tokens, light and dark, unlayered so they win; Firefox's own shapes, sizes and spacing stay; IBM Plex Sans Arabic for Arabic), `content.css` (Firefox's pages and the new tab), `fonts/` (IBM Plex Sans Arabic and its OFL) | Hand-written; every value from Wasl's `tokens.css`; never under a user theme or high contrast; registered by `patches/0002-sadim-theme.patch` |
+| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules tokens cannot reach), `wasl.svg` (the Wasl mark for the sidebar's provider icon, from Wasl's `WaslMark.tsx`), `features.css` (the address bar's list of actions and its flat typed buttons, split view's chosen panel, splitter and footer, the splitter's colour with no transition; registered by `patches/0094`) | Hand-written; the Wasl mark is never redrawn |
+| `theme/browser/themes/shared/sadim/icons/` | The Saqr Icons for Sadim's address bar actions | Generated by `scripts/sync-icons.mjs` (`FEATURE_ICONS`); never edit by hand |
+| `theme/toolkit/themes/shared/sadim/reader.css` | Reader view: Saqr surfaces and gold links in light and dark; IBM Plex Sans Arabic, larger and with more line space, and no italics for Arabic articles; the date line; none of Firefox's reader fades or slides | Hand-written; registered by `patches/0091`; other reader themes keep Firefox's colours |
+| `features/` | Sadim's chrome code: address bar actions and the F2 key (`SadimQuickActions`, `SadimFeatures`), the list's groups, order and shortcuts (`SadimActionsList`), Hijri dates and the reader date line (`SadimDates`), the Settings Regional group, English and Arabic Fluent, Node unit tests; `features/README.md` lists the files and hooks | New chrome code goes here, not into patches; every string in `locales/*/features.ftl` |
+| `docs/ICON-LICENSES.md` | Where the icons come from, how to add one, and the CC BY 4.0, ISC and MIT attribution | Update with every icon change |
+| `scripts/requirements.txt` | Pinned Python packages for `make-branding-art.py` | Each has a row in `docs/DEPENDENCIES.md` |
+| `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
+| `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0090` to `0096` Sadim's features (`features/`), reader view, Hijri dates, the Settings Regional group, feature styles, the actions list and the split view picker | Keep the set small; features add calls into `features/`, not logic |
+| `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; address bar actions and the translate action on; `sadim.regional.hijri.enabled` (Sadim's own pref, off) | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
 | `tests/security/` | `test_security.py`: static checks of `docs/SECURITY.md`'s requirements (locks, patches, downloads, workflows); stdlib only | Run in `security.yml`; a new forbidden pattern needs a reason in the test |
@@ -320,6 +336,18 @@ tab, the add-on reads it with `scripting.executeScript` and sends the text to th
 with Sadim's app tools; Wasl hands a proposed action back as a `client_tool` event, Sadim shows a card, and runs it
 through WebExtension APIs only after the user presses Run. Add-ons come from addons.mozilla.org, signed by Mozilla.
 Replace this paragraph with the real flow when code lands.
+
+Features (`features/`, `patches/0090` to `0096`): at each window's delayed startup `SadimFeatures.init` links
+`browser/sadim/features.ftl`, loads `features.css` and adds F2. When Firefox loads its address bar actions,
+`QuickActionsLoaderDefault.load()` calls `SadimQuickActions.load`, which adds Sadim's actions and removes help and
+Labs. F2 runs `gURLBar.search(">")`, Firefox's Actions mode, whose provider (`patches/0095`) lists only the actions
+that can run now, ordered and headed by `SadimActionsList` (Tabs, Page, Sadim, Settings), each with the shortcut of
+its Firefox `<key>`; `features.css` draws them as one row each, about eight visible, the rest scrolling. The split
+view picker (`about:opentabs`, `patches/0096`) sits on the neutral surface in a flat panel. The Wasl and Tor actions show only when
+`window.SadimWasl.run(action, window)` or `window.SadimTor.openWindow(window)` exists. Reader view links
+`reader.css` and calls `SadimDates.showReaderDate` after the reading time. With `sadim.regional.hijri.enabled` on
+(off by default), mozIntl's `DateTimeFormat` writes dates in the Umm al-Qura calendar and the reader adds the Hijri
+date; the Settings, Languages, Regional group («إقليمي», `sadimRegional`) sets it.
 
 ## 5. Invariants
 
@@ -550,6 +578,40 @@ Replace this paragraph with the real flow when code lands.
   pull requests" on, an owner step (`docs/RELEASING.md`, "Owner steps"; owner's decision, 2026-12-10) that the
   workflow token cannot set (403). Until then the issue links the branch and the run passes. It runs daily, so an
   unscheduled Mozilla security release is seen within a day (owner's decision, 2026-12-10).
+- The actions list is Firefox's address bar list in Actions mode: arrows, Enter and Escape work as for any result,
+  but nothing is selected until an arrow key is pressed, so Enter right after typing does nothing (Firefox's
+  behaviour). Firefox's split view keys (`key_addTabSplitView`, `key_separateTabSplitView`) have no key yet, so those
+  rows show no shortcut. The reading time's range ("10 to 13 minutes" with an en dash) is Firefox's string and stays as Firefox writes it.
+- Sadim changes colours only; buttons, toggles, cards, menus and panels keep Firefox's shapes (no pills, no Sadim
+  shadows; `docs/DESIGN.md`, Frame). The address bar and the new tab keep the concept's radii. Firefox's own focus
+  border in the accent marks the focused address bar; the halo is gone.
+- F2 opens the address bar actions `[CONFIRM]`. about:keyboard lists only keys hardcoded in `CustomKeysParent.sys.mjs`,
+  so F2 is not listed or changeable there.
+- Hijri dates are a regional feature, off by default for everyone, Arabic interface included (owner, 2026-12-11,
+  `.agents/memory/international-defaults.md` on #13): `sadim.regional.hijri.enabled` is false and the reader adds the
+  Hijri date only when it is on. The Regional group (`sadimRegional`, heading `sadim-regional-header`) is in Settings,
+  Languages; the international PR builds the full Regional section, and whichever merges second joins the two.
+  Sidebar history and Firefox View headings use Fluent `DATETIME()`, and the Library's month
+  folders `nsNavHistory::GetMonthName`, both C++; they stay Gregorian.
+- Firefox 153's reader view sets the font type as `--font-family` in the root's style attribute, not as a body class,
+  so `reader.css` matches `:root[style*="--font-family: sans-serif;"]`; a change there in Firefox drops the Arabic
+  font silently.
+- `features.ftl` loads as an optional Fluent resource (`FEATURES_FTL` in `features/SadimDates.sys.mjs`,
+  `{ path, optional: true }`) in the browser window, Settings, the reader and the actions' word lists. A language pack
+  from addons.mozilla.org has no Sadim file, and a required one would put the whole document in English; optional,
+  only Sadim's messages fall back to English. Never load it with `insertFTLIfNeeded` or `<link rel="localization">`.
+- The Settings group id `sadimRegional` is shared with the international work (#25), which adds its switches there;
+  keep the id and the pref names (`sadim.regional.*`).
+- The features' Node tests (`features/tests/`) are not run in CI. The Settings group, the reader date line and the
+  feature styles can be checked only in a built browser, by hand.
+- `sadim.regional.hijri.enabled` appears quoted in the patched `mozIntl.sys.mjs` and in `SadimDates.sys.mjs`, so a check that
+  every pref in `settings/prefs.js` exists in the patched tree finds it.
+- The Wasl and Tor actions wait on hooks those features put on the window: `SadimWasl.run(action, window)` with
+  "summarise", "translate", "explain-selection" or "ask-page", and `SadimTor.openWindow(window)`. A hook set after the
+  window opens calls `SadimQuickActions.refresh()`. Wasl translates and explains only a selection, and those two
+  actions show only when the page has one; a whole page is translated by Firefox Translations (`cmd_translate`).
+- Arabic spell check is not bundled: the addons.mozilla.org dictionary is GPL-2.0-or-later with a 2012 word list
+  `[CONFIRM]` (`docs/research/unique-features.md` section 6). Workspaces are not built (section 7).
 - ESR builds do not compile in `MOZ_REQUIRE_SIGNING` (release and beta only); the pref decides, so Sadim must keep
   `xpinstall.signatures.required` true.
 - Even Mozilla's `unofficial` branding says Firefox and Mozilla in `brand.ftl`; replace every value.

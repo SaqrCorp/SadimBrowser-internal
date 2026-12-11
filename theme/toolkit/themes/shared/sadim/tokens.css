@@ -107,6 +107,12 @@
     --panel-text-color: var(--sadim-text);
     --panel-border-color: var(--sadim-line-subtle);
 
+    /* Address bar results: a flat neutral row under the pointer and a step darker when selected, never the
+       system's selection colour (Firefox uses it with the native theme on Linux) */
+    --urlbarview-background-color-hover: var(--sadim-hover);
+    --urlbarview-background-color-selected: light-dark(#e6e6e2, #34353b);
+    --urlbarview-text-color-selected: var(--sadim-text);
+
     /* The frame: the tab strip on the frame tone, the toolbar a step lighter, the chosen tab on the page */
     --toolbox-background-color: var(--sadim-frame);
     --toolbox-background-color-inactive: var(--sadim-frame);

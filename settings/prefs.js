@@ -294,3 +294,16 @@ pref("network.trr.uri", "https://dns.quad9.net/dns-query");
 pref("network.trr.default_provider_uri", "https://dns.quad9.net/dns-query");
 pref("doh-rollout.provider-list", "[{\"uri\":\"https://dns.quad9.net/dns-query\",\"UIName\":\"Quad9\"},{\"uri\":\"https://mozilla.cloudflare-dns.com/dns-query\",\"UIName\":\"Cloudflare\"},{\"uri\":\"https://dns.nextdns.io/dns-query\",\"UIName\":\"NextDNS\"}]");
 // --- end of privacy ------------------------------------------------------------
+
+// Sadim's features (features/, docs/research/unique-features.md).
+// Address bar actions: on, as in Firefox; ">" or F2 lists them. Translate this
+// page and Firefox's about:translations action stay available.
+pref("browser.urlbar.suggest.quickactions", true);
+pref("browser.urlbar.shortcuts.actions", true);
+pref("browser.translations.quickAction.enabled", true);
+// Hijri dates (Umm al-Qura) in history, downloads, page details and the reader
+// view: a regional feature, off for every user and every interface language,
+// Arabic included, until the user turns it on in Settings, Regional (owner,
+// 2026-12-11, .agents/memory/international-defaults.md on #13). Sadim's own
+// preference, read by patches/0092 and features/SadimDates.sys.mjs.
+pref("sadim.regional.hijri.enabled", false);

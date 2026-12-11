@@ -43,14 +43,14 @@ rebuilt. Firefox's own pages (settings, `about:addons`, dialogs) keep their layo
 - **Gold marks one thing at a time:** the focused address bar, the active tab indicator, the Wasl send button.
   Primary buttons are ink (`SAQR_AGENT_INSTRUCTIONS.md` 2.1: `#DAA842` never as text on light surfaces; gold text
   is `#8A6420`).
-- **Firefox's controls (owner, 2026-12-11).** Radii, shadows, spacing, type sizes and controls stay Firefox's own:
-  moz-button, moz-toggle, moz-card and the plain section heading as about:preferences uses them, and the panel
-  padding and row heights of the protections panel and app menu. Sadim changes colours only, so its sections sit
-  beside Firefox's without a seam. One toggle style everywhere, Firefox's, tinted only by the accent token. No pill
-  buttons, no card shadows, no glow rings.
+- **Firefox's shapes and spacing** (owner, 2026-12-11): buttons, toggles, checkboxes, cards, menus, panels and
+  address bar rows keep Firefox's radii, padding, row heights, type sizes and shadows, so a Sadim surface beside a
+  Firefox one shows no seam. Sadim changes their colours only; the accent tints the focused or selected item. No
+  pills, no shadowed cards, one toggle (Firefox's `moz-toggle`) and one checkbox (`moz-checkbox`). The address bar
+  and the new tab keep the radii of the owner's concept.
 - **Every value is a token** (`tokens.css`, copied from Wasl), and every layout rule uses logical properties.
 - **How it is built (2026-12-10):** `theme/toolkit/themes/shared/sadim/tokens.css` sets Firefox's own design tokens
-  (surfaces, text, accent, buttons, fields, tabs, panels, radii) to Wasl's values in light and dark. Firefox keeps its
+  (surfaces, text, accent, buttons, fields, tabs, panels) to Wasl's colours in light and dark. Firefox keeps its
   tokens in cascade layers; Sadim's rules are not layered, so they win without `!important`. A user theme and high
   contrast mode keep Firefox's values. `content.css` styles the new tab and Firefox's pages, `browser.css` the few
   frame rules tokens cannot reach (separators). Radii and shadows are Firefox's (2026-12-11). Arabic text uses IBM Plex
