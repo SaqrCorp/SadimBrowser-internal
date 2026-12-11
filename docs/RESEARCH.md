@@ -9,7 +9,7 @@ Re-check before relying on any of it: this market changed several times in 2026.
 Contents: 1. AI browsers. 2. What they agree on. 3. Engines and the Firefox fork. 4. Signing, distribution and
 updates. 5. Services Sadim would use, with free limits. 6. Add-ons stores. 7. Android. 8. Gecko pieces Sadim's plan
 relies on. 9. Feature matrix: the minimum every major browser ships. 10. How Google handles international and
-regional use.
+regional use. 11. What people like and hate (2026-12-11). 12. Mistakes we won't make. 13. What users ask for.
 
 Deeper studies of how browsers are built, installed, updated and maintained, and how they look and behave in English
 and Arabic, with captures, are in [docs/research/](research/README.md) (2026-12-10). That folder also maps each build
@@ -703,3 +703,379 @@ Sources (all opened on 2026-12-11):
 - Chromium at tag 159.0.8154.58 (https://chromium.googlesource.com/chromium/src/ ) and its search engine data at the
   commit above, read for the paths and lines named in section 10.1.
 
+## 11. What people like and hate
+
+Read on 2026-12-11 for the owner's question "what do people like and hate about browsers and search engines". It
+weighs the international market first; Arabic and right-to-left findings have their own subsection. Each point gives
+the date and score that were showing when it was read. Quotes are kept short, and commenters are not named.
+
+**Sources and counts.**
+
+- **Reddit.** reddit.com answers this sandbox with 403, so Reddit was read through the Arctic Shift archive
+  (`arctic-shift.photon-reddit.com`). Its keyword search timed out, so threads were found with web searches (76
+  queries). 579 threads were skimmed for title, score and date; the comment trees of 60 were read.
+  - Most of those threads come from r/browsers (143), r/firefox (54), r/brave_browser (41), r/chrome (27),
+    r/zen_browser (25), r/duckduckgo (22), r/MicrosoftEdge (21), r/operabrowser (21), r/vivaldibrowser (20) and
+    r/ArcBrowser (20).
+- **Hacker News.** 34 Algolia queries (24 for stories, 10 for comments) since 2025-01-01, about 1,500 hits skimmed.
+- **Vendor forums.** Brave Community (about 330 skimmed, 21 read), Mozilla Connect through its RSS feeds (about
+  300, plus 8 monthly top-voted recaps), Microsoft Q&A (160, 7), Chrome Help (170, 4), Google Search Help (70, 4),
+  DuckDuckGo's help pages and GitHub (75 issues, 3), the Vivaldi forum (90, 7), Kagi feedback (90, 6), the Opera
+  forums (150, 3), Zen's GitHub issues (counts through the API) and Google Play (18 reviews; it shows only three per
+  app without JavaScript).
+- **Blocked:** reddit.com itself; support.mozilla.org (a bot check); Mozilla Connect's pages and API (Cloudflare;
+  only RSS answered, without vote counts); the Microsoft Feedback portal (needs JavaScript); search on the Opera forum
+  (needs a login).
+- **Non-English communities.** Searched: r/de, r/france, r/india and r/IndiaTech, r/indonesia, r/Turkey and
+  r/brasil. They gave little. r/indonesia and r/Turkey matched only threads about reaching Reddit itself. r/france
+  had one thread on Brave Search ([1j1rf8d](https://www.reddit.com/r/france/comments/1j1rf8d/), 2025-03-02, 9
+  points). r/IndiaTech had a Chrome or Brave poll ([1smv6xx](https://www.reddit.com/r/IndiaTech/comments/1smv6xx/),
+  2026-04-16, 52 comments). Non-English views are **thin** here; the English subreddits are international, but
+  mostly North American and European.
+
+**Where evidence is thin.** There are few 2025 to 2026 Reddit threads about Bing (none above 20 points), Opera's ads,
+Edge's MSN feed or Chrome's memory use, and few Arabic ones. Those rows lean on vendor forums and Hacker News, and
+say so.
+
+### 11.1 Browsers
+
+**Chrome.**
+- **Liked:** it works everywhere and syncs everywhere; people mostly mention it when explaining why they left.
+- **Hated, first: ad blocking.** Google removed Manifest V2, and with it uBlock Origin.
+  - Google's timeline says Chrome 138 was "the final version of Chrome to support Manifest V2 extensions"; the
+    remaining MV2 extensions were removed from the Web Store on 2026-08-31
+    (https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline).
+  - Hacker News: [43322922](https://news.ycombinator.com/item?id=43322922), 2025-03-10, 1,972 points, "uBlock Origin
+    is no longer available on the Chrome Store"; [49514878](https://news.ycombinator.com/item?id=49514878),
+    2026-08-31, 761 points.
+  - Users report that the last flag to turn MV2 back on goes in Chrome 150 or 151:
+    [r/uBlockOrigin 1tlkaaw](https://www.reddit.com/r/uBlockOrigin/comments/1tlkaaw/) (2026-05-23, 723) and
+    [r/browsers 1ty3ibx](https://www.reddit.com/r/browsers/comments/1ty3ibx/) (2026-06-06, 273).
+- **Also hated: Gemini everywhere.** "Ask Gemini" in the right-click menu is "an option I do not want or need, and it
+  gets in the way" ([Chrome Help 433452524](https://support.google.com/chrome/thread/433452524), 2026-05-13, 444
+  upvotes). Another example: [r/chrome 1p0cp2w](https://www.reddit.com/r/chrome/comments/1p0cp2w/), 2025-11-18.
+
+**Edge.**
+- **Liked:** speed and memory on Windows ([r/browsers 1rg6rfh](https://www.reddit.com/r/browsers/comments/1rg6rfh/),
+  2026-02-27, 12 points: "Bloated, but that depends on what you want"). Little praise turned up.
+- **Hated, first: it pushes itself on people.** Windows asks users to switch to Edge, or changes the default.
+  - [r/FuckMicrosoft 1o44peh](https://www.reddit.com/r/FuckMicrosoft/comments/1o44peh/), 2025-10-11, 557: "Windows
+    11 25H2 changed my default browser to Edge without me asking".
+  - [r/technews 1l293zj](https://www.reddit.com/r/technews/comments/1l293zj/), 2025-06-03, 831: the nagging stopped
+    only in Europe.
+  - [r/technews 1sal01c](https://www.reddit.com/r/technews/comments/1sal01c/), 2026-04-02, 263.
+- **Also hated: the MSN feed, Copilot, and features taken away.**
+  - MSN feed: [Q&A 5903238](https://learn.microsoft.com/en-us/answers/questions/5903238), 2026-05-27.
+  - Copilot on the home page: [Q&A 5668671](https://learn.microsoft.com/en-us/answers/questions/5668671),
+    2025-12-18.
+  - Removed features: [Q&A 6006705](https://learn.microsoft.com/en-us/answers/questions/6006705), 2026-09-17, says
+    they were removed "for a more concentrated effort on AI features". Collections went in Edge 153 (section 9,
+    [E12]).
+  - Passwords: [HN 48012735](https://news.ycombinator.com/item?id=48012735), 2026-05-04, 644 points, "stores all
+    passwords in memory in clear text".
+
+**Brave.**
+- **Liked:** the built-in blocker, especially on Android, where extensions are scarce.
+  - [r/browsers 1ru96o3](https://www.reddit.com/r/browsers/comments/1ru96o3/), 2026-03-15, top comment: "nothing
+    beats Brave in terms of ad blocking, fingerprinting and compatibility".
+  - A review of Brave on Google Play (https://play.google.com/store/apps/details?id=com.brave.browser, 2026-04-21):
+    "No ads on YouTube is a game changer".
+- **Hated, first: crypto, rewards, VPN, Leo and news switched on by default.**
+  - [r/browsers 1u3qh2w](https://www.reddit.com/r/browsers/comments/1u3qh2w/), 2026-06-12, 518 points: "It's time to
+    stop using Brave".
+  - [r/brave_browser 1q3p9aj](https://www.reddit.com/r/brave_browser/comments/1q3p9aj/), 2026-01-04, 145: bloat
+    "should be opt-in instead of opt-out".
+  - [Brave Community 600951](https://community.brave.com/t/600951), 2025-02-26: "useless sh!tcoin, pointless vpn,
+    news that no one wants".
+  - Leo cannot be removed: "there's no way to 'remove' it", in a staff reply on
+    [638478](https://community.brave.com/t/638478) (2025-08-08, 13,659 views).
+  - Brave's answer is Brave Origin, a paid version without the extras
+    ([r/browsers 1sps2dg](https://www.reddit.com/r/browsers/comments/1sps2dg/), 2026-04-19, 282: "charged $59.99 to
+    give you back the browser they ruined").
+
+**Opera and Opera GX.**
+- **Liked:** GX's look and gaming features; tab tools.
+- **Hated, first: trust and ownership.**
+  - [r/BuyFromEU 1izx710](https://www.reddit.com/r/BuyFromEU/comments/1izx710/), 2025-02-28, 444: "Opera is a Chinese
+    owned company".
+  - [r/browsers 1mgqs03](https://www.reddit.com/r/browsers/comments/1mgqs03/), 2025-08-03, 271: a GX user asks what
+    to switch to.
+- **Also hated:**
+  - A VPN icon that cannot be removed ([Opera forum 88828](https://forums.opera.com/topic/88828), 2026-06-02: "You
+    can't, as far as I know").
+  - Tabs reset on start ([89279](https://forums.opera.com/topic/89279), 2026-08-06).
+  - The Aria assistant is hard to turn off.
+  - Ads on the new tab: evidence from 2025 to 2026 is **thin**. The clearest thread is from 2024
+    ([r/operabrowser 18z7fjb](https://www.reddit.com/r/operabrowser/comments/18z7fjb/), 2024-01-05, outside the
+    window).
+
+**Firefox.**
+- **Liked:** full uBlock Origin, on Android too. A review of Firefox on Google Play
+  (https://play.google.com/store/apps/details?id=org.mozilla.firefox, 2026-06-24) says "full uBlock Origin support on
+  mobile is a game-changer". Also liked: on-device translation ([Mozilla Connect](https://connect.mozilla.org/t5/ideas/urdu-language-support/idc-p/124849),
+  2026-05-09: "quietly become one of my favourite") and tab groups.
+- **Hated, first: AI features nobody asked for.**
+  - [r/firefox 1r9wkj4](https://www.reddit.com/r/firefox/comments/1r9wkj4/), 2026-02-20, 2,939 points: "Your
+    Remaining Users Don't Want AI. We Want a Fast Browser."
+  - [r/technology 1prfcid](https://www.reddit.com/r/technology/comments/1prfcid/) (2025-12-20, 16,354) and
+    [1rf4e4d](https://www.reddit.com/r/technology/comments/1rf4e4d/) (2026-02-26, 14,046) cover the AI switch that
+    Firefox 148 shipped (https://www.mozilla.org/en-US/firefox/148.0/releasenotes/).
+  - "Put the AI stuff into an optional add-on" was Mozilla Connect's top idea in
+    [December 2025](https://connect.mozilla.org/t5/discussions/mozilla-connect-monthly-recap-top-voted-ideas-for-december-2025/m-p/114952)
+    and [January 2026](https://connect.mozilla.org/t5/discussions/mozilla-connect-monthly-recap-top-voted-ideas-for-january-2026/m-p/117194).
+    Users want it gone, not merely switchable.
+- **Also hated:**
+  - The 2025 terms of use: [r/firefox 1j2q85s](https://www.reddit.com/r/firefox/comments/1j2q85s/), 2025-03-03, 671,
+    and [HN 43185909](https://news.ycombinator.com/item?id=43185909), 1,149 comments.
+  - The Nova redesign, which can no longer be turned off
+    ([Mozilla Connect, 2026-12-10](https://connect.mozilla.org/t5/discussions/you-disabled-our-option-to-opt-out-of-round-corners-with-nova/m-p/151200):
+    "locked the about:config setting browser.nova.enabled to always be true").
+
+**Vivaldi.**
+- **Liked:** customisation, and the stand against AI.
+  - [r/browsers 1vy9s6e](https://www.reddit.com/r/browsers/comments/1vy9s6e/), 2026-08-25, 331.
+  - "Vivaldi takes a stand: keep browsing human" ([forum 111298](https://forum.vivaldi.net/topic/111298),
+    2025-08-28, 193 posts).
+- **Hated, first: slowdowns since 8.0.** [r/vivaldibrowser 1tjk47o](https://www.reddit.com/r/vivaldibrowser/comments/1tjk47o/)
+  (2026-05-21) and [1wk2553](https://www.reddit.com/r/vivaldibrowser/comments/1wk2553/) (2026-09-18).
+- **Also hated:** so many settings that new users are lost; a list-only ad blocker ("Vivaldi's ad blocker is only
+  list based", [forum 113349](https://forum.vivaldi.net/topic/113349)).
+
+**Zen.**
+- **Liked:** Arc's layout on Firefox. Zen won r/browsers' community vote
+  ([1rhj6qx](https://www.reddit.com/r/browsers/comments/1rhj6qx/), 2026-03-01, 2,118).
+- **Hated, first: memory and stability.**
+  - [r/zen_browser 1nbchrn](https://www.reddit.com/r/zen_browser/comments/1nbchrn/), 2025-09-08, 201.
+  - [r/browsers 1v60woi](https://www.reddit.com/r/browsers/comments/1v60woi/), 2026-07-25, 134: "slow downs and
+    extreme memory usage".
+  - GitHub: [#8932](https://github.com/zen-browser/desktop/issues/8932), performance and memory leaks, 206 comments;
+    [#11994](https://github.com/zen-browser/desktop/issues/11994), all tabs gone after an update, 119 comments.
+  - Since 2025, 7,891 issues have been filed, 826 still open.
+- **Also hated:** window sync turned on by default, which [#12008](https://github.com/zen-browser/desktop/issues/12008)
+  (+79) asks to turn off. Being run by a small team ("maintained by 2 people", in
+  [1xd5v20](https://www.reddit.com/r/browsers/comments/1xd5v20/)).
+
+**Arc.**
+- **Liked:** spaces, profiles per space, and the sidebar; people still say this as it shuts down.
+  - "Arc Browser, for me, is the browser done right" ([HN 50205330](https://news.ycombinator.com/item?id=50205330),
+    2026-10-23).
+  - "Is it possible to replicate the work and personal profile switching ... that Arc does well?"
+    ([r/ArcBrowser 1xzgn6p](https://www.reddit.com/r/ArcBrowser/comments/1xzgn6p/), 2026-11-18).
+- **Hated, first: it was abandoned.** Arc shuts down on 2026-12-22 (https://arc.net/).
+  - [r/ArcBrowser 1xcn06q](https://www.reddit.com/r/ArcBrowser/comments/1xcn06q/), 2026-10-22, 1,118 points, 764
+    comments.
+  - The lesson users drew: "I don't want to use browsers that are projects for people that can be abandoned"
+    ([1xd5v20](https://www.reddit.com/r/browsers/comments/1xd5v20/), 2026-10-23).
+- **Also hated: its successor Dia, for being AI-first.**
+  - [1l8yxs1](https://www.reddit.com/r/ArcBrowser/comments/1l8yxs1/) (2025-06-11, 264) and
+    [1ju99tw](https://www.reddit.com/r/ArcBrowser/comments/1ju99tw/) (2025-04-08, 254).
+  - "in Dia, you cannot even turn" the AI off ([HN 50267281](https://news.ycombinator.com/item?id=50267281)).
+
+**Safari.**
+- **Liked:** battery life and the look (Liquid Glass).
+  - [r/browsers 1nikv8t](https://www.reddit.com/r/browsers/comments/1nikv8t/), 2025-09-16: "pretty solid and nice".
+  - uBlock Origin Lite reaching Safari ([HN 44795825](https://news.ycombinator.com/item?id=44795825), 2025-08-05,
+    1,156 points).
+- **Hated, first: an iOS search bug that drops what was typed.**
+  - [r/ios 1s4gc3b](https://www.reddit.com/r/ios/comments/1s4gc3b/), 2026-03-26, 142: "it loses what you've typed".
+  - [r/ios 1q340kx](https://www.reddit.com/r/ios/comments/1q340kx/), 2026-01-03, 130.
+- **Also hated:** few extensions, and paid ones ("the extensions are paid meanwhile they're free on literally any
+  other browsers", 1nikv8t). Web standards lag behind.
+
+### 11.2 Search engines
+
+**Google.**
+- **Liked:** coverage and local results ("Google gives more localised results",
+  [r/degoogle 1tjkk0u](https://www.reddit.com/r/degoogle/comments/1tjkk0u/), 2026-05-21).
+- **Hated, first: AI Overviews and AI Mode on top of the results.**
+  - [r/technology 1thyz73](https://www.reddit.com/r/technology/comments/1thyz73/), 2026-05-19, 9,698: "Google Search
+    as you know it is over".
+  - [r/google 1ik8nw0](https://www.reddit.com/r/google/comments/1ik8nw0/), 2025-02-07, 2,962: "Almost Unusable";
+    top comment, "Add reddit in the end of your search".
+  - [r/google 1las2mk](https://www.reddit.com/r/google/comments/1las2mk/), 2025-06-13, 744: "it's straight up just
+    incorrect so often".
+  - [HN 45092925](https://news.ycombinator.com/item?id=45092925), 2025-09-01, 698: "AI Overview made up an elaborate
+    story about me".
+  - [Search Help 477060306](https://support.google.com/websearch/thread/477060306), 2026-11-09, 397 upvotes: "I can't
+    press the 'All' button".
+
+**Bing.**
+- **Liked:** little seen. It is mostly met through DuckDuckGo, which uses its results.
+- **Hated:** **thin** evidence. The clearest item is that it imitated Google's page
+  ([HN 42603600](https://news.ycombinator.com/item?id=42603600), 2025-01-05, "Bing Is Impersonating Google").
+
+**DuckDuckGo.**
+- **Liked:** no profile, and a page with no AI.
+  - [r/technology 1tsbhq7](https://www.reddit.com/r/technology/comments/1tsbhq7/), 2026-05-30, 46,061: traffic to
+    its "No AI" page tripled.
+  - [HN 48296649](https://news.ycombinator.com/item?id=48296649), 2026-05-27, 1,075: 28% more visits.
+  - [r/browsers 1r865h8](https://www.reddit.com/r/browsers/comments/1r865h8/), 2026-02-18: "it gets the job done".
+- **Hated, first: weaker results, and dependence on Bing.**
+  - [r/duckduckgo 1r65iv2](https://www.reddit.com/r/duckduckgo/comments/1r65iv2/), 2026-02-16, 115: "getting worse
+    and worse".
+  - "No independent index, they proxy your searches to bing" (1tjkk0u).
+
+**Brave Search.**
+- **Liked:** its own index ("Brave is like old google honestly", 1tjkk0u).
+- **Hated, first: thin results, AI shown by default, CAPTCHAs.**
+  - [r/brave_browser 1tu24c3](https://www.reddit.com/r/brave_browser/comments/1tu24c3/), 2026-06-01: "severely
+    lacking, (especially when it comes to image search)"; "I wish they'd have a default to no-AI".
+  - CAPTCHAs after every search: [Brave Community 651034](https://community.brave.com/t/651034), 2026-03-25.
+  - Too many Reddit results: [587439](https://community.brave.com/t/587439).
+
+**Kagi.**
+- **Liked:** results and no ads ("More worth it than Netflix",
+  [r/SearchKagi 1u1008h](https://www.reddit.com/r/SearchKagi/comments/1u1008h/), 2026-06-09).
+- **Hated, first: the price, and AI bundled into it.**
+  - [r/SearchKagi 1mia8dc](https://www.reddit.com/r/SearchKagi/comments/1mia8dc/), 2025-08-05: "I wish they had a
+    cheaper plan with only search".
+  - [Kagi feedback 10116](https://kagifeedback.org/d/10116), 2026-03-17, 119 votes: make the Assistant a separate
+    subscription.
+  - A plan without AI: [1338](https://kagifeedback.org/d/1338), 128 votes.
+  - Regional pricing: [687](https://kagifeedback.org/d/687), 59 votes: "$10 is 1/3 of internet access".
+
+**Startpage.**
+- **Liked:** Google's results without the tracking.
+- **Hated, first: ads that look like results.**
+  - [r/browsers 1r94uyr](https://www.reddit.com/r/browsers/comments/1r94uyr/), 2026-02-19: "the ads look like normal
+    links"; "like 15 ads on top of actual results".
+  - [r/StartpageSearch 1jnvmkg](https://www.reddit.com/r/StartpageSearch/comments/1jnvmkg/), 2025-03-31.
+
+### 11.3 Arabic and right to left
+
+Evidence is **thin**: the Arabic subreddits found (r/Egypt, r/saudiarabia, r/learn_arabic, r/arabs) have few browser
+threads. These points come mostly from vendor forums.
+
+- **Browsers translate Arabic late or not at all.**
+  - Vivaldi staff: Arabic translation progress "is less than 20%" ([forum 116474](https://forum.vivaldi.net/topic/116474),
+    2026-03-14).
+  - Brave's Leo fails when Brave is set to Arabic ([Brave Community 631828](https://community.brave.com/t/631828),
+    2025-07-10).
+  - Brave Search has no Arabic interface ([660945](https://community.brave.com/t/660945), 2026-11-10).
+- **Icons not mirrored right to left.** Brave's Shields icon ([652392](https://community.brave.com/t/652392),
+  2026-04-29).
+- **Arabic text renders small and jagged.**
+  - "arabic letters displayed significantly smaller than the roman alphabet on screens"
+    ([r/learn_arabic 1crptxw](https://www.reddit.com/r/learn_arabic/comments/1crptxw/), 2024-05-14, 40, outside the
+    window).
+  - The default Arabic typeface looks "jagged" ([1r1tw1y](https://www.reddit.com/r/learn_arabic/comments/1r1tw1y/),
+    2026-02-11).
+- **Search handles Arabic names and queries poorly.**
+  - [r/islam 1oqnv5r](https://www.reddit.com/r/islam/comments/1oqnv5r/), 2025-11-07, 337: images for an Arabic title
+    showed unrelated people.
+  - Advertisers find Arabic broad match poor ([r/googleads 1s41ffw](https://www.reddit.com/r/googleads/comments/1s41ffw/),
+    2026-03-26).
+  - A local index test on 2026-12-11 found that SQLite FTS5 `unicode61 remove_diacritics 2` does not match «كتاب»
+    to «كِتَاب», does not fold «أ» to «ا» and does not split «ال». Arabic text needs its own normalisation.
+- **Regional asks.**
+  - A prayer-times result card ([Brave Community 651800](https://community.brave.com/t/651800), 2026-04-15).
+  - Whether Tor is legal to use in Egypt ([r/Egypt 1j5l8nc](https://www.reddit.com/r/Egypt/comments/1j5l8nc/),
+    2025-03-07).
+
+## 12. Mistakes we won't make
+
+Each item is a mistake from section 11, the Sadim rule that avoids it, and where that rule is enforced. **New** means
+no file enforces it yet and `.agents/memory/mistakes-we-wont-make.md` records it. Open pull requests are named by
+number until they merge. International items come first; Regional ones are optional for users outside the Arab
+world, and none of them is on by default.
+
+### 12.1 Sadim
+
+| # | Mistake (who) | Sadim's rule | Enforced by | Scope |
+| --- | --- | --- | --- | --- |
+| 1 | AI nobody asked for, hard or impossible to remove (Firefox, Dia, Brave Leo, Chrome Gemini) | The assistant is Wasl only. It reads a page only after the user presses Attach, and Mozilla's AI features stay blocked. | `settings/prefs.js` (`browser.ai.control.*`, `browser.ml.chat.page` false); #17 `extensions/wasl/README.md` (attach-only) | International |
+| 2 | Crypto, wallets and reward tokens (Brave) | No wallet, token or rewards scheme, now or later | **New** | International |
+| 3 | Ads and sponsored content on by default (Edge's MSN feed, Brave, Opera, Startpage) | No sponsored tiles, stories or suggestions by default. Anything sponsored is labelled, off, and one click from gone. | `settings/prefs.js` (new tab and address-bar suggestions); #24 `.agents/memory/sponsored-content.md` | International |
+| 4 | Changing the default browser or nagging about it (Edge on Windows) | Ask at most twice and never change it without a click | #17 `patches/0044-default-browser-cap.patch` | International |
+| 5 | Extras switched on that users must find and turn off (Brave, Opera's VPN icon) | Nothing is ticked in advance; every extra Sadim adds has an off switch in Settings | #18 `settings/firstrun.json`; #19 and #22 settings | International |
+| 6 | Breaking full ad blockers (Chrome MV2, Edge following) | Stay on Gecko with blocking `webRequest`, so uBlock Origin keeps working | `.agents/memory/engine-gecko-fork.md` | International |
+| 7 | Telemetry, and terms that claim rights over what users type (Firefox 2025) | Telemetry is compiled out and locked. Any future terms make no licence claim on what users browse or type. | `settings/prefs.js`, #15 `settings/locked-prefs.js`; terms **New** | International |
+| 8 | Taking features away, or forcing a redesign with no way back (Edge, Firefox Nova) | Keep Firefox's tested behaviour. A change of default or a removed feature is named in the release notes, with a way back for one ESR. | `docs/research/behaviour.md` (rule); release notes **New** | International |
+| 9 | Losing tabs or sign-ins on update (Zen, Opera, Brave, Chrome Android) | The session survives an update and two crashes; uninstalling keeps the profile | `docs/research/usable-browser-checklist.md` 52 and 54; #18 `patches/0023-uninstaller-keep-data.patch` | International |
+| 10 | Slow, memory-hungry builds (Zen, Vivaldi 8.0) | No regression over 5% against the ESR it is built from | `tests/bench/bench.py`, `AGENTS.md` section 5; #22 memory saver | International |
+| 11 | A browser that can vanish with its users' data (Arc) | Open source under MPL-2.0, with a standard Firefox profile, so data opens in Firefox | `LICENSE`, `.agents/memory/engine-gecko-fork.md` | International |
+| 12 | Sync on by default (Zen #12008) | Sync, when it comes, is opt-in and encrypted on the device | `docs/ROADMAP.md` (sync); **New** as a rule | International |
+| 13 | Arabic as an afterthought: partial translation, an assistant that fails in Arabic, icons not mirrored (Vivaldi, Brave) | English and Arabic are equal, written natively, and directional icons mirror | `AGENTS.md` section 5; `l10n/ar/`; `.agents/memory/saqr-icons.md`; #17 `extensions/wasl/extension/_locales/` | Regional |
+| 14 | Arabic text set small and in a poor face | IBM Plex Sans Arabic, a step larger than Latin text | `theme/toolkit/themes/shared/sadim/tokens.css:151` | Regional |
+| 15 | Regional features pushed on everyone | Hijri dates, prayer times and similar are offered in Settings and off by default | #19 `features/sadim-regional.mjs` (`sadim.regional.hijri.enabled` false) | Regional |
+
+### 12.2 Nour (recommendations for `SaqrCorp/NourSearch`)
+
+Nothing here is enforced in this repository. Nour's repository owns these rules; Sadim enforces only what it sends
+to Nour.
+
+| # | Mistake (who) | Recommendation | Scope |
+| --- | --- | --- | --- |
+| 1 | AI answers above the results by default (Google, Brave Search) | Results first. AI answers are opt-in, with one switch that stays off once turned off. | International |
+| 2 | AI answers that invent facts about people (Google) | Every AI sentence cites a result, and there are no AI answers about named people | International |
+| 3 | Ads that look like results (Startpage) | Few ads, each labelled and styled apart from results | International |
+| 4 | Removing the plain results view or forcing a mode (Google AI Mode) | The plain list is always one click away and remembered | International |
+| 5 | Hiding where results come from (DuckDuckGo and Bing) | Say which index or partner each result comes from | International |
+| 6 | AI bundled into the price (Kagi) | If Nour has paid plans: a search-only plan, and prices adjusted by country | International |
+| 7 | CAPTCHA walls for ordinary use (Brave Search) | Rate-limit abuse without challenging normal searches | International |
+| 8 | Arabic queries matched poorly: harakat, hamza forms, «ال» | Normalise Arabic before indexing and matching | Regional |
+| 9 | No Arabic interface (Brave Search) | Arabic interface from the first release | Regional |
+| 10 | Wrong images for Arabic names and titles (Google) | Review image and AI results for Arabic names; no AI answer about people | Regional |
+| 11 | Regional cards pushed on everyone | Prayer times and similar cards only on request or by region setting | Regional |
+
+## 13. What users ask for
+
+The asks below are ranked by the evidence found for them (scores, votes and how many sources repeat them). Every
+quote is linked and dated. `docs/ROADMAP.md`, Proposals, turns them into a ranked plan.
+
+1. **A full ad blocker, plus a password manager.**
+   - "Password manager and ad blocker can literally save you from so much"
+     ([r/browsers 1tm0p6w](https://www.reddit.com/r/browsers/comments/1tm0p6w/), 2026-05-24).
+   - "Ad blocker, syncing, decently looking and customizable"
+     ([1iuwj21](https://www.reddit.com/r/browsers/comments/1iuwj21/), 2025-02-21).
+   - The MV2 threads in 11.1.
+2. **AI off, or not there at all.**
+   - Section 11.1: Firefox, Dia, Brave.
+   - "new features by default turn off" ([r/browsers 1ow4czg](https://www.reddit.com/r/browsers/comments/1ow4czg/),
+     2025-11-13).
+3. **Containers and workspaces.**
+   - Vivaldi's top request of all time ([forum 25289](https://forum.vivaldi.net/topic/25289), 695 votes, 2018).
+   - Brave's workspaces thread ([598107](https://community.brave.com/t/598107), 2025-02-11, 278 likes) and auto
+     containers ([655204](https://community.brave.com/t/655204), 2026-07-05).
+   - Arc users want profiles per space (1xzgn6p).
+4. **Tabs that sleep, and help with tab hoarding.**
+   - "Firefox should suspend tabs" was in Mozilla Connect's
+     [July 2026 top list](https://connect.mozilla.org/t5/discussions/mozilla-connect-monthly-recap-top-voted-ideas-for-july-2026/m-p/133701).
+   - Edge's sleeping tabs broke ([Q&A 6030204](https://learn.microsoft.com/en-us/answers/questions/6030204),
+     2026-10-08). Zen's unloader broke ([#8822](https://github.com/zen-browser/desktop/issues/8822), +43).
+   - [r/productivity 1pwhfk3](https://www.reddit.com/r/productivity/comments/1pwhfk3/), 2025-12-26, 45: "How do you
+     deal with tab hoarding?"
+5. **Compact vertical tabs, with the toolbar hidden.**
+   - [Brave Community 654070](https://community.brave.com/t/654070), 2,231 views.
+   - [Vivaldi 121300](https://forum.vivaldi.net/topic/121300), 2026-09-24.
+   - [r/browsers 1oenshu](https://www.reddit.com/r/browsers/comments/1oenshu/), 2025-10-24.
+6. **Synced tabs and workspaces, opt-in.**
+   - Vivaldi: sync saved sessions, 295 votes; sync workspaces ([100573](https://forum.vivaldi.net/topic/100573), 196).
+   - Zen [#7079](https://github.com/zen-browser/desktop/issues/7079), +166. Zen's #12008 asks for it off by default.
+7. **Cookie banners refused automatically.** "Automatically reject all the cookie popups for me" was the top reply
+   in [r/webdev 1jt0une](https://www.reddit.com/r/webdev/comments/1jt0une/) (2025-04-06, 66).
+8. **A home for Arc users.**
+   - [r/diabrowser 1xku5p5](https://www.reddit.com/r/diabrowser/comments/1xku5p5/), 2026-11-01.
+   - An Arc to Zen migration tool ([r/zen_browser 1nrywyv](https://www.reddit.com/r/zen_browser/comments/1nrywyv/),
+     2025-09-27, 107).
+   - An Arc sidebar for Chrome (1xzgn6p, 253).
+9. **Reader view, split view, picture in picture and popup blocking**
+   ([r/browsers 1vrnufd](https://www.reddit.com/r/browsers/comments/1vrnufd/), 2026-08-18, 68;
+   [1rkfurg](https://www.reddit.com/r/browsers/comments/1rkfurg/), 2026-03-04).
+10. **Custom search engines that sync** (Mozilla Connect, 2026; DuckDuckGo
+    [apple-browsers #123](https://github.com/duckduckgo/apple-browsers/issues/123), 2025-02-28).
+11. **On-device translation**, praised more than requested (section 11.1, Firefox).
+12. **Fewer distractions.** Weak evidence.
+    - A distraction-free mode that hides the toolbar, tabs and bookmarks
+      ([Brave Community 652997](https://community.brave.com/t/652997), 2026-05-13).
+    - "Block insta reels just as you give us option to block yt shorts"
+      ([650039](https://community.brave.com/t/650039), 2026-02-28, 606 views).
+
+**Asked about, but found little or nothing:**
+- Full-text history search: one Vivaldi idea, "Text to find global across tabs", 4 votes
+  ([116801](https://forum.vivaldi.net/topic/116801)).
+- Watching a page for changes: none in browsers. Kagi Alerts has 147 votes, from 2022
+  ([330](https://kagifeedback.org/d/330)).
+- A low-data mode: one Mozilla Connect idea, 2025-10-09.
+- An Arc importer by name: none. The migration tool above is the nearest.
+- A focus timer: none.
