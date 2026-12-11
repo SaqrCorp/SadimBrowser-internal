@@ -1,23 +1,30 @@
 name: Update tools
 
-# Unit tests for the update tools: scripts/make-update-xml.py,
-# scripts/sign-mar.sh, the update Worker, the site it serves (site/) and
-# tests/update/. A few minutes on
+# Unit tests for the release tools: versions (scripts/sadim-version.py),
+# scripts/make-update-xml.py, scripts/sign-mar.sh, the Worker (worker/: the
+# website's 404 and the crash summary intake), the site (site/), the daily
+# crash summary (scripts/crash-summary.py) and tests/update/. A few minutes on
 # the smallest runner; no browser build. Throwaway keys are made inside the
 # tests' temporary folders and deleted with them.
 on:
   pull_request:
     paths:
+      - version.txt
+      - scripts/sadim-version.py
       - scripts/make-update-xml.py
+      - scripts/crash-summary.py
       - scripts/sign-mar.sh
       - scripts/make-mar-keys.sh
       - scripts/requirements-updates.txt
       - updates/**
+      - worker/**
       - site/**
       - tests/update/**
+      - tests/crash/**
       - .github/workflows/updates.yml
       - .github/workflows/release.yml
-      - .github/workflows/rollout.yml
+      - .github/workflows/publish-updates.yml
+      - .github/workflows/crash-summary.yml
       - .github/workflows/deploy-site.yml
   workflow_dispatch:
 
@@ -60,14 +67,18 @@ jobs:
       - name: Scripts parse
         run: |
           bash -n scripts/sign-mar.sh scripts/make-mar-keys.sh scripts/apply.sh
-          python3 -m py_compile scripts/make-update-xml.py tests/update/*.py
+          python3 -m py_compile scripts/make-update-xml.py scripts/sadim-version.py scripts/crash-summary.py tests/update/*.py tests/crash/*.py
+          python3 scripts/sadim-version.py plan --channel test
 
       - name: Worker
-        working-directory: updates/worker
+        working-directory: worker
         run: node --test
 
+      - name: Crash summary
+        run: python3 -m unittest discover -s tests/crash -v
+
       - name: Site
-        # Builds site/dist from site/ and updates/channels.json, as the deploy does.
+        # Builds site/dist from site/, as the deploy does.
         run: |
           node site/build.mjs
           node --test site/tests/*.test.mjs

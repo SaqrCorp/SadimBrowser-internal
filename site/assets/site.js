@@ -2,10 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// The update log's two enhancements. Without this script every step shows
-// as a list and nothing else changes.
+// The website's three enhancements. Without this script every page still
+// works: steps show as a list, and the Download page lists every system.
 
-const VERSION = /^\d+(\.\d+){1,3}$/;
+const VERSION = /^\d+(\.\d+){1,3}(?:[ab]\d+)?(?:esr)?$/;
 
 // The version the reader came from: Firefox fills it in the address it opens
 // after an update (%OLD_VERSION%, docs/RELEASE_ENGINEERING.md).
@@ -15,6 +15,27 @@ function showUpdatedFrom() {
   if (!note || !from || !VERSION.test(from)) return;
   note.textContent = note.dataset.template.replace("{from}", from);
   note.hidden = false;
+}
+
+// "windows", "linux" or "other", from the browser's own report of its system.
+export function platformOf(platform, userAgent) {
+  const text = `${platform ?? ""} ${userAgent ?? ""}`;
+  if (/android|iphone|ipad|cros/i.test(text)) return "other";
+  if (/\bwin/i.test(text)) return "windows";
+  if (/linux|x11/i.test(text)) return "linux";
+  return "other";
+}
+
+// The Download page: names the reader's system and marks its link. The line
+// keeps its height while empty, so nothing moves when it fills.
+function showPlatform() {
+  const line = document.querySelector("[data-detect]");
+  if (!line) return;
+  const key = platformOf(navigator.userAgentData?.platform ?? navigator.platform, navigator.userAgent);
+  line.textContent = line.dataset[key];
+  for (const link of document.querySelectorAll("[data-platform]")) {
+    if (link.dataset.platform === key) link.setAttribute("aria-current", "true");
+  }
 }
 
 // One step at a time with Back and Next; Show all returns to the list.
@@ -35,7 +56,7 @@ function pageSteps(root) {
     count.textContent = root.dataset.stepOf.replace("{n}", i + 1).replace("{total}", steps.length);
     back.disabled = i === 0;
     next.disabled = i === steps.length - 1;
-    if (focus) steps[i].querySelector("h2").focus();
+    if (focus) steps[i].querySelector("h3").focus();
   };
 
   back.addEventListener("click", () => show(index - 1, true));
@@ -45,7 +66,7 @@ function pageSteps(root) {
       step.hidden = false;
     });
     controls.hidden = true;
-    steps[0].querySelector("h2").focus();
+    steps[0].querySelector("h3").focus();
   });
   root.addEventListener("keydown", (event) => {
     if (controls.hidden || event.target.closest("a")) return;
@@ -61,5 +82,8 @@ function pageSteps(root) {
   show(0, false);
 }
 
-showUpdatedFrom();
-document.querySelectorAll("[data-walkthrough]").forEach(pageSteps);
+if (typeof document !== "undefined") {
+  showUpdatedFrom();
+  showPlatform();
+  document.querySelectorAll("[data-walkthrough]").forEach(pageSteps);
+}

@@ -1,5 +1,5 @@
 {
-  "version": "153.9.0-1",
+  "version": "153.9.0.1",
   "esr": "153.9.0",
   "draft": true,
   "date": null,
@@ -51,5 +51,43 @@
         "en": "The File menu"
       }
     }
-  ]
+  ],
+  "changes": {
+    "new": [
+      {
+        "ar": "لوحة وصل في الشريط الجانبي، لا تقرأ إلا الصفحة التي ترفقها.",
+        "en": "The Wasl panel in the sidebar, which reads only the page you attach."
+      },
+      {
+        "ar": "نور محرك البحث المبدئي، ومنه تأتي اقتراحات البحث.",
+        "en": "Nour as the default search engine, with its search suggestions."
+      },
+      {
+        "ar": "تبويبات فوق شريط العنوان، أو في شريط جانبي فيه المساحات والمجلدات.",
+        "en": "Tabs above the address bar, or in a sidebar with spaces and folders."
+      },
+      {
+        "ar": "نافذة خاصة عبر تور، بالاختصار Alt+Shift+N.",
+        "en": "A private window with Tor, with Alt+Shift+N."
+      },
+      {
+        "ar": "شبكتك الخاصة: ملف WireGuard أو خادم وكيل، لكل النوافذ أو لنافذة واحدة.",
+        "en": "Your own VPN: a WireGuard file or a proxy server, for every window or for one."
+      },
+      {
+        "ar": "موفّر الذاكرة وموفّر الطاقة.",
+        "en": "Memory saver and energy saver."
+      }
+    ],
+    "changed": [
+      {
+        "ar": "الحماية الصارمة من التتبع ووضع HTTPS فقط ورفض لافتات ملفات تعريف الارتباط مفعّلة من أول تشغيل.",
+        "en": "Strict tracking protection, HTTPS-Only mode and cookie banner rejection are on from the first start."
+      },
+      {
+        "ar": "لا يرسل سديم بيانات قياس، ولا يرسل تقرير عطل إلا بموافقتك.",
+        "en": "Sadim sends no telemetry, and sends a crash report only when you agree."
+      }
+    ]
+  }
 }

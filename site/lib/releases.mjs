@@ -8,7 +8,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGS } from "./html.mjs";
 
-export const VERSION = /^(\d+\.\d+\.\d+)-(\d+)$/;
+// A Sadim version (scripts/sadim-version.py): the Firefox ESR version and
+// Sadim's build of it, 153.9.0.1, and for a beta b and its number, 153.9.0.1b2.
+// Dev and test builds have no notes.
+export const VERSION = /^(\d+\.\d+\.\d+)\.(\d+)(?:b(\d+))?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ADVISORY = /^https:\/\/www\.mozilla\.org\/[a-zA-Z-]+\/security\/advisories\/mfsa\d{4}-\d+\/$/;
 
@@ -20,10 +23,11 @@ function text(value, where) {
 }
 
 export const MAX_STEPS = 3;
+export const GROUPS = ["new", "changed", "fixed"];
 
 export function validateRelease(release, file = "release") {
   const match = VERSION.exec(release.version ?? "");
-  if (!match) throw new Error(`${file}: version must look like 153.9.0-1`);
+  if (!match) throw new Error(`${file}: version must look like 153.9.0.1 or 153.9.0.1b2`);
   if (release.esr !== match[1]) throw new Error(`${file}: esr must be ${match[1]}, the version's Firefox ESR`);
   if (typeof release.draft !== "boolean") throw new Error(`${file}: draft must be true or false`);
   if (release.draft ? release.date !== null : !DATE.test(release.date ?? "")) {
@@ -44,21 +48,34 @@ export function validateRelease(release, file = "release") {
     text(step.body, `${file}: steps[${i}].body`);
     text(step.where, `${file}: steps[${i}].where`);
   });
+  // The changes, grouped as the page shows them; every group is optional.
+  const changes = release.changes ?? {};
+  for (const [group, items] of Object.entries(changes)) {
+    if (!GROUPS.includes(group)) throw new Error(`${file}: changes.${group} is not one of ${GROUPS.join(", ")}`);
+    if (!Array.isArray(items) || items.length === 0) throw new Error(`${file}: changes.${group} must be a list`);
+    items.forEach((item, i) => text(item, `${file}: changes.${group}[${i}]`));
+  }
+  release.changes = changes;
+  release.channel = match[3] === undefined ? "release" : "beta";
   return release;
 }
 
+// A beta comes before the release of the same build: 153.9.0.1b2 < 153.9.0.1.
 function versionKey(version) {
-  const [esr, build] = version.split("-");
-  return [...esr.split(".").map(Number), Number(build)];
+  const [, esr, build, beta] = VERSION.exec(version);
+  return [...esr.split(".").map(Number), Number(build), beta === undefined ? Number.MAX_SAFE_INTEGER : Number(beta)];
 }
 
-// Newest first.
-export function compareReleases(a, b) {
-  const ka = versionKey(a.version);
-  const kb = versionKey(b.version);
+// Newest first, for version strings.
+export function compareVersions(a, b) {
+  const ka = versionKey(a);
+  const kb = versionKey(b);
   for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
   return 0;
 }
+
+// Newest first.
+export const compareReleases = (a, b) => compareVersions(a.version, b.version);
 
 export function loadReleases(dir) {
   return readdirSync(dir)

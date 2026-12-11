@@ -3,20 +3,33 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 // Builds Sadim's website into site/dist/ for Workers static assets
-// (updates/worker/wrangler.toml). Node 24, no packages.
+// (worker/wrangler.toml), to docs/DESIGN.md, Website. Node 24, no packages.
 //
 //   node site/build.mjs [out-dir]
 //
-// Pages: /ar/ and /en/ (with the download list from updates/channels.json),
-// /<lang>/update-log/ and one walkthrough per site/releases/<version>.json.
+// Pages, in Arabic and English: the landing page, Download (from
+// updates/channels.json), the update log with one page per
+// site/releases/<version>.json, Protection, Privacy and About; the bilingual
+// 404; and /, /download/ and /update-log/[<version>/], which pick a language.
 // Asset names carry a hash of their bytes, so they can be cached for a year.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { releaseDownloads } from "./lib/downloads.mjs";
+import { currentRelease, downloadsByPlatform } from "./lib/downloads.mjs";
 import { LANGS } from "./lib/html.mjs";
-import { homePage, logPage, notFoundPage, releasePage, routePage } from "./lib/pages.mjs";
+import {
+  aboutPage,
+  downloadPage,
+  homePage,
+  logPage,
+  notFoundPage,
+  privacyPage,
+  releasePage,
+  routePage,
+  SHOTS,
+  shieldPage,
+} from "./lib/pages.mjs";
 import { loadReleases } from "./lib/releases.mjs";
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
@@ -29,13 +42,22 @@ const LATIN_EXT = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02
 const ARABIC = "U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC";
 // IBM Plex Sans Arabic's letters are 0.77 of Sora's x-height; 130% evens them (tokens.css).
 const ARABIC_METRICS = "size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%;";
+// Two weights only (docs/DESIGN.md, Website). font-display: optional with a
+// preload of the page's main faces: a face that is late is skipped for that
+// view instead of swapping in and moving the text.
 const FACES = [
-  ...[400, 500, 600].flatMap((w) => [
+  ...[400, 600].flatMap((w) => [
     { family: "Sora", weight: w === 600 ? "600 700" : w, file: `sora-latin-${w}-normal.woff2`, range: LATIN },
     { family: "Sora", weight: w === 600 ? "600 700" : w, file: `sora-latin-ext-${w}-normal.woff2`, range: LATIN_EXT },
     { family: "IBM Plex Sans Arabic", weight: w === 600 ? "600 700" : w, file: `ibm-plex-sans-arabic-arabic-${w}-normal.woff2`, range: ARABIC, extra: ARABIC_METRICS },
   ]),
 ];
+const PRELOAD = {
+  ar: ["ibm-plex-sans-arabic-arabic-400-normal.woff2", "ibm-plex-sans-arabic-arabic-600-normal.woff2", "sora-latin-400-normal.woff2"],
+  en: ["sora-latin-400-normal.woff2", "sora-latin-600-normal.woff2"],
+};
+// Saqr Icons the pages inline (scripts/sync-icons.mjs, SITE_ICONS).
+const ICONS = ["arrow-right", "download"];
 const LICENCES = ["Sora-OFL.txt", "IBMPlexSansArabic-OFL.txt"];
 
 const HEADERS = `/*
@@ -70,18 +92,49 @@ function asset(out, name, bytes) {
 function buildAssets(out) {
   const mark = asset(out, "sadim-mark-white.svg", readFileSync(join(REPO, "brand/sadim/sadim-mark-white.svg")));
   const icon = asset(out, "sadim-tile-small.svg", readFileSync(join(REPO, "brand/sadim/sadim-tile-small.svg")));
+  const urls = {};
   const faces = FACES.map((face) => {
     const url = asset(out, `fonts/${face.file}`, readFileSync(join(FONTS, face.file)));
+    urls[face.file] = url;
     const extra = face.extra ? `\n  ${face.extra}` : "";
-    return `@font-face {\n  font-family: "${face.family}";\n  font-weight: ${face.weight};\n  font-display: swap;\n  src: url("${url}") format("woff2");\n  unicode-range: ${face.range};${extra}\n}`;
+    return `@font-face {\n  font-family: "${face.family}";\n  font-weight: ${face.weight};\n  font-display: optional;\n  src: url("${url}") format("woff2");\n  unicode-range: ${face.range};${extra}\n}`;
   });
+  const preload = Object.fromEntries(
+    Object.entries(PRELOAD).map(([lang, files]) => [
+      lang,
+      files.map((f) => `<link rel="preload" href="${urls[f]}" as="font" type="font/woff2" crossorigin>\n`).join(""),
+    ]),
+  );
+  // Inlined, so an icon costs no request; aria-hidden, since every icon sits
+  // beside its words.
+  const icons = Object.fromEntries(
+    ICONS.map((name) => {
+      const svg = readFileSync(join(SITE_DIR, "assets/icons", `${name}.svg`), "utf8");
+      const tag = svg.slice(svg.indexOf("<svg"));
+      return [name, tag.trim().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')];
+    }),
+  );
+  const shots = {};
+  for (const name of Object.keys(SHOTS)) {
+    for (const lang of LANGS) {
+      const file = (size) => `shots/${name}-${lang}${size ? `-${size}` : ""}.webp`;
+      const big = SHOTS[name].small ? file(SHOTS[name].width) : file();
+      shots[`${name}-${lang}`] = {
+        src: asset(out, big, readFileSync(join(SITE_DIR, "assets", big))),
+        small: SHOTS[name].small ? asset(out, file(SHOTS[name].small), readFileSync(join(SITE_DIR, "assets", file(SHOTS[name].small)))) : null,
+      };
+    }
+  }
   for (const licence of LICENCES) write(out, `assets/fonts/${licence}`, readFileSync(join(FONTS, licence)));
   const css = readFileSync(join(SITE_DIR, "assets/site.css"), "utf8").replace('url("sadim-mark-white.svg")', `url("${mark}")`);
   if (!css.includes(mark)) throw new Error("site.css no longer masks sadim-mark-white.svg");
   return {
     icon,
+    icons,
+    shots,
+    preload,
     css: asset(out, "site.css", `${faces.join("\n")}\n\n${css}`),
-    js: asset(out, "walkthrough.js", readFileSync(join(SITE_DIR, "assets/walkthrough.js"))),
+    js: asset(out, "site.js", readFileSync(join(SITE_DIR, "assets/site.js"))),
     route: asset(out, "route.js", readFileSync(join(SITE_DIR, "assets/route.js"))),
   };
 }
@@ -93,16 +146,27 @@ export function buildSite({
 } = {}) {
   rmSync(out, { recursive: true, force: true });
   const assets = buildAssets(out);
-  const platforms = releaseDownloads(channels);
+  const downloads = downloadsByPlatform(channels);
+  const current = currentRelease(downloads);
   for (const lang of LANGS) {
-    write(out, `${lang}/index.html`, homePage(lang, { platforms, assets }));
+    write(out, `${lang}/index.html`, homePage(lang, { downloads, current, releases, assets }));
+    write(out, `${lang}/download/index.html`, downloadPage(lang, { downloads, assets }));
     write(out, `${lang}/update-log/index.html`, logPage(lang, { releases, assets }));
     for (const release of releases) {
       write(out, `${lang}/update-log/${release.version}/index.html`, releasePage(lang, { release, assets }));
     }
+    write(out, `${lang}/shield/index.html`, shieldPage(lang, { assets }));
+    write(out, `${lang}/privacy/index.html`, privacyPage(lang, { assets }));
+    write(out, `${lang}/about/index.html`, aboutPage(lang, { assets }));
   }
   write(out, "index.html", routePage("home", { releases, assets }));
+  write(out, "download/index.html", routePage("download", { releases, assets }));
   write(out, "update-log/index.html", routePage("update-log", { releases, assets }));
+  // The address in each update's details and the page Firefox opens after it
+  // (release.yml): /update-log/<version>/, without a language.
+  for (const release of releases) {
+    write(out, `update-log/${release.version}/index.html`, routePage("update-log", { releases, assets, version: release.version }));
+  }
   write(out, "404.html", notFoundPage({ assets }));
   write(out, "_headers", HEADERS);
   write(out, "robots.txt", "User-agent: *\nAllow: /\n");

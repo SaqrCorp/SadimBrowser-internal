@@ -197,6 +197,59 @@ Each section is Firefox's own config, with Firefox's controls (see "Firefox's co
 line is plain: "Sadim is not your default browser." «سديم ليس متصفحك المبدئي.» The default browser question appears
 at most twice, with "always check" unticked.
 
+## Website
+
+Sadim's website (`site/`, served by `worker/`) is a product site at company production level (owner, 2026-12-11).
+This section is its specification; `site/assets/site.css` holds every value as a token, and a page that departs from
+it is wrong, not the section. Reference study: Firefox, Brave, Vivaldi, Arc, Opera and Proton measured at 1440 and
+390 px on 2026-12-11 (`docs/research/release-engineering/website.md`).
+
+**Pages, in both languages** (`/ar/…`, `/en/…`; `/`, `/download/` and `/update-log/` pick the language in the
+browser): the landing page; Download, every platform and channel; the update log and one page per version; Protection
+(the owner's "Shield" page: what ships, since Sadim has no shield, `docs/design/protection.md`); Privacy, what Sadim
+sends and to whom; About; and a bilingual 404.
+
+**Grid.** Content is at most 1280 px wide, with 80 px side margins at 1440 px and 20 px on a phone, on 12 columns with
+a 24 px gap (one column below 720 px). Headings take columns 1 to 4 and their text 5 to 12 (`.row`); prose stays
+under 68 characters (`--measure`, 40rem). Text starts at the inline start: nothing is centred but the 404's one line.
+
+**Type, one scale** (px; the second figure below 720 px): display 64 / 40, h1 44 / 32, h2 28 / 24, h3 20, lead 20 /
+18, body 17, small 14, label 12. Sora for Latin, IBM Plex Sans Arabic for Arabic at `size-adjust` 130%, the same files
+as the browser. Weights 400 and 600 only. Line height 1.6 for text (1.75 for Arabic), 1.15 for headings; no negative
+tracking, no uppercase.
+
+**Space, one scale** (px): 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Sections are 96 apart (64 on a phone), 128 before
+the closing statement.
+
+**Colour.** The browser's tokens (`docs/design/IDENTITY.md` section 6): the page white or `#18191c`, one muted surface,
+text and muted text, 1 px lines, violet for links and the one filled button, steel for the focus line. Light and dark
+follow the system with `light-dark()`. No Saqr Tech colour, no gradient, glow, glass, shadow or tint as decoration.
+
+**Components.** The one filled button (48 px tall, 8 px radius, violet), a text link with an arrow for everything
+else, 1 px ruled lists for features and files, a two-column table for facts. No cards with icons, no pills, badges
+or chips, no carousels. Icons are Saqr Icons inlined at build time (`download`, `arrow-right`, mirrored right to left
+because it points a direction); nothing else is drawn.
+
+**Pictures.** Only real screenshots of a built Sadim, named with their build in `site/assets/shots/README.md`, in the
+page's language, with `width` and `height` so nothing moves as they load, under 150 KB each (WebP). The screenshots
+are light; dark mode keeps them on a 1 px line. A screenshot that shows a product defect is not used.
+
+**Copy.** Plain and short: a headline of three to eight words, then facts. Every claim links its proof (the source
+file, the setting or the document) and nothing says more than the build does. No numbers that are not measured, no
+superlatives, no names of other browsers.
+
+**States.** Before the first release the Download page says there is no release yet and links the test builds;
+an empty channel says so in one line; a version page for a planned version says it is planned; a file list shows
+size and SHA-256; the address Sadim opens after an update falls back to the list for an unknown version; the 404
+offers both home pages. Long names wrap; Arabic and Latin mix inside isolates. The site has no form and no search, so
+it has no loading, error or no-results state of its own; without script every page works and only the detected
+platform line is missing.
+
+**Checks before a page ships:** both languages, light and dark, at 320, 390, 768, 1024 and 1440 px with no sideways
+scroll; contrast 4.5:1 for text and 3:1 for lines and the focus line; every target at least 44 px on touch; visible
+focus on every link and button; no layout shift; Lighthouse 95 or more on mobile in Performance, Accessibility, Best
+Practices and SEO; nothing from "Not allowed" above.
+
 ## Words
 
 From Wasl's `docs/VOICE.md`, plus browser terms:

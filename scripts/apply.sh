@@ -483,6 +483,13 @@ echo "Preference names"
 # Firefox source or a Sadim file copied above reads (docs/SECURITY.md).
 python3 "$repo/scripts/check-prefs.py" "$src" "$repo/settings/prefs.js" "$repo/settings/locked-prefs.js"
 
+# Sadim's version (scripts/sadim-version.py): version.txt with the channel's
+# suffix, written where mozconfigs/common's --with-version-file-path reads it.
+# The build workflows set SADIM_VERSION; without it a build is a test build.
+sadim_version="${SADIM_VERSION:-$(python3 "$repo/scripts/sadim-version.py" plan --channel test | sed -n 's/^version=//p')}"
+echo "version: $sadim_version"
+python3 "$repo/scripts/sadim-version.py" stamp --source "$src" --version "$sadim_version"
+
 echo "mozconfig: $platform"
 cp "$repo/mozconfigs/common" "$src/mozconfig-common"
 cp "$repo/mozconfigs/$platform" "$src/mozconfig"

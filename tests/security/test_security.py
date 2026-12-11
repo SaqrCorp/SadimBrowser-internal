@@ -242,10 +242,13 @@ class Workflows(unittest.TestCase):
                 # The call to publish-draft.yml grants what that job needs.
                 self.assertEqual(writes, ["contents"], wf.name)
             elif wf.name == "release.yml":
-                # Runs only on a v* tag: the two build calls (their publish job
-                # is skipped for release) and the signing job, which stages the
-                # draft release behind the protected release environment.
-                self.assertIn('on:\n  push:\n    tags:\n      - "v*"\n', text)
+                # Started by hand on main only (the plan job refuses another
+                # ref): the two build calls (their publish job is skipped for
+                # release channels) and the signing job, which stages the
+                # release behind the protected release environment.
+                self.assertRegex(text, r"(?m)^on:\n  workflow_dispatch:\n")
+                self.assertNotRegex(text, r"(?m)^  (push|pull_request|schedule):")
+                self.assertIn('if [ "$GITHUB_REF" != refs/heads/main ]; then', text)
                 self.assertEqual(writes, ["contents"] * 3, wf.name)
                 self.assertIn("    environment: release\n    permissions:\n      contents: write\n", text)
             elif wf.name == "upstream-check.yml":
@@ -253,14 +256,23 @@ class Workflows(unittest.TestCase):
                 # runs for a pull request and checks out nothing.
                 self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
                 self.assertEqual(writes, ["pull-requests", "issues"], wf.name)
-            elif wf.name == "rollout.yml":
-                # Started by hand only. It edits updates/channels.json from the
-                # default branch with the repository's own script and opens a
-                # pull request; nothing it writes reaches main without a review.
-                self.assertRegex(text, r"(?m)^on:\n  workflow_dispatch:\n")
-                self.assertNotRegex(text, r"(?m)^  (push|pull_request|schedule):")
-                self.assertIn("ref: ${{ github.event.repository.default_branch }}", text)
-                self.assertEqual(writes, ["contents", "pull-requests"], wf.name)
+            elif wf.name == "publish-updates.yml":
+                # Uploads update files made from updates/channels.json on main
+                # (a reviewed pull request) to the `updates` prerelease, or
+                # empties a channel by hand. It runs no pull request code.
+                self.assertRegex(text, r"(?m)^on:\n  push:\n    branches: \[main\]\n")
+                self.assertNotRegex(text, r"(?m)^  (pull_request|schedule):")
+                self.assertIn('if [ "$GITHUB_REF" != refs/heads/main ]; then', text)
+                self.assertEqual(writes, ["contents"], wf.name)
+            elif wf.name == "crash-summary.yml":
+                # Daily or by hand: commits the public crash record to the
+                # crash-data branch, from main's scripts only.
+                self.assertRegex(text, r"(?m)^on:\n  schedule:\n")
+                self.assertNotRegex(text, r"(?m)^  (push|pull_request):")
+                self.assertIn("ref: main", text)
+                self.assertIn("git push --quiet origin crash-data", text)
+                self.assertEqual(text.count("git push"), 1)
+                self.assertEqual(writes, ["contents"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
 

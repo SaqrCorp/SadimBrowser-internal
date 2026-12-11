@@ -18,10 +18,11 @@ on:
       - '!brand/**'
       - '!.agents/**'
       - '!LICENSE'
-      # The website and the update server's code and data are not in the
-      # browser: they deploy with deploy-site.yml and test in updates.yml.
+      # The website, the crash report Worker and the update data are not in
+      # the browser: they deploy with deploy-site.yml and publish-updates.yml
+      # and test in updates.yml.
       - '!site/**'
-      - '!updates/worker/**'
+      - '!worker/**'
       - '!updates/channels.json'
       - docs/design/Branding.svg
       - brand/sadim/**
@@ -37,9 +38,13 @@ on:
   workflow_call:
     inputs:
       channel:
-        description: Update channel to build (dev, beta or release)
+        description: Update channel to build (test, dev, beta or release)
         type: string
-        default: dev
+        default: test
+      version:
+        description: Version from scripts/sadim-version.py plan; empty for a test build
+        type: string
+        default: ""
     outputs:
       file:
         description: Package file name in the handed-over out/ folder
@@ -50,6 +55,9 @@ on:
       files:
         description: The zip and the two installers in out/, separated by spaces
         value: ${{ jobs.build.outputs.files }}
+      symbols:
+        description: Crash report symbols zip in out/ (dev, beta and release builds); empty for a test build
+        value: ${{ jobs.build.outputs.symbols }}
       cache-key:
         description: Actions cache key the build job saved out/ under
         value: ${{ jobs.build.outputs.cache-key }}
@@ -66,8 +74,16 @@ env:
   # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
   RUST_VERSION: 1.94.1
   # Read by mozconfigs/common: the update channel and MAR channel ID
-  # (sadim-dev or sadim-release). Pull request builds are dev.
-  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'dev' }}
+  # (sadim-<channel>). Pull request and hand builds are test builds, whose
+  # update file is always empty, so they never replace themselves.
+  SADIM_UPDATE_CHANNEL: ${{ inputs.channel || 'test' }}
+  # Read by scripts/apply.sh: the version stamped into the build
+  # (scripts/sadim-version.py); empty means version.txt plus a0.
+  SADIM_VERSION: ${{ inputs.version }}
+  # Read by mozconfigs/common: debug symbols for the builds users get, so a
+  # crash summary can be read (docs/RELEASE_ENGINEERING.md, Crash reports).
+  # Test builds skip them.
+  SADIM_SYMBOLS: ${{ (inputs.channel || 'test') != 'test' && '1' || '' }}
 
 jobs:
   build:
@@ -84,6 +100,7 @@ jobs:
       cache-key: ${{ steps.handoff.outputs.key }}
       file: ${{ steps.package.outputs.file }}
       mar: ${{ steps.mar.outputs.file }}
+      symbols: ${{ steps.symbols.outputs.file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,14 +128,14 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard -- brand/sadim branding/sadim)"
 
       - name: Saqr Icons
-        # Refetches theme/, the Wasl panel's and the home page's icons from Saqr Icons at the
+        # Refetches theme/, the Wasl panel's, the home page's and the website's icons from Saqr Icons at the
         # pinned commit and fails if they differ from what is committed, or if a
         # name is missing upstream.
         run: |
           node scripts/sync-icons.mjs
-          git status --porcelain -- theme extensions/wasl/extension/icons homepage/lib/icons
-          git diff --quiet --exit-code -- theme extensions/wasl/extension/icons homepage/lib/icons
-          test -z "$(git ls-files --others --exclude-standard -- theme extensions/wasl/extension/icons homepage/lib/icons)"
+          git status --porcelain -- theme extensions/wasl/extension/icons homepage/lib/icons site/assets/icons
+          git diff --quiet --exit-code -- theme extensions/wasl/extension/icons homepage/lib/icons site/assets/icons
+          test -z "$(git ls-files --others --exclude-standard -- theme extensions/wasl/extension/icons homepage/lib/icons site/assets/icons)"
 
       - name: System packages
         # msiextract unpacks the Visual Studio and Windows SDK files for get_vs.py.
@@ -328,6 +345,21 @@ jobs:
           echo "files=$PACKAGE $(cut -d' ' -f1 "$RUNNER_TEMP/installers.txt" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           if [ "$over" = 1 ]; then echo "error: an installer is over its size budget" >&2; exit 1; fi
 
+      - name: Crash report symbols
+        # Dev, beta and release builds only (SADIM_SYMBOLS): Breakpad symbols
+        # for every binary, which release.yml attaches to the release so the
+        # daily crash summary can name functions (crash-summary.yml). The
+        # device never gets them and sends none.
+        id: symbols
+        if: env.SADIM_SYMBOLS == '1'
+        working-directory: engine
+        run: |
+          ./mach buildsymbols
+          zip="$(ls obj-sadim/dist/*.crashreporter-symbols.zip)"
+          cp "$zip" "$GITHUB_WORKSPACE/out/"
+          echo "file=$(basename "$zip")" >> "$GITHUB_OUTPUT"
+          echo "Symbols: \`$(basename "$zip")\`, $(du -h "$zip" | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Key for the handoff
         id: handoff
         run: echo "key=sadim-win64-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
@@ -343,7 +375,7 @@ jobs:
     # Only this repository's branches get a draft release: a pull request from
     # a fork never receives a token that can write. Beta and release builds go
     # to release.yml's signing job instead of a test draft.
-    if: (inputs.channel || 'dev') == 'dev' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: (inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write
