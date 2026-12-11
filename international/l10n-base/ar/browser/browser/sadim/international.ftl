@@ -45,3 +45,20 @@ sadim-intl-regional-new-tab =
 # المتغيرات:
 #   $query (String) - النص المكتوب بعد تحويله إلى الحروف العربية
 sadim-arabizi-search = ابحث بالعربية: { $query }
+
+## شريط في النافذة الأولى حين لا تكون لغة النظام مضمّنة وتنشر Mozilla حزمة لغة لها.
+
+# المتغيرات:
+#   $language (String) - لغة النظام باسمها في تلك اللغة، مثل «français»
+sadim-intl-language-offer = يستطيع { -brand-short-name } عرض قوائمه وإعداداته بلغة { $language }. تأتي حزمة اللغة من موقع إضافات Mozilla.
+# المتغيرات:
+#   $language (String) - لغة النظام باسمها في تلك اللغة
+sadim-intl-language-offer-accept = استخدم { $language }
+sadim-intl-language-offer-decline = ليس الآن
+# المتغيرات:
+#   $language (String) - لغة النظام باسمها في تلك اللغة
+sadim-intl-language-offer-restart = أعد تشغيل { -brand-short-name } لإكمال التحويل إلى { $language }.
+sadim-intl-language-offer-restart-button = أعد التشغيل
+# المتغيرات:
+#   $language (String) - لغة النظام باسمها في تلك اللغة
+sadim-intl-language-offer-failed = تعذّر تنزيل حزمة لغة { $language }. حاول مجددًا من الإعدادات، اللغات.

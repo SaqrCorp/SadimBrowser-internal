@@ -45,3 +45,21 @@ sadim-intl-regional-new-tab =
 # Variables:
 #   $query (String) - the typed text converted to Arabic script
 sadim-arabizi-search = Search in Arabic: { $query }
+
+## A bar on the first window when the system language is not built in and
+## Mozilla publishes a language pack for it.
+
+# Variables:
+#   $language (String) - the system language, named in that language, for example "français"
+sadim-intl-language-offer = { -brand-short-name } can show its menus and settings in { $language }. The language pack comes from Mozilla's add-ons site.
+# Variables:
+#   $language (String) - the system language, named in that language
+sadim-intl-language-offer-accept = Use { $language }
+sadim-intl-language-offer-decline = Not now
+# Variables:
+#   $language (String) - the system language, named in that language
+sadim-intl-language-offer-restart = Restart { -brand-short-name } to finish switching to { $language }.
+sadim-intl-language-offer-restart-button = Restart
+# Variables:
+#   $language (String) - the system language, named in that language
+sadim-intl-language-offer-failed = The { $language } language pack could not be downloaded. Try again in Settings, Languages.

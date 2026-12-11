@@ -12,7 +12,7 @@ interface language. Nothing turns on because of where a user is.
 
 | Area | Before | After | Where |
 | --- | --- | --- | --- |
-| Languages beyond English and Arabic | None (`intl.multilingual.downloadEnabled` false) | Mozilla's 103 signed language packs, installed from Settings, Languages | `settings/prefs.js` |
+| Languages beyond English and Arabic | None (`intl.multilingual.downloadEnabled` false); a French system started in English | Mozilla's 103 signed language packs: a bar on the first window offers the system's language, and Settings, Languages offers all | `settings/prefs.js`, `patches/0138`, `international/.../LanguageOffer.sys.mjs` |
 | Names in a language pack | Firefox and Mozilla ("À propos de Firefox", "Firefox Labs") | Sadim ("À propos de Sadim", "Sadim Labs") | `patches/0130-sadim-langpack-branding.patch` |
 | Search region | A request to `location.services.mozilla.com` at first start (seen twice); no region, so Google | The system locale's region (fr_FR gives FR, ar_EG gives EG), no request | `patches/0131`, `settings/prefs.js` |
 | Digits in an Arabic interface | Arabic-Indic in dates and numbers on an ar-EG or ar-SA system, Western in Fluent strings | Western everywhere; Arabic-Indic is a switch | `patches/0132`, `international/.../regional.mjs` |
@@ -43,6 +43,18 @@ The packs carry Mozilla's branding: `brand.ftl` ("Firefox"), `brand.properties` 
 branding, and two more `L10nFileSource`s serve Sadim's `brand.ftl` and `brandings.ftl` for the pack's languages,
 registered last because a metasource tries its newest source first. Brand names stay in English, as Mozilla's packs
 already leave them. After it, French Settings shows "À propos de Sadim", "Assistance de Sadim" and "Sadim Labs".
+
+Firefox offers the system's language on about:welcome, which Sadim turns off (`browser.aboutwelcome.enabled` false),
+so a French system started in English with nothing to say why (#13's gallery, 2026-12-11).
+`patches/0138-sadim-language-offer.patch` runs `LanguageOffer.sys.mjs` once the first window is idle. When the
+system's language is not built in, Mozilla publishes a pack for it (the 153.9.0esr `browser/locales/all-locales` list,
+checked on the device), `intl.locale.requested` is empty and the user has not said "Not now" for that language, a bar
+says "Sadim can show its menus and settings in Français" with "Use Français" and "Not now". Nothing is requested until
+the button: then `LangPackMatcher` asks addons.mozilla.org for the pack and installs it, signed by Mozilla. Because
+`intl.locale.requested` stays empty, the interface follows the system and switches at once; seen on 2026-12-11 on a
+fr_FR system, from English to `fr` with no restart. Between a left-to-right and a right-to-left language
+(`intl.multilingual.liveReloadBidirectional` is false) the bar then asks for a restart. "Not now" is kept in
+`sadim.intl.languageOffer.declined` for that system locale; a different system language is offered again.
 
 A pack has no Sadim strings. Fluent drops every message of a document for a locale when one of its required files is
 missing, so a Sadim file added the usual way (`insertFTLIfNeeded`, `<link rel="localization">`) puts the whole page in
