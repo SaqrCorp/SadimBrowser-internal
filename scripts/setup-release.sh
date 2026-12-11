@@ -15,8 +15,8 @@
 #   1. Actions settings: workflows may open pull requests (organisation and
 #      repository), and pull requests from outside collaborators wait for
 #      approval before their workflows run.
-#   2. Creates the `release` environment: you as required reviewer, tags v*
-#      only. This comes before any secret, so the key is never unprotected.
+#   2. Creates the `release` environment: you as required reviewer, the `main`
+#      branch only (release.yml runs by hand on main). This comes before any secret, so the key is never unprotected.
 #   3. Makes both MAR key pairs with scripts/make-mar-keys.sh in
 #      <key-directory> (default ~/sadim-mar-keys).
 #   4. Puts the primary private key in the `release` environment secret
@@ -72,14 +72,14 @@ gh api -X PUT "repos/$repo/environments/release" \
   -F "deployment_branch_policy[protected_branches]=false" \
   -F "deployment_branch_policy[custom_branch_policies]=true" >/dev/null
 if ! gh api "repos/$repo/environments/release/deployment-branch-policies" \
-  --jq '.branch_policies[] | select(.type == "tag") | .name' | grep -qx 'v\*'; then
+  --jq '.branch_policies[] | select(.type == "branch") | .name' | grep -qx 'main'; then
   gh api -X POST "repos/$repo/environments/release/deployment-branch-policies" \
-    -f name='v*' -f type=tag >/dev/null
+    -f name=main -f type=branch >/dev/null
 fi
 reviewers="$(gh api "repos/$repo/environments/release" \
   --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[].reviewer.login] | join(",")')"
 [ "$reviewers" = "$login" ] || die "the release environment's reviewers are '$reviewers', expected $login; no secret was set"
-echo "release: required reviewer $login, tags v* only."
+echo "release: required reviewer $login, branch main only."
 
 step "3. MAR keys"
 scripts/make-mar-keys.sh "$keys"
