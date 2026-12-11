@@ -81,7 +81,7 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `mozconfigs/` | `common`, `windows-x86_64` (clang-cl cross-compile) and `linux-x86_64` (native, sccache); toolchains from `--enable-bootstrap` | Each option has a reason in a comment |
 | `patches/` | Patches to Firefox's source, each with its reason in `patches/README.md`: `0001` the vendor, `0002` Sadim's theme files, `0003` Wasl in the chatbot sidebar's provider list, `0004` Sadim's brand names in the multi-locale merge, `0020` to `0023` the Windows installer (per user, Sadim's registry names, no telemetry, keep the data unless asked), `0024` and `0025` first run | Keep the set small; installer patches use `0020` to `0029` |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
-| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; first run opens `about:welcome` | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
+| `settings/prefs.js` | Sadim's default preferences: telemetry, studies, sponsored content, Safe Browsing, Sync, Mozilla's AI features, weather and default shortcuts off; vertical tabs, tab groups and split view on; Wasl as the only chatbot provider; first run opens `about:welcome` with its screen transitions off | Becomes the branding prefs file, which loads after `firefox.js`; only names that exist in the pinned source |
 | `settings/firstrun.json` | Sadim's first-run screens for `about:welcome`: language and tab position (an Arabic and an English variant, chosen by the system locale), default browser, ready. Strings are ids in `browser/sadim/firstrun.ftl` | Valid JSON (`scripts/apply.sh` fails otherwise); every string an id in both `l10n/*/browser/browser/sadim/firstrun.ftl`; nothing pre-ticked |
 | `l10n/ar/` | Arabic string overlays: Mozilla's Arabic with Mozilla named where Mozilla is the actor, Sadim's About wording and feature names `[CONFIRM]` native review | Same contract as `l10n/en-US/` |
 | `l10n/en-US/` | English string overlays, at their firefox-l10n paths, including `browser/installer/custom.properties` (installer and uninstaller) and Sadim's own `browser/browser/sadim/firstrun.ftl` | Mozilla stays named where Mozilla is the actor (quarantined sites, abuse reports) |
@@ -268,6 +268,10 @@ Replace this paragraph with the real flow when code lands.
   stray "_" beside the line. The last two have no fix in Sadim's files. How Windows draws it is unverified.
 - The Arabic buttons read «< التالي» and «السابق >», as in Mozilla's Arabic installer: in a right-to-left wizard Next
   sits left of Back and its arrow points left, the direction of the next page. Keep them.
+- Motion (owner rule, 2026-12-11): nothing moves unless it shows where something came from or went. This branch
+  adds no animation. It turns off about:welcome's staggered screen transitions (`browser.aboutwelcome.transitions`);
+  the NSIS progress bar is determinate and stays. A rebase that brings motion back into the first run must turn it off
+  again.
 - The Sadim mark is not mirrored in the Arabic installer, under Wine or on Windows: NSIS mirrors control positions
   but sets `WS_EX_LAYOUTRTL` only on tree and list views, so the bitmaps are drawn as they are. A mark is not a
   direction and must not mirror (`.agents/memory/saqr-icons.md`).

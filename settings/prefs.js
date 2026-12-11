@@ -21,6 +21,12 @@ pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "about:welcome");
 pref("startup.homepage_welcome_url.additional", "");
 pref("browser.aboutwelcome.enabled", true);
+// No motion on the first run: with this on, about:welcome brings each screen
+// in with a staggered 0.6 s fade, scale and slide (aboutwelcome.css, the
+// transition-in rules) and takes it out the same way. Nothing there shows
+// where something came from or went, so screens change at once
+// (AboutWelcomeDefaults.sys.mjs reads this pref).
+pref("browser.aboutwelcome.transitions", false);
 // No first-run dialog asking to accept Mozilla's terms of use. Sadim's own
 // builds already skip it (it shows only in Mozilla's official builds); the
 // value is set here so it never depends on that.
