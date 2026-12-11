@@ -79,7 +79,9 @@
   :root body.activity-stream .top-site-outer {
     inline-size: 88px;
   }
+  /* One column as wide as the shortcut, so a long name stays inside it and ends in an ellipsis */
   :root body.activity-stream .top-site-outer .top-site-button {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 64px auto;
     padding-block-end: var(--space-small);
   }
