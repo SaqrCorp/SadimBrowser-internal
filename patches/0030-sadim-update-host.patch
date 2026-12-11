@@ -6,7 +6,7 @@
  
 -    appini_defines["MOZ_APPUPDATE_HOST"] = "aus5.mozilla.org"
 +    # Sadim: its own update server (patches/0030), never Mozilla's.
-+    appini_defines["MOZ_APPUPDATE_HOST"] = "sadim-updates.sqr.workers.dev"
++    appini_defines["MOZ_APPUPDATE_HOST"] = "sadimbrowser.sqr.workers.dev"
      if CONFIG["MOZ_APPUPDATE_HOST"]:
          appini_defines["MOZ_APPUPDATE_HOST"] = CONFIG["MOZ_APPUPDATE_HOST"]
  

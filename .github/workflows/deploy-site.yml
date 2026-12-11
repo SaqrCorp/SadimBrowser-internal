@@ -1,0 +1,58 @@
+name: Deploy site
+
+# Builds the website (site/) and deploys it with the update server
+# (updates/worker/) to sadimbrowser.sqr.workers.dev on Cloudflare Workers'
+# free plan, on every push to main that changes either. Off until the owner
+# sets the repository variable DEPLOY_ENABLED to true and adds the
+# CLOUDFLARE_API_TOKEN secret and CLOUDFLARE_ACCOUNT_ID variable to the
+# `production` environment (docs/DEPLOYMENT.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - updates/worker/**
+      - updates/channels.json
+      - brand/sadim/sadim-mark*.svg
+      - theme/toolkit/themes/shared/sadim/fonts/**
+      - .github/workflows/deploy-site.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true'
+    name: Build and deploy
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Build the site
+        run: node site/build.mjs
+
+      - name: Test
+        run: |
+          node --test site/tests/*.test.mjs
+          (cd updates/worker && node --test)
+
+      - name: Deploy
+        working-directory: updates/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.173.1 deploy

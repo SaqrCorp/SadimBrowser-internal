@@ -19,6 +19,11 @@ on:
       - '!brand/**'
       - '!.agents/**'
       - '!LICENSE'
+      # The website and the update server's code and data are not in the
+      # browser: they deploy with deploy-site.yml and test in updates.yml.
+      - '!site/**'
+      - '!updates/worker/**'
+      - '!updates/channels.json'
       - docs/design/Branding.svg
       - brand/sadim/**
   # Run it by hand on any branch: Actions, Build Linux, Run workflow.
@@ -33,7 +38,7 @@ on:
   workflow_call:
     inputs:
       channel:
-        description: Update channel to build (dev or release)
+        description: Update channel to build (dev, beta or release)
         type: string
         default: dev
     outputs:
@@ -296,9 +301,9 @@ jobs:
   publish:
     needs: build
     # Only this repository's branches get a draft release: a pull request from
-    # a fork never receives a token that can write. Release builds go to
-    # release.yml's signing job instead of a test draft.
-    if: inputs.channel != 'release' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # a fork never receives a token that can write. Beta and release builds go
+    # to release.yml's signing job instead of a test draft.
+    if: (inputs.channel || 'dev') == 'dev' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write

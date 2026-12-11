@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import channels from "../../channels.json" with { type: "json" };
 import worker from "../src/index.js";
-import { compareVersions, isNewer, respond, updateXml } from "../src/update.js";
+import { compareVersions, haltedChannels, isNewer, respond, updateXml } from "../src/update.js";
 
 const OLD = {
   appVersion: "153.8.0",
@@ -36,12 +36,12 @@ function config(rollout, slots = { current: NEW, previous: OLD }) {
 
 function url({ version = "153.8.0", buildID = OLD.buildID, channel = "release", target = TARGET, locale = "en-US", product = "Sadim", force = false } = {}) {
   const os = encodeURIComponent("Windows_NT 10.0.0.0.19045.0 (x64)");
-  const base = `https://sadim-updates.sqr.workers.dev/update/6/${product}/${version}/${buildID}/${target}/${locale}/${channel}/${os}/ISET:SSE4_2,MEM:16000/default/default/update.xml`;
+  const base = `https://sadimbrowser.sqr.workers.dev/update/6/${product}/${version}/${buildID}/${target}/${locale}/${channel}/${os}/ISET:SSE4_2,MEM:16000/default/default/update.xml`;
   return force ? `${base}?force=1` : base;
 }
 
-async function check(cfg, opts = {}, random = () => 0.99) {
-  const res = respond(new Request(url(opts)), cfg, random);
+async function check(cfg, opts = {}, random = () => 0.99, halted = undefined) {
+  const res = respond(new Request(url(opts)), cfg, { random, halted });
   return { status: res.status, type: res.headers.get("content-type"), body: await res.text() };
 }
 
@@ -130,9 +130,50 @@ test("malformed version or build ID gets nothing", async () => {
   assert.equal(offered((await check(config(100), { buildID: "123" })).body), null);
 });
 
-test("the committed channels.json serves dev and release through the Worker entry", async () => {
-  assert.deepEqual(Object.keys(channels.channels).sort(), ["dev", "release"]);
-  for (const name of ["dev", "release"]) {
+test("a release with openURL asks for the update log once, in the client's language", () => {
+  const notes = { ...NEW, openURL: "https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%&from=%OLD_VERSION%&to=153.9.0-1" };
+  assert.equal(
+    updateXml(notes, "ar"),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<updates>\n' +
+      '  <update actions="showURL" appVersion="153.9.0" buildID="20261202012535" detailsURL="https://example.org/ar/notes/153.9.0-1" displayVersion="153.9.0-1" ' +
+      'openURL="https://sadimbrowser.sqr.workers.dev/update-log/?lang=ar&amp;from=%OLD_VERSION%&amp;to=153.9.0-1" type="minor">\n' +
+      `    <patch type="complete" URL="${NEW.url}" hashFunction="sha512" hashValue="bb" size="97775940"/>\n` +
+      "  </update>\n</updates>\n",
+  );
+  assert.match(updateXml(notes, "fr"), /openURL="[^"]*lang=en-US&amp;/);
+  assert.doesNotMatch(updateXml(NEW), /actions=|openURL=/);
+});
+
+test("SADIM_HALT names halted channels", () => {
+  assert.deepEqual(haltedChannels(), { all: false, names: new Set() });
+  assert.deepEqual(haltedChannels(" beta, release ,"), { all: false, names: new Set(["beta", "release"]) });
+  assert.equal(haltedChannels("all").all, true);
+});
+
+test("a halted channel offers nothing, not even the previous release", async () => {
+  const old = { version: "153.7.0", buildID: "20261020000000", force: true };
+  assert.equal(offered((await check({ ...config(100), channels: { release: { ...config(100).channels.release, halt: true } } }, old)).body), null);
+  assert.equal(offered((await check(config(100), old, () => 0, haltedChannels("release"))).body), null);
+  assert.equal(offered((await check(config(100), old, () => 0, haltedChannels("all"))).body), null);
+  assert.equal(offered((await check(config(100), old, () => 0, haltedChannels("beta"))).body), NEW.buildID);
+});
+
+test("the Worker entry reads SADIM_HALT from its environment", async () => {
+  const cfg = config(100);
+  channels.channels.release.targets[TARGET] = cfg.channels.release.targets[TARGET];
+  try {
+    const live = await worker.fetch(new Request(url({ force: true })), {});
+    assert.equal(offered(await live.text()), NEW.buildID);
+    const stopped = await worker.fetch(new Request(url({ force: true })), { SADIM_HALT: "release" });
+    assert.equal(offered(await stopped.text()), null);
+  } finally {
+    delete channels.channels.release.targets[TARGET];
+  }
+});
+
+test("the committed channels.json serves dev, beta and release through the Worker entry", async () => {
+  assert.deepEqual(Object.keys(channels.channels).sort(), ["beta", "dev", "release"]);
+  for (const name of ["dev", "beta", "release"]) {
     const res = await worker.fetch(new Request(url({ channel: name, target: "Linux_x86_64-gcc3" })));
     assert.equal(res.status, 200);
     assert.match(await res.text(), /<updates/);

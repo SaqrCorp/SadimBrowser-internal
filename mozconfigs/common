@@ -49,11 +49,18 @@ ac_add_options --disable-crashreporter
 # Updates: Firefox's updater, from Sadim's server, trusting only Sadim's keys
 # (docs/RELEASING-UPDATES.md; docs/research/firefox-engineering.md 7.2, 7.3).
 # The channel is dev unless the build sets SADIM_UPDATE_CHANNEL; release.yml
-# sets release. patches/0030 points the update URL at Sadim's host,
-# patches/0031 makes every channel compile updates/certs/, which
-# scripts/apply.sh copies in. A build accepts only MARs stamped with its own
-# channel ID, so a release build never takes a dev MAR.
+# sets beta for a release candidate and release otherwise. patches/0030
+# points the update URL at Sadim's host, patches/0031 makes every channel
+# compile updates/certs/, which scripts/apply.sh copies in. A build accepts
+# only MARs stamped with its own channel ID, so a release build never takes a
+# dev or beta MAR; a beta build also takes release MARs, so beta users move
+# on to the final release (docs/RELEASE_ENGINEERING.md, Channels).
+sadim_channel="${SADIM_UPDATE_CHANNEL:-dev}"
+sadim_accepted="sadim-$sadim_channel"
+if [ "$sadim_channel" = beta ]; then
+  sadim_accepted="sadim-beta,sadim-release"
+fi
 ac_add_options --enable-updater
-ac_add_options --enable-update-channel="${SADIM_UPDATE_CHANNEL:-dev}"
-ac_add_options MAR_CHANNEL_ID="sadim-${SADIM_UPDATE_CHANNEL:-dev}"
-ac_add_options ACCEPTED_MAR_CHANNEL_IDS="sadim-${SADIM_UPDATE_CHANNEL:-dev}"
+ac_add_options --enable-update-channel="$sadim_channel"
+ac_add_options MAR_CHANNEL_ID="sadim-$sadim_channel"
+ac_add_options ACCEPTED_MAR_CHANNEL_IDS="$sadim_accepted"

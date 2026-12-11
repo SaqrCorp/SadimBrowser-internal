@@ -78,7 +78,18 @@ Checked by the absence of any request in the logs above: no telemetry (`incoming
 reports, no Normandy or Shield studies (`normandy.cdn.mozilla.net`), no sponsored tiles or stories (`ads.mozilla.org`,
 Contile, Pocket), no Safe Browsing (`safebrowsing.googleapis.com`), no Firefox Accounts or Sync, no search suggestions
 until the user types, no app update check (the `unofficial` channel has none; the `iiGreenFOXYT/updater` branch adds
-Sadim's own).
+Sadim's own, below).
+
+## Sadim's own update server
+
+Not in the measurement above, which ran on a build without the updater. From Firefox ESR 153.9.0's source, not
+measured on a Sadim build yet:
+
+| Host | When | What it receives | Controlled by | Sadim's decision |
+| --- | --- | --- | --- | --- |
+| `sadimbrowser.sqr.workers.dev/update/6/...` | Soon after a new profile's first start, then every 6 hours while Sadim runs (`app.update.interval`); on Windows also every 7 hours while it is closed (`app.update.background.interval`) | Firefox's update URL: product, version, build ID, build target, locale, channel, OS version, CPU features, distribution. No identifier; the Worker keeps no logs | `patches/0030-sadim-update-host.patch`, `app.update.*` in `settings/prefs.js` | Keep: security updates. Request budget in `docs/RELEASE_ENGINEERING.md` section 3 |
+| `sadimbrowser.sqr.workers.dev/update-log/` | Once after an update whose release has notes, in a tab | The interface language, the old and the new version in the address | `openURL` in `update.xml` (`release.yml`) | Keep: a static page, nothing stored (`docs/RELEASE_ENGINEERING.md` section 5) |
+| `github.com` release downloads | When an update is offered | The MAR's address | `update.xml` | Keep |
 
 ## Rules
 

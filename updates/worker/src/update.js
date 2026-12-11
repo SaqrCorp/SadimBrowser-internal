@@ -57,14 +57,22 @@ function attr(value) {
 
 // The update.xml for one release, or <updates/> for null. Byte for byte what
 // scripts/make-update-xml.py writes (tests/update/test_make_update_xml.py).
+//
+// A release with an openURL asks Firefox to open that page once per profile
+// after the update (actions="showURL"; BrowserContentHandler.sys.mjs
+// getPostUpdateOverridePage). Firefox fills %OLD_VERSION% itself and formats
+// nothing else, so %LOCALE% is filled here. Without openURL no page opens.
 export function updateXml(release, locale = LOCALES[0]) {
   if (!release) return `${XML_HEAD}<updates/>\n`;
-  const details = release.detailsURL.replaceAll("%LOCALE%", LOCALES.includes(locale) ? locale : LOCALES[0]);
+  const lang = LOCALES.includes(locale) ? locale : LOCALES[0];
+  const showURL = typeof release.openURL === "string";
   const update = [
+    ...(showURL ? [["actions", "showURL"]] : []),
     ["appVersion", release.appVersion],
     ["buildID", release.buildID],
-    ["detailsURL", details],
+    ["detailsURL", release.detailsURL.replaceAll("%LOCALE%", lang)],
     ["displayVersion", release.displayVersion],
+    ...(showURL ? [["openURL", release.openURL.replaceAll("%LOCALE%", lang)]] : []),
     ["type", "minor"],
   ];
   const patch = [
@@ -108,7 +116,20 @@ function xmlResponse(body, method) {
   });
 }
 
-export function respond(request, config, random = Math.random) {
+// The channels the owner has stopped from the Worker's SADIM_HALT variable,
+// without a deploy: "all", or channel names separated by commas.
+export function haltedChannels(value = "") {
+  const names = value.split(",").map((name) => name.trim()).filter(Boolean);
+  return { all: names.includes("all"), names: new Set(names) };
+}
+
+function isHalted(name, channel, halted) {
+  return channel.halt === true || halted.all || halted.names.has(name);
+}
+
+// One update check. A halted channel offers nothing at all, not even the
+// previous release: the switch for a release that must not spread further.
+export function respond(request, config, { random = Math.random, halted = haltedChannels() } = {}) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed\n", { status: 405, headers: { allow: "GET, HEAD" } });
   }
@@ -129,6 +150,7 @@ export function respond(request, config, random = Math.random) {
   if (!/^\d+(\.\d+)*$/.test(version) || !/^\d{14}$/.test(buildID)) return empty;
   const channel = Object.hasOwn(config.channels, channelName) ? config.channels[channelName] : undefined;
   if (!channel || !Object.hasOwn(channel.targets, target)) return empty;
+  if (isHalted(channelName, channel, halted)) return empty;
 
   const force = url.searchParams.get("force") === "1";
   const release = chooseRelease(channel.targets[target], { version, buildID }, channel.rollout, force, random);

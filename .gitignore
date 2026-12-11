@@ -8,3 +8,4 @@ __pycache__/
 # Cloudflare Worker tooling for updates/worker
 updates/worker/.wrangler/
 updates/worker/node_modules/
+site/dist/

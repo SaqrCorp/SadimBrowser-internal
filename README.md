@@ -23,6 +23,17 @@ options and uninstalling: [docs/INSTALL.md](docs/INSTALL.md).
 بناءات تجريبية فقط، على المسودة **Test build: &lt;الفرع&gt;** (لمن له صلاحية الكتابة). الخطوات والإزالة في
 [docs/INSTALL.md](docs/INSTALL.md#تثبيت-سديم).
 
+## Website and updates
+
+Sadim's website and update server will be one Cloudflare Worker at `https://sadimbrowser.sqr.workers.dev`, built from
+`site/` and `updates/worker/`; it is not deployed yet. How releases reach users:
+[docs/RELEASE_ENGINEERING.md](docs/RELEASE_ENGINEERING.md); deploying: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## الموقع والتحديثات
+
+سيكون موقع سديم وخادم تحديثاته خدمة واحدة على Cloudflare Workers في `https://sadimbrowser.sqr.workers.dev`، يُبنى من
+`site/` و`updates/worker/`، ولم يُنشر بعد.
+
 ## Licence
 
 Mozilla Public License 2.0 ([LICENSE](LICENSE)). Sadim is not officially associated with Mozilla.

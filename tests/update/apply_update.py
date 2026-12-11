@@ -39,7 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from updatetools import REPO, mux, replace_certs  # noqa: E402
 
-COMPILED_HOST = "https://sadim-updates.sqr.workers.dev/update/6/"
+COMPILED_HOST = "https://sadimbrowser.sqr.workers.dev/update/6/"
 WINDOWS = platform.system() == "Windows"
 
 
@@ -192,7 +192,7 @@ def main():
         "size": facts["size"], "hashFunction": "sha512", "hashValue": facts["hashValue"],
     }
     # Rollout 25: only "Check for updates" (force=1) is sure to be offered it.
-    config = {"product": "Sadim", "channels": {args.channel: {"rollout": 25, "targets": {args.target: {"current": release, "previous": None}}}}}
+    config = {"product": "Sadim", "channels": {args.channel: {"rollout": 25, "halt": False, "targets": {args.target: {"current": release, "previous": None}}}}}
     config_path.write_text(json.dumps(config))
 
     # The test points the client at the local server with the AppUpdateURL

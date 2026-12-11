@@ -1,14 +1,21 @@
 name: Release
 
-# Builds the release channel from a tag on main, signs every MAR with Sadim's
-# key in the protected `release` environment, verifies each signature against
-# the committed certificate, writes update.xml and the channels.json change,
-# and stages it all on a draft release for the owner to publish
-# (docs/RELEASING-UPDATES.md; docs/research/firefox-engineering.md 7.2 to 7.5).
+# Builds a release from a tag on main, signs every MAR with Sadim's key in the
+# protected `release` environment, verifies each signature against the
+# committed certificate, writes update.xml and the channels.json change, and
+# stages it all on a draft release for the owner to publish
+# (docs/RELEASING-UPDATES.md, docs/RELEASE_ENGINEERING.md;
+# docs/research/firefox-engineering.md 7.2 to 7.5).
 #
-# Tags: v<ESR version>-<Sadim build>, for example v153.9.0-1. A release
-# candidate adds -rc<n>, for example v153.9.0-1-rc1; only candidates run the
-# Windows update test, which costs Windows runner minutes.
+# Tags: v<ESR version>-<Sadim build>, for example v153.9.0-1, build the
+# release channel and go to the beta and release channels. A release
+# candidate adds -rc<n>, for example v153.9.0-1-rc1, builds the beta channel
+# and goes to beta only; only candidates run the Windows update test, which
+# costs Windows runner minutes.
+#
+# The files go on a draft release in the repository named by the RELEASES_REPO
+# variable (public, so browsers can download the MARs), with the
+# RELEASES_TOKEN secret; without the variable, in this repository.
 #
 # Until the SADIM_MAR_KEY_PRIMARY secret exists, the signing job says so and
 # stops: nothing is signed or staged, and no other key is ever used.
@@ -37,6 +44,7 @@ jobs:
     outputs:
       version: ${{ steps.tag.outputs.version }}
       candidate: ${{ steps.tag.outputs.candidate }}
+      channel: ${{ steps.tag.outputs.channel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +83,13 @@ jobs:
             exit 1
           fi
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-          echo "candidate=$([ -n "${BASH_REMATCH[4]}" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ -n "${BASH_REMATCH[4]}" ]; then
+            echo "candidate=true" >> "$GITHUB_OUTPUT"
+            echo "channel=beta" >> "$GITHUB_OUTPUT"
+          else
+            echo "candidate=false" >> "$GITHUB_OUTPUT"
+            echo "channel=release" >> "$GITHUB_OUTPUT"
+          fi
 
   windows:
     needs: check
@@ -85,7 +99,7 @@ jobs:
     permissions:
       contents: write
     with:
-      channel: release
+      channel: ${{ needs.check.outputs.channel }}
 
   linux:
     needs: check
@@ -93,7 +107,7 @@ jobs:
     permissions:
       contents: write
     with:
-      channel: release
+      channel: ${{ needs.check.outputs.channel }}
 
   sign:
     name: Sign and stage
@@ -110,7 +124,9 @@ jobs:
       signed: ${{ steps.key.outputs.present }}
     env:
       VERSION: ${{ needs.check.outputs.version }}
-      WIN_FILE: ${{ needs.windows.outputs.file }}
+      CHANNEL: ${{ needs.check.outputs.channel }}
+      RELEASES_REPO: ${{ vars.RELEASES_REPO }}
+      WIN_FILES: ${{ needs.windows.outputs.files }}
       WIN_MAR: ${{ needs.windows.outputs.mar }}
       LINUX_FILE: ${{ needs.linux.outputs.file }}
       LINUX_MAR: ${{ needs.linux.outputs.mar }}
@@ -178,27 +194,47 @@ jobs:
           umask 022
           mkdir -p release update-test
           cp updates/channels.json release/channels.json
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
-          notes="https://github.com/$GITHUB_REPOSITORY/releases/tag/$GITHUB_REF_NAME"
+          read -r -a win_files <<<"$WIN_FILES"
+          cp "${win_files[@]/#/out/}" "out/$LINUX_FILE" release/
+          base="https://github.com/${RELEASES_REPO:-$GITHUB_REPOSITORY}/releases/download/$GITHUB_REF_NAME"
+          site="https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%"
+          # A candidate goes to beta; a release to beta and release, so beta
+          # users move on to it (mozconfigs/common accepts both MAR IDs on beta).
+          channels=(--channel beta)
+          if [ "$CHANNEL" = release ]; then channels+=(--channel release); fi
           respin_id="$(date -u +%Y%m%d%H%M%S)"
-          for pair in "WINNT_x86_64-msvc-x64:$WIN_MAR" "Linux_x86_64-gcc3:$LINUX_MAR"; do
-            target="${pair%%:*}"
-            mar="${pair#*:}"
+          # Firefox opens the update log once after the update, and fills
+          # %OLD_VERSION% with the version the profile last ran. Only a release
+          # with its own published notes (site/releases/<version>.json) opens
+          # it: a release with nothing but Mozilla's security fixes opens
+          # nothing (docs/RELEASE_ENGINEERING.md, section 5).
+          open_page=()
+          notes="site/releases/$VERSION.json"
+          if [ -f "$notes" ] && [ "$(jq -r .draft "$notes")" = false ]; then
+            open_page=(--open-url "$site&from=%OLD_VERSION%&to=$VERSION")
+          fi
+          for target in WINNT_x86_64-msvc-x64 Linux_x86_64-gcc3; do
+            if [ "$target" = Linux_x86_64-gcc3 ]; then
+              mar="$LINUX_MAR"; downloads=(--download "release/$LINUX_FILE")
+            else
+              mar="$WIN_MAR"; downloads=()
+              for f in "${win_files[@]}"; do downloads+=(--download "release/$f"); done
+            fi
             scripts/sign-mar.sh sign "out/$mar" "release/$mar"
             # Every MAR must verify against the committed primary certificate.
             scripts/sign-mar.sh verify "release/$mar" updates/certs/release_primary.der
-            "$PYTHON" scripts/make-update-xml.py write --mar "release/$mar" --channel-id sadim-release \
-              --url "$base/$mar" --display-version "$VERSION" --details-url "$notes" \
+            "$PYTHON" scripts/make-update-xml.py write --mar "release/$mar" --channel-id "sadim-$CHANNEL" \
+              --url "$base/$mar" --display-version "$VERSION" --details-url "$site&to=$VERSION" \
+              "${open_page[@]}" "${downloads[@]}" \
               --output "release/update-$target.xml" \
-              --channels release/channels.json --channel release --target "$target"
+              --channels release/channels.json "${channels[@]}" --target "$target"
             # The update tests' N+1: this build with a newer build ID, signed
             # the same way. Kept in the Actions cache only, never published.
             "$PYTHON" tests/update/respin.py "out/$mar" "update-test/unsigned-$mar" "$respin_id"
             scripts/sign-mar.sh sign "update-test/unsigned-$mar" "update-test/respin-$mar"
             rm "update-test/unsigned-$mar"
           done
-          cp "out/$WIN_FILE" "out/$LINUX_FILE" release/
-          cp "out/$WIN_FILE" "out/$LINUX_FILE" update-test/
+          cp "out/${win_files[0]}" "out/$LINUX_FILE" update-test/
           (cd release && sha256sum -- * > SHA256SUMS)
           {
             echo "### Signed $VERSION"
@@ -223,14 +259,17 @@ jobs:
       - name: Stage a draft release
         if: steps.key.outputs.present == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ vars.RELEASES_REPO && secrets.RELEASES_TOKEN || github.token }}
+          GH_REPO: ${{ vars.RELEASES_REPO || github.repository }}
           CANDIDATE: ${{ needs.check.outputs.candidate }}
         run: |
-          flags=(--draft --verify-tag --title "Sadim $VERSION")
+          flags=(--draft --title "Sadim $VERSION")
+          # The tag exists only here; in the releases repository GitHub makes
+          # it when the owner publishes the draft.
+          if [ "$GH_REPO" = "$GITHUB_REPOSITORY" ]; then flags+=(--verify-tag); else flags+=(--target main); fi
           [ "$CANDIDATE" = true ] && flags+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
-            --notes "Signed build of $GITHUB_REF_NAME ($GITHUB_SHA). Publish only after the update tests pass, then merge release/channels.json into updates/channels.json and deploy the Worker (docs/RELEASING-UPDATES.md)." \
+            --notes "Signed build of $GITHUB_REF_NAME ($GITHUB_REPOSITORY@$GITHUB_SHA). Publish only after the update tests pass, then merge release/channels.json into updates/channels.json; deploy-site.yml deploys it (docs/RELEASING-UPDATES.md)." \
             release/*
 
   update-test-linux:
@@ -266,6 +305,7 @@ jobs:
         env:
           FILE: ${{ needs.linux.outputs.file }}
           MAR: ${{ needs.linux.outputs.mar }}
+          CHANNEL: ${{ needs.check.outputs.channel }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet -r scripts/requirements-updates.txt
@@ -273,7 +313,7 @@ jobs:
           tar -xf "update-test/$FILE" -C "$RUNNER_TEMP/n"
           xvfb-run --auto-servernum "$RUNNER_TEMP/venv/bin/python" tests/update/apply_update.py \
             --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
-            --channel release --target Linux_x86_64-gcc3
+            --channel "$CHANNEL" --target Linux_x86_64-gcc3
 
   update-test-windows:
     permissions:
@@ -307,9 +347,10 @@ jobs:
         env:
           FILE: ${{ needs.windows.outputs.file }}
           MAR: ${{ needs.windows.outputs.mar }}
+          CHANNEL: ${{ needs.check.outputs.channel }}
         run: |
           python -m pip install --quiet -r scripts/requirements-updates.txt
           python -m zipfile -e "update-test/$FILE" "$RUNNER_TEMP/n"
           python tests/update/apply_update.py --headless \
             --install "$RUNNER_TEMP/n/sadim" --mar "update-test/respin-$MAR" \
-            --channel release --target WINNT_x86_64-msvc-x64
+            --channel "$CHANNEL" --target WINNT_x86_64-msvc-x64

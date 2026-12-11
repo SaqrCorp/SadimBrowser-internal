@@ -402,11 +402,13 @@ Built on 2026-12-10; nothing released yet. The procedure is `docs/RELEASING-UPDA
   placeholders until the owner makes the real keys offline (`docs/RELEASING-UPDATES.md` section 3). The primary
   private key lives only in the `release` environment's secret, the secondary only offline; losing both strands every
   install.
-- Server: `patches/0030-sadim-update-host.patch` points the compiled update URL at `sadim-updates.sqr.workers.dev`
-  `[CONFIRM]`, a Cloudflare Worker (`updates/worker/`) that answers `update.xml` from `updates/channels.json`, with a
-  staged-rollout share and a stop switch. Not deployed. Complete update files only, no partial ones, served from the
+- Server: `patches/0030-sadim-update-host.patch` points the compiled update URL at `sadimbrowser.sqr.workers.dev`
+  (owner, 2026-12-11), a Cloudflare Worker (`updates/worker/`) that answers `update.xml` from `updates/channels.json`,
+  with a staged-rollout share and a stop switch per channel (`dev`, `beta`, `release`), and serves the website
+  (`site/`) as static assets. Not deployed (`docs/DEPLOYMENT.md`, `docs/RELEASE_ENGINEERING.md`). Complete update files only, no partial ones, served from the
   release's GitHub Releases page, which needs the repository public, or Cloudflare R2 `[CONFIRM]`.
-- Release: `release.yml` on a `v<ESR>-<n>` tag builds both platforms on the `release` channel, signs and verifies
+- Release: `release.yml` on a `v<ESR>-<n>` tag builds both platforms on the `release` channel (`beta` for a
+  `-rc<n>` tag), signs and verifies
   each MAR after the owner approves the `release` environment, writes the update files, stages a draft release and
   runs the N to N+1 update test (Linux every tag, Windows on release candidates).
 - Rollout: 25 then 100 after 48 hours; a release with only Mozilla's fixes goes to 100 once its dev build passes

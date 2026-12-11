@@ -3,10 +3,17 @@
   "channels": {
     "dev": {
       "rollout": 100,
+      "halt": false,
+      "targets": {}
+    },
+    "beta": {
+      "rollout": 100,
+      "halt": false,
       "targets": {}
     },
     "release": {
       "rollout": 25,
+      "halt": false,
       "targets": {}
     }
   }

@@ -76,10 +76,11 @@ pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
 // (docs/RELEASING-UPDATES.md). This file replaces Mozilla's branding prefs,
 // so the update timings Firefox keeps there are set here, with the values of
 // Mozilla's release branding: check every 6 hours, ask after 8 days, badge
-// the menu 4 days after an update is ready. The manual download page is the
-// Releases page [CONFIRM] until Sadim has a site.
-pref("app.update.url.manual", "https://github.com/SaqrCorp/SadimBrowser/releases");
-pref("app.update.url.details", "https://github.com/SaqrCorp/SadimBrowser/releases");
+// the menu 4 days after an update is ready. The manual download page and the
+// release notes are on Sadim's site (site/, updates/worker/); Firefox fills
+// %LOCALE% and the site answers in Arabic or English.
+pref("app.update.url.manual", "https://sadimbrowser.sqr.workers.dev/?lang=%LOCALE%");
+pref("app.update.url.details", "https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%");
 pref("app.update.interval", 21600);
 pref("app.update.promptWaitTime", 691200);
 pref("app.update.checkInstallTime.days", 63);

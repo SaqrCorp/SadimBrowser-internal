@@ -115,7 +115,8 @@ class MakeUpdateXmlTest(unittest.TestCase):
     def test_committed_channels_json_is_valid(self):
         config = json.loads((REPO / "updates" / "channels.json").read_text())
         mux.validate_channels(config)
-        self.assertEqual(sorted(config["channels"]), ["dev", "release"])
+        self.assertEqual(sorted(config["channels"]), ["beta", "dev", "release"])
+        self.assertFalse(any(c["halt"] for c in config["channels"].values()))
 
     def test_validate_rejects_bad_rollout_and_http(self):
         config = json.loads((REPO / "updates" / "channels.json").read_text())
@@ -131,6 +132,110 @@ class MakeUpdateXmlTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "https"):
             mux.validate_channels(c)
 
+    def test_open_url_asks_for_the_update_log(self):
+        out = self.tmp / "update.xml"
+        page = "https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%&from=%OLD_VERSION%&to=153.9.0-1"
+        r = self.run_script(
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL,
+            "--display-version", "153.9.0-1", "--details-url", DETAILS, "--open-url", page, "--output", str(out),
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (update,) = ET.parse(out).getroot()
+        self.assertEqual(update.get("actions"), "showURL")
+        self.assertEqual(update.get("openURL"), page.replace("%LOCALE%", "en-US"))
+        r = self.run_script(
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL,
+            "--display-version", "1", "--details-url", DETAILS, "--open-url", "http://example.org/",
+        )
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--open-url must be https", r.stderr)
+
+    def test_one_release_recorded_in_two_channels(self):
+        channels = self.tmp / "channels.json"
+        shutil.copy(REPO / "updates" / "channels.json", channels)
+        r = self.run_script(
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0-1",
+            "--details-url", DETAILS, "--open-url", "https://sadimbrowser.sqr.workers.dev/update-log/?to=153.9.0-1",
+            "--channels", str(channels), "--channel", "beta", "--channel", "release", "--target", "Linux_x86_64-gcc3",
+            "--output", str(self.tmp / "x.xml"),
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(channels.read_text())["channels"]
+        for name in ("beta", "release"):
+            current = data[name]["targets"]["Linux_x86_64-gcc3"]["current"]
+            self.assertEqual(current["buildID"], "20261202012535")
+            self.assertTrue(current["openURL"].endswith("to=153.9.0-1"))
+        self.assertEqual(data["dev"]["targets"], {})
+
+    def test_downloads_are_recorded_with_size_and_sha256(self):
+        channels = self.tmp / "channels.json"
+        shutil.copy(REPO / "updates" / "channels.json", channels)
+        installer = self.tmp / "sadim-153.9.0.ar.win64.installer.exe"
+        installer.write_bytes(b"MZ installer")
+        r = self.run_script(
+            "write", "--mar", str(self.mar), "--channel-id", "sadim-release", "--url", URL, "--display-version", "153.9.0-1",
+            "--details-url", DETAILS, "--download", str(installer), "--channels", str(channels), "--channel", "release",
+            "--target", "WINNT_x86_64-msvc-x64", "--output", str(self.tmp / "x.xml"),
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        current = json.loads(channels.read_text())["channels"]["release"]["targets"]["WINNT_x86_64-msvc-x64"]["current"]
+        self.assertEqual(current["downloads"], [{
+            "name": installer.name,
+            "url": URL.rsplit("/", 1)[0] + "/" + installer.name,
+            "size": 12,
+            "sha256": hashlib.sha256(b"MZ installer").hexdigest(),
+        }])
+        self.assertNotIn("installer", (self.tmp / "x.xml").read_text())
+
+    def test_validate_rejects_bad_downloads(self):
+        config = json.loads((REPO / "updates" / "channels.json").read_text())
+        good = {"name": "a.exe", "url": "https://x/a.exe", "size": 1, "sha256": "ab" * 32}
+        release = {"appVersion": "153.9.0", "displayVersion": "x", "buildID": "20261202012535", "detailsURL": DETAILS,
+                   "url": URL, "size": 1, "hashFunction": "sha512", "hashValue": "aa"}
+        for bad in ({}, [dict(good, url="http://x/a.exe")], [dict(good, sha256="AB" * 32)], [dict(good, size=True)],
+                    [dict(good, sha256="ab")], [{k: v for k, v in good.items() if k != "name"}]):
+            c = copy.deepcopy(config)
+            c["channels"]["release"]["targets"]["x"] = {"current": dict(release, downloads=bad), "previous": None}
+            with self.assertRaisesRegex(ValueError, "downloads"):
+                mux.validate_channels(c)
+        c = copy.deepcopy(config)
+        c["channels"]["release"]["targets"]["x"] = {"current": dict(release, downloads=[good]), "previous": None}
+        mux.validate_channels(c)
+
+    def test_rollout_changes_one_channel_and_validates(self):
+        channels = self.tmp / "channels.json"
+        shutil.copy(REPO / "updates" / "channels.json", channels)
+        r = self.run_script("rollout", "--channels", str(channels), "--channel", "release", "--rollout", "100", "--halt", "on")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(channels.read_text())["channels"]
+        self.assertEqual((data["release"]["rollout"], data["release"]["halt"]), (100, True))
+        self.assertEqual((data["beta"]["rollout"], data["beta"]["halt"]), (100, False))
+        r = self.run_script("rollout", "--channels", str(channels), "--channel", "release", "--halt", "off")
+        self.assertFalse(json.loads(channels.read_text())["channels"]["release"]["halt"])
+        before = channels.read_text()
+        for bad in (["--rollout", "101"], ["--rollout", "-1"], [], ["--channel", "nightly", "--rollout", "5"]):
+            args = ["rollout", "--channels", str(channels), "--channel", "release", *bad]
+            r = self.run_script(*args)
+            self.assertEqual(r.returncode, 1, bad)
+            self.assertIn("error:", r.stderr)
+        self.assertEqual(channels.read_text(), before)
+        r = self.run_script("rollout", "--channels", str(self.tmp / "missing.json"), "--channel", "release", "--rollout", "5")
+        self.assertEqual(r.returncode, 1)
+
+    def test_validate_rejects_bad_halt_and_open_url(self):
+        config = json.loads((REPO / "updates" / "channels.json").read_text())
+        for bad in (None, 0, "false"):
+            c = copy.deepcopy(config)
+            c["channels"]["beta"]["halt"] = bad
+            with self.assertRaisesRegex(ValueError, "halt"):
+                mux.validate_channels(c)
+        release = {"appVersion": "153.9.0", "displayVersion": "x", "buildID": "20261202012535", "detailsURL": DETAILS,
+                   "url": URL, "size": 1, "hashFunction": "sha512", "hashValue": "aa", "openURL": "http://x/"}
+        c = copy.deepcopy(config)
+        c["channels"]["beta"]["targets"]["Linux_x86_64-gcc3"] = {"current": release, "previous": None}
+        with self.assertRaisesRegex(ValueError, "openURL"):
+            mux.validate_channels(c)
+
     def test_versions(self):
         self.assertEqual(mux.compare_versions("153.10.0", "153.9.0"), 1)
         self.assertEqual(mux.compare_versions("153.9", "153.9.0"), 0)
@@ -143,13 +248,15 @@ class MakeUpdateXmlTest(unittest.TestCase):
         release = {"appVersion": "153.9.0", "displayVersion": "153.9.0-1 \"q\" & <a>", "buildID": "20261202012535",
                    "detailsURL": DETAILS, "url": URL + "?a=1&b=2", "size": 97775940, "hashFunction": "sha512",
                    "hashValue": "ab" * 64}
+        with_page = dict(release, openURL="https://h/update-log/?lang=%LOCALE%&from=%OLD_VERSION%&to=1 \"x\"")
         for locale in ("en-US", "ar", "fr"):
-            script = (
-                "import('./updates/worker/src/update.js').then(m => process.stdout.write("
-                f"m.updateXml(JSON.parse(process.argv[1]), {json.dumps(locale)})))"
-            )
-            node = subprocess.run(["node", "-e", script, json.dumps(release)], cwd=REPO, capture_output=True, text=True, check=True)
-            self.assertEqual(node.stdout, mux.update_xml(release, locale))
+            for case in (release, with_page):
+                script = (
+                    "import('./updates/worker/src/update.js').then(m => process.stdout.write("
+                    f"m.updateXml(JSON.parse(process.argv[1]), {json.dumps(locale)})))"
+                )
+                node = subprocess.run(["node", "-e", script, json.dumps(case)], cwd=REPO, capture_output=True, text=True, check=True)
+                self.assertEqual(node.stdout, mux.update_xml(case, locale))
         node = subprocess.run(["node", "-e", "import('./updates/worker/src/update.js').then(m => process.stdout.write(m.updateXml(null)))"],
                               cwd=REPO, capture_output=True, text=True, check=True)
         self.assertEqual(node.stdout, mux.update_xml(None))

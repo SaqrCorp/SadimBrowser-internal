@@ -253,6 +253,14 @@ class Workflows(unittest.TestCase):
                 # runs for a pull request and checks out nothing.
                 self.assertIn("if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'", text)
                 self.assertEqual(writes, ["pull-requests", "issues"], wf.name)
+            elif wf.name == "rollout.yml":
+                # Started by hand only. It edits updates/channels.json from the
+                # default branch with the repository's own script and opens a
+                # pull request; nothing it writes reaches main without a review.
+                self.assertRegex(text, r"(?m)^on:\n  workflow_dispatch:\n")
+                self.assertNotRegex(text, r"(?m)^  (push|pull_request|schedule):")
+                self.assertIn("ref: ${{ github.event.repository.default_branch }}", text)
+                self.assertEqual(writes, ["contents", "pull-requests"], wf.name)
             else:
                 self.assertEqual(writes, [], f"{wf.name} asks for write access")
 
