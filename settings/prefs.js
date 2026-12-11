@@ -119,7 +119,9 @@ pref("sadim.newtab.siteLabels", "{\"https://www.wikipedia.org/\":{\"en\":\"Wikip
 // customize button is hidden (content.css), so no setting lives on the page.
 pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", false);
 
-// Address bar: no Firefox Suggest results.
+// Address bar: no Firefox Suggest results. Firefox sets these on the default
+// branch at run time for English in the US, the UK and more, over this file;
+// patches/0049 stops that, so these values hold.
 pref("browser.urlbar.quicksuggest.enabled", false);
 pref("browser.urlbar.suggest.quicksuggest.sponsored", false);
 pref("browser.urlbar.suggest.quicksuggest.nonsponsored", false);

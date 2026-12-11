@@ -7,7 +7,7 @@ first (the build users get) and on Linux.
 
 Status gives the date, the build's commit and pass or fail. The first run was on Linux on 2026-12-11, on the CI build
 of d3b5bcf; rows fixed since were run again on that build with this change's styles, preferences and patches 0046 to
-0048 put into it (marked "dev build"). Captures are in pull request #17. Windows was not run. A failed row blocks the release it is listed
+0048 put into it (marked "dev build"). Rows 8, 9, 18, 23, 41, 42, 59 and 60 were run again on the CI build of 497c65f, on 2026-12-11. Captures are in pull request #17. Windows was not run. A failed row blocks the release it is listed
 for unless the owner signs it off in writing.
 
 ## How to run
@@ -36,8 +36,8 @@ for unless the owner signs it off in writing.
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
 | 7 | Type "gi" with GitHub in history | `github.com/` fills inline; the first row is it | behaviour 2 | 2026-12-11, d3b5bcf, pass |
-| 8 | Type a word | One heuristic row, then up to 6 suggestions, then history; 10 rows at most | content 2.1 | 2026-12-11, d3b5bcf, pass: 'wiki' gives 10 rows, 7 of them Nour's because history had one row (Firefox's flex rules) |
-| 9 | Suggestions come from the default engine | Requests go to Nour's suggest address only, after the second character | content 4 | 2026-12-11, d3b5bcf, ar pass; en-US failed on the weather widget's Merino request, fixed in this change (widgets.weather.enabled false) |
+| 8 | Type a word | One heuristic row, then up to 6 suggestions, then history; 10 rows at most | content 2.1 | 2026-12-11, d3b5bcf, pass: 'wiki' gives 10 rows, 7 of them Nour's because history had one row (Firefox's flex rules); 2026-12-11, 497c65f (CI build), fail in English and Arabic: 'wiki' gives 10 rows, 7 of them Nour's suggestions, one more than the rule allows |
+| 9 | Suggestions come from the default engine | Requests go to Nour's suggest address only, after the second character | content 4 | 2026-12-11, d3b5bcf, ar pass; en-US failed on the weather widget's Merino request, fixed in this change (widgets.weather.enabled false); 2026-12-11, 497c65f (CI build), ar pass; en-US fail: with the US region Firefox Suggest switched itself on and its weather suggestions sent two Merino requests (geolocation, accuweather) while typing. Fixed by patches/0049; on 497c65f plus 0049 (dev build) en-US passes: only Nour's suggest address |
 | 10 | Focus an empty bar | Top sites and recent searches; no trending searches | content 2.3 | 2026-12-11, d3b5bcf, pass |
 | 11 | Type `@` | Bookmarks, Tabs, History, Actions, and the engines with Nour first | behaviour 2 | 2026-12-11, d3b5bcf, pass: Nour first |
 | 12 | Escape three times after typing | Closes the list, restores the address, moves focus to the page | behaviour 2 | 2026-12-11, d3b5bcf, pass |
@@ -51,12 +51,12 @@ for unless the owner signs it off in writing.
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
 | 17 | New tab, **fresh** | The curated tiles, then empty slots and "Add Shortcut"; no sponsored tile | content 3.3 | 2026-12-11, d3b5bcf, pass |
-| 18 | Tile icons, **fresh** | Every default tile has a real icon; no letter, no host-name label | content 3.2 | 2026-12-11, d3b5bcf, fail (host-name labels, an @google tile); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Wikipedia, YouTube, Wasl, Al Jazeera, named in the interface language (patches/0047), bundled icons, no search shortcut tile |
+| 18 | Tile icons, **fresh** | Every default tile has a real icon; no letter, no host-name label | content 3.2 | 2026-12-11, d3b5bcf, fail (host-name labels, an @google tile); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Wikipedia, YouTube, Wasl, Al Jazeera, named in the interface language (patches/0047), bundled icons, no search shortcut tile; 2026-12-11, 497c65f (CI build), pass |
 | 19 | No hidden screenshot loads, **fresh** | No request to a default site before the user opens it | content 3.2 | 2026-12-11, d3b5bcf, pass: no request to a default site in 60 s |
 | 20 | After a week of browsing | Often-visited sites replace the empty slots; one tile per site | content 3.1 | 2026-12-11, d3b5bcf, pass |
 | 21 | Remove, pin and add a tile | Each works and survives a restart | content 3.1 | 2026-12-11, d3b5bcf, pass: pin, dismiss and add survive a restart |
 | 22 | Search box | Says Nour; typing moves into the address bar | behaviour 3 | 2026-12-11, d3b5bcf, pass |
-| 23 | No settings on the page | No theme, language, layout or engine control on the new tab | README Settings | 2026-12-11, d3b5bcf, pass |
+| 23 | No settings on the page | No theme, language, layout or engine control on the new tab | README Settings | 2026-12-11, d3b5bcf, pass; 2026-12-11, 497c65f (CI build), pass: only each shortcut's menu button |
 | 24 | Arabic new tab | The tile row starts at the right; the wordmark and search box are centred | behaviour 3 | 2026-12-11, d3b5bcf, pass: tiles start at the right; the mark and search box are centred |
 
 ## Tabs
@@ -84,9 +84,9 @@ for unless the owner signs it off in writing.
 | 38 | Main menu | Firefox's order; no rows for services Sadim turns off | behaviour 6 | 2026-12-11, d3b5bcf, pass in both languages |
 | 39 | Settings opens from the main menu | One click | README Settings | 2026-12-11, d3b5bcf, pass |
 | 40 | Search inside Settings for "language", «اللغة», "theme" and "search" | Each finds its section | behaviour 7 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: language, theme and search, and «اللغة», «السمة», «البحث», each find their section |
-| 41 | Settings shows no Mozilla card, account, Firefox Labs or "More from Mozilla" | None visible | behaviour 7 | 2026-12-11, d3b5bcf, fail (Labs showed); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Labs is off through sadim.labs.enabled (patches/0046) |
+| 41 | Settings shows no Mozilla card, account, Firefox Labs or "More from Mozilla" | None visible | behaviour 7 | 2026-12-11, d3b5bcf, fail (Labs showed); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass: Labs is off through sadim.labs.enabled (patches/0046); 2026-12-11, 497c65f (CI build), pass: no Labs, account or Mozilla section; labsEnabled false |
 | 69 | Settings' About Sadim row and Languages, Browser language | The Sadim mark, never Firefox's logo | AGENTS.md section 5 | 2026-12-11, dev build, pass in English and Arabic: `scripts/apply.sh` writes the Sadim mark over `browser/themes/shared/sidebar/firefox.svg`, the icon both use; `main` lacks that step |
-| 42 | Every string in Settings in Arabic | No English left; «تبويب» everywhere | AGENTS.md section 7 | 2026-12-11, d3b5bcf, fail: one untranslated message (trackers blocked); fixed by an Arabic overlay in this change. The engine keywords (@bing) stay Latin |
+| 42 | Every string in Settings in Arabic | No English left; «تبويب» everywhere | AGENTS.md section 7 | 2026-12-11, d3b5bcf, fail: one untranslated message (trackers blocked); fixed by an Arabic overlay in this change. The engine keywords (@bing) stay Latin; 2026-12-11, 497c65f (CI build), pass: no English left in Arabic Settings except the engine keywords (@bing, @google), which stay Latin |
 
 ## Prompts and page tools
 
@@ -123,8 +123,8 @@ for unless the owner signs it off in writing.
 
 | # | Check | Pass when | Reference | Status |
 | --- | --- | --- | --- | --- |
-| 59 | 60 seconds from a **fresh** start | No sponsored, telemetry, experiment, region or system add-on update request | content 5 | 2026-12-11, d3b5bcf, fail (region lookup, system add-on update); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass in English and Arabic except the experiments collection, see 60. Widevine and OpenH264 updates stay |
-| 60 | Remote Settings | Only the collections content 5 keeps | content 5 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), fail: nimbus-desktop-experiments, newtab-frecency-boosted-sponsors, ai-window-prompts and the unused search-config collections still sync, because Firefox ships local copies of them |
+| 59 | 60 seconds from a **fresh** start | No sponsored, telemetry, experiment, region or system add-on update request | content 5 | 2026-12-11, d3b5bcf, fail (region lookup, system add-on update); 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), pass in English and Arabic except the experiments collection, see 60. Widevine and OpenH264 updates stay; 2026-12-11, 497c65f (CI build), pass in English and Arabic: no region, telemetry, sponsored or system add-on request; the experiments collection is row 60 |
+| 60 | Remote Settings | Only the collections content 5 keeps | content 5 | 2026-12-11, d3b5bcf plus this change's styles, prefs and patches 0046 to 0048 (dev build), fail: nimbus-desktop-experiments, newtab-frecency-boosted-sponsors, ai-window-prompts and the unused search-config collections still sync, because Firefox ships local copies of them; 2026-12-11, 497c65f (CI build), fail: unchanged, the same collections sync |
 | 61 | Private window | No search suggestions; nothing written to history | content 2.3 | 2026-12-11, d3b5bcf, pass |
 | 62 | Add an unsigned add-on | Refused | AGENTS.md section 5 | 2026-12-11, d3b5bcf, pass: refused as unsigned |
 
