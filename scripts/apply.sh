@@ -94,6 +94,40 @@ for dir in "$repo"/vpn/locales/*/; do
   cp "$dir/sadim-vpn.ftl" "$src/l10n-base/$locale/browser/browser/sadim-vpn.ftl"
 done
 # --- end of VPN handler ------------------------------------------------------
+echo "Components: components/"
+# Sadim's own browser components, new folders in Firefox's tree, each listed in
+# browser/components/moz.build by its patch (patches/README.md). A folder Firefox
+# adds under the same name fails here. A component's Fluent strings,
+# components/<name>/locales/<locale>/*.ftl, become browser/sadim/*.ftl.
+# components/tor/ has its own block above (built as browser/components/sadimtor
+# with tor fetched for the platform), so this loop skips it.
+for dir in "$repo"/components/*/; do
+  name="$(basename "$dir")"
+  [ "$name" = tor ] && continue
+  target="$src/browser/components/$name"
+  [ ! -e "$target" ] || { echo "error: components/$name would replace a Firefox folder" >&2; exit 1; }
+  mkdir -p "$target"
+  (cd "$dir" && find . -type f -not -path './locales/*' | sort) | while read -r f; do
+    mkdir -p "$(dirname "$target/$f")"
+    cp "$dir/$f" "$target/$f"
+  done
+  for locale_dir in "$dir"locales/*/; do
+    [ -d "$locale_dir" ] || continue
+    locale="$(basename "$locale_dir")"
+    if [ "$locale" = en-US ]; then
+      strings="$src/browser/locales/en-US/browser/sadim"
+    else
+      [ -d "$src/l10n-base/$locale" ] || { echo "error: run scripts/fetch-l10n.sh $1 $locale first" >&2; exit 1; }
+      strings="$src/l10n-base/$locale/browser/browser/sadim"
+    fi
+    mkdir -p "$strings"
+    for ftl in "$locale_dir"*.ftl; do
+      [ ! -e "$strings/$(basename "$ftl")" ] || { echo "error: browser/sadim/$(basename "$ftl") exists twice" >&2; exit 1; }
+      cp "$ftl" "$strings/"
+    done
+  done
+  echo "  browser/components/$name"
+done
 
 echo "Branding: browser/branding/sadim"
 branding="$src/browser/branding/sadim"

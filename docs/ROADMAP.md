@@ -70,6 +70,14 @@ This starts at M1 and never stops. It is the largest recurring cost of a fork, a
   Plex Sans Arabic and with «تبويب»; vertical tabs, tab groups and split view on; Wasl in the sidebar; Mozilla's
   remaining AI features, weather and default shortcuts off. Measured against the feature matrix in
   `docs/RESEARCH.md` section 9: Sadim misses only sync of the shared minimum.
+- **Performance features (2026-12-10, in review):** a memory saver that unloads tabs not used for a chosen time (2
+  hours by default `[CONFIRM]`) with a "Sites that stay active" list, an energy saver on battery (30 frames a second,
+  slower background timers, no frame animations), and two preloads turned off that tell a server about a page the
+  user has not chosen (`docs/research/performance.md`). Budgets against the same ESR on the same machine stay as
+  above: no regression over 5% in cold start, memory with five sites or Speedometer 3.1; page load on five Arabic and
+  English sites is now measured too. Measured 2026-12-11 on `e00dc01` (`docs/research/performance.md` section 6, 10
+  pinned rounds, medians with interquartile ranges): cold start 8% faster, memory 1% lower and Speedometer 3.4% lower,
+  all within the budget; page load cannot be judged in the sandbox.
 - **Status (2026-12-10):** the build workflow, scripts, branding (the owner's Sadim mark), Saqr Icons on the frame's
   toolbar (back, forward, reload, stop, home, new tab, list all tabs, close tab, menu, downloads, extensions;
   `theme/`), preferences and English string overlays are in review. sccache (both builds) and the upstream-check
