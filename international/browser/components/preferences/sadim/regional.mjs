@@ -114,7 +114,14 @@ const taken = new Set(
 );
 const SWITCHES = ALL_SWITCHES.filter(s => !taken.has(s.pref));
 
-Preferences.addAll(SWITCHES.map(s => ({ id: s.pref, type: "bool" })));
+// Settings, Home (patches/0122) adds some of these prefs too, and adding one
+// twice throws and stops the pane: add each only once, whichever runs first.
+Preferences.addAll(
+  SWITCHES.filter(s => !Preferences.get(s.pref)).map(s => ({
+    id: s.pref,
+    type: "bool",
+  }))
+);
 
 for (let s of SWITCHES) {
   Preferences.addSetting({

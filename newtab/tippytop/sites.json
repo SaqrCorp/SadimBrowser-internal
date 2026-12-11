@@ -9,10 +9,5 @@
     "domains": ["search.nourengine.workers.dev"],
     "image_url": "images/nour@2x.png",
     "favicon_url": "favicons/nour.png"
-  },
-  {
-    "domains": ["aljazeera.net"],
-    "image_url": "images/aljazeera-net@2x.png",
-    "favicon_url": "favicons/aljazeera-net.ico"
   }
 ]

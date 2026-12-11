@@ -33,6 +33,8 @@
   --sadim-radius-small: 4px;
   --sadim-icon: 20px;
   --sadim-control: 32px;
+  /* The search box at 1440 px: 584 px, inside the owner's 560 to 600 (docs/design/IDENTITY.md, New tab) */
+  --sadim-search: 584px;
   /* Saqr ink at 0.62 over the whole picture: white text on it is 5.0:1 even on a white picture (SadimHomeRules.mjs) */
   --sadim-tint: rgb(20 23 29 / 0.62);
   --sadim-line: light-dark(#e2e2de, #2e3036);
@@ -117,6 +119,9 @@ body.activity-stream.sadim-image {
 .sadim-clock[hidden] {
   display: none;
 }
+.sadim-clock:has(+ .sadim-weather:not([hidden])) {
+  margin-inline-end: 0;
+}
 .sadim-time {
   font-size: var(--sadim-type-display);
   line-height: var(--sadim-type-display-line);
@@ -141,11 +146,19 @@ body.activity-stream.sadim-image {
   background: transparent;
   color: var(--sadim-text-secondary);
 }
+.sadim-gear[hidden],
+.sadim-weather[hidden],
+.sadim-greeting[hidden],
+.sadim-switches[hidden] {
+  display: none;
+}
 .sadim-gear:hover {
   background: var(--sadim-hover);
   color: var(--sadim-text);
 }
 .sadim-gear:focus-visible,
+.sadim-credit-button:focus-visible,
+.sadim-switch:focus-visible,
 .sadim-link:focus-visible,
 .sadim-news a:focus-visible,
 .sadim-cities button:focus-visible {
@@ -156,6 +169,8 @@ body.activity-stream.sadim-image {
 /* On the picture every Sadim text and Firefox's shortcut names are white on the tint. */
 body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news),
 body.sadim-image .sadim-gear,
+body.sadim-image .sadim-credit-button,
+body.sadim-image :is(.sadim-greeting, .sadim-switch),
 body.sadim-image :is(#sadim-home, .sadim-cards, .sadim-news) :is(.sadim-note, a, .sadim-link),
 body.sadim-image #root .top-site-outer .title,
 body.sadim-image #root .top-site-outer .title .title-label,
@@ -163,13 +178,101 @@ body.sadim-image #root .top-site-outer .sponsored-label,
 body.sadim-image #root .top-site-outer.add-button .title {
   color: #ffffff;
 }
-body.sadim-image .sadim-gear:hover,
+body.sadim-image :is(.sadim-gear, .sadim-credit-button, .sadim-switch):hover,
 body.sadim-image #root .top-sites-list:not(.dnd-active) .top-site-outer:is(:hover, :focus-within, .active) {
   background: rgb(255 255 255 / 0.12);
 }
-/* Firefox's mark makes room for the picture */
-body.sadim-image #root .logo-and-wordmark-wrapper {
-  display: none;
+/* On the picture the Sadim mark and wordmark are white, as on dark */
+body.sadim-image #root .logo-and-wordmark .logo {
+  background-image: url("chrome://global/skin/sadim/sadim-mark-white.svg");
+}
+body.sadim-image #root .logo-and-wordmark .wordmark {
+  --newtab-wordmark-color: #ffffff;
+}
+
+/*
+ * The hero: the mark, the greeting, the search box and two quiet switches, centred in the window's upper half. The
+ * search box is --sadim-search wide; Chrome's is 744 px and Sadim's was 852 px at 1440 (docs/design/IDENTITY.md).
+ */
+body.activity-stream #root main.content > .search-wrapper,
+body.activity-stream #root main.content .search-wrapper .search-inner-wrapper {
+  inline-size: min(var(--sadim-search), 100%);
+  max-inline-size: var(--sadim-search);
+  margin-inline: auto;
+}
+/* The switches sit right under the box: Firefox's space under it goes */
+body.activity-stream #root main.content > .search-wrapper {
+  margin-block-end: 0;
+  padding-block-end: 0;
+}
+body.activity-stream #root main.content > .sadim-switches {
+  margin-block-start: 0;
+}
+:root[sadim-home-ready] body.activity-stream #root main.content {
+  padding-block-start: calc(var(--sadim-space-16) + var(--sadim-space-12));
+}
+.sadim-greeting {
+  margin: var(--sadim-space-4) 0 var(--sadim-space-8);
+  text-align: center;
+  font-size: var(--sadim-type-display);
+  line-height: var(--sadim-type-display-line);
+  font-weight: 600;
+}
+.sadim-switches {
+  display: flex;
+  justify-content: center;
+  gap: var(--sadim-space-6);
+}
+/* A text switch: the label alone, secondary until on; on is the primary colour with an underline, never a pill */
+.sadim-switch {
+  padding: var(--sadim-space-1) var(--sadim-space-2);
+  border: 0;
+  border-radius: var(--sadim-radius-small);
+  background: none;
+  color: var(--sadim-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.sadim-switch[aria-pressed="true"] {
+  color: var(--sadim-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sadim-switch:hover {
+  background: var(--sadim-hover);
+}
+
+/* The weather beside the clock: a figure line, then the place, the range and the change link in the caption size */
+.sadim-weather {
+  display: grid;
+  gap: var(--sadim-space-1);
+}
+.sadim-weather p {
+  margin: 0;
+}
+.sadim-weather-now {
+  display: flex;
+  align-items: center;
+  gap: var(--sadim-space-2);
+  font-size: var(--sadim-type-title);
+  line-height: var(--sadim-type-title-line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sadim-weather-condition {
+  font-weight: 400;
+}
+.sadim-weather-place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sadim-space-2);
+  font-size: var(--sadim-type-caption);
+  line-height: var(--sadim-type-caption-line);
+}
+.sadim-clock + .sadim-weather {
+  margin-inline-end: auto;
+  padding-inline-start: var(--sadim-space-6);
+  border-inline-start: 1px solid currentColor;
 }
 
 /*
@@ -195,27 +298,50 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   transform: none;
 }
 
-/* The top bar leaves room for the content: Firefox's page starts lower when the clock is shown. */
-:root[sadim-home-ready] body.activity-stream:has(.sadim-clock:not([hidden])) .nova-outer-wrapper {
-  padding-block-start: calc(var(--sadim-space-6) + var(--sadim-space-16));
-}
 
 /*
- * The picture's credit (title, author, licence and source, as CC BY-SA asks) on one line beside the customise
- * button, at the top, where no block can scroll under it.
+ * The picture's credit (title, author, licence and source, as CC BY-SA asks) behind an info button at the bottom
+ * inline end: shown on a click or on keyboard focus, hidden again with Escape, a second click or leaving it. It is
+ * text on the tint, like everything else on the picture, with no box.
  */
 .sadim-credit {
+  position: fixed;
+  inset-block-end: var(--sadim-space-4);
+  inset-inline-end: var(--sadim-space-6);
+  z-index: 4;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--sadim-space-2);
+  max-inline-size: min(60ch, 60vw);
+}
+.sadim-credit[hidden],
+.sadim-credit-text {
+  display: none;
+}
+.sadim-credit:has(> [aria-expanded="true"]) .sadim-credit-text {
+  display: block;
+}
+.sadim-credit-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--sadim-control);
+  block-size: var(--sadim-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sadim-radius-small);
+  background: transparent;
+  color: var(--sadim-text-secondary);
+}
+.sadim-credit-text {
   min-inline-size: 0;
-  max-inline-size: min(60ch, 50vw);
   margin: 0;
   font-size: var(--sadim-type-caption);
-  line-height: var(--sadim-control);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--sadim-type-caption-line);
 }
-.sadim-credit[hidden] {
-  display: none;
+.sadim-credit-text a {
+  color: inherit;
 }
 
 /* Blocks under the shortcuts: columns of text on the page itself, separated by space alone. */
@@ -442,6 +568,7 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   }
   body.sadim-image #sadim-home,
   body.sadim-image .sadim-gear,
+  body.sadim-image :is(.sadim-greeting, .sadim-switch, .sadim-credit-button),
   body.sadim-image #root .top-site-outer .title {
     color: CanvasText;
   }

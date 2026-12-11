@@ -1,23 +1,31 @@
 --- a/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
 +++ b/browser/extensions/newtab/lib/AboutPreferences.sys.mjs
-@@ -352,6 +352,16 @@
+@@ -351,6 +351,24 @@
+   _registerPreferences(window) {
      const { Preferences } = window;
  
++    // Sadim: the home page's blocks (patches/0122, homepage/lib/SadimHomeRules.mjs). Settings, Regional may have
++    // added the regional prefs first, and adding one twice throws, which stopped the rest of this pane: each is added
++    // only when it is not there yet.
++    Preferences.addAll(
++      [
++        ["sadim.home.background", "string"],
++        ["sadim.home.clock", "bool"],
++        ["sadim.home.stats", "bool"],
++        ["sadim.home.weather", "bool"],
++        ["sadim.home.news", "bool"],
++        ["sadim.regional.hijri.enabled", "bool"],
++        ["sadim.regional.prayer.enabled", "bool"],
++        ["sadim.regional.ramadan.enabled", "bool"],
++        ["sadim.regional.arabicIndicDigits", "bool"],
++      ]
++        .filter(([id]) => !Preferences.get(id))
++        .map(([id, type]) => ({ id, type }))
++    );
      Preferences.addAll([
-+      // Sadim: the home page's blocks (patches/0122, homepage/lib/SadimHomeRules.mjs).
-+      { id: "sadim.home.background", type: "string" },
-+      { id: "sadim.home.clock", type: "bool" },
-+      { id: "sadim.home.stats", type: "bool" },
-+      { id: "sadim.home.weather", type: "bool" },
-+      { id: "sadim.home.news", type: "bool" },
-+      { id: "sadim.regional.hijri.enabled", type: "bool" },
-+      { id: "sadim.regional.prayer.enabled", type: "bool" },
-+      { id: "sadim.regional.ramadan.enabled", type: "bool" },
-+      { id: "sadim.regional.arabicIndicDigits", type: "bool" },
        { id: "browser.newtabpage.activity-stream.showSearch", type: "bool" },
        {
-         id: "browser.newtabpage.activity-stream.hideLogo",
-@@ -1204,7 +1214,8 @@
+@@ -1204,7 +1222,8 @@
      const firefoxHomeActive = ({ homepageNewWindows, homepageNewTabs }) =>
        homepageNewWindows.value === "home" || homepageNewTabs.value === "home";
  
@@ -27,7 +35,7 @@
      const HOME_CUSTOMIZE_TOPICS_URL = "about:home#customize-topics";
  
      // Open in a new tab if "New tabs" is Firefox Home, else a new window.
-@@ -1491,6 +1502,34 @@
+@@ -1491,6 +1510,34 @@
        },
      });
  
@@ -62,7 +70,7 @@
      // Base shape used when Weather is nested inside the Widgets group, where it
      // matches its sibling widget checkboxes (no explicit control). The
      // standalone row below adds control: "moz-toggle" to render as a top-level
-@@ -1697,6 +1736,25 @@
+@@ -1697,6 +1744,25 @@
            },
            iconSrc: "chrome://browser/skin/customize.svg",
          },

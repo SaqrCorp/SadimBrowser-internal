@@ -18,6 +18,11 @@ were combined into one. Do not reopen them without a new owner decision.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
 - **Protection stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
   no shield.
+- **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
+  the first one-off button elsewhere, without Mozilla's partner code.
+- **Horizontal tabs are preselected on first run** (`settings/firstrun.json`), matching `two-tab-layouts.md`; the
+  bookmarks toolbar is never shown by default.
+- **The new tab** is a photo hero with the clock and Nour's weather and no default tiles; see `new-tab-hero.md`.
 - **Benchmark figures** (`docs/research/protection-benchmark.md`): data saved, a median of 232 KiB per blocked request,
   is verified; time saved stays UNVERIFIED (its IQR includes zero), so the design shows no time figure and the home
   page's privacy card shows the blocked count only (its 50 ms time line is removed).

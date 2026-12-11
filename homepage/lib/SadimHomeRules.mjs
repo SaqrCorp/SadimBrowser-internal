@@ -26,15 +26,16 @@ export const PRAYER_METHODS = [
 
 /**
  * The settings the page may change: the pref behind each, its type and its allowed values. A value outside this list
- * never reaches a pref. Defaults (settings/prefs.js) are international for everyone, everywhere (owner, 2026-12-11):
- * search, shortcuts and the picture of the day; every other block is off. The regional ones share the
- * sadim.regional. branch with Settings, Regional, so one switch is one pref wherever it is shown.
+ * never reaches a pref. Defaults (settings/prefs.js) are the same for everyone, everywhere (owner, 2026-12-11): the
+ * picture of the day behind the Sadim mark, the search box, a greeting, the clock and the weather from Nour; the
+ * shortcuts, the news and every other block are off. The regional ones share the sadim.regional. branch with Settings,
+ * Regional, so one switch is one pref wherever it is shown.
  */
 export const SETTINGS = {
-  background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "plain" },
-  clock: { pref: "sadim.home.clock", type: "boolean", default: false },
+  background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "daily" },
+  clock: { pref: "sadim.home.clock", type: "boolean", default: true },
   stats: { pref: "sadim.home.stats", type: "boolean", default: false },
-  weather: { pref: "sadim.home.weather", type: "boolean", default: false },
+  weather: { pref: "sadim.home.weather", type: "boolean", default: true },
   units: { pref: "sadim.home.weather.units", type: "string", oneOf: ["c", "f"], default: "c" },
   news: { pref: "sadim.home.news", type: "boolean", default: false },
   city: { pref: "sadim.home.city", type: "city", default: "" },
@@ -52,7 +53,7 @@ export const FIREFOX_SETTINGS = {
   "feeds.topsites": { type: "boolean" },
   topSitesRows: { type: "number", oneOf: [1, 2, 3, 4] },
   showSponsoredTopSites: { type: "boolean" },
-  // The Sadim mark above the search box; hidden by default (settings/prefs.js), so the page is the search and tiles.
+  // The Sadim mark above the search box; shown by default (settings/prefs.js).
   hideLogo: { type: "boolean" },
 };
 
@@ -61,10 +62,10 @@ export function isValidFirefoxSetting(name, value) {
   return !!rule && typeof value === rule.type && (!rule.oneOf || rule.oneOf.includes(value));
 }
 
-/** The three layouts, as values of the settings they set; a mix of them is "custom". */
+/** The three layouts, as values of the settings they set; a mix of them is "custom". The default is "inspirational". */
 export const LAYOUTS = {
   focused: { background: "plain", clock: false, stats: false, weather: false, news: false },
-  inspirational: { background: "daily", clock: false, stats: false, weather: false, news: false },
+  inspirational: { background: "daily", clock: true, stats: false, weather: true, news: false },
   informational: { background: "daily", clock: true, stats: true, weather: true, news: true },
 };
 
@@ -255,53 +256,132 @@ export function potdDates(now, days = 7) {
 }
 
 /**
- * MET Norway's Locationforecast 2.0. Coordinates are cut to two decimals (about 1 km): MET asks for at most four,
- * and fewer decimals tell MET less about where the user is. https://api.met.no/doc/locationforecast/HowTO
+ * Weather and place come from Nour, Saqr Tech's own service, in ONE request: GET /api/v1/here (SaqrCorp/NourSearch
+ * #49). Nour reads where the request comes from (Cloudflare's request.cf), as any site sees the connection's address,
+ * and keeps nothing. Sadim asks no one else: no MET Norway, no third-party IP lookup, no geolocation prompt. A city
+ * the user picks in Customize wins over Nour's guess: then the request carries that city's coordinates at two
+ * decimals (about 1 km) instead.
  */
-export function metURL(city) {
-  const lat = Math.round(city.lat * 100) / 100;
-  const lon = Math.round(city.lon * 100) / 100;
-  return `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
-}
+export const HERE_CACHE_MS = 30 * 60000;
+export const CONDITIONS = ["clear", "partly", "cloudy", "fog", "rain", "snow", "thunder"];
 
-/** MET's symbol codes (https://api.met.no/weatherapi/weathericon/2.0/documentation) as Sadim's conditions. */
-export function conditionOf(symbol) {
-  const s = String(symbol ?? "").replace(/_(day|night|polartwilight)$/, "");
-  if (s === "clearsky" || s === "fair") return s === "fair" ? "partly" : "clear";
-  if (s === "partlycloudy") return "partly";
-  if (s === "cloudy") return "cloudy";
-  if (s === "fog") return "fog";
-  if (s.includes("thunder")) return "thunder";
-  if (s.includes("snow") || s.includes("sleet")) return "snow";
-  if (s.includes("rain")) return "rain";
-  return "cloudy";
-}
-
-/** Now and the next 24 hours from a Locationforecast answer: temperature, condition, day or night, high and low. */
-export function parseMet(json, now) {
-  const series = json?.properties?.timeseries;
-  if (!Array.isArray(series) || !series.length) {
+export function hereURL(endpoint, city) {
+  let url;
+  try {
+    url = new URL(endpoint);
+  } catch {
     return null;
   }
-  const at = t => Date.parse(t.time);
-  const current = series.filter(t => at(t) <= now).pop() ?? series[0];
-  const temp = current?.data?.instant?.details?.air_temperature;
-  if (!Number.isFinite(temp)) {
+  if (url.protocol !== "https:") {
     return null;
   }
-  const symbol =
-    current.data.next_1_hours?.summary?.symbol_code ?? current.data.next_6_hours?.summary?.symbol_code ?? "";
-  const day = series
-    .filter(t => at(t) >= at(current) && at(t) < at(current) + 86400000)
-    .map(t => t.data?.instant?.details?.air_temperature)
-    .filter(Number.isFinite);
-  return {
-    temp,
-    condition: conditionOf(symbol),
-    night: /_night$|_polartwilight$/.test(symbol),
-    high: Math.max(...day),
-    low: Math.min(...day),
-  };
+  url.search = "";
+  if (city) {
+    url.searchParams.set("lat", String(Math.round(city.lat * 100) / 100));
+    url.searchParams.set("lon", String(Math.round(city.lon * 100) / 100));
+  }
+  return url.href;
+}
+
+const text = (value, max) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : "");
+const finite = value => (typeof value === "number" && Number.isFinite(value) ? value : null);
+
+/**
+ * Nour's answer, checked field by field: { city, country, timezone, weather: { temp, condition, night, high, low,
+ * updatedAt } | null }, or null when the answer is not usable. An unknown condition shows as cloudy; a reading without
+ * a temperature is no reading.
+ */
+export function parseHere(json) {
+  if (!json || typeof json !== "object") {
+    return null;
+  }
+  const country = /^[A-Z]{2}$/.test(json.country) ? json.country : "";
+  const timezone = /^[A-Za-z_]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(json.timezone) ? json.timezone : "";
+  const w = json.weather;
+  let weather = null;
+  const temp = finite(w?.tempC);
+  if (temp !== null && Math.abs(temp) < 100) {
+    const raw = String(w.condition ?? "").toLowerCase();
+    const night = raw.endsWith("-night");
+    const condition = raw.replace(/-night$/, "");
+    const high = finite(w.highC);
+    const low = finite(w.lowC);
+    weather = {
+      temp,
+      condition: CONDITIONS.includes(condition) ? condition : "cloudy",
+      night,
+      high: high !== null && low !== null ? high : null,
+      low: high !== null && low !== null ? low : null,
+      updatedAt: text(w.updatedAt, 40),
+    };
+  }
+  return { city: text(json.city, 100), country, timezone, weather };
+}
+
+/** The cache key: the picked city's id, or "here" for Nour's guess. */
+export function weatherKey(city) {
+  return city ? `city:${city.id}` : "here";
+}
+
+/** A cache entry as kept in the profile, or null when it is missing, malformed, for another key or stale. */
+export function freshCache(raw, key, now) {
+  let entry = raw;
+  if (typeof raw === "string") {
+    try {
+      entry = raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+  if (!entry || entry.key !== key || !Number.isFinite(entry.fetchedAt)) {
+    return null;
+  }
+  const age = now - entry.fetchedAt;
+  return age >= 0 && age < HERE_CACHE_MS ? entry : null;
+}
+
+/**
+ * What the weather widget does now. Never anything in a private or Tor window, or with the switch off; a fresh cache
+ * answers without a request; otherwise one request, and only while the new tab is visible. `show` is false whenever
+ * there is no reading, so a failed call or a null weather hides the widget.
+ */
+export function weatherPlan({ enabled, isPrivate, visible, city, cache, now, endpoint }) {
+  if (!enabled || isPrivate) {
+    return { show: false, data: null, fetch: null };
+  }
+  const key = weatherKey(city);
+  const fresh = freshCache(cache, key, now);
+  if (fresh) {
+    return { show: !!fresh.data?.weather, data: fresh.data ?? null, fetch: null };
+  }
+  return { show: false, data: null, fetch: visible ? hereURL(endpoint, city) : null, key };
+}
+
+/** The place the widget names: the picked city, else Nour's guess, in the interface language when Sadim knows it. */
+export function placeName(city, here, locale, cities = []) {
+  const ar = String(locale).startsWith("ar");
+  if (city) {
+    return ar ? city.ar || city.en : city.en;
+  }
+  if (!here?.city) {
+    return "";
+  }
+  if (ar) {
+    const name = fold(here.city);
+    const row = cities.find(r => r[3] === here.country && fold(r[1]) === name);
+    if (row?.[2]) {
+      return row[2];
+    }
+  }
+  return here.city;
+}
+
+/** The greeting for an hour of the day, 0 to 23: morning from 5, afternoon from 12, evening from 18. */
+export function greetingOf(hour) {
+  if (hour >= 5 && hour < 12) {
+    return "morning";
+  }
+  return hour >= 12 && hour < 18 ? "afternoon" : "evening";
 }
 
 export function toFahrenheit(celsius) {

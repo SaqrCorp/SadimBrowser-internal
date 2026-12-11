@@ -9,31 +9,37 @@ import {
   LAYOUTS,
   SCRIM,
   SETTINGS,
+  HERE_CACHE_MS,
   cleanWikimediaURL,
-  conditionOf,
   contrast,
+  freshCache,
+  greetingOf,
+  hereURL,
   isValidFirefoxSetting,
   isValidSetting,
   layoutOf,
-  metURL,
   over,
-  parseMet,
+  parseHere,
   parsePotd,
+  placeName,
   plainText,
   potdDates,
   searchCities,
+  weatherPlan,
 } from "../lib/SadimHomeRules.mjs";
 
 const defaults = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.default]));
 
-test("defaults are international: a plain page with nothing on", () => {
-  assert.equal(defaults.background, "plain");
-  for (const name of ["clock", "stats", "weather", "news", "hijri", "prayer", "ramadan"]) {
+test("defaults are the same everywhere: the picture, the clock and the weather on, nothing else", () => {
+  assert.equal(defaults.background, "daily");
+  assert.equal(defaults.clock, true);
+  assert.equal(defaults.weather, true);
+  for (const name of ["stats", "news", "hijri", "prayer", "ramadan"]) {
     assert.equal(defaults[name], false, name);
   }
   assert.equal(defaults.digits, false);
   assert.equal(defaults.city, "");
-  assert.equal(layoutOf(defaults), "focused");
+  assert.equal(layoutOf(defaults), "inspirational");
 });
 
 test("layouts never turn on a regional block", () => {
@@ -44,7 +50,7 @@ test("layouts never turn on a regional block", () => {
   }
   assert.equal(layoutOf({ ...defaults, ...LAYOUTS.focused }), "focused");
   assert.equal(layoutOf({ ...defaults, ...LAYOUTS.informational }), "informational");
-  assert.equal(layoutOf({ ...defaults, clock: true }), "custom");
+  assert.equal(layoutOf({ ...defaults, clock: false }), "custom");
 });
 
 test("only known settings and allowed values pass", () => {
@@ -107,24 +113,85 @@ test("Commons is asked about today first, then the days before, in UTC", () => {
   assert.deepEqual(potdDates(Date.parse("2026-12-11T23:30:00Z"), 3), ["2026-12-11", "2026-12-10", "2026-12-09"]);
 });
 
-test("MET gets two decimals and its answer becomes one reading", () => {
-  assert.equal(
-    metURL({ lat: 24.68773, lon: 46.72185 }),
-    "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=24.69&lon=46.72"
-  );
-  const series = [0, 1, 2, 3].map(h => ({
-    time: new Date(Date.UTC(2026, 11, 11, 10 + h)).toISOString(),
-    data: {
-      instant: { details: { air_temperature: 20 + h } },
-      next_1_hours: { summary: { symbol_code: h ? "rain" : "partlycloudy_night" } },
-    },
-  }));
-  const reading = parseMet({ properties: { timeseries: series } }, Date.UTC(2026, 11, 11, 10, 30));
-  assert.deepEqual(reading, { temp: 20, condition: "partly", night: true, high: 23, low: 20 });
-  assert.equal(parseMet({}, 0), null);
-  assert.equal(conditionOf("heavyrainandthunder"), "thunder");
-  assert.equal(conditionOf("lightsleet_day"), "snow");
-  assert.equal(conditionOf("unknown"), "cloudy");
+const RIYADH = { id: "108410", en: "Riyadh", ar: "الرياض", cc: "SA", lat: 24.68773, lon: 46.72185, tz: "Asia/Riyadh" };
+const ENDPOINT = "https://search.nourengine.workers.dev/api/v1/here";
+const NOW = Date.parse("2026-12-11T09:00:00Z");
+const ANSWER = {
+  city: "Riyadh",
+  country: "SA",
+  timezone: "Asia/Riyadh",
+  lat: 24.69,
+  lon: 46.72,
+  weather: { tempC: 24, condition: "partly", highC: 27, lowC: 15, updatedAt: "2026-12-11T09:00:00Z" },
+};
+const plan = over => weatherPlan({ enabled: true, isPrivate: false, visible: true, city: null, cache: "", now: NOW, endpoint: ENDPOINT, ...over });
+
+test("the weather is one request to Nour, for the connection's place or the picked city", () => {
+  assert.equal(plan().fetch, ENDPOINT);
+  assert.equal(hereURL(ENDPOINT, RIYADH), `${ENDPOINT}?lat=24.69&lon=46.72`);
+  assert.equal(hereURL("http://search.nourengine.workers.dev/api/v1/here", null), null);
+  assert.equal(hereURL("not a url", null), null);
+  assert.equal(new URL(plan().fetch).host, "search.nourengine.workers.dev");
+});
+
+test("a city picked in Customize wins over Nour's guess", () => {
+  assert.equal(plan({ city: RIYADH }).fetch, `${ENDPOINT}?lat=24.69&lon=46.72`);
+  // A cached guess is not used for a picked city, and the other way round.
+  const guess = JSON.stringify({ key: "here", fetchedAt: NOW - 60000, data: parseHere(ANSWER) });
+  assert.ok(plan({ city: RIYADH, cache: guess }).fetch);
+  assert.equal(plan({ cache: guess }).fetch, null);
+  assert.equal(placeName(RIYADH, parseHere({ ...ANSWER, city: "Jeddah" }), "en-US"), "Riyadh");
+  assert.equal(placeName(RIYADH, null, "ar"), "الرياض");
+  assert.equal(placeName(null, parseHere(ANSWER), "ar", [[108410, "Riyadh", "الرياض", "SA"]]), "الرياض");
+  assert.equal(placeName(null, parseHere(ANSWER), "ar", []), "Riyadh");
+});
+
+test("no request in a private or Tor window, with the switch off, or from a hidden tab", () => {
+  assert.deepEqual(plan({ isPrivate: true }), { show: false, data: null, fetch: null });
+  assert.deepEqual(plan({ enabled: false }), { show: false, data: null, fetch: null });
+  assert.equal(plan({ visible: false }).fetch, null);
+  assert.equal(plan({ visible: false }).show, false);
+});
+
+test("an answer is kept 30 minutes, then asked for again", () => {
+  assert.equal(HERE_CACHE_MS, 30 * 60000);
+  const cache = at => JSON.stringify({ key: "here", fetchedAt: at, data: parseHere(ANSWER) });
+  const fresh = plan({ cache: cache(NOW - HERE_CACHE_MS + 1000) });
+  assert.equal(fresh.fetch, null);
+  assert.equal(fresh.show, true);
+  assert.equal(fresh.data.weather.temp, 24);
+  assert.equal(plan({ cache: cache(NOW - HERE_CACHE_MS) }).fetch, ENDPOINT);
+  // A clock set back is not a fresh answer.
+  assert.equal(freshCache(cache(NOW + 60000), "here", NOW), null);
+  assert.equal(freshCache("{not json", "here", NOW), null);
+});
+
+test("the widget hides when the call failed or Nour has no weather", () => {
+  const failed = JSON.stringify({ key: "here", fetchedAt: NOW - 1000, data: null });
+  assert.deepEqual(plan({ cache: failed }), { show: false, data: null, fetch: null });
+  const none = JSON.stringify({ key: "here", fetchedAt: NOW - 1000, data: parseHere({ ...ANSWER, weather: null }) });
+  assert.equal(plan({ cache: none }).show, false);
+  assert.equal(parseHere(null), null);
+  assert.equal(parseHere({ ...ANSWER, weather: { tempC: "hot" } }).weather, null);
+});
+
+test("Nour's answer is read field by field", () => {
+  const here = parseHere(ANSWER);
+  assert.deepEqual(here.weather, { temp: 24, condition: "partly", night: false, high: 27, low: 15, updatedAt: "2026-12-11T09:00:00Z" });
+  assert.equal(parseHere({ ...ANSWER, weather: { ...ANSWER.weather, condition: "clear-night" } }).weather.night, true);
+  assert.equal(parseHere({ ...ANSWER, weather: { ...ANSWER.weather, condition: "volcanic ash" } }).weather.condition, "cloudy");
+  assert.equal(parseHere({ ...ANSWER, country: "Saudi Arabia", timezone: "../x" }).country, "");
+  assert.equal(parseHere({ ...ANSWER, timezone: "../x" }).timezone, "");
+  const noRange = parseHere({ ...ANSWER, weather: { ...ANSWER.weather, lowC: null } }).weather;
+  assert.equal(noRange.high, null);
+});
+
+test("the greeting follows the hour", () => {
+  assert.equal(greetingOf(5), "morning");
+  assert.equal(greetingOf(11), "morning");
+  assert.equal(greetingOf(12), "afternoon");
+  assert.equal(greetingOf(18), "evening");
+  assert.equal(greetingOf(2), "evening");
 });
 
 test("city search folds accents and Arabic letter forms, larger cities first", () => {

@@ -8,9 +8,10 @@
  * (SadimHome.mjs) talks to it with SADIM_HOME actions and gets SADIM_HOME_STATE back.
  *
  * Network rules (docs/research/home-page.md, section 7): nothing is fetched for a block that is off; every request
- * is anonymous (no cookies sent or kept, no referrer) and names Sadim in its User-Agent, as Wikimedia's and MET
- * Norway's terms ask; the picture is fetched at most once a day and kept in the profile, so opening a new tab sends
- * nothing; weather follows MET's Expires header and never runs more than every 30 minutes.
+ * is anonymous (no cookies sent or kept, no referrer) and names Sadim in its User-Agent, as Wikimedia's terms ask;
+ * the picture is fetched at most once a day and kept in the profile, so opening a new tab sends nothing. The weather
+ * is one request to Nour's GET /api/v1/here, only while a new tab is visible, cached 30 minutes in the profile, and
+ * never in a private or Tor window (weatherPlan in SadimHomeRules.mjs). No geolocation, no other weather service.
  */
 
 import {
@@ -23,16 +24,18 @@ import {
   isCity,
   isValidFirefoxSetting,
   isValidSetting,
-  metURL,
-  parseMet,
+  parseHere,
   parsePotd,
+  placeName,
   potdDates,
   potdQueryURL,
   searchCities,
+  weatherPlan,
 } from "resource://newtab/data/sadim/SadimHomeRules.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -48,9 +51,16 @@ const CONTACT_PREF = "sadim.home.contact";
 // The picture kept in the profile and the day Commons was last asked; outside the observed settings.
 const IMAGE_PREF = "sadim.home.daily.image";
 const CHECKED_PREF = "sadim.home.daily.checked";
+// Nour's place and weather address, the last answer kept for 30 minutes, and a local answer for tests and captures
+// until Nour's /api/v1/here is deployed (SaqrCorp/NourSearch #49).
+const HERE_PREF = "sadim.home.here.endpoint";
+const HERE_CACHE_PREF = "sadim.home.here.cache";
+const HERE_FIXTURE_PREF = "sadim.home.here.testFile";
+// The Tor window's own profile sets this (components/tor/profile/tor-window-prefs.js).
+const TOR_PREF = "sadim.tor.window.instance";
 const OBSERVED = [...new Set(Object.values(SETTINGS).map(rule => rule.pref))];
 const DAY = 86400000;
-const WEATHER_MIN_INTERVAL = 30 * 60000;
+const NEWS_MIN_INTERVAL = 30 * 60000;
 // After the browser starts, wait before the first daily fetch, so it never competes with the first window.
 const STARTUP_DELAY = 15000;
 const WALLPAPER_PREFIX = "sadim-daily-";
@@ -88,10 +98,6 @@ function writeSetting(name, value) {
 export class SadimHomeFeed {
   constructor() {
     this.image = null;
-    this.weather = null;
-    this.weatherKey = "";
-    this.weatherFetchedAt = 0;
-    this.weatherExpires = 0;
     this.news = null;
     this.newsFetchedAt = 0;
     this.cities = null;
@@ -136,19 +142,67 @@ export class SadimHomeFeed {
     });
   }
 
-  /** Fetch what the blocks that are on need and is due; true when something new arrived. Never throws. */
-  async refresh() {
+  /**
+   * A private or Tor window shows the clock only and fetches nothing. A normal private window shows
+   * about:privatebrowsing, not this page; this also covers a profile that is always private and the Tor window's own.
+   */
+  isPrivate(browser) {
+    try {
+      if (lazy.PrivateBrowsingUtils.permanentPrivateBrowsing || Services.prefs.getBoolPref(TOR_PREF, false)) {
+        return true;
+      }
+      return !!browser && lazy.PrivateBrowsingUtils.isBrowserPrivate(browser);
+    } catch (e) {
+      return true;
+    }
+  }
+
+  /**
+   * Fetch what the blocks that are on need and is due; true when something new arrived. Never throws. The weather is
+   * asked for only when a visible new tab says hello (`visible`), never at startup or from a hidden preloaded tab.
+   */
+  async refresh({ visible = false, browser = null } = {}) {
     const s = this.settings();
+    if (this.isPrivate(browser)) {
+      return false;
+    }
     const changed = await Promise.all([
       s.background === "daily" ? this.refreshImage() : false,
-      s.weather && s.city ? this.refreshWeather(s.city) : false,
+      s.weather && visible ? this.refreshWeather(s) : false,
       s.news ? this.refreshNews() : false,
     ]);
     return changed.some(Boolean);
   }
 
-  async state() {
+  weatherPlan(s, visible) {
+    return weatherPlan({
+      enabled: s.weather,
+      isPrivate: false,
+      visible,
+      city: s.city || null,
+      cache: Services.prefs.getStringPref(HERE_CACHE_PREF, ""),
+      now: Date.now(),
+      endpoint: Services.prefs.getStringPref(HERE_PREF, ""),
+    });
+  }
+
+  async state(browser = null) {
     const s = this.settings();
+    if (this.isPrivate(browser)) {
+      // The clock only: every other block is off and nothing from the network is shown.
+      const clockOnly = Object.fromEntries(Object.keys(SETTINGS).map(name => [name, readSetting(name)]));
+      Object.assign(clockOnly, { background: "plain", stats: false, weather: false, news: false, prayer: false, ramadan: false });
+      return {
+        settings: clockOnly,
+        private: true,
+        firefox: { mark: false, topsites: false, rows: 1, sponsored: false, sponsoredAvailable: false },
+        image: null,
+        stats: null,
+        weather: null,
+        here: null,
+        news: null,
+      };
+    }
     const as = name => `browser.newtabpage.activity-stream.${name}`;
     const out = {
       settings: s,
@@ -165,6 +219,7 @@ export class SadimHomeFeed {
       image: null,
       stats: null,
       weather: null,
+      here: null,
       news: null,
     };
     if (s.background === "daily") {
@@ -173,8 +228,15 @@ export class SadimHomeFeed {
     if (s.stats) {
       out.stats = await this.stats();
     }
-    if (s.weather && s.city && this.weatherKey === s.city.id) {
-      out.weather = this.weather;
+    const plan = this.weatherPlan(s, false);
+    if (plan.show) {
+      const locale = Services.locale.appLocaleAsBCP47;
+      if (!s.city && locale.startsWith("ar") && !this.cities) {
+        // Nour names the place in English; Sadim's own city list has its Arabic name.
+        this.cities = await (await fetch(CITIES_URL)).json();
+      }
+      out.weather = plan.data.weather;
+      out.here = { name: placeName(s.city || null, plan.data, locale, this.cities ?? []), picked: !!s.city };
     }
     if (s.news) {
       out.news = this.news;
@@ -182,10 +244,10 @@ export class SadimHomeFeed {
     return out;
   }
 
-  async reply(target) {
+  async reply(target, { visible = false, browser = null } = {}) {
     // Due work runs in the background; the page gets what is ready now and the rest when it arrives.
-    this.refresh().then(changed => changed && this.broadcast());
-    this.store.dispatch(ac.OnlyToOneContent({ type: STATE, data: await this.state() }, target));
+    this.refresh({ visible, browser }).then(changed => changed && this.broadcast());
+    this.store.dispatch(ac.OnlyToOneContent({ type: STATE, data: await this.state(browser) }, target));
   }
 
   async broadcast() {
@@ -255,31 +317,27 @@ export class SadimHomeFeed {
     Services.prefs.setStringPref(IMAGE_PREF, JSON.stringify(this.image));
   }
 
-  // Weather.
+  // Weather and place, from Nour in one request.
 
-  async refreshWeather(city) {
-    const now = Date.now();
-    const due =
-      this.weatherKey !== city.id ||
-      (now >= this.weatherExpires && now - this.weatherFetchedAt >= WEATHER_MIN_INTERVAL);
-    if (!due || this.weatherInFlight) {
+  async refreshWeather(s) {
+    const plan = this.weatherPlan(s, true);
+    if (!plan.fetch || this.weatherInFlight) {
       return false;
     }
     this.weatherInFlight = true;
+    let data = null;
     try {
-      const response = await this.fetch(metURL(city));
-      const weather = parseMet(await response.json(), now);
-      this.weatherKey = city.id;
-      this.weatherFetchedAt = now;
-      this.weatherExpires = Date.parse(response.headers.get("expires")) || now + WEATHER_MIN_INTERVAL;
-      this.weather = weather && { ...weather, updated: now };
-      return true;
+      const fixture = Services.prefs.getStringPref(HERE_FIXTURE_PREF, "");
+      const json = fixture ? await IOUtils.readJSON(fixture) : await (await this.fetch(plan.fetch)).json();
+      data = parseHere(json);
     } catch (e) {
-      console.error("Sadim home: weather", e);
-      return false;
+      console.error("Sadim home: weather from Nour", e);
     } finally {
       this.weatherInFlight = false;
     }
+    // A failure is kept too, so a broken answer is not asked for again on every new tab; the widget stays hidden.
+    Services.prefs.setStringPref(HERE_CACHE_PREF, JSON.stringify({ key: plan.key, fetchedAt: Date.now(), data }));
+    return true;
   }
 
   // News from Nour: today's stories in the interface language, nothing when Nour has none.
@@ -287,7 +345,7 @@ export class SadimHomeFeed {
   async refreshNews() {
     const endpoint = Services.prefs.getStringPref(NEWS_PREF, "");
     const now = Date.now();
-    if (!endpoint.startsWith("https://") || now - this.newsFetchedAt < WEATHER_MIN_INTERVAL || this.newsInFlight) {
+    if (!endpoint.startsWith("https://") || now - this.newsFetchedAt < NEWS_MIN_INTERVAL || this.newsInFlight) {
       return false;
     }
     this.newsInFlight = true;
@@ -370,12 +428,12 @@ export class SadimHomeFeed {
     switch (kind) {
       case "hello":
         if (target) {
-          await this.reply(target);
+          await this.reply(target, { visible: action.data.visible === true, browser: action._target?.browser });
         }
         break;
       case "set": {
         const { name, value } = action.data;
-        if (isValidSetting(name, value)) {
+        if (isValidSetting(name, value) && !this.isPrivate(action._target?.browser)) {
           writeSetting(name, value);
         }
         break;

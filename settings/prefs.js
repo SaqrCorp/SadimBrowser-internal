@@ -34,12 +34,12 @@ pref("termsofuse.bypassNotification", true);
 pref("browser.preonboarding.enabled", false);
 
 // Tabs (docs/RESEARCH.md section 9, the feature matrix). The sidebar that
-// holds vertical tabs is on; which layout a new profile starts in is set in
-// "Tab layouts" at the end of this file.
+// holds vertical tabs is on; a new profile starts with horizontal tabs and
+// its toolbar is set in "Tab layouts" at the end of this file, the only place
+// sidebar.verticalTabs and browser.uiCustomization.state are set.
 // Tab groups and split view are on in Firefox already and stay on. Smart tab
 // groups are off: their model downloads from Mozilla's model hub.
 pref("sidebar.revamp", true);
-pref("sidebar.verticalTabs", true);
 pref("sidebar.main.tools", "aichat,history,bookmarks");
 // No Mozilla card with its fox mascot over the pinned tabs.
 pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
@@ -132,18 +132,17 @@ pref("browser.newtabpage.activity-stream.showWeather", false);
 pref("browser.newtabpage.activity-stream.widgets.weather.enabled", false);
 pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", false);
 pref("browser.topsites.useRemoteSetting", false);
-// The new tab's default shortcuts (docs/research/content-and-ranking.md
-// section 3.3): Wikipedia, YouTube and one news site [CONFIRM] which, plus
-// Wasl pinned third. History fills the other slots from frecency, as in
-// Firefox; "Add Shortcut" stays visible. Every tile has a bundled icon
-// (newtab/tippytop/), so Firefox never loads a default site in a hidden tab to
-// take a screenshot of it. Each default shortcut is named in the interface
-// language (sadim.newtab.siteLabels, read by patches/0047), never by its host.
-pref("browser.newtabpage.activity-stream.default.sites", "https://www.wikipedia.org/,https://www.youtube.com/,https://www.aljazeera.net/");
-pref("browser.newtabpage.pinned", "[null,null,{\"url\":\"https://wasl.sqr.workers.dev/\"}]");
-pref("sadim.newtab.siteLabels", "{\"https://www.wikipedia.org/\":{\"en\":\"Wikipedia\",\"ar\":\"ويكيبيديا\"},\"https://www.youtube.com/\":{\"en\":\"YouTube\",\"ar\":\"يوتيوب\"},\"https://wasl.sqr.workers.dev/\":{\"en\":\"Wasl\",\"ar\":\"وصل\"},\"https://www.aljazeera.net/\":{\"en\":\"Al Jazeera\",\"ar\":\"الجزيرة\"}}");
-// No wallpapers: the new tab is the theme's quiet palette surface, and its
-// customize button is hidden (content.css), so no setting lives on the page.
+// No default shortcuts and no pinned ones (owner, 2026-12-11): no news site,
+// no Wasl tile. The shortcuts are off by default (sadim.home block below);
+// turned on, they show the user's own sites from history, and "Add Shortcut"
+// stays. tests/defaults/test_defaults.py fails if a default or pinned tile
+// comes back. sadim.newtab.siteLabels (read by patches/0047) names a default
+// shortcut in the interface language; with none, it is empty.
+pref("browser.newtabpage.activity-stream.default.sites", "");
+pref("sadim.newtab.siteLabels", "{}");
+// No Firefox wallpapers: the picture behind the new tab is Sadim's (the
+// picture of the day, sadim.home.background below), and Firefox's customize
+// button is hidden (content.css) for Sadim's own panel.
 pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", false);
 
 // Address bar: no Firefox Suggest results. Firefox sets these on the default
@@ -213,18 +212,6 @@ pref("browser.startup.page", 3);
 pref("browser.preferences.experimental.hidden", true);
 pref("sadim.labs.enabled", false);
 
-// The toolbar on a fresh profile: sidebar, back, forward, reload, the address
-// bar between Firefox's two springs, downloads (shown once there is one) and
-// extensions; the main menu is beside them. The springs keep the address bar
-// and its list over the page, clear of the tab column (checklist row 70). With vertical tabs on from the first start, Firefox ESR 153
-// builds its own toolbar wrongly: start 1 saves the address bar, then forward
-// and back after it, with no reload button, and start 2 adds the sidebar button
-// at the end (seen on stock ESR 153.9.0, 2026-12-10 and 2026-12-11). The
-// layout is given here so CustomizableUI never builds that one; a user's own
-// layout replaces it (docs/research/usable-browser-checklist.md row 68).
-// The proton version stops an old migration from removing the sidebar button.
-pref("browser.proton.toolbar.version", 3);
-pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
 
 // No requests to Mozilla at start that Sadim does not need: the region lookup
 // (location.services.mozilla.com; the search configuration and the new tab
@@ -343,21 +330,33 @@ pref("sadim.regional.sponsored.enabled", false);
 pref("browser.sadim.kids.enabled", false);
 
 // Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
-// 0122). International defaults for everyone, everywhere, Arabic included
-// (owner, 2026-12-11): one search box and the shortcuts on a plain page
-// (Saqr warm white, or ink in dark mode); the picture of the day, the Sadim
-// mark and every other block are off until the user turns them on in the new
-// tab's customise panel or Settings, Home. No block looks up the user's
-// location: weather and prayer times use a city the user picks from a list
-// kept in Sadim. Nothing on the page fetches until the user turns it on.
-pref("sadim.home.background", "plain");
-pref("browser.newtabpage.activity-stream.hideLogo", true);
-pref("sadim.home.clock", false);
+// 0122, docs/design/IDENTITY.md "New tab"). The same defaults for everyone,
+// everywhere, Arabic included (owner, 2026-12-11): the picture of the day
+// behind the Sadim mark, a greeting, the search box, the clock and the
+// weather. Nothing under the search box: the shortcuts and the news are off,
+// behind two quiet switches under it and in the customise panel, and stay as
+// the user leaves them. Privacy stats and the regional blocks are off.
+pref("sadim.home.background", "daily");
+pref("browser.newtabpage.activity-stream.hideLogo", false);
+pref("browser.newtabpage.activity-stream.feeds.topsites", false);
+pref("sadim.home.clock", true);
 pref("sadim.home.stats", false);
-pref("sadim.home.weather", false);
+pref("sadim.home.weather", true);
 pref("sadim.home.weather.units", "c");
 pref("sadim.home.news", false);
 pref("sadim.home.city", "");
+// The weather and the place come from Nour in one request, GET
+// /api/v1/here (SaqrCorp/NourSearch #49): Nour reads where the connection
+// comes from, as any site sees its address, and keeps nothing. No geolocation
+// prompt, no other weather service, no IP lookup elsewhere. A city picked in
+// the customise panel (sadim.home.city) wins over Nour's guess. Asked only
+// while a new tab is visible, kept 30 minutes (sadim.home.here.cache), never
+// in a private or Tor window; the switch stays on whatever the search engine.
+// sadim.home.here.testFile, a local JSON answer, replaces the request in
+// tests and captures until #49 is deployed.
+pref("sadim.home.here.endpoint", "https://search.nourengine.workers.dev/api/v1/here");
+pref("sadim.home.here.cache", "");
+pref("sadim.home.here.testFile", "");
 // Regional blocks, in the sadim.regional. branch that Settings, Regional uses
 // (#25): off for everyone. Digits are Western unless the user picks
 // Arabic-Indic, whatever the interface language: the home page reads
@@ -370,10 +369,10 @@ pref("sadim.regional.prayer.madhab", "shafi");
 pref("sadim.regional.ramadan.enabled", false);
 // The Hijri date block reads sadim.regional.hijri.enabled, set once above in
 // the features block (#19), so one switch turns it on everywhere.
-// Where the blocks that are on fetch from (docs/research/home-page.md,
-// section 7): Nour's search API for news, until Nour has a news address
-// [CONFIRM]. The contact goes in the User-Agent Wikimedia and MET Norway ask
-// for [CONFIRM] a public address of Saqr Tech's.
+// Where the news comes from when it is on (docs/research/home-page.md,
+// section 7): Nour's search API, until Nour has a news address [CONFIRM]. The
+// contact goes in the User-Agent Wikimedia asks for [CONFIRM] a public address
+// of Saqr Tech's.
 pref("sadim.home.news.endpoint", "https://search.nourengine.workers.dev/api/v1/search");
 pref("sadim.home.contact", "https://github.com/SaqrCorp/SadimBrowser");
 
@@ -439,8 +438,21 @@ pref("sidebar.verticalTabs", false);
 // buttons into the toolbar, and turning them off puts them back (Firefox's
 // CustomizableUI does both).
 pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
-// Stops an old toolbar migration from removing the sidebar button.
+// Stops an old toolbar migration from removing the sidebar button. With
+// vertical tabs on from the first start, Firefox ESR 153 builds its own
+// toolbar wrongly (start 1 saves the address bar, then forward and back after
+// it, with no reload button; seen on stock ESR 153.9.0, 2026-12-10 and
+// 2026-12-11; docs/research/usable-browser-checklist.md row 68), so the layout
+// above is always given.
 pref("browser.proton.toolbar.version", 3);
+// No bookmarks toolbar until there are bookmarks to show (owner, 2026-12-11):
+// Firefox's "newtab" shows an empty bar on every new tab with "For quick
+// access, place your bookmarks here", which Chrome and Zen do not. Importing
+// bookmarks into the toolbar (Firefox's import wizard, the Arc importer)
+// shows it, because MigrationUtils.insertManyBookmarksWrapper calls
+// PlacesUIUtils.maybeToggleBookmarkToolbarVisibility(true); View, Toolbars or
+// Ctrl+Shift+B shows it by hand.
+pref("browser.toolbars.bookmarks.visibility", "never");
 // The sidebar layout, Arc-style, when vertical tabs are on: the address bar at
 // the top of the sidebar, spaces at the bottom, compact mode off.
 pref("sadim.tabs.addressInSidebar", true);

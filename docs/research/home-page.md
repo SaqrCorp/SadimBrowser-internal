@@ -39,10 +39,11 @@ data collection.
 | Decision | Why |
 | --- | --- |
 | Firefox's own page stays; Sadim adds blocks after the shortcuts | No change to Firefox's built bundle, so a rebase touches three small patches (`patches/README.md`, `0120` to `0122`) |
-| Default: one search box and the shortcuts on a plain page (`#ffffff`, `#14171d` dark) | The owner's rule (2026-12-11, replacing the picture of the day as the default): nothing the user did not turn on, except search and tiles. The picture and the Sadim mark are one click away in the panel |
-| Picture of the day from Wikimedia Commons | Free to show with credit (CC licences), changes daily, no account. Landscape rasters only; the credit (title, author, licence, source) sits on one line in the top bar, so it never covers a block. Off by default |
-| Three layouts named as Edge names them: Focused, Inspirational, Informational | Words users already know. Focused is search and shortcuts on the plain page; Inspirational adds the picture; Informational adds the clock, privacy, weather and news. Changing a block by hand shows "Custom". A layout never changes a regional row |
-| Clock, privacy, weather and news off by default | The owner's rule; news and weather are the most complained-about blocks |
+| Default: the picture of the day, the mark, a greeting, the search box, the clock and the weather; no default or pinned tiles | The owner's rule (2026-12-11, later the same day, replacing the plain page): a photo hero with the clock and the weather, as Edge's Inspirational layout and Opera's start page show. Shortcuts and News are one click away, as text switches under the search box |
+| Picture of the day from Wikimedia Commons | Free to show with credit (CC licences), changes daily, no account. Landscape rasters only; the credit (title, author, licence, source) opens from an info button at the bottom inline end, so it never covers a block. On by default |
+| Three layouts named as Edge names them: Focused, Inspirational, Informational | Words users already know. Focused is search on the plain page; Inspirational, the default, is the picture, the clock and the weather; Informational adds privacy and news. Changing a block by hand shows "Custom". A layout never changes a regional row |
+| Clock and weather on, privacy and news off by default | The owner's rule (2026-12-11). News is the most complained-about block. The weather is one request to Saqr Tech's own Nour, not a third party, and never in a private or Tor window |
+| Weather from Nour's `/api/v1/here`, read from the connection | One request, no geolocation prompt, no third-party IP lookup: Nour reads the city from Cloudflare's `request.cf`, as any site behind Cloudflare can. A city picked in the panel wins and sends its position to two decimals `[CONFIRM]`. Requested only while the new tab is visible, cached 30 minutes in the profile, hidden on failure |
 | Privacy shows this week's blocked trackers from Firefox's own count, and no time saved | Brave counts 50 ms a blocked item (`MILLISECONDS_PER_ITEM`, `components/brave_new_tab_ui/containers/newTab/stats.tsx` in brave-core). Sadim's own 50-site benchmark found no load time saved per blocked request (IQR -47 to 75 ms, `docs/research/protection-benchmark.md` section 4), so the card shows the count only (owner, 2026-12-11) |
 | Regional blocks (Hijri date, prayer times and qibla, Ramadan times, Arabic-Indic digits) off everywhere, MENA included; digits Western | Owner, 2026-12-11 |
 | Prayer times computed on the device with adhan 4.4.6; "Automatic" picks the method the city's country uses | No network call, and within 2 minutes of the official timetables (section 5) |
@@ -54,15 +55,16 @@ data collection.
 ## 4. Network per block
 
 Only the new tab's feed, in the parent process, fetches; the page itself never does (tests check it). Requests omit
-credentials and carry a `User-Agent` contact address, as Wikimedia's and MET Norway's terms ask
+credentials and carry a `User-Agent` contact address, as Wikimedia's terms ask
 (`sadim.home.contact`, the repository for now `[CONFIRM]`).
 
 | Block | Default | Request | How often |
 | --- | --- | --- | --- |
-| Picture of the day | Off | `commons.wikimedia.org/w/api.php` for the day's file and credit, then the 1920 px image from `upload.wikimedia.org`, saved in the profile (`wallpaper/sadim-daily-YYYYMMDD`) | Once a day, after the first new tab, never before first paint |
-| Weather | Off | `api.met.no/weatherapi/locationforecast/2.0/compact` with the city's position to two decimals (about 1 km) | At most every 30 minutes while a new tab is open |
+| Picture of the day | On | `commons.wikimedia.org/w/api.php` for the day's file and credit, then the 1920 px image from `upload.wikimedia.org`, saved in the profile (`wallpaper/sadim-daily-YYYYMMDD`) | Once a day, after the first new tab, never before first paint |
+| Weather | On (never in private or Tor windows) | Nour's `GET /api/v1/here` (`sadim.home.here.endpoint`); with a picked city, `?lat=&lon=` to two decimals (about 1 km) `[CONFIRM]`. Nour sees the connection's address, as any site does, and keeps nothing | At most every 30 minutes, only while a new tab is visible |
 | News | Off | Nour's search API (`sadim.home.news.endpoint`) | At most every 30 minutes |
-| Clock, Hijri date, prayer, qibla, Ramadan, digits | Off | None: computed on the device | |
+| Clock | On | None: computed on the device | |
+| Hijri date, prayer, qibla, Ramadan, digits | Off | None: computed on the device | |
 | City picker | | None: GeoNames' list (6,368 places) ships with Sadim | |
 | Privacy | Off | None: Firefox's tracking protection database | |
 
@@ -94,6 +96,9 @@ request when it finishes.
 ## 7. Open
 
 - The news endpoint and the contact address `[CONFIRM]` with the owner.
+- Nour's `/api/v1/here` is not deployed yet (SaqrCorp/NourSearch #49); Sadim reads a fixture in tests
+  (`homepage/tests/fixtures/here-riyadh.json`). The condition words Sadim expects are
+  `clear|partly|cloudy|fog|rain|snow|thunder`, with an optional `-night` suffix `[CONFIRM]`.
 - A Ramadan-date capture needs a faked clock in the test browser.
 - Firefox's tracking protection counts trackers, not ads, so the privacy card shows fewer than Brave's for the same
   pages.

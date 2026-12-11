@@ -22,7 +22,10 @@ const { SadimDates, HIJRI_PREF, FEATURES_FTL } = ChromeUtils.importESModule(
 
 document.l10n.addResourceIds([FEATURES_FTL]);
 
-Preferences.addAll([{ id: HIJRI_PREF, type: "bool" }]);
+// Settings, Home (patches/0122) or the Regional switches may have added it first; adding it twice throws.
+if (!Preferences.get(HIJRI_PREF)) {
+  Preferences.addAll([{ id: HIJRI_PREF, type: "bool" }]);
+}
 
 Preferences.addSetting({
   id: "sadimHijriDates",

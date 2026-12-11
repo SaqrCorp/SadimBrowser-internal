@@ -48,6 +48,11 @@ jobs:
       - name: Requirements (tests/security)
         run: python3 -m unittest discover -s tests/security -v
 
+      - name: Fresh-profile defaults and search engines (tests/defaults, tests/search)
+        run: |
+          python3 -m unittest discover -s tests/defaults -v
+          python3 -m unittest discover -s tests/search -v
+
       - name: Mozilla and Firefox names in branding
         run: scripts/check-names.sh
 

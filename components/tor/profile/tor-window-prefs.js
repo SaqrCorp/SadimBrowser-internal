@@ -84,3 +84,11 @@ user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("browser.startup.homepage", "about:sadim-tor");
 user_pref("browser.startup.page", 1);
 user_pref("browser.newtabpage.enabled", false);
+
+// The Tor window's new tab is blank, and its home is about:sadim-tor; Sadim's
+// new tab blocks never fetch here (homepage/lib/SadimHomeFeed.sys.mjs checks
+// sadim.tor.window.instance). These are off as well, so nothing on a page
+// that ever shows the new tab asks for the weather, the picture or the news.
+user_pref("sadim.home.weather", false);
+user_pref("sadim.home.background", "plain");
+user_pref("sadim.home.news", false);

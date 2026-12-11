@@ -13,7 +13,11 @@ script writes:
 
   services/settings/dumps/main/sadim-search-config-v2.json
       Mozilla's records, plus Sadim's engines from search/nour.json, with
-      Nour as the default and first in the list.
+      Nour as the default and first in the list, and DuckDuckGo second: the
+      default for interface languages Nour does not serve (Nour answers in
+      English and Arabic only) and the first one-off button elsewhere.
+      DuckDuckGo loses Mozilla's partner code ("t"), which would credit
+      Mozilla for Sadim's searches.
   services/settings/dumps/main/sadim-search-config-overrides-v2.json
       Mozilla's, unchanged.
   services/settings/dumps/main/sadim-search-config-icons.json and
@@ -62,6 +66,21 @@ def only(records, record_type):
     return found[0]
 
 
+def drop_partner_code(engine):
+    """Remove an engine's partner codes and the URL parameters that carry them."""
+    for part in [engine.get("base", {}), *engine.get("variants", [])]:
+        part.pop("partnerCode", None)
+        for sub in part.get("subVariants", []):
+            sub.pop("partnerCode", None)
+        for url in part.get("urls", {}).values():
+            url["params"] = [p for p in url.get("params", []) if "{partnerCode}" not in str(p.get("value", ""))]
+            if not url["params"]:
+                del url["params"]
+    for part in [engine.get("base", {}), *engine.get("variants", [])]:
+        if "{partnerCode}" in json.dumps(part):
+            fail(f"{engine['identifier']} still carries a partner code")
+
+
 def main():
     if len(sys.argv) != 2:
         fail("usage: make-search-config.py <firefox-source>")
@@ -85,6 +104,9 @@ def main():
                 "schema": timestamp,
             }
         )
+    for record in records:
+        if record.get("identifier") in sadim.get("withoutPartnerCodes", []):
+            drop_partner_code(record)
     defaults = only(records, "defaultEngines")
     defaults["globalDefault"] = sadim["globalDefault"]
     # Mozilla's specific defaults pick other engines for some regions and

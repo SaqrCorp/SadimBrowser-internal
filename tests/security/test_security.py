@@ -131,7 +131,7 @@ class AssistantBoundary(unittest.TestCase):
 
     def test_default_sites_are_https(self):
         sites = prefs("settings/prefs.js")["browser.newtabpage.activity-stream.default.sites"][0].strip('"')
-        for url in sites.split(","):
+        for url in filter(None, sites.split(",")):
             self.assertTrue(url.startswith("https://"), url)
 
 
@@ -195,6 +195,30 @@ class Workflows(unittest.TestCase):
     def setUp(self):
         self.files = sorted((REPO / ".github/workflows").glob("*.yml"))
         self.assertTrue(self.files)
+
+    def test_step_outputs_are_written(self):
+        # An output nobody writes is an empty string, not an error: the Linux
+        # build's update file once read steps.package.outputs.file while the
+        # Package step wrote only files (run 48743279321). Every
+        # steps.<id>.outputs.<name> a workflow reads must be written by a run
+        # step with that id; outputs of a uses: step come from its action.
+        for wf in self.files:
+            text = wf.read_text(encoding="utf-8")
+            steps = {}
+            for block in re.split(r"(?m)^(?=\s+- (?:name|uses|id|run):)", text):
+                m = re.search(r"(?m)^\s+(?:- )?id:\s*([\w-]+)\s*$", block)
+                if not m:
+                    continue
+                if re.search(r"(?m)^\s+(?:- )?uses:", block):
+                    steps[m.group(1)] = None
+                elif "GITHUB_OUTPUT" in block:
+                    steps[m.group(1)] = set(re.findall(r"""(?:echo |print\(f?)["']([A-Za-z_][\w-]*)=""", block))
+                else:
+                    steps[m.group(1)] = set()
+            for sid, name in set(re.findall(r"steps\.([\w-]+)\.outputs\.([\w-]+)", text)):
+                self.assertIn(sid, steps, f"{wf.name}: no step has id {sid}")
+                if steps[sid] is not None:
+                    self.assertIn(name, steps[sid], f"{wf.name}: step {sid} never writes output {name}")
 
     def test_actions_pinned_by_commit(self):
         for wf in self.files:

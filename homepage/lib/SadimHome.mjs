@@ -3,20 +3,21 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Sadim's home page blocks on Firefox's new tab (docs/research/home-page.md, section 8): the background, the top bar
- * (clock, Gregorian and Hijri dates, Ramadan times, the customise button), the cards under the shortcuts (privacy
- * stats, weather, prayer times and qibla), the news list, the picture's credit and the customise panel. Firefox's
- * React page keeps the search box and the shortcuts; this module adds its own elements beside them and never edits
- * Firefox's.
+ * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab):
+ * the picture of the day behind everything, the top bar (clock and dates, the weather from Nour, the customise
+ * button), the greeting above Firefox's search box, two quiet switches under it (shortcuts and news), the cards
+ * (privacy stats, prayer times and qibla), the news list, the picture's credit behind an info button and the customise
+ * panel. Firefox's React page keeps the Sadim mark, the search box and the shortcuts; this module adds its own
+ * elements beside them and never edits Firefox's.
  *
  * It runs in the new tab's content process and only talks to SadimHomeFeed in the parent, through the page's own
  * activity-stream channel. Nothing here fetches from the network.
  *
- * Motion (docs/DESIGN.md, Motion): none, except the panel, which opens from its button with a 150 ms opacity and
- * 4 px move, and closes at once; instant with reduced motion.
+ * Motion (docs/DESIGN.md, Motion): nothing animates on load. The panel opens from its button with a 150 ms opacity
+ * and 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, greetingOf, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -39,12 +40,19 @@ const state = {
   image: null,
   stats: null,
   weather: null,
+  here: null,
   news: null,
+  private: false,
   cities: [],
   query: "",
 };
 let strings = {};
 let locale = "en-US";
+
+/** Hello, with whether this tab is on screen: the weather is asked for only for a visible new tab. */
+function hello() {
+  send({ kind: "hello", visible: document.visibilityState === "visible" });
+}
 
 function send(data) {
   RPMSendAsyncMessage(TO_MAIN, {
@@ -99,6 +107,9 @@ const root = el("div", { id: "sadim-home" });
 const background = el("div", { class: "sadim-background", "aria-hidden": "true" });
 const topbar = el("header", { class: "sadim-topbar" });
 const clock = el("div", { class: "sadim-clock", role: "group" });
+const weather = el("div", { class: "sadim-weather", role: "group" });
+const greeting = el("p", { class: "sadim-greeting" });
+const switches = el("div", { class: "sadim-switches", role: "group" });
 const gear = el("button", {
   class: "sadim-gear",
   type: "button",
@@ -108,7 +119,15 @@ const gear = el("button", {
 });
 const cards = el("section", { class: "sadim-cards" });
 const news = el("section", { class: "sadim-news" });
-const credit = el("p", { class: "sadim-credit" });
+const creditButton = el("button", {
+  class: "sadim-credit-button",
+  type: "button",
+  "aria-expanded": "false",
+  "aria-controls": "sadim-credit-text",
+  onclick: () => toggleCredit(),
+});
+const creditText = el("p", { class: "sadim-credit-text", id: "sadim-credit-text" });
+const credit = el("div", { class: "sadim-credit" }, creditButton, creditText);
 const panel = el("dialog", { class: "sadim-panel" });
 
 // The background: the picture of the day, Sadim's own picture, or the page's plain surface.
@@ -123,14 +142,14 @@ function renderBackground() {
   }
   document.body.classList.toggle("sadim-image", !!url);
   background.style.backgroundImage = url ? `url("${url}")` : "";
-  credit.replaceChildren();
+  creditText.replaceChildren();
   if (s.background === "daily" && state.image) {
     const image = state.image;
     const licence = image.licenceURL
       ? el("a", { href: image.licenceURL, rel: "noreferrer", text: image.licence })
       : image.licence;
     const comma = t("sadim-home-credit-separator");
-    credit.append(
+    creditText.append(
       el("a", { href: image.pageURL, rel: "noreferrer", text: image.title }),
       comma,
       t("sadim-home-credit-by", { author: image.author || t("sadim-home-credit-unknown") }),
@@ -140,8 +159,12 @@ function renderBackground() {
       t("sadim-home-credit-source")
     );
   }
-  credit.title = credit.textContent;
-  credit.hidden = !credit.childNodes.length;
+  credit.hidden = !creditText.childNodes.length;
+}
+
+/** The credit opens from its info button on a click or on keyboard focus, and closes with Escape or a second click. */
+function toggleCredit(open = creditButton.getAttribute("aria-expanded") !== "true") {
+  creditButton.setAttribute("aria-expanded", String(open));
 }
 
 // The top bar: the clock and dates at the inline start, the customise button at the inline end.
@@ -243,32 +266,55 @@ function chooseCity() {
   return el("button", { class: "sadim-link", type: "button", text: t("sadim-home-choose-city"), onclick: () => openPanel("city") });
 }
 
-function weatherCard() {
-  const s = state.settings;
-  if (!s.city) {
-    return card("weather", t("sadim-home-weather-title"), chooseCity());
-  }
-  const w = state.weather;
+/**
+ * The weather beside the clock: condition icon, temperature and place, with a "change" link to the city picker. It is
+ * drawn only with a reading; a failed call or a null weather leaves nothing on the page.
+ */
+function renderWeather() {
+  const w = state.settings.weather && !state.private ? state.weather : null;
+  weather.replaceChildren();
+  weather.hidden = !w;
   if (!w) {
-    return card("weather", t("sadim-home-weather-title"), el("p", { class: "sadim-note", text: cityName(s.city) }));
+    return;
   }
-  return card(
-    "weather",
-    cityName(s.city),
+  const condition = t(`sadim-home-weather-${w.condition}`);
+  weather.setAttribute("aria-label", t("sadim-home-weather-title"));
+  weather.append(
     el(
       "p",
-      { class: "sadim-figure" },
+      { class: "sadim-weather-now" },
       icon(CONDITION_ICON[w.condition][w.night ? 1 : 0]),
-      el("span", { text: temperature(w.temp) })
+      el("span", { class: "sadim-weather-temp", text: temperature(w.temp) }),
+      el("span", { class: "sadim-weather-condition", text: condition })
     ),
-    el("p", { text: t(`sadim-home-weather-${w.condition}`) }),
-    el("p", { text: t("sadim-home-weather-range", { high: temperature(w.high), low: temperature(w.low) }) }),
     el(
       "p",
-      { class: "sadim-note" },
-      el("a", { href: "https://www.met.no/en", rel: "noreferrer", text: t("sadim-home-weather-source") })
+      { class: "sadim-weather-place" },
+      el("span", { text: state.here?.name ?? "" }),
+      w.high !== null ? el("span", { text: t("sadim-home-weather-range", { high: temperature(w.high), low: temperature(w.low) }) }) : null,
+      el("button", { class: "sadim-link", type: "button", text: t("sadim-home-weather-change"), onclick: () => openPanel("city") })
     )
   );
+}
+
+/** The greeting above the search box, by the hour on this device. */
+function renderGreeting() {
+  greeting.textContent = t(`sadim-home-greeting-${greetingOf(new Date().getHours())}`);
+  greeting.hidden = !!state.private;
+}
+
+/** Two quiet text switches under the search box: the shortcuts and the news, off by default. */
+function renderSwitches() {
+  const quiet = (id, label, on, onToggle) =>
+    el("button", { class: "sadim-switch", type: "button", id, "aria-pressed": String(!!on), text: label, onclick: () => onToggle(!on) });
+  switches.replaceChildren(
+    quiet("sadim-switch-shortcuts", t("sadim-home-shortcuts"), state.firefox.topsites, v =>
+      send({ kind: "firefox", name: "feeds.topsites", value: v })
+    ),
+    quiet("sadim-switch-news", t("sadim-home-news"), state.settings.news, v => set("news", v))
+  );
+  switches.setAttribute("aria-label", t("sadim-home-blocks"));
+  switches.hidden = !!state.private;
 }
 
 function prayerCard() {
@@ -304,7 +350,7 @@ function prayerCard() {
 
 function renderCards() {
   const s = state.settings;
-  const list = [s.stats && statsCard(), s.weather && weatherCard(), s.prayer && prayerCard()].filter(Boolean);
+  const list = [s.stats && statsCard(), s.prayer && prayerCard()].filter(Boolean);
   cards.replaceChildren(...list);
   cards.hidden = !list.length;
   // Nour's news: shown only when it has stories; an empty card is never drawn.
@@ -330,7 +376,10 @@ function renderCards() {
   news.hidden = !stories.length;
 }
 
-/** Keep the cards and news right after Firefox's shortcuts, inside its content column, whatever React re-renders. */
+/**
+ * Keep the greeting just above Firefox's search box, the two switches just under it, and the cards and news after
+ * the shortcuts, inside Firefox's content column, whatever React re-renders.
+ */
 function place() {
   const content = document.querySelector("#root main.content");
   if (!content) {
@@ -339,8 +388,16 @@ function place() {
     }
     return;
   }
+  const search = content.querySelector(":scope > .sticky-search-sentinel");
+  const box = content.querySelector(":scope > .search-wrapper, :scope > .search-wrapper-container, :scope > div:has(.search-handoff-button, .search-inner-wrapper)");
+  if (search && greeting.nextElementSibling !== search) {
+    search.before(greeting);
+  }
+  if (box && box.nextElementSibling !== switches) {
+    box.after(switches);
+  }
   const anchor = content.querySelector(":scope > .top-sites, :scope > section.top-sites, :scope > div:has(> .top-sites)");
-  const after = anchor ?? content.lastElementChild;
+  const after = anchor ?? (switches.parentNode === content ? switches : content.lastElementChild);
   if (after?.nextElementSibling !== cards || cards.nextElementSibling !== news) {
     if (after) {
       after.after(cards, news);
@@ -364,6 +421,10 @@ function toggle(id, label, pressed, onToggle, description) {
 
 function set(name, value) {
   send({ kind: "set", name, value });
+  // A new switch or city needs a new reading; the panel is open, so this tab is on screen.
+  if (name === "weather" || name === "city") {
+    hello();
+  }
 }
 
 function radioGroup(name, label, value, options, onChange) {
@@ -570,8 +631,13 @@ function render() {
     return;
   }
   document.documentElement.toggleAttribute("sadim-home-ready", true);
+  document.body.classList.toggle("sadim-private", !!state.private);
+  gear.hidden = !!state.private;
   renderBackground();
   renderClock();
+  renderWeather();
+  renderGreeting();
+  renderSwitches();
   renderCards();
   place();
 }
@@ -586,11 +652,18 @@ async function start() {
   gear.append(icon("settings"));
   panel.setAttribute("aria-labelledby", "sadim-panel-title");
   credit.hidden = true;
+  weather.hidden = true;
   cards.hidden = true;
   news.hidden = true;
   cards.setAttribute("aria-label", t("sadim-home-cards-label"));
-  topbar.append(clock, credit, gear);
-  root.append(background, topbar, panel);
+  creditButton.setAttribute("aria-label", t("sadim-home-credit-label"));
+  creditButton.title = t("sadim-home-credit-label");
+  creditButton.append(icon("info"));
+  creditButton.addEventListener("focus", () => creditButton.matches(":focus-visible") && toggleCredit(true));
+  credit.addEventListener("keydown", e => e.key === "Escape" && toggleCredit(false));
+  credit.addEventListener("focusout", e => !credit.contains(e.relatedTarget) && toggleCredit(false));
+  topbar.append(clock, weather, gear);
+  root.append(background, topbar, credit, panel);
   document.body.append(root);
 
   stringsReady = true;
@@ -605,6 +678,7 @@ async function start() {
   const tick = () => {
     if (state.settings) {
       renderClock();
+      renderGreeting();
       if (state.settings.prayer) {
         renderCards();
         place();
@@ -615,7 +689,7 @@ async function start() {
   tick();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      send({ kind: "hello" });
+      hello();
     }
   });
 }
@@ -643,7 +717,11 @@ const STRING_IDS = [
   "sadim-home-weather-snow",
   "sadim-home-weather-thunder",
   "sadim-home-weather-range",
-  "sadim-home-weather-source",
+  "sadim-home-weather-change",
+  "sadim-home-greeting-morning",
+  "sadim-home-greeting-afternoon",
+  "sadim-home-greeting-evening",
+  "sadim-home-credit-label",
   "sadim-home-choose-city",
   "sadim-home-prayer-title",
   ...PRAYERS.map(p => `sadim-home-prayer-${p}`),
@@ -702,7 +780,7 @@ const STRING_IDS = [
 // page asks again then.
 RPMAddMessageListener(FROM_MAIN, ({ data: action }) => {
   if (action?.type === "NEW_TAB_INITIAL_STATE" && !state.settings) {
-    send({ kind: "hello" });
+    hello();
     return;
   }
   if (action?.type !== "SADIM_HOME_STATE") {
@@ -731,6 +809,6 @@ function openFromAddress() {
   }
 }
 window.addEventListener("hashchange", openFromAddress);
-send({ kind: "hello" });
+hello();
 
 start().catch(e => console.error("Sadim home", e));

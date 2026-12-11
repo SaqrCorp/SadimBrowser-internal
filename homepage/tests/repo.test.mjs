@@ -44,8 +44,9 @@ test("settings/prefs.js sets every home pref to the rules' default", () => {
     const value = rule.type === "city" ? "" : rule.default;
     assert.equal(JSON.parse(match[1]), value, name);
   }
-  // By default the page is the search box and the shortcuts: Firefox's mark above the search is hidden too.
-  assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.hideLogo", true\);$/m);
+  // By default the Sadim mark shows above the search box, and nothing shows under it: the shortcuts are off.
+  assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.hideLogo", false\);$/m);
+  assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.feeds\.topsites", false\);$/m);
 });
 
 test("every icon the page names is a generated Saqr Icon", () => {
@@ -70,6 +71,30 @@ test("no animation except the panel's 150 ms opening, and none with reduced moti
 
 test("the page never fetches: only the parent feed talks to the network", () => {
   assert.doesNotMatch(page, /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/);
+});
+
+test("no geolocation and no weather service but Nour, anywhere on the home page", () => {
+  const code = path => read(path).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const feed = code("homepage/lib/SadimHomeFeed.sys.mjs");
+  for (const source of [code("homepage/lib/SadimHome.mjs"), feed, code("homepage/lib/SadimHomeRules.mjs")]) {
+    assert.doesNotMatch(source, /geolocation|nsIGeolocation|getCurrentPosition|watchPosition|geo\.provider|api\.met\.no|ip-api|ipinfo|ipapi|geoip/i);
+  }
+  // The feed fetches only the picture (Commons), Nour's news and Nour's /here, and reads the weather plan's URL.
+  assert.match(feed, /this\.fetch\(plan\.fetch\)/);
+  const prefs = read("settings/prefs.js");
+  assert.match(prefs, /^pref\("sadim\.home\.here\.endpoint", "https:\/\/search\.nourengine\.workers\.dev\/api\/v1\/here"\);$/m);
+  assert.match(prefs, /^pref\("sadim\.home\.here\.testFile", ""\);$/m);
+});
+
+test("the hello says whether the tab is visible, so a preloaded hidden tab never asks for the weather", () => {
+  assert.match(page, /visible: document\.visibilityState === "visible"/);
+  assert.doesNotMatch(page, /send\(\{ kind: "hello" \}\)/);
+  const feed = read("homepage/lib/SadimHomeFeed.sys.mjs");
+  assert.match(feed, /s\.weather && visible \? this\.refreshWeather\(s\)/);
+  // Private and Tor windows: clock only, nothing fetched.
+  assert.match(feed, /permanentPrivateBrowsing/);
+  assert.match(feed, /sadim\.tor\.window\.instance/);
+  assert.match(read("components/tor/profile/tor-window-prefs.js"), /^user_pref\("sadim\.home\.weather", false\);$/m);
 });
 
 test("the style sheet's tint is the one the contrast test checks", () => {

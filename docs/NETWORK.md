@@ -42,9 +42,18 @@ DNS lookups with no HTTP request (unique build): `www.youtube.com` and `www.wiki
 shortcuts, preconnected), `www.google.com` (Widevine), `support.mozilla.org` (the captive portal page's redirect
 target, `captivedetect.canonicalContent`), `example.org` and `cloudflare-dns.com` (the connectivity service's test
 names, `network.connectivity-service.DNSv4.domain` and `DNS_HTTPS.domain`), and `ipv4only.arpa` (IPv6 to IPv4
-translation check). Decision: stop preconnecting to shortcuts the user never opened
-(`browser.newtabpage.activity-stream.default.sites` stays, the preconnect goes; the exact pref is UNVERIFIED), keep
-the connectivity names.
+translation check). Decision: no default shortcuts, so nothing to preconnect
+(`browser.newtabpage.activity-stream.default.sites` is empty since 2026-12-11); keep the connectivity names.
+
+### The new tab (added 2026-12-11, after the measurement above)
+
+Requests made by the new tab's feed in the parent process, never by the page, without credentials. None in a private
+or Tor window.
+
+| Host | When | What it sends | Controlled by | Decision |
+| --- | --- | --- | --- | --- |
+| `search.nourengine.workers.dev/api/v1/here` | One request while a new tab is visible, at most every 30 minutes (cached in `sadim.home.here.cache`) | The connection's address, as any site sees it; with a city the user picked, its position as `?lat=&lon=` to two decimals `[CONFIRM]`. Nour reads the city from Cloudflare's `request.cf` and keeps nothing | `sadim.home.weather` (Weather in the panel and Settings, Home), `sadim.home.here.endpoint` | On by default (owner, 2026-12-11). Not deployed yet (SaqrCorp/NourSearch #49): until it is, the request fails and the widget stays hidden |
+| `commons.wikimedia.org`, `upload.wikimedia.org` | Once a day, after the first new tab | The date; then the day's picture is saved in the profile | `sadim.home.background` | On by default (owner, 2026-12-11) |
 
 Remote Settings collections fetched in 60 seconds, and the decision for each:
 

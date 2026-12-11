@@ -65,6 +65,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, Protection a design only, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
+| `.agents/memory/new-tab-hero.md` | The new tab is a photo hero with the clock and Nour's weather, no default tiles; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/two-tab-layouts.md` | Two tab layouts: horizontal by default, an Arc-style sidebar one switch away (2026-12-11) | Change only with a new owner decision |
@@ -153,7 +154,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/make-update-xml.py` | `info` prints a MAR's product, version, channel and build ID; `write` makes `update.xml` and updates `channels.json` (current moves to previous, no downgrade) | Output byte for byte the same as the Worker's; standard library only |
 | `scripts/sponsored-sign.mjs` | Makes the sponsored list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
 | `mozconfigs/` | `common` (Sadim's names, no crash reporter, updater channel from `SADIM_UPDATE_CHANNEL`, sccache when `SADIM_SCCACHE` is set), `windows-x86_64` (clang-cl cross-compile, no maintenance service), `linux-x86_64` (PGO and LTO) | Each option has a reason in a comment |
-| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0122` home page; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
+| `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0096` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
 | `patches/if-absent/` | Patches `scripts/apply.sh` applies only when an earlier patch has not made the same change: `0137`, the `sadimRegional` group id | Skipped today, because `0093` lists the id |
 | `branding/sadim/` | Sadim's branding: `brand.ftl` and `brand.properties` in English and Arabic (`locales/`), `configure.sh`, `branding.nsi`, the images rendered from the Sadim mark | Copied over Mozilla's `unofficial` branding; no Mozilla artwork on Windows |
 | `settings/prefs.js` | Sadim's default preferences, in blocks: language follows the system; first run without Mozilla's pages or motion; tab groups and split view on; Wasl in Firefox's chatbot sidebar (until the add-on signs in) and Mozilla's other AI features blocked; updates every 6 hours; telemetry, studies, Mozilla's sponsored content, weather, Suggest, Sync, Safe Browsing, Labs, the region lookup and system add-on updates off; Wasl pinned among four named shortcuts (`sadim.newtab.siteLabels`); session restore; then the Tor, VPN, Privacy (HTTPS-Only, cookie banners, GPC; DNS over HTTPS off, Quad9 offered), features, performance, sponsored, home page, international, Arc import and, last, tab layout blocks (`sidebar.verticalTabs` false, the toolbar in `browser.uiCustomization.state`, `sadim.tabs.*`, `sadim.spaces.*`) | Becomes the branding prefs file, loaded after `firefox.js`; a later block wins over an earlier one; only names the pinned source or Sadim's own code reads |
@@ -184,10 +185,10 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `arcimport/` | The Arc importer: Mozilla's parser from Firefox 162 (`ArcMigrationUtils.sys.mjs`), Sadim's `SadimArcMigrationUtils`, `SadimArcMapping`, `SadimArcWorkspaces`, `ArcProfileMigrator`, `locales/` | Copied to `browser/components/migration/sadim`; `docs/research/arc-import.md` |
 | `arcimport/tests/` | Node tests with stubs for Firefox's modules; `make-fixtures.mjs` writes `fixtures/` (Arc's Windows folder, corrupt, not Arc, no sidebar) from `sidebar-builder.mjs` | `node arcimport/tests/make-fixtures.mjs`, then `node --test 'arcimport/tests/*.test.mjs'`; commit the fixtures with the builder; not in CI |
 | `search/` | `nour.json` (Nour's two engines, `nour` and `nour-ar`, the default and the order) and `nour.svg` (Nour's mark) | Firefox's search-config-v2 schema; check a change with Firefox's own selector |
-| `newtab/tippytop/` | Bundled icons for new tab shortcuts (Wasl, Nour, Al Jazeera) and `sites.json`, merged into Firefox's `top_sites.json` by `scripts/apply.sh` | Each source in `docs/ICON-LICENSES.md`; a domain or file Firefox already has fails the apply |
+| `newtab/tippytop/` | Bundled icons for new tab shortcuts the user visits (Wasl, Nour) and `sites.json`, merged into Firefox's `top_sites.json` by `scripts/apply.sh` | Each source in `docs/ICON-LICENSES.md`; a domain or file Firefox already has fails the apply |
 | `extensions/wasl/` | The Wasl panel, a built-in WebExtension (`wasl@sadim`) in Firefox's sidebar: sign-in, attach, streamed answers, page actions, and `window.SadimWasl` (`run`, `toggle`) through one experiment API; a port of twlm-playground's Wasl client; `README.md` | Apache-2.0 with `NOTICE`; answers only its own panel; reads a page only when the user asks; `tests/` must pass |
 | `extensions/wasl/extension/icons/` | The panel's Saqr Icons (`ADDON_ICONS`); `wasl.svg`, the gold Wasl mark for the panel and the add-on's icon; `wasl-16.svg`, a copy of the theme's 16 px mark for the sidebar entry | Never edit the generated icons by hand |
-| `homepage/` | The new tab's blocks: `lib/` (`SadimHome.mjs`, `home.css`, the feed `SadimHomeFeed.sys.mjs`, rules, adhan, cities, the picture), `locales/` (`newtab.ftl`), `tests/` | Off by default but search and shortcuts; only the feed uses the network (tests check it); `docs/research/home-page.md` |
+| `homepage/` | The new tab's blocks: `lib/` (`SadimHome.mjs`, `home.css`, the feed `SadimHomeFeed.sys.mjs`, rules, adhan, cities, the picture), `locales/` (`newtab.ftl`), `tests/` | On by default: the picture, the mark, the greeting, search, the clock and the weather; no default tiles; only the feed uses the network (tests check it); `docs/research/home-page.md` |
 | `homepage/lib/icons/` | The home page's Saqr Icons (`HOME_ICONS`) | Generated by `scripts/sync-icons.mjs`; never edit by hand |
 | `sponsored/` | The sponsored shortcut: `SadimSponsoredRules.mjs`, `SadimSponsored.sys.mjs`, `locales/`, `tests/`, `test/` (a list signed with the TEST key) | Copied into the new tab's `lib/`; `docs/MONETIZATION.md` |
 | `tabs/` | The two tab layouts: `tabs.css` (Arc-style sidebar, compact mode, groups as folders, spaces switcher), `SadimTabs.sys.mjs` (per window), `SadimSpaces.sys.mjs` (spaces as containers, the Arc importer's API), `SadimTabsModel.sys.mjs` (rules), `sadim-tabs-settings.mjs`, `locales/`, `tests/` | Copied to `browser/components/sadimtabs/`; every model rule has a test (not in CI); `tests/check_browser.py` drives a built Sadim |
@@ -283,7 +284,10 @@ the question on Ask.
 Search. `patches/0043` points Firefox's search service at `sadim-search-config-*` collections that only exist as
 dumps in the build. `scripts/make-search-config.py` copies Mozilla's engines and icons and adds Nour from
 `search/nour.json`, so Firefox's own selector makes Nour the default («نور» in Arabic) and its suggestions come from
-Nour. The new tab's default shortcuts come from `settings/prefs.js`, their icons from `newtab/tippytop/`.
+Nour. The new tab has no default or pinned shortcuts (`settings/prefs.js`); icons for sites the user visits come
+from `newtab/tippytop/`. DuckDuckGo comes second (`search/nour.json`): the default for interface languages Nour
+does not serve (Nour answers in English and Arabic only) and the first one-off button elsewhere, without Mozilla's
+partner code (`withoutPartnerCodes`).
 
 Home page (`homepage/`, `docs/research/home-page.md`). `scripts/apply.sh` copies `homepage/lib/` to
 `browser/extensions/newtab/sadim/` and appends `homepage/locales/*/newtab.ftl` to Firefox's. `patches/0120`
@@ -292,8 +296,10 @@ packages it as the new tab's `data/sadim/` and adds `SadimHomeFeed` to the new t
 module adds its blocks after Firefox's shortcuts (no change to Firefox's bundle) and asks the feed for its state with
 a `SADIM_HOME` action (`hello`, `set`, `firefox`, `layout`, `cities`, `protections`); the feed answers that tab with
 `SADIM_HOME_STATE` and broadcasts on a pref change. Only the feed, in the parent process, fetches: the picture of the
-day (Wikimedia Commons, once a day, saved in the profile and shown as `moz-newtab-wallpaper://`), the weather (MET
-Norway) and the news (Nour), each only when turned on. Prayer times and dates are computed on the device. Settings,
+day (Wikimedia Commons, once a day, saved in the profile and shown as `moz-newtab-wallpaper://`), the weather (one
+request to Nour's `/api/v1/here` while a new tab is visible, cached 30 minutes, with `?lat=&lon=` for a picked city)
+and the news (Nour), each only when turned on. In a private or Tor window the feed answers with the clock only and
+fetches nothing; `patches/0123` adds a clock to `about:privatebrowsing`. Prayer times and dates are computed on the device. Settings,
 Home shows the same rows (`patches/0122`), and its wallpaper link opens the page's panel at
 `about:home#sadim-customize`.
 
@@ -415,10 +421,11 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   on its own line under the name, never a pill, a border or a background (owner, 2026-12-11). A campaign marked
   `"regional": true` shows only after the reader turns on `sadim.regional.sponsored.enabled` (false; its switch is in
   Settings, Regional) `[CONFIRM]`.
-- The new tab shows only one search box and the shortcuts on a plain page until the user turns more on; the picture
-  of the day and the Sadim mark are opt-in too. One type scale, a 4 px grid, no shadows, boxes, pills or gradients
+- The new tab shows the picture of the day, the mark, a greeting, one search box, the clock and the weather; no
+  default or pinned tiles; shortcuts and news are opt-in. The weather is one request to Nour, never a third party,
+  never a geolocation prompt, never in a private or Tor window. One type scale, a 4 px grid, no shadows, boxes, pills or gradients
   (`homepage/lib/home.css`, checked by `homepage/tests/repo.test.mjs`). No prompt, nag, upsell or assistant on the new
-  tab.
+  tab (`.agents/memory/new-tab-hero.md`).
 - Sadim is never called Firefox and never uses Mozilla's logos (the user agent's `Firefox/` token is for sites, not
   people: `docs/SECURITY.md` M8); every `brand.ftl` value is Sadim's; the "not officially associated with Mozilla"
   statement stays (Mozilla's trademark policy).
@@ -640,7 +647,13 @@ Search and the new tab
 - CSS for Firefox's new tab elements needs `#root` (`body.sadim-image #root ...`) to beat Nova's `.nova-enabled`
   selectors without `!important`; the cards need `grid-column: 1 / -1` because `main.content` is a grid.
 - The home page's news address (`sadim.home.news.endpoint`, Nour's search API) and the contact address in the
-  request header Wikimedia and MET Norway ask for (`sadim.home.contact`, the repository for now) are `[CONFIRM]`.
+  request header Wikimedia asks for (`sadim.home.contact`, the repository for now) are `[CONFIRM]`.
+- The weather reads Nour's `/api/v1/here` (`sadim.home.here.endpoint`), which is not deployed yet (SaqrCorp/NourSearch
+  #49): until it is, the request fails and the widget stays hidden. Tests and captures use
+  `homepage/tests/fixtures/here-riyadh.json` through `sadim.home.here.testFile`. A picked city sending `?lat=&lon=` and
+  the condition words (`clear|partly|cloudy|fog|rain|snow|thunder`, optional `-night`) are `[CONFIRM]` with Nour.
+- The Tor window has no new tab page (`browser.newtabpage.enabled` false) and its home is `about:sadim-tor`, so it
+  shows no clock; a normal private window shows the clock on `about:privatebrowsing` (`patches/0123`) `[CONFIRM]`.
 - Round shortcuts (`homepage/lib/home.css`) override the theme's 8 px squares in `content.css`; the theme still owns
   the tile's size, colours and hover (owner decision, 2026-12-11).
 - A Nimbus "train-hop" of the new tab would replace the patched bundle with Mozilla's. Studies and rollouts are off

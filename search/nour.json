@@ -44,8 +44,15 @@
     }
   ],
   "globalDefault": "nour",
-  "specificDefaults": [{ "default": "nour-ar", "environment": { "locales": ["ar"] } }],
-  "order": { "environment": { "allRegionsAndLocales": true }, "order": ["nour", "nour-ar"] },
+  "specificDefaults": [
+    {
+      "default": "ddg",
+      "environment": { "allRegionsAndLocales": true, "excludedLocales": ["en-US", "en-GB", "en-CA", "ar"] }
+    },
+    { "default": "nour-ar", "environment": { "locales": ["ar"] } }
+  ],
+  "order": { "environment": { "allRegionsAndLocales": true }, "order": ["nour", "nour-ar", "ddg"] },
+  "withoutPartnerCodes": ["ddg"],
   "icons": [
     {
       "file": "nour.svg",

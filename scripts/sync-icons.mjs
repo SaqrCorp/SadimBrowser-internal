@@ -80,7 +80,7 @@ for (const name of [
 
 /**
  * The home page's icons (homepage/, the new tab's blocks), in currentColor for CSS masks: the customise button, the
- * privacy card, the weather conditions and the qibla needle. Sorted by name.
+ * privacy card, the weather conditions, the picture's info button and the qibla needle. Sorted by name.
  */
 const HOME_ICONS = [
   'cloud',
@@ -90,6 +90,7 @@ const HOME_ICONS = [
   'cloud-rain',
   'cloud-snow',
   'cloud-sun',
+  'info',
   'moon',
   'navigation-2',
   'settings',
