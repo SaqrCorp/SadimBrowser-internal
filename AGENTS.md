@@ -57,18 +57,22 @@ and panel (`docs/ARCHITECTURE.md`). The English spelling is Sadim (decided 2026-
 | `LICENSE` | The full Mozilla Public License 2.0 text | Unchanged from mozilla.org; new source files may carry the MPL-2.0 header from its Exhibit A |
 | `.editorconfig`, `.gitattributes` | Editor settings and line endings | |
 | `docs/VISION.md` | What Sadim is, for whom, why, the name, how success is measured | Planning status; no claim without a shipped artifact |
-| `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, the feature matrix against the four major browsers (section 9), and how Chrome and Google Search handle international and regional use, mapped to Sadim and Nour (section 10), what people like and hate about browsers and search engines (11), the mistakes Sadim and Nour won't make (12), what users ask for (13) and feature parity with Edge, Brave and Opera in an international and a regional track, with a plan per row (14), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
+| `docs/RESEARCH.md` | AI browsers, Firefox forks, building, trademarks, add-ons stores, Android, Gecko pieces, signing, updates and free limits, the feature matrix against the four major browsers (section 9), and how Chrome and Google Search handle international and regional use, mapped to Sadim and Nour (section 10), what people like and hate about browsers and search engines (11), the mistakes Sadim and Nour won't make (12), what users ask for (13) and feature parity with Edge, Brave and Opera in an international and a regional track, with a plan per row (14), how Brave won: timeline, feedback, competitors, money, uBlock Origin's licence and start-up, PrivacyTests.org results (15), each with its source | Re-check vendor pages before relying on it; mark UNVERIFIED claims |
 | `docs/research/` | How real browsers are built, packaged, signed, updated and maintained (Firefox, its forks) and how they look and behave in English and Arabic (Chromium browsers, Safari, Arc, Dia, Orion); captures in `img/`; `README.md` maps each build decision to its research and proposes the release budgets | Research only; dated captures named `<product>-<view>-<en or ar>[-<light or dark>]-<date>.png`; build pull requests cite the section they follow |
 | `docs/research/behaviour.md` | Hands-on comparison of Firefox ESR 153, Firefox 162, Chrome, Brave, Edge and Vivaldi (Safari and Arc from their guides): address bar, new tab, tabs, menus, settings, prompts, sessions, first run, shortcuts, with Sadim today and Sadim's decision per row | Rule: keep Firefox's tested behaviour; change the look, and behaviour only where research shows a better convention |
 | `docs/research/content-and-ranking.md` | Frecency, top sites, tile icons, fresh-profile network calls, Nour as the search engine, the Wasl panel and the curated empty state | Update when a ranking, tile or network default changes |
+| `docs/research/protection-benchmark.md` | The protection lab benchmark (2026-12-11): five setups on 50 sites and YouTube, uBlock Origin's start-up and the selfie fix, and the figures the privacy report's estimates use | The 50-site run is not done and the harness is not committed yet; rerun before changing a shipped figure |
 | `docs/research/usable-browser-checklist.md` | 67 checks a build must pass before it is called usable | Replace "to test in Sadim" with date, commit and result as checks run |
 | `docs/ARCHITECTURE.md` | Engine and fork base, process model, rebranding and Mozilla services, reused modules, Wasl panel, app tools, privacy defaults, Arabic, add-ons store, building, updates, signing, Android, repository layout | A proposal until the owner confirms; update with every decision |
 | `docs/ROADMAP.md` | Standing upkeep of Firefox releases, then milestones M0 to M9 and Android, each with a demo, free limits, later costs and risks; ranked proposals from user feedback and the paid wishes with estimates (2026-12-11) | Move a milestone to done only with a dated release |
 | `docs/DESIGN.md` | Interface principles on top of Wasl's `docs/UI_PRINCIPLES.md` and `docs/VOICE.md` | Wasl's two documents win on conflict |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
 | `docs/design/compare/chrome-i18n/` | Chrome 159 captured in en-US, ar-EG, ar-SA and fr-FR on 2026-12-11: first run, the EEA choice screen, new tab, languages, search engines, Translate, history, menus; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP; names `chrome-<view>-<locale>-<date>.png` |
+| `docs/design/protection.md` | Sadim Protection (2026-12-11): defaults (Strict plus uBlock Origin), the shield panel, sites that must keep working, honest numbers and "How we count", the privacy report, weekly report, share card, trust rules | Planning; every decision `[CONFIRM]`; follows `docs/DESIGN.md` on `iiGreenFOXYT/home-page` |
+| `docs/design/compare/protection/` | Protection mockups in English and Arabic, light and dark, beside captures of Brave, Firefox and uBlock Origin, the PrivacyTests.org table and the benchmark chart; `README.md` is the gallery | Mockups are pictures of a design, not a build; each image under 250 KB |
 | `docs/design/compare/google-search-i18n/` | Google Search captured in the same four locales on 2026-12-11: home, weather, a football club, an Arabic query, Language and region settings; `README.md` is the gallery | Research for `docs/RESEARCH.md` section 10; captures from a US IP |
 | `docs/design/compare/` | Visual comparison gallery: the same screens in Sadim and eight other browsers, English, Arabic and French, light and dark, 1280 and 1920 wide; `sheets/` puts one screen side by side; `README.md` is the gallery | Dated captures, WebP under 250 KB, named `<screen>-<browser>-<lang>-<theme>-<width>.webp`; Sadim's are captioned with branch and commit |
+| `docs/NETWORK.md` | Every connection a fresh profile makes in 60 seconds (measured 2026-12-11), what each is for, the pref or patch that controls it and Sadim's decision | Add a row in the same pull request as any change that adds, removes or moves a connection |
 | `docs/DEPENDENCIES.md` | Every dependency Sadim adds, with its version, reason and licence | Add a row with every new dependency |
 | `upstream.txt` | The pinned Firefox ESR version (`153.9.0esr`) | Bump only to a version Mozilla has published with signatures |
 | `scripts/fetch-source.sh` | Downloads that version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it | Keep the pinned key fingerprint; never skip a check |
@@ -259,6 +263,23 @@ Replace this paragraph with the real flow when code lands.
 - Firefox's AI chatbot sidebar (`browser.ml.chat.*`) shows Wasl's web app only, until the built-in Wasl add-on (M4)
   replaces it; its selection and page shortcuts are off. Mozilla's other AI features are blocked
   (`browser.ai.control.*`).
+- `main`'s builds are stock Firefox for privacy: PrivacyTests.org fails them on 95 of 152 tests, stock ESR on 96. The
+  #21 defaults bring it to 46; the strip list and uBlock Origin to 40, the same as Brave on those rows; the other 32
+  are data kept across restarts (`docs/RESEARCH.md` section 15.7). Internal numbers: the runner was adapted to Linux,
+  and its author asks to be contacted before results are published.
+- `docs/design/protection.md` proposes shipping uBlock Origin (the AMO file in `distribution/extensions/`), which
+  reverses #21's "do not bundle" `[CONFIRM]`. uBO's start-up wait comes from its saved engine, written 53 s after a
+  list change; a 5 s delay through its managed `advancedSettings` cut the first page's wait from 1.2 s to 0.4 s after a
+  45 s first session (`docs/research/protection-benchmark.md` section 3). Peter Lowe's list, on in uBO by default, says
+  "noncommercial uses only": turn it off or ask.
+- `main`'s builds download Mozilla's system add-on updates at start, including `ipp-activator.xpi` (Mozilla's VPN
+  activator); #15's locked prefs stop it. `docs/NETWORK.md` lists the other connections still on.
+- The home-page branch's privacy card estimates time saved at 50 ms per tracker, Brave's method; Protection replaces it
+  with a lab figure (`docs/design/protection.md` section 5).
+- `docs/RESEARCH.md` section 14.4 item 3 offers uBlock Origin unticked at first run; `docs/design/protection.md`
+  installs Mozilla's signed file and turns it on. The owner picks one `[CONFIRM]`.
+- In this sandbox, after about five minutes of back-to-back browser launches, every start took 5 s longer and uBO
+  launches timed out; it cleared later. Cause unknown; benchmarks record and exclude those rounds.
 - reddit.com answers the sandbox with 403. Research reads Reddit through the Arctic Shift archive, and its keyword
   search times out, so threads are found by web search first (`docs/RESEARCH.md` section 11).
 - `SAQR_AGENT_INSTRUCTIONS.md` and `brand/SAQR_TECH.md` are copies. When the
