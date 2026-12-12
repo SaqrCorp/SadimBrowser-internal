@@ -17,4 +17,9 @@
 if [ -n "$SADIM_OPTIMIZE" ]; then
   ac_add_options MOZ_PGO=1
   ac_add_options --enable-lto=cross
+  # ThinLTO's link runs one backend job per CPU, each holding a share of the
+  # whole program in memory, and the first PGO and LTO build on a 16 GB
+  # GitHub-hosted runner peaked at its limit. Two jobs trade link time for
+  # memory (lld's --thinlto-jobs); SADIM_LINK_JOBS changes it.
+  export LDFLAGS="$LDFLAGS -Wl,--thinlto-jobs=${SADIM_LINK_JOBS:-2}"
 fi

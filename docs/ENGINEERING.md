@@ -87,8 +87,9 @@ set it). On Windows an empty cache costs time: its first build took 29.3 minutes
 profile-use pass and all of its compilation can hit; the second build on pull request #14 measures it, and Windows
 keeps sccache only if the warm build beats the builds without it.
 
-- **Backend.** sccache keeps its local cache in `~/.cache/sccache` (8 GB at most), and the workflow saves that
-  directory to Blacksmith's Actions cache with `actions/cache` as one entry per run, restoring the newest. Not
+- **Backend.** sccache keeps its local cache in `~/.cache/sccache` (2.5 GB at most on Linux, 1 GB on Windows, to fit GitHub's 10 GB
+  cache per repository), and the workflow saves that
+  directory to GitHub's Actions cache with `actions/cache` as one entry per run, restoring the newest. Not
   sccache's own GitHub Actions backend (`docs/research/firefox-engineering.md` 7.6): the build steps run Mozilla's
   code and must not receive the Actions runtime token, which that backend needs in their environment. Owner's
   decision, 2026-12-10.
@@ -154,8 +155,8 @@ regenerated `theme/` (full steps in `docs/ICON-LICENSES.md`). Never edit `theme/
 
 ## Debug CI
 
-Each build run shows its steps in Actions; Blacksmith's Run History (app.blacksmith.sh) has the same logs with CPU and
-memory for the job. Where a failure usually comes from:
+Each build run shows its steps in Actions; its Resources step summary has the peak memory in use, the peak swap and the
+disk left. Where a failure usually comes from:
 
 | Step | Usual cause | Fix |
 | --- | --- | --- |
