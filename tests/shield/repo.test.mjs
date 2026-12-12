@@ -64,7 +64,7 @@ test("every string is used, and every string the code asks for exists", () => {
     // The exceptions dialog's entry is in the patch to permissions.js.
     "patches/0160-sadim-shield.patch",
     // The dangerous-site page's words are set by the patch to BlockedSiteChild.
-    "patches/0162-sadim-dangerous-page.patch",
+    "patches/0163-sadim-dangerous-page.patch",
   ]
     .map(read)
     .join("\n");
@@ -174,7 +174,7 @@ test("no em or en dashes in what SShield adds", () => {
   for (const extra of [
     "docs/SHIELD.md",
     "patches/0160-sadim-shield.patch",
-    "patches/0162-sadim-dangerous-page.patch",
+    "patches/0163-sadim-dangerous-page.patch",
     "scripts/check-protection.mjs",
     ".github/ISSUE_TEMPLATE/dangerous-site-mistake.yml",
   ]) {

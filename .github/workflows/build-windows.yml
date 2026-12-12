@@ -7,10 +7,9 @@ name: Build Windows
 # label starts a build, and each push while it is on builds again. A pull
 # request from a fork never builds. A push to main and a run by hand always
 # build.
-# Runner: GitHub's ubuntu-24.04 (free for a public repository: 4 vCPU, 16 GB,
-# a 6-hour job limit) unless the repository variable SADIM_RUNNER, or the
-# "runner" input of a run by hand or of release.yml, says "blacksmith"
-# (blacksmith-8vcpu-ubuntu-2404); docs/ARCHITECTURE.md section 11.
+# Runner: GitHub's ubuntu-24.04, free for a public repository (4 vCPU, 16 GB
+# RAM, a 6-hour job limit); scripts/ci-disk.sh and scripts/ci-swap.sh make room
+# for the build (docs/ARCHITECTURE.md section 11). No build uses Blacksmith.
 # The generated files job is cheap and runs on every push either way.
 on:
   pull_request:
@@ -56,11 +55,10 @@ on:
         type: choice
         options: ["on", "cold", "off"]
         default: "on"
-      runner:
-        description: "Runner: github (ubuntu-24.04) or blacksmith (blacksmith-8vcpu-ubuntu-2404)"
-        type: choice
-        options: ["github", "blacksmith"]
-        default: "github"
+      jobs:
+        description: "Compile jobs (SADIM_JOBS, MOZ_PARALLEL_BUILD): empty uses mach's default, one per CPU; lower it if a build runs out of memory"
+        type: string
+        default: ""
   # release.yml builds the dev, beta and release channels with it, by hand on main.
   workflow_call:
     inputs:
@@ -68,8 +66,8 @@ on:
         description: Update channel to build (test, dev, beta or release)
         type: string
         default: test
-      runner:
-        description: "Runner: github or blacksmith; empty uses the SADIM_RUNNER variable, else github"
+      jobs:
+        description: "Compile jobs (SADIM_JOBS); empty uses mach's default, one per CPU"
         type: string
         default: ""
       version:
@@ -111,6 +109,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  # Read by mozconfigs/common: caps the compile jobs when a run by hand sets it.
+  SADIM_JOBS: ${{ inputs.jobs }}
   # The Rust Mozilla builds Firefox 153 with (taskcluster/kinds/toolchain/rust.yml).
   RUST_VERSION: 1.94.1
   # Read by mozconfigs/common: the update channel and MAR channel ID
@@ -172,7 +172,7 @@ jobs:
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
-    runs-on: ${{ (inputs.runner || vars.SADIM_RUNNER || 'github') == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
     permissions:
       contents: read
@@ -193,21 +193,13 @@ jobs:
       - name: Runner
         # A GitHub-hosted runner has about 14 GB free on /, so scripts/ci-disk.sh
         # deletes the SDKs a build never uses and puts the source, the
-        # toolchains and sccache on its largest volume. RUNNER_KIND keeps each
-        # runner's caches apart.
+        # toolchains and sccache on its largest volume. scripts/ci-swap.sh adds
+        # 16 GB of swap to the 16 GB of RAM, and scripts/ci-memory.sh records
+        # the peak memory in use for the Resources step.
         run: |
-          if [ "$RUNNER_ENVIRONMENT" = github-hosted ]; then
-            echo "RUNNER_KIND=github" >> "$GITHUB_ENV"
-            scripts/ci-disk.sh engine
-          else
-            {
-              echo "RUNNER_KIND=blacksmith"
-              echo "SADIM_SPACE=$HOME"
-              # Where mach keeps bootstrapped toolchains; cached below.
-              echo "MOZBUILD_STATE_PATH=$HOME/.mozbuild"
-            } >> "$GITHUB_ENV"
-            df -h / "$HOME"
-          fi
+          scripts/ci-disk.sh engine
+          scripts/ci-swap.sh 16
+          scripts/ci-memory.sh start
           nproc
           free -h
 
@@ -248,19 +240,22 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MOZBUILD_STATE_PATH }}
-          key: mozbuild-win64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
+          key: mozbuild-win64-${{ env.CACHE_SCOPE }}-${{ hashFiles('upstream.txt', 'mozconfigs/**') }}
 
       - name: sccache settings
         # Compile through sccache (mozconfigs/common); its local cache is kept
         # between runs in the Actions cache. On by default; run by hand
         # with sccache "cold" or "off" to time a build (docs/ENGINEERING.md,
-        # "Build minutes and sccache").
+        # "Build minutes and sccache"). The size caps what is saved: GitHub's
+        # cache holds 10 GB per repository, oldest entries evicted first, and
+        # one branch's two builds keep toolchains and sccache in it
+        # (docs/ARCHITECTURE.md section 11).
         if: inputs.sccache != 'off' && inputs.version == ''
         run: |
           {
             echo "SADIM_SCCACHE=1"
             echo "SCCACHE_DIR=$SADIM_SPACE/.cache/sccache"
-            echo "SCCACHE_CACHE_SIZE=8G"
+            echo "SCCACHE_CACHE_SIZE=1G"
           } >> "$GITHUB_ENV"
           mkdir -p "$SADIM_SPACE/.cache/sccache"
 
@@ -269,9 +264,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ github.run_id }}
+          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
           # The newest cache from any earlier run; objects are keyed by their inputs.
-          restore-keys: sccache-win64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-
+          restore-keys: sccache-win64-${{ env.CACHE_SCOPE }}-
 
       - name: Fetch and verify the Firefox source
         run: scripts/fetch-source.sh engine
@@ -330,6 +325,42 @@ jobs:
         working-directory: engine
         run: ./mach build
 
+      - name: About:license
+        # patches/0162: about:license must list Sadim's additions. Reads the
+        # license page out of the built omni.ja and checks that Sadim's
+        # section, its link in the page's list and a notice text it includes
+        # are there, and that no preprocessor line was left in the page.
+        working-directory: engine
+        run: |
+          omni=obj-sadim/dist/bin/omni.ja
+          entry="$(unzip -Z1 "$omni" | grep -m 1 -E '(^|/)license\.html$' || true)"
+          if [ -z "$entry" ]; then
+            echo "::error title=No license page::$omni holds no license.html, so about:license is missing."
+            exit 1
+          fi
+          page="$RUNNER_TEMP/license.html"
+          # unzip warns about omni.ja's extra leading bytes and exits 1; the page is still written.
+          unzip -p "$omni" "$entry" > "$page" || [ -s "$page" ]
+          fail=0
+          for want in 'id="sadim-additions"' 'href="about:license#sadim-additions"' 'id="sadim-saqr-icons"' 'SIL OPEN FONT LICENSE' 'id="other-notices"'; do
+            if ! grep -q -F "$want" "$page"; then
+              echo "::error title=about:license::$entry lacks: $want"
+              fail=1
+            fi
+          done
+          if grep -q -E '^#(include|ifdef|ifndef|endif|if|else)' "$page"; then
+            echo "::error title=about:license::$entry still holds a preprocessor line."
+            fail=1
+          fi
+          {
+            echo "### about:license"
+            echo
+            echo "\`$entry\` in \`omni.ja\`, $(wc -c < "$page") bytes."
+            echo
+            echo "Sadim's sections: $(grep -o 'id="sadim-[a-z-]*"' "$page" | cut -d'"' -f2 | tr '\n' ' ')"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$fail"
+
       - name: sccache stats
         # Hits and misses in the log and the step summary;
         # stopping the server also flushes the cache before it is saved.
@@ -352,7 +383,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.SCCACHE_DIR }}
-          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ env.RUNNER_KIND }}-${{ github.run_id }}
+          key: sccache-win64-${{ env.CACHE_SCOPE }}-${{ github.run_id }}
 
       - name: Package
         id: package
@@ -446,23 +477,28 @@ jobs:
 
       - name: Resources
         # Disk and memory at the end of the build, for docs/ARCHITECTURE.md
-        # section 11. memory.peak is the job's cgroup, page cache included.
+        # section 11. The peak in use leaves out the page cache, which fills
+        # whatever is free (scripts/ci-memory.sh); memory.peak is the job's
+        # cgroup, page cache included.
         if: always()
         run: |
+          read -r peak_used peak_swap < <(scripts/ci-memory.sh report)
           df -h / "$SADIM_SPACE"
           group="/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup)"
           peak="$(cat "$group/memory.peak" 2>/dev/null || echo unknown)"
           {
-            echo "### Resources ($RUNNER_KIND)"
+            echo "### Resources"
             echo
             echo "| | |"
             echo "| --- | --- |"
-            echo "| CPUs, memory | $(nproc), $(free -h | awk '/^Mem:/ {print $2}') |"
+            echo "| CPUs, memory, swap | $(nproc), $(free -h | awk '/^Mem:/ {print $2}'), $(free -h | awk '/^Swap:/ {print $2}') |"
+            echo "| Peak memory in use, page cache not counted (MB) | $peak_used |"
+            echo "| Peak swap in use (MB) | $peak_swap |"
+            echo "| Peak memory of the job's cgroup, page cache counted (bytes) | $peak |"
             echo "| Free on the build space | $(df -h --output=avail "$SADIM_SPACE" | tail -n 1 | tr -d ' ') |"
             echo "| Source and object directory | $(du -sh engine 2>/dev/null | cut -f1) |"
             echo "| Toolchains | $(du -sh "$MOZBUILD_STATE_PATH" 2>/dev/null | cut -f1) |"
             echo "| sccache | $(du -sh "$SADIM_SPACE/.cache/sccache" 2>/dev/null | cut -f1) |"
-            echo "| Peak memory of the job's cgroup (bytes) | $peak |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Crash report symbols

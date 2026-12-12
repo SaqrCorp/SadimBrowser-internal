@@ -18,7 +18,7 @@ and SShield says it has no lists yet.
 | Network blocking | Gecko's URL classifier, parent process | Stops ad, tracker and harmful requests, first- and third-party, for every frame and every request type |
 | Stand-ins | Same | Answers a blocked script or image with a small local file, so pages that wait for it keep working |
 | Address cleaning | Same | Removes tracking parameters (`$removeparam`) from page, frame and fetch addresses |
-| Harmful sites | Same | Stops opening a page only when a harmful-sites rule or an emergency rule names it, with Firefox's warning page |
+| Harmful sites | Same | Stops opening a page only when a harmful-sites rule (uAssets badware risks, uAssets resource abuse) or an emergency rule names it, with Firefox's warning page |
 | Dangerous sites | Same, before the filter lists | Stops opening a page on its phishing lists, checked on the device, with Firefox's deceptive-site page in SShield's words (section 12) |
 | Hiding | Content process, every frame | Hides ad slots with a user style sheet and procedural rules (`:has-text()`, `:upward()`) |
 | Scriptlets | Content process, the page's own world | Runs the lists' small fix-up scripts (for example, stopping an anti-ad-blocker check) |
@@ -48,7 +48,7 @@ Still decided by `docs/design/protection.md`: no shield icon in the address bar,
 | Level | Compiles | Default |
 | --- | --- | --- |
 | Off | Nothing; the engine is dropped and the window actor unregistered | |
-| Standard | Lists in the categories ads, trackers, harmful, fixes and dangerous (12 of the 14 lists, section 4.2) | Yes (`sadim.shield.level`) |
+| Standard | Lists in the categories ads, trackers, harmful, fixes and dangerous (11 of the 13 lists, section 4.2) | Yes (`sadim.shield.level`) |
 | Strict | Standard plus annoyances (cookie notices, pop-ups, newsletter boxes) | |
 
 The dangerous lists have their own switch, "Warn me about dangerous sites" (`sadim.shield.dangerous`, on by default):
@@ -116,7 +116,6 @@ own licence page (verified: the URLs in the file).
 | `ubo-filters` | uAssets filters | ads | yes | GPL-3.0 |
 | `ubo-privacy` | uAssets privacy | trackers | yes | GPL-3.0 |
 | `ubo-badware` | uAssets badware risks | harmful | yes | GPL-3.0 |
-| `urlhaus` | Online Malicious URL Blocklist | harmful | no | CC0-1.0 and MIT; data from URLhaus (abuse.ch) |
 | `ubo-resource-abuse` | uAssets resource abuse | harmful | yes | GPL-3.0 |
 | `ubo-unbreak` | uAssets unbreak | fixes | yes | GPL-3.0 |
 | `ubo-quick-fixes` | uAssets quick fixes | fixes | yes | GPL-3.0 |
@@ -132,12 +131,27 @@ Phishing.Database's MIT notice ("Copyright (c) 2018-2025 Mitchell Krog, Nissar C
 Contributors" with the permission notice) is kept in `shield/sources.json` (`notice`) and at the top of each cleaned
 list file Sadim downloads, as MIT asks (section 12.1).
 
+The harmful category is two lists, uAssets badware risks and uAssets resource abuse, plus emergency rules (section 4.3
+explains why the Online Malicious URL Blocklist is not one of them).
+
 Left out until the owner settles them (section 11): Peter Lowe's list (its licence allows non-commercial use only
 without permission), OpenPhish (needs permission), and Disconnect, whose list Firefox's own tracking protection
 already uses under its own terms. `shield/tools/fetch.mjs` refuses any list whose address is on abuse.ch (and its
 subdomains), openphish.com (and its subdomains) or safebrowsing.googleapis.com (`REFUSED_HOSTS`, matched on the
-address's host, tested in `tests/shield/dangerous.test.mjs`). The `urlhaus` entry is malware-filter's list on
-malware-filter.gitlab.io, built from URLhaus data; it is an open owner question (section 11), not a host match.
+address's host, tested in `tests/shield/dangerous.test.mjs`). The `urlhaus` entry (malware-filter's list on malware-filter.gitlab.io, built from URLhaus data) is gone; section 4.3.
+
+### 4.3 Dropped: the Online Malicious URL Blocklist (2026-12-11)
+
+The list `urlhaus` (malware-filter's Online Malicious URL Blocklist) was in `shield/sources.json` and is removed. The
+list itself is CC0 and MIT, but its data comes from URLhaus, and the API terms of abuse.ch (https://urlhaus.abuse.ch/api/,
+read 2026-12-11) make free use not-for-profit only. Sadim is a product with a planned sponsored shortcut, so Sadim does
+not take that data. `shield/tools/build.mjs` now refuses any list whose URL is on `abuse.ch`, a subdomain of it, or
+`openphish.com` (`tests/shield/rules.test.mjs`). The rule reads the list's URL only: a mirror of the same data on
+another host, as this one was, needs the owner's check of where its data comes from before it is added.
+
+Harmful sites stay covered by the uAssets badware risks and resource abuse lists and by emergency rules. Coverage
+against URLhaus's own feed was not measured, so no claim of equal coverage is made (UNVERIFIED). A licence from
+abuse.ch for commercial use would let the list return (section 11).
 
 **GPL data, MPL code.** The lists and the stand-in and scriptlet resources (`shield/tools/resources.mjs`, from
 uBlock Origin's source, GPL-3.0) travel as data files in the bundle, never compiled into Sadim, which stays MPL-2.0.
@@ -434,7 +448,7 @@ not committed (images stay out of git, `docs/GALLERY.md`).
 | `cargo fmt --check`, `rustfmt --check rust/ffi/src/lib.rs`, `cargo build --examples` | Same | Formatting, the measurement tools build (`examples/danger.rs`, section 12.4) |
 | `node --test tests/shield/*.test.mjs` | Same | 51 tests: envelopes and keys, every manifest and emergency check, limits, drop guard, canaries, rollout, notes, procedural selectors, the resources tool, repository rules (prefs, strings in both languages, no competitor names in strings, no pinned key, the TEST key off in releases); dangerous sites (parsing, deduplication, allowlist and IP drops, link hashes equal to Rust's, signing and freshness, emergency entries, refused hosts); the release gate (`protection.test.mjs`: key set, key unset with a fresh list, stale, expired, empty, unsigned, altered, unreadable) |
 | `tests/shield/smoke.py` | Locally, against a built Sadim | End to end in a real build with a local web and a TEST-signed server: install with no restart, blocking, stand-ins, address cleaning, hiding, scriptlets, page loads, the panel, pause and "Keep off", bundle 2, emergency rules and their withdrawal, three refusals, the history, Settings, and the dangerous-site fixture `phish.test` (the page, a subresource with no page, "Continue anyway" for the session, the switch off) |
-| `scripts/check-patches.py` and the patch dry run | CI (`upstream-check.yml`) and locally | 0160 and 0162 apply on ESR 153.9.0 with the other patches |
+| `scripts/check-patches.py` and the patch dry run | CI (`upstream-check.yml`) and locally | 0160, 0162 and 0163 apply on ESR 153.9.0 with the other patches |
 | `tests/bench/protection_bench.py --shield-bundle` | By hand | Section 9.2 |
 
 `smoke.py` needs a Linux build, geckodriver 0.37.1, Node 24, openssl and Xvfb; it does not run in CI yet, because CI
@@ -448,18 +462,15 @@ does not build the browser on pull requests that only change SShield's tests.
    `sadimbrowser.sqr.workers.dev`. Not built.
 3. **Lawyer review** of bundling GPL-3.0 and CC BY-SA lists and the GPL-3.0 uBlock Origin resources as data beside an
    MPL-2.0 browser.
-4. **Peter Lowe's list and OpenPhish**: ask for permission, or leave them out.
+4. **Peter Lowe's list, OpenPhish and URLhaus**: ask for permission, or leave them out. URLhaus (abuse.ch) is out since
+   2026-12-11 (section 4.3); abuse.ch would have to grant commercial use before it returns.
 5. **Disconnect**: Firefox's tracking protection already uses it; adding it to SShield needs its licence for this use.
 6. **The website page** that shows the "SShield updates" feed: which repository.
 7. **Windows**: compile and run `smoke.py` there.
 8. Close the UNVERIFIED items above: CSP against `data:` stand-ins (5.2), origin attributes for containers (5.6),
    the scriptlet timing gap (5.5), isolated-world scriptlets (5.5), and the tracking protection exception side effect
    (5.1).
-9. **The `urlhaus` list.** It is malware-filter's list (CC0-1.0 and MIT), built from URLhaus data. Upstream URLhaus is
-   free only for not-for-profit use (https://urlhaus.abuse.ch/api/), so whether a list derived from it may ship in a
-   browser Saqr Tech distributes is the owner's question. The plan is to replace it with Sadim's own crawler, built in
-   a separate session on branch `iiGreenFOXYT/shield-crawler`. Until the owner decides, it stays in
-   `shield/sources.json`.
+9. **The `urlhaus` list.** Dropped on 2026-12-11 (section 4.3). Sadim's own crawler is the planned replacement.
 10. **Dangerous sites** (section 12): the download size of the dangerous lists ([CONFIRM]: ship link hashes of 12
     hex digits, send diffs, or update the dangerous lists once a day), a seed list in the package so a new profile is
     protected before its first download ([CONFIRM]), the report form on GitHub, which needs a GitHub account ([CONFIRM]: a form on Sadim's server instead), the
@@ -472,7 +483,7 @@ phishing list through SShield. Google Safe Browsing stays optional, on top, once
 release rule "no release without Safe Browsing" becomes "no release without dangerous-site protection" (12.5).
 
 Status: built on branch `iiGreenFOXYT/dangerous-sites`. The cleaning, the lookup, the gate and the strings are
-tested here (section 10); the browser part (`SadimShield.cpp`, patch 0162) compiles only in CI, and `smoke.py`'s
+tested here (section 10); the browser part (`SadimShield.cpp`, patch 0163) compiles only in CI, and `smoke.py`'s
 dangerous-site steps have not run on a build yet (UNVERIFIED). Like the rest of SShield it protects no one until the
 owner pins the signing key and deploys the server (section 11).
 
@@ -481,7 +492,10 @@ owner pins the signing key and deploys the server (section 11).
 **Phishing.Database** (https://github.com/Phishing-Database/Phishing.Database, branch `master`), MIT: "Copyright (c)
 2018-2025 Mitchell Krog, Nissar Chababy, Phishing.Database Contributors" (verified: its `LICENSE`, read 2026-12-11).
 Two files, both answering 200 on 2026-12-11: `phishing-domains-ACTIVE.txt` (hosts) and `phishing-links-ACTIVE.txt`
-(addresses). The notice travels in `shield/sources.json` and at the top of each cleaned list.
+(addresses). The notice travels in `shield/sources.json` and at the top of each cleaned list. Phishing.Database's
+README does not name the feeds its entries come from, and its data files now live on phish.co.za with checksums on
+GitHub (read 2026-12-12). Under section 4.3's rule, where its data comes from is the owner's check before a release
+`[CONFIRM]`; if part of it is OpenPhish's or abuse.ch's feed, the list needs their permission or goes.
 
 Not used:
 
@@ -494,8 +508,7 @@ Not used:
 
 `shield/tools/fetch.mjs` refuses a list whose address's host is abuse.ch or under it, openphish.com or under it, or
 safebrowsing.googleapis.com (`REFUSED_HOSTS`). The match is on the host, never on a list's id or title, so
-`notabuse.ch` passes and malware-filter's `urlhaus` list on malware-filter.gitlab.io passes (its own question is
-section 11, item 9).
+`notabuse.ch` passes. `shield/tools/build.mjs` has its own check on the list's URL (section 4.3); both stay.
 
 ### 12.2 Cleaning
 
@@ -535,7 +548,7 @@ Each dangerous list's manifest entry carries `dropped`, the count of each reason
   filter lists. Urgent dangerous sites travel in the emergency file's `dangerous` text (a host, or a link's `=` hash;
   `shield/tools/emergency.mjs` hashes a link given as an address) and are compiled as the list `emergency-dangerous`.
 - **The page.** `SadimShield.cpp` stops the load with `NS_ERROR_PHISHING_URI` and the list `sadim-shield`, provider
-  `sadimshield`, so Firefox shows its deceptive-site page. `patches/0162-sadim-dangerous-page.patch` gives that page
+  `sadimshield`, so Firefox shows its deceptive-site page. `patches/0163-sadim-dangerous-page.patch` gives that page
   SShield's words (`sadim-shield-dangerous-page-*` in `shield.ftl`), in English and Arabic, light and dark, right to
   left in Arabic, as Firefox's page already supports. "Go back" is the main button. "See details" shows the site's
   host, "This site is safe: report a mistake" (a GitHub form, `sadim.shield.dangerous.reportURL`, given the host only,

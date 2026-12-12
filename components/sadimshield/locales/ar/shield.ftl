@@ -136,7 +136,7 @@ sadim-shield-exceptions-desc = لا يحظر { -sshield-brand } شيئًا في 
 
 ## المواقع الخطرة (docs/SHIELD.md section 12): مفتاح الإعدادات، وكلمات صفحة
 ## التحذير لصفحة في قوائم SShield للمواقع الخطرة
-## (patches/0162-sadim-dangerous-page.patch). [CONFIRM] مراجعة عربية أصيلة.
+## (patches/0163-sadim-dangerous-page.patch). [CONFIRM] مراجعة عربية أصيلة.
 
 sadim-shield-dangerous =
     .label = نبّهني إلى المواقع الخطرة

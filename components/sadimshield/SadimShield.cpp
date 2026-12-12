@@ -451,7 +451,7 @@ bool SadimShieldService::Apply(nsIChannel* aChannel,
                                  ? NS_ERROR_PHISHING_URI
                                  : NS_ERROR_HARMFUL_URI;
       // The provider name lets BlockedSiteChild.sys.mjs show SShield's own
-      // words and links on the page (patches/0162-sadim-dangerous-page.patch).
+      // words and links on the page (patches/0163-sadim-dangerous-page.patch).
       net::ChannelClassifierUtils::SetBlockedContent(
           aChannel, error, "sadim-shield"_ns, "sadimshield"_ns, ""_ns);
       nsCOMPtr<nsIHttpChannelInternal> internal = do_QueryInterface(aChannel);

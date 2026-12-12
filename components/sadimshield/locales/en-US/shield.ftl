@@ -127,7 +127,7 @@ sadim-shield-exceptions-desc = { -sshield-brand } blocks nothing on these sites.
 
 ## Dangerous sites (docs/SHIELD.md section 12): the Settings switch, and the
 ## words on the deceptive-site page for a page on SShield's dangerous lists
-## (patches/0162-sadim-dangerous-page.patch). The page keeps its own buttons,
+## (patches/0163-sadim-dangerous-page.patch). The page keeps its own buttons,
 ## "Go back" and "See details". Honest words only: the list is public reports.
 
 sadim-shield-dangerous =
