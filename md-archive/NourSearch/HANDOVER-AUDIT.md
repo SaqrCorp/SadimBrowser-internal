@@ -214,7 +214,7 @@ about.nourengine.workers.dev on its own Cloudflare account, which holds no zone.
   zone; then `CANONICAL_ORIGIN`; Search Console and Bing; `CONTACT_EMAIL` after Email Routing works.
 - Secrets and variables: `CANONICAL_ORIGIN`; `CLOUDFLARE_API_TOKEN` gains zone permissions; `CLOUDFLARE_ACCOUNT_ID`
   only if Nour moves.
-- OPEN [CONFIRM]. How Nour gets a custom domain: (a) move to kimo (kimo uses 4 of its 5 Cron Triggers, Nour needs 3,
+- SUPERSEDED (see the DECIDED line below). How Nour gets a custom domain: (a) move to kimo (kimo uses 4 of its 5 Cron Triggers, Nour needs 3,
   and it reverses the 2026-12-11 own-account decision), (b) a proxy Worker on kimo (charges both accounts and hides
   the reader's address from rate limits and weather), or (c) a second domain on Nour's account (about $11.17 a
   year). The PR recommends the redirect stopgap, then (c).
@@ -231,5 +231,8 @@ about.nourengine.workers.dev on its own Cloudflare account, which holds no zone.
   Cache API (nothing is stored on workers.dev, so each new isolate asks MET Norway, exchange-api and Wikipedia again,
   and would read each English R2 object again once `WIKI_EN_ENABLED` is on), and MET Norway's caching terms. The
   2026-12-13 data work (#80) needs no domain: the Wiktionary is static assets.
+- DECIDED 2026-12-13 (owner). Nour stays on its own Cloudflare account with no custom domain: free Single Redirects on kimo's zone send
+  `nour.DOMAIN` and `about-nour.DOMAIN` to the workers.dev hosts. `SEARCH_ORIGIN`, `ABOUT_ORIGIN` stay workers.dev and
+  `CANONICAL_ORIGIN` stays empty; no Cache API gain. A custom domain later needs a move to kimo or a second domain.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

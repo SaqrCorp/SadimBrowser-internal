@@ -80,10 +80,11 @@ Added 2026-12-13 with SaqrCorp/twlm-playground#38.
 - Old host: wasl.sqr.workers.dev must answer the API indefinitely: every existing build compiles it in, users may
   have saved it, and the client follows no redirects.
 - OPEN. Users who saved the old address never move; a later build could treat the old default as the default.
-- OPEN. Bundle id `com.saqrtech.twlmplayground` assumes a domain Saqr Tech does not own; changing it breaks upgrades.
+- OPEN (owner, 2026-12-13: decided at first publish, also whether it says Saqr Tech or Saqr Corp). Bundle id `com.saqrtech.twlmplayground` assumes a domain Saqr Tech does not own; changing it breaks upgrades.
   Kept, guarded by a test.
 - OPEN. Restricting the Firebase API key by HTTP referrer would break desktop sign-in.
 - OPEN. Code signing: SignPath is free only for open source, so not for this private app; Azure Artifact Signing is
   $9.99 a month (owner's later choice).
+- DECIDED 2026-12-13 (owner). The bundle id stays in code until the app is first published.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

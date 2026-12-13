@@ -113,12 +113,14 @@ wasl.sqr.workers.dev on the kimo account.
   change or Gmail "Send mail as".
 - OPEN. App pages are not redirected: the session cookie and guest chats belong to each host, so moving users signs
   them out. Decide whether to show an in-app notice first.
-- OPEN. The desktop app id `tech.saqr.wasl` assumes a domain Saqr Tech does not own; changing it moves every user's
+- OPEN (owner, 2026-12-13: decided at first publish, also whether it says Saqr Tech or Saqr Corp). The desktop app id `tech.saqr.wasl` assumes a domain Saqr Tech does not own; changing it moves every user's
   data folder. Decide before a store listing.
 - OPEN. How long wasl.sqr.workers.dev keeps answering: proposed at least 12 months after the last release that uses
   it and 30 days with no `/api/*` traffic, or for good (it is free). Installed twlm-playground copies follow no
   redirects.
 - OPEN. An own Firebase authDomain needs a `/__/auth/*` proxy that is not built; the pop-up sign-in works without it.
 - OPEN. Bot Fight Mode may challenge the desktop clients; test before turning it on.
+- DECIDED 2026-12-13 (owner). `SAQR.origins.nour` and `.sshield` stay on workers.dev (Nour and SShield stay on their own accounts
+  behind free redirects). App id unchanged in code until the desktop app is published.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

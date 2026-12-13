@@ -81,12 +81,14 @@ Added 2026-12-13 with SaqrCorp/Zaki-Chat#3. Nothing is hosted; the app calls onl
 - One place: the API server reads an optional `ALLOWED_ORIGINS` for CORS (unset means any origin, as before); the
   Hugging Face catalog URL reads the `ORGANIZATION` constant. No Dart config spot exists; create one when the About
   page is replaced.
-- OPEN [CONFIRM]. Choose the reverse-domain app id (proposed `DOMAIN` reversed plus `.zaki`) before any store upload:
+- OPEN (owner, 2026-12-13). The app id, and whether it says Saqr Tech or Saqr Corp, is decided when the app is first
+  published; no id is proposed. Before any store upload:
   a Google Play id never changes after publishing. Today `com.prady.pocketllm` is in Android, iOS, macOS and Linux.
 - OPEN. Google Play ($25 one time) and Apple ($99 a year) are the owner's later choice; organization accounts need a
   D-U-N-S number, so a registered company.
 - OPEN. Whether a Replit deployment of the API or preview is live is unknown; Replit deployments are not free.
 - OPEN. If the API is ever public, put it on a first level subdomain such as `zaki-api.DOMAIN` and set
   `ALLOWED_ORIGINS`.
+- DECIDED 2026-12-13 (owner). `com.prady.pocketllm` stays in code until publishing.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.
