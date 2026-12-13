@@ -68,3 +68,15 @@ selection by loss rather than by exact match.
 - Markdown (#16): moved the audit, the website engineering standards and two shared company documents to this
   archive; replaced the brief and `AGENTS.md` with concise versions (originals here); rewrote `README.md`.
 - No junk or stray files found in the tree; `.gitignore` covers caches, run output and builds.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/twlm-model-dev#18. Nothing is hosted.
+
+- One place: `twlm/release/publisher.py` (`OPERATOR`, `OPERATOR_AR`, `WEBSITE`, `CONTACT_EMAIL`), read by the model
+  card ("Developed by", citation author, Website and Contact rows); a test checks the card reads it.
+- Domain day: set `WEBSITE` and `CONTACT_EMAIL`; hand-edit cards already on the Hub; update the Hugging Face org
+  website link. Hugging Face ids stay.
+- OPEN. The card shows `saqrcorp@gmail.com` publicly until domain day.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

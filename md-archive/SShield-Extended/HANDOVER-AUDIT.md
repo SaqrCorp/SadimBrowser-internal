@@ -76,3 +76,33 @@ Pull requests: Markdown move #14 (https://github.com/SaqrCorp/SShield-Extended/p
 - `TRADEMARK.md` and `COMMERCIAL.md` are drafts awaiting legal review; Phishing.Database's upstream feeds are not
   all named; the GPL-3.0 and CC BY-SA lists beside an MPL-2.0 client need a lawyer's reading.
 - Decide on finding 4 (confirm by button).
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/SShield-Extended#16. Workers on two accounts: `sadim-shield` and
+`sadim-shield-crawler` on kimo, `secure` and a second `sadim-shield-crawler` on the SShield account.
+
+- One place: `server.json` (deploy targets `server`, `reportURL`, `site`; `wasl`, `company`, `nour`, `contact`,
+  `operator` EN and AR; `canonical.site`, `canonical.server`, `canonical.reportURL`, empty today), read by
+  `lib/hosts.mjs`. `test/hosts.test.mjs` keeps the `wrangler.toml` routes and `run_worker_first` in step with the
+  canonical values.
+- Legal: `NOTICE` reads "Copyright 2026 Saqr Tech."; the page footer reads the operator value. A new test fails on
+  registered-entity wording (English and Arabic names, LLC, Ltd, S.A.E, commercial register).
+- Domain day: recommended first, as its own PR, move the SShield account's Workers and the waitlist rows to kimo
+  (`node tools/set-host.mjs sqr`, switch account variables, deploy, copy rows, redirect-only Worker on the old page
+  host, delete the duplicate crawler and its widget); then add `DOMAIN` to the allowlists, routes `shield.DOMAIN`,
+  `sshield.DOMAIN`, `shield-report.DOMAIN`, Turnstile hostname; then set the canonical values and the Markdown
+  literals; then Sadim's prefs and `shield/server.json`, Wasl's waitlist origin and family link.
+- Secrets and variables: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `TURNSTILE_SECRET_KEY`,
+  `SHIELD_TURNSTILE_SITE_KEY`, `SHIELD_CRAWLER_ENABLED`, `SHIELD_PUBLISH_ENABLED`. Unchanged: `SHIELD_CRAWLER_TOKEN`,
+  `SADIM_SHIELD_SIGNING_KEY`.
+- OPEN [CONFIRM]. Which account holds the zone and whether the SShield account's Workers move (a), get a proxy (b,
+  unsupported: it breaks Origin and Turnstile hostname checks) or a second domain (c).
+- OPEN. `sadim-shield-crawler.*.workers.dev` is not in `allowlist.txt`, so a dangerous list could block it; fixing it
+  changes a bundle (`node tools/brands.mjs`).
+- OPEN. Waitlist emails sent in the last 12 months link to secure.sshield.workers.dev; after the move a one-click
+  unsubscribe gets a 308, and whether mail clients follow it is unverified.
+- OPEN. kimo's 5 Cron Triggers and Browser Run minutes are shared with Wasl and the other Workers.
+- OPEN. Store trader details must be the operator's real ones if SShield ever ships as an extension.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

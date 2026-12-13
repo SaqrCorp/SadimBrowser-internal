@@ -65,3 +65,25 @@ the sidecar runs the v1 TWLM architecture and prompt, while SaqrCorp/twlm-model-
   `CHANGELOG.md` (a real Keep a Changelog file), `docs/`, `runtime/README.md`, `src-tauri/updater-keys/README.md`,
   the icon attribution and the `.github` contributor files the issue templates link to.
 - No tracked junk found; `.gitignore` already covers the Python build output, Tauri targets and updater keys.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/twlm-playground#38.
+
+- One place: `SAQR` in `src/config/links.ts` (`site`, `icons`, `waslServer`, `contactEmail`, `operator` EN and AR);
+  `tests/ts/links.test.ts` keeps the literals equal to it, including the Rust default in
+  `src-tauri/src/wasl/address.rs`, `tauri.conf.json` homepage and `public/release-notes.json`.
+- Legal: installer copyright and `NOTICE` read "Saqr Tech"; publisher stays "Saqr Tech".
+- Domain day: after `wasl.DOMAIN` serves the same Worker and D1, update `SAQR` and the literals, run
+  `npm run icons:sync`, add a CHANGELOG entry, release Development, Beta, then Stable. Keep `localhost` in the "Wasl
+  web" Turnstile widget.
+- Old host: wasl.sqr.workers.dev must answer the API indefinitely: every existing build compiles it in, users may
+  have saved it, and the client follows no redirects.
+- OPEN. Users who saved the old address never move; a later build could treat the old default as the default.
+- OPEN. Bundle id `com.saqrtech.twlmplayground` assumes a domain Saqr Tech does not own; changing it breaks upgrades.
+  Kept, guarded by a test.
+- OPEN. Restricting the Firebase API key by HTTP referrer would break desktop sign-in.
+- OPEN. Code signing: SignPath is free only for open source, so not for this private app; Azure Artifact Signing is
+  $9.99 a month (owner's later choice).
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

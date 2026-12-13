@@ -42,3 +42,16 @@ to `main` at `8a672d6`.
 - TRC was never granted; the alpha's TRC step and the v1 run (v0.5) are blocked and free Colab is the only
   compute. About 630 Colab T4 hours remain for the alpha's last 73,000 steps (an estimate).
 - The code licence (Q3) and the Zaki weights licence (Q2, Apache 2.0 recommended) are not chosen.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/ZakiPipeline#8. Nothing is hosted and no host, email or operator value is in code.
+
+- `.github/GOVERNANCE.md` line 3 now reads "owned and maintained by **Saqr Tech**" instead of the registered-entity
+  name. `docs/LAUNCH-RUNBOOK.md` lists the two literals to edit on domain day: `saqrcorp@gmail.com` in
+  `.github/SECURITY.md` (becomes `security@DOMAIN`) and `.github/CODE_OF_CONDUCT.md` (becomes `hello@DOMAIN`).
+- Hugging Face `SaqrCorp/...` ids and GitHub URLs stay unless the org is renamed.
+- OPEN. The release step, once written, should read the card's author, contact and homepage from one config with
+  today's values as defaults (as twlm-model-dev's `twlm/release/publisher.py`).
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

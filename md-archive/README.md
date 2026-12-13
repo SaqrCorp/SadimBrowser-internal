@@ -16,6 +16,10 @@ moved files still read the same.
 `md-archive/<repository>/HANDOVER-AUDIT.md`: the handover audit of that repository (what an engineer needs to know,
 code findings, what was cleaned and what was left).
 
+`md-archive/LAUNCH-RUNBOOK.md`: the org-wide order of work for the day the company is registered and has a domain;
+each repository's `docs/LAUNCH-RUNBOOK.md` holds its own steps, and each `HANDOVER-AUDIT.md` has a "Domain and launch"
+section.
+
 `md-archive/shared/`: one copy of the documents every repository used to carry (`SAQR_AGENT_INSTRUCTIONS.md`,
 `brand/SAQR_TECH.md`).
 
