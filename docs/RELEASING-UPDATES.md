@@ -163,11 +163,18 @@ version comes from `version.txt` (section 2), and GitHub makes the tag when a dr
    and opens nothing.
 3. Run Release with channel `beta`. It checks the Safe Browsing key, plans the version with
    `scripts/sadim-version.py plan` (`153.9.0.1b1`, or the next free beta number), builds Windows and Linux on `beta`
-   with optimisation and crash report symbols, and waits for your approval of the `release` environment.
-4. Approve it. The signing job writes the key to a file only it can read, signs each MAR (`scripts/sign-mar.sh sign`),
+   with optimisation and crash report symbols, and waits for your approval of the `release` environment. As each
+   build ends, its stage job (`stage-release.yml`) puts the unsigned packages, MAR and symbols on a draft named
+   "Staging: run `<run id>`" (Releases page; never publish it), so the wait can be as long as you need: nothing
+   depends on the Actions cache keeping them.
+4. Approve it. The signing job downloads the builds from the staging draft and checks each against the sha256 its
+   build printed, writes the key to a file only it can read, signs each MAR (`scripts/sign-mar.sh sign`),
    verifies each against the committed `release_primary.der` (`scripts/sign-mar.sh verify`), writes the update files
    and `release/channels.json` (`scripts/make-update-xml.py write`), deletes the key file, and stages a draft
    prerelease `v153.9.0.1b1` with the installers, signed MARs, symbols, `channels.json` and `SHA256SUMS`.
+   Last, it deletes the staging draft. If the signing job fails, the staging draft stays: fix the cause and rerun
+   that job alone, without a rebuild (`gh run view <run id> --json jobs --jq '.jobs[] | select(.name == "Sign and
+   stage") | .databaseId'`, then `gh run rerun <run id> --job <that id>`), and approve it again.
 5. The update tests run (section 8): Linux and Windows on a beta.
 6. When they pass, publish the draft. The MAR addresses work from this moment.
 7. Open a pull request that copies the draft's `channels.json` over `updates/channels.json`. The review is the second
