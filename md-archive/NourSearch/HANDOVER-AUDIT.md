@@ -1,6 +1,7 @@
 # NourSearch handover audit
 
 Audited at SaqrCorp/NourSearch `main` 499a501 (13 December 2026). Line numbers refer to that commit.
+Updated the same day with the licence, the design zip, the web comparison, the Arabic Wiktionary and storage (#76, #77, #80).
 
 ## Summary for an engineer
 
@@ -31,7 +32,7 @@ redirects, signed waitlist API) and privacy (no query in logs, no third-party re
 - R2 has a card on file: the read meter is the guard (see the fixed finding below).
 - Several large modules (`worker/src/ask.ts` 1,322 lines, `page.ts` 1,161, `search.ts` 1,142, `app.ts` 848) carry
   most of the logic and are slow to read.
-- No licence chosen (`UNLICENSED`).
+- No licence chosen (`UNLICENSED`). A proprietary `LICENSE` is proposed in #76 (open).
 
 ## Pull requests
 
@@ -39,6 +40,29 @@ redirects, signed waitlist API) and privacy (no query in logs, no third-party re
   `docs/ARCHITECTURE.md` and `eval/README.md` rewritten short; `README.md` added; comments that cited a moved file
   now name its archive path.
 - SaqrCorp/NourSearch#75 "Handover cleanup": the fixes marked FIXED below.
+
+Added 2026-12-13, all open, none merged or deployed:
+
+- SaqrCorp/NourSearch#76 "Licence and cleanup": a proprietary `LICENSE` (all rights reserved, Saqr Tech) with
+  `"license": "UNLICENSED"` in every workspace's `package.json`; 447 design and research files removed from the tree (captures, mockups,
+  boards, `inspiration/`, `docs/research/languages-calc.py`). `docs/design/Branding.svg` stays: `brand/nour/` is
+  exported from it. Nour's own images are in a zip on a release here (`docs/design/GALLERY.md`);
+  `languages-calc.py` is back beside `docs/research/LANGUAGES.md`.
+- SaqrCorp/NourSearch#77 "Web comparison": `eval/web-compare/`, 84 real queries (Arabic MSA and dialects, English)
+  run on the live Nour and on a reference engine, each graded. Google refused the sandbox (reCAPTCHA), so the
+  reference is the Brave Search API; the report says so. Headline: Nour answered 25, partly answered 28, missed 31;
+  11 of its pages were empty. Arabic 13, 19, 17; English 12, 9, 14; dialect queries 2 of 14 answered. Of the
+  reference engine's results, 11% (Arabic) and 0% (English) came from a source Nour holds. Kinds Nour lacks most:
+  religious texts (10% of Arabic reference results), encyclopedias beyond Wikipedia (8% Arabic, 9% English), health
+  (6%, 9%), dictionaries (3%, 6%), recipes (4%, 6%), official sites (6%, 7%); 6 of 10 "define" queries missed.
+- SaqrCorp/NourSearch#80 "Arabic Wiktionary": the first new data source, end to end. The builder takes
+  `--project wiktionary` (Arabic Wiktionary's CirrusSearch dump, 200,000 entries by popularity), the Wiki build
+  publishes `wikt-ar-<date>`, the deploy packs it into `worker/public/wikt/`, and the Worker searches it as a third
+  index beside Wikipedia and news (its own deadline and breaker, `collection: "dict"` in `/api/v1`, a define intent,
+  CC BY-SA credit in the footer). Guard: `builder/src/assetBudget.ts` counts the static assets at every deploy, warns
+  past 70% of the 20,000 files and refuses past 90%; the deploy drops the Wiktionary when it is what pushed the count
+  over. Owed after the first `wikt-ar` release: the eval before and after, and CPU per search with the third index.
+  `collection: "dict"` is a wire change for Wasl's `web_search`.
 
 ## Findings
 
@@ -90,9 +114,10 @@ redirects, signed waitlist API) and privacy (no query in logs, no third-party re
   Left byte-identical on purpose (applied migrations).
 - **OPEN** `eval/src/cli.ts:63` writes `--out` without creating its folder; `eval/results/` exists only because it
   still holds a `.jsonl`. Suggested: `mkdir(dirname(path), { recursive: true })` first.
-- **OPEN** `docs/design/` and `docs/research/` in the product repo still hold about 48 MB of captures, mockups and
-  boards whose Markdown is now archived here; `docs/design/inspiration/` holds third-party designs marked internal
-  only. Owner decision: delete them (git history keeps them) or publish them as a release zip as SadimBrowser did.
+- **FIXED (#76, open)** `docs/design/` and `docs/research/` in the product repo held about 48 MB of captures, mockups
+  and boards whose Markdown is archived here; `docs/design/inspiration/` held third-party designs marked internal
+  only. #76 removes them; Nour's own images are on the release `nour-design-2026-12-13` here
+  (`docs/design/GALLERY.md`); other products' captures and `inspiration/` were not copied anywhere.
 
 ## Moved, and why nothing broke
 
@@ -104,12 +129,72 @@ the repo: `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md` (short),
 
 ## For the owner
 
-- Choose a licence (`package.json` says `UNLICENSED`).
-- Decide on the captures under `docs/design/` and `docs/research/` (above).
+- Licence: proposed in #76 (proprietary, all rights reserved). Merge it or ask for another.
+- Captures under `docs/design/` and `docs/research/`: removed by #76, Nour's own kept in the release zip (above).
 - A second, human judge for `eval/` before any relevance number is published.
+- Merge #76, #77 and #80; nothing from 2026-12-13 is merged or deployed. After #80 merges, run the Wiki build with
+  `lang` `wikt-ar` once, then the eval and the CPU check its pull request lists.
+- Tanzil's Quran text (CC BY 3.0, verbatim only): 202 ayahs are longer than 300 characters. Allow an exception to
+  the 300-character rule for verbatim scripture, or leave the Quran out.
+- English Wiktionary: its entries are long and template-heavy; it needs its own cleaning pass in the builder before
+  it is worth a build. Not started.
+- Open Food Facts is ODbL (share-alike on the database): accept that before it is planned.
+- CC-NEWS is left out: Common Crawl says it "cannot offer a license to the crawled page contents" and its terms
+  recommend legal counsel before commercial use. The same holds for the `web-ar` plan from the main crawl
+  (`.agents/memory/common-crawl-index.md`); confirm it before that work starts.
 - Unchanged open items from the archived notes: native Arabic review of dialect tables and UI strings, a custom domain
   (the Cache API stores nothing on `workers.dev`, which also affects MET Norway's caching terms), and the remaining
   `[CONFIRM]` items listed in `md-archive/NourSearch/AGENTS.md`, section 7.
+
+## Storage against free limits
+
+Checked 2026-12-13. Live health: `wiki-ar-20261206` (200,000 articles), `wiki_en` null, `r2` null, 32 feeds.
+
+| Store | Free limit | Nour's use | Guard |
+| --- | --- | --- | --- |
+| Static assets | 20,000 files a version, 25 MiB a file; no total size documented | About 7,500 files with #80 (38%): 4,825 packed Wikipedia, 2,094 packed Wiktionary, about 600 committed (512 `names/`) | `builder/src/assetBudget.ts` (#80): warn 70%, refuse 90% |
+| R2 | 10 GB-month, 1M Class A, 10M Class B; card on file | Unused (English Wikipedia built, off behind `WIKI_EN_ENABLED`) | Upload refuses past 50%, reads stop at 90% (`r2_usage`) |
+| D1 | 500 MB a database | News about 378 MB at 30 days (estimate, `docs/research/DATA_WIDENING.md`; not measured live) | 70% line by hand; no watcher |
+| KV | 1 GB, 1,000 writes a day | Unused | n/a |
+
+Arabic Wiktionary, measured on the 2026-12-06 dump (115,760,563 bytes, 446,549 usable entries): all of it would be
+22,331 files unpacked, over the builder's `MAX_WIKI_FILES` (19,000); `--top 200000` is 11,217 files (70 MB),
+packed into 2,094 (62 MB). Words still missing at 200,000 include سرمدي, حريرة, ترند, كحك.
+
+Room past 20,000 files, all free and without a card: a second Worker with its own assets behind a service binding
+(another 20,000 files; whether Workers Free's 100,000 requests a day count the second Worker is UNVERIFIED), GitHub
+Releases (2 GiB a file, Range reads work, as builder input today), a private Hugging Face dataset (100 GB, Range
+reads work) or a private Backblaze B2 bucket (10 GB, signed S3 reads from a Worker). D1's 100,000 writes a day makes
+a bulk load of hundreds of thousands of rows take days; KV's 1,000 writes a day rules it out.
+
+Correction to NourSearch `AGENTS.md` section 6: Wikimedia's January 2027 sunset retires six legacy XML dumps
+(pages-meta-current, pages-meta-history, stub-meta-history) and says "There will be no changes to any of the other
+dumps" (wikitech.wikimedia.org, "Legacy content dumps sunset"). The CirrusSearch dumps the builder reads and the
+langlinks SQL dump are not on the list, so the builder's paths should not change. Remove the gotcha after checking
+the page again in January.
+
+## Next data sources
+
+From the 2026-12-13 research (`docs/research/DATA_WIDENING.md` holds the earlier round), each cleared for a title, a
+short excerpt and a link in a closed commercial product:
+
+| Source | Language | Licence | Size | Fits |
+| --- | --- | --- | --- | --- |
+| Arabic Wiktionary | Arabic | CC BY-SA 4.0 | 116 MB dump | Built in #80 |
+| Arabic Wikisource (Bukhari, Muslim, Abu Dawud, Tafsir Ibn Kathir, Lisan al-Arab) | Arabic | CC BY-SA 4.0 | 513 MB dump, 94,968 pages | Same builder, `--project` |
+| English Wikivoyage | English | CC BY-SA 4.0 | 190 MB dump, 35,057 pages | Same builder |
+| Tanzil Quran text with Pickthall's English | Both | CC BY 3.0, verbatim only; Pickthall public domain | 6,236 ayahs, about 2.5 MB | Static assets; needs the 300-character exception (above) |
+| GOV.UK search API | English | OGL v3 | 720,133 documents, about 300 MB of title, description, link, date | Packed static shards; not D1 |
+| MedlinePlus health topics | English | US public domain (A.D.A.M. and ASHP excluded) | 1,017 English topics, 4.7 MB zip | Static assets |
+| Project Gutenberg catalogue | English | Metadata, landing-page links | 5.6 MB | Static assets |
+| Global Voices Arabic feed | Arabic | CC BY | One feed | `sources/feeds.json`, the existing ingest |
+
+Rejected on terms: Tanzil's translations (Sahih International included, non-commercial), the Quran.com API (no
+indexes), sunnah.com and hadith sets scraped from it, Al-Maany, GCIDE (GPL), Hindawi, 7iber, Mada Masr, Raseef22,
+WHO EMRO, Gulf government sites, CC-NEWS. Planned, each with a condition: Stack Exchange (English only; the download
+asks to affirm no LLM training), Open Food Facts (ODbL), Open Library, Open English WordNet, Qabas or the Arabic
+Ontology (licence to confirm in writing), NHS (registration, refresh every 7 days), Bayanat. There is no Arabic
+Stack Exchange site.
 
 ## Domain and launch
 
@@ -140,5 +225,11 @@ about.nourengine.workers.dev on its own Cloudflare account, which holds no zone.
 - OPEN. The kimo Worker `nour` (nour.sqr.workers.dev, a 301 to search.nourengine, left from 2026-12-11) has its code in
   no repository.
 - OPEN. saqrcorp.github.io answers 404 "Site not found"; only the SaqrCorp org can publish there.
+
+- Ready on 2026-12-13 for the domain: every origin in `worker/src/identity.ts`; `CANONICAL_ORIGIN` exists and is
+  empty; canonical, `hreflang`, Open Graph and the sitemap follow the request's origin. What the domain unlocks: the
+  Cache API (nothing is stored on workers.dev, so each new isolate asks MET Norway, exchange-api and Wikipedia again,
+  and would read each English R2 object again once `WIKI_EN_ENABLED` is on), and MET Norway's caching terms. The
+  2026-12-13 data work (#80) needs no domain: the Wiktionary is static assets.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.
