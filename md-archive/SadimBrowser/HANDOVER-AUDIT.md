@@ -113,7 +113,8 @@ None found.
     as provenance, not reasons. Trim when a file is next touched; no bulk rewrite was done.
 15. OPEN. `docs/SECURITY.md` findings table still describes Blacksmith cache scoping (M6) and other pre-move details,
     and its intro cites internal research. Review it with the next security pass.
-16. OPEN. Files in #57 (`docs/RELEASE_ENGINEERING.md`, `docs/INSTALL.md`, `docs/research/installer.md`) still cite
+16. OPEN. Files in #57 (`docs/RELEASE_ENGINEERING.md`, `docs/INSTALL.md`, `docs/research/installer.md`,
+    `packaging/windows/installer/sadim-window.nsh`, `site/tests/build.test.mjs`) still cite
     `docs/design/REDESIGN.md`, now moved, and `docs/RELEASE_ENGINEERING.md` names the private repository. Fix after
     #57 merges, or move `docs/RELEASE_ENGINEERING.md` to the archive then.
 17. OPEN. `extensions/wasl/extension/background.js:282`: the limit message says "Six steps" while the number is
