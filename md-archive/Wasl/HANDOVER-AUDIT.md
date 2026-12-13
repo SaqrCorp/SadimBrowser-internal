@@ -88,3 +88,37 @@ ICON-LICENSES, `docs/legal/README.md` (a test names it), the shipped legal pages
 baselines' generated `summary.md` and `review.md`.
 
 No moved file was read by code, tests or CI; only comments and two strings cited them.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/Wasl#222. The company is not registered and has no domain; Wasl runs at
+wasl.sqr.workers.dev on the kimo account.
+
+- One place: `packages/core/src/saqr.ts` (`SAQR`: trade name, operator EN and AR, contact, privacy and security
+  emails, origins of Wasl, the website, Nour, Sadim, SShield and icons). Redirect switch: `CANONICAL_ORIGIN` in
+  `server/wrangler.toml` `[vars]`, empty today; once set, only public pages (`/welcome`, `/pricing`, `/help`,
+  `/policies`, legal pages, `robots.txt`, `sitemap.xml`) answer 301. `/api/*`, sockets, `/.well-known/*` and the app
+  never redirect.
+- Legal: the terms, privacy and AUP pages (EN and AR) no longer name "Saqr Tech for Software and Technology
+  Development" or «شركة صقر تك لتطوير البرمجيات والتكنولوجيا»; they read `{{operator}}` and `{{email}}` placeholders
+  from `SAQR`, showing "Saqr Tech" / «صقر تك» today. `docs/SECURITY.md` no longer says to turn `workers_dev` off.
+- Domain day: custom domain `wasl.DOMAIN` (keep `workers_dev = true`, D1 unchanged); Turnstile "Wasl web" gains
+  `wasl.DOMAIN`, `DOMAIN`, `www.DOMAIN`; `allowedOrigins` gains the website's new origins; Firebase Authorized
+  domains gains `wasl.DOMAIN`; Resend on `mail.DOMAIN` with SPF, DKIM and DMARC; edit `SAQR`, `security.txt`,
+  `docs/SECURITY.md`, README and the tests that hold today's values; desktop builds with `VITE_WASL_SERVER_URL`;
+  Paymob callback `https://wasl.DOMAIN/api/billing/paymob` when payments turn on.
+- Secrets and variables: `WASL_CONFIG` (`allowedOrigins`, `accounts.email`), `RESEND_API_KEY` (new),
+  `CANONICAL_ORIGIN`, `VITE_WASL_SERVER_URL`, `CLOUDFLARE_API_TOKEN` (routes on the zone).
+- OPEN. The waitlist hub sends from the Gmail account (`WAITLIST_SENDER`); moving it to a domain address needs a code
+  change or Gmail "Send mail as".
+- OPEN. App pages are not redirected: the session cookie and guest chats belong to each host, so moving users signs
+  them out. Decide whether to show an in-app notice first.
+- OPEN. The desktop app id `tech.saqr.wasl` assumes a domain Saqr Tech does not own; changing it moves every user's
+  data folder. Decide before a store listing.
+- OPEN. How long wasl.sqr.workers.dev keeps answering: proposed at least 12 months after the last release that uses
+  it and 30 days with no `/api/*` traffic, or for good (it is free). Installed twlm-playground copies follow no
+  redirects.
+- OPEN. An own Firebase authDomain needs a `/__/auth/*` proxy that is not built; the pop-up sign-in works without it.
+- OPEN. Bot Fight Mode may challenge the desktop clients; test before turning it on.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

@@ -73,3 +73,20 @@ package. There was no README, no CI, and the only Flutter test still expects the
 
 - Markdown (#1): moved `SAQR_AGENT_INSTRUCTIONS.md` and `.agents/memory/` here; added a README and a short
   `AGENTS.md`. Kept upstream's docs in `vendor/pocket_llm/` (the About page loads its `README.md`).
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/Zaki-Chat#3. Nothing is hosted; the app calls only Hugging Face.
+
+- One place: the API server reads an optional `ALLOWED_ORIGINS` for CORS (unset means any origin, as before); the
+  Hugging Face catalog URL reads the `ORGANIZATION` constant. No Dart config spot exists; create one when the About
+  page is replaced.
+- OPEN [CONFIRM]. Choose the reverse-domain app id (proposed `DOMAIN` reversed plus `.zaki`) before any store upload:
+  a Google Play id never changes after publishing. Today `com.prady.pocketllm` is in Android, iOS, macOS and Linux.
+- OPEN. Google Play ($25 one time) and Apple ($99 a year) are the owner's later choice; organization accounts need a
+  D-U-N-S number, so a registered company.
+- OPEN. Whether a Replit deployment of the API or preview is live is unknown; Replit deployments are not free.
+- OPEN. If the API is ever public, put it on a first level subdomain such as `zaki-api.DOMAIN` and set
+  `ALLOWED_ORIGINS`.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

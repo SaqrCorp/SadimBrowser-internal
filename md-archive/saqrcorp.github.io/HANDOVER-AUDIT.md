@@ -129,3 +129,33 @@ repository and were left there. The untracked `brand/SAQR/` design source is sti
   the CGS report body should lead with CGS. Its section 7 has the details.
 - The Ask Wasl panel works only while the Wasl gateway lists this site's origin in `allowedOrigins` and the Turnstile
   widget lists the hostname. Both are set outside this repository (`docs/DEPLOYMENT.md`).
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/saqrcorp.github.io#48. The site runs at saqrtech.sqr.workers.dev (Worker `saqrtech`,
+Workers Builds, kimo).
+
+- One place: `astro.config.mjs` `site:` (the site's own address) and `src/lib/site.ts` (`OPERATOR_NAME` and
+  `OPERATOR_NAME_AR`, `CONTACT_EMAIL`, `X_HANDLE`, `GITHUB_URL`, `PRODUCT_ORIGINS` for Wasl, Nour, Sadim, SShield and
+  icons, `WASL_URL`, `productHref`). `public/robots.txt` and the new `public/.well-known/security.txt` stay static and
+  are in the runbook's edit table.
+- Legal: JSON-LD no longer has a fixed `legalName`; it is emitted only when the operator differs from "Saqr Tech".
+  The privacy page no longer says "Saqr Tech for Software and Technology Development is based in Cairo, Egypt"; it
+  says "{OPERATOR_NAME} runs this website" (EN and AR). Footer and `LICENSE` read "© Saqr Tech". `AGENTS.md` no
+  longer names the archive repository.
+- Domain day: custom domain `DOMAIN` on `saqrtech`, proxied `www` with a Single Redirect to the apex; Turnstile "Wasl
+  web" and Wasl `allowedOrigins` gain the new origins; one PR for `site:`, `robots.txt`, `CONTACT_EMAIL`,
+  `security.txt`, product origins that already answer; Search Console and Bing; X and GitHub profile links.
+- Secrets and variables: none in this repository; `PUBLIC_WASL_URL` stays unset; `CANONICAL_ORIGIN` on `saqrtech`
+  only with the later redirect step.
+- OPEN. The workers.dev redirect needs a Worker script on `saqrtech` (every page view then counts on kimo's
+  100,000 a day) and breaks AGENTS.md's no-script rule. Decide before adopting it.
+- OPEN. "based in Cairo" was removed; the terms' Cairo courts and Egyptian law lines stay. Confirm them with the
+  registration.
+- OPEN. `SITE_DESCRIPTION` and the company page still say "a technology company" («شركة تقنية»); not a registration
+  claim, but reword if wanted.
+- OPEN. Workers Builds failed on #48's preview while CI's lint, check and build passed; check the build log before
+  domain day.
+- OPEN. `security.txt` `Expires` (2027-12-01) needs renewing every year.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

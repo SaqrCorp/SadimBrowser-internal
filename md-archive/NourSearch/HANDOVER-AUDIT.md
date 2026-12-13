@@ -110,3 +110,35 @@ the repo: `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md` (short),
 - Unchanged open items from the archived notes: native Arabic review of dialect tables and UI strings, a custom domain
   (the Cache API stores nothing on `workers.dev`, which also affects MET Norway's caching terms), and the remaining
   `[CONFIRM]` items listed in `md-archive/NourSearch/AGENTS.md`, section 7.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/NourSearch#78. Nour runs at search.nourengine.workers.dev and
+about.nourengine.workers.dev on its own Cloudflare account, which holds no zone.
+
+- One place: `worker/src/identity.ts` (`SEARCH_ORIGIN`, `ABOUT_ORIGIN`, `CONTACT_EMAIL`, `TRADE_NAME`, `OPERATOR`
+  EN and AR, `FAMILY`, `AGENT` for the crawler User-Agent). `worker/test/identity.test.ts` fails if a source file
+  writes a public host or the email itself, and checks the hand-kept copies (`scripts/favicons.py`,
+  `wiki-build.yml`, `package.json`, `.github/SECURITY.md`). Redirect switch: `CANONICAL_ORIGIN` in both
+  `wrangler.toml` files, empty today; once set only `/`, `/settings`, `/home/settings`, `/waitlist` and the About
+  pages 301. `/search`, `/api/v1/*`, `/img/*`, `/ask`, `/chat` keep answering on the old host.
+- Legal: the About footer no longer says "Saqr Tech is a technology company"; it reads the operator value. JSON-LD
+  adds `legalName` only when the operator differs from the trade name.
+- Domain day: day one, free Single Redirect rules on kimo's zone send `nour.DOMAIN` and `about-nour.DOMAIN` to the
+  workers.dev hosts; then set the origins in `identity.ts` and add custom domain routes once Nour's account has a
+  zone; then `CANONICAL_ORIGIN`; Search Console and Bing; `CONTACT_EMAIL` after Email Routing works.
+- Secrets and variables: `CANONICAL_ORIGIN`; `CLOUDFLARE_API_TOKEN` gains zone permissions; `CLOUDFLARE_ACCOUNT_ID`
+  only if Nour moves.
+- OPEN [CONFIRM]. How Nour gets a custom domain: (a) move to kimo (kimo uses 4 of its 5 Cron Triggers, Nour needs 3,
+  and it reverses the 2026-12-11 own-account decision), (b) a proxy Worker on kimo (charges both accounts and hides
+  the reader's address from rate limits and weather), or (c) a second domain on Nour's account (about $11.17 a
+  year). The PR recommends the redirect stopgap, then (c).
+- OPEN. The Cache API starts working only on the custom domain; old Sadim builds on workers.dev stay on isolate
+  memory. MET Norway's terms favour serving the public home from the custom domain.
+- OPEN. search.nourengine.workers.dev must keep answering at least 12 months after Sadim ships the new URLs, or for
+  good. Readers' settings reset once on the new host (cookies are per host).
+- OPEN. The kimo Worker `nour` (nour.sqr.workers.dev, a 301 to search.nourengine, left from 2026-12-11) has its code in
+  no repository.
+- OPEN. saqrcorp.github.io answers 404 "Site not found"; only the SaqrCorp org can publish there.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

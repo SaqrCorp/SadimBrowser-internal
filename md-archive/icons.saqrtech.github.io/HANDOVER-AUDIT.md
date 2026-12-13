@@ -64,3 +64,25 @@ Pull requests: Markdown move #6 (https://github.com/SaqrCorp/icons.saqrtech.gith
   Svelte tabs point at packages that do not exist.
 - Add `NPM_TOKEN` and push `icons-v<version>` to publish `saqr-icons` (`docs/RELEASES.md`), after moving the job off
   Blacksmith (finding 4).
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/icons.saqrtech.github.io#8. Served at icons.sqr.workers.dev (Worker `icons`, kimo) and
+at the GitHub Pages address saqrcorp.github.io/icons.saqrtech.github.io/.
+
+- One place: `site.config.json` (`iconsOrigin`, `companyOrigin`, `repository`, `contactEmail`, `operator` EN and
+  AR, `redirectHosts`), read by `website/src/constants.ts`, `worker/index.js` and the package generator.
+  `tests/site-config.test.mjs` keeps every literal (HTML, sitemap, robots, READMEs, package `homepage`) in step and
+  fails on registered-company wording.
+- Legal: the footer copyright no longer names "Saqr Tech for Software and Technology Development"
+  («صقر تك لتطوير البرمجيات والتقنية»); it reads `© {year} {operator}`. Licences already named the trade name.
+- Domain day: custom domain `icons.DOMAIN`, keep workers.dev on; one PR for `site.config.json` (with
+  `redirectHosts: ["icons.sqr.workers.dev"]`) and the literals; repository Website field; Search Console and Bing.
+  Never add a `CNAME` file or rename the repository.
+- New Worker script: `worker/index.js` runs only for `/`, `/ar`, `/ar/`; `/generated/*` and other files are never
+  redirected. Page views of those paths now count on kimo's 100,000 a day.
+- OPEN. The npm org `saqr-tech` must exist before any `@saqr-tech/*` publish; its availability was not checked.
+- OPEN. The redirect is untested until its first production deploy.
+- OPEN. Whether the `LICENSE-MIT`, `NOTICE` and CC BY holder moves to the registered name after registration.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

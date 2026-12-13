@@ -125,3 +125,32 @@ None found.
 The VPN kill switch (`vpn/SadimVPN.sys.mjs`), the Tor process and control port (`components/tor/modules/`), the
 SShield C++ and Rust code, and the patches themselves were read only for structure. Their tests exist; a focused
 review is worth doing before a stable release.
+
+## Domain and launch
+
+Added 2026-12-13 with SaqrCorp/SadimBrowser#64. Kept off the files open release PRs touch (#57, #60, #61, #62, #63).
+
+- One place: `launch/hosts.json` (`hosts.site`, `crash`, `nour`, `wasl`, `shield`, `shieldReport`, `icons`,
+  `contact`, `operator` EN and AR, `operatorPlaces`, `watch`, `allowed`, `skip`). The hosts are baked into prefs,
+  `mozconfigs/common`, `search/nour.json`, the add-on, the site and generated icon headers, so
+  `scripts/launch-hosts.py check` (run by `security.yml`) fails on an undeclared host and `rewrite --to NEW.json`
+  rewrites every literal on domain day.
+- Legal: `.github/GOVERNANCE.md` and `extensions/wasl/NOTICE` now say "Saqr Tech"; patch 0141's comment no longer
+  names the archive repository. Brand vendor, installer `CompanyName` and copyright already said "Saqr Tech".
+- Domain day: custom domains `sadim.DOMAIN` (`sadimbrowser`), `shield.DOMAIN`, `shield-report.DOMAIN`, `icons.DOMAIN`;
+  Turnstile gains `shield-report.DOMAIN`; change SShield-Extended first and sync; `rewrite --dry-run`, `rewrite`,
+  `check`; hand edits it lists (`newtab/tippytop/sites.json`, SECURITY.md); ship dev, beta, release; Search Console;
+  SignPath application.
+- Why old hosts stay: installed builds call the crash URL (sadimbrowser.sqr.workers.dev `/crash/submit`), Nour's
+  search, suggestion, weather and news URLs, Wasl's URL and the SShield list URL compiled into them. Updates read
+  github.com, so updates keep flowing and carry the new hosts. Keep `workers_dev = true` on every Worker for good:
+  with no telemetry there is no way to know when old builds are gone.
+- OPEN. `docs/RELEASE_ENGINEERING.md` lines 14 to 20 still name the archive repository in this public repository;
+  left because open PR #57 touches the file. Fix after #57 merges.
+- OPEN. A site redirect and `security.txt` need `worker/wrangler.toml` (`run_worker_first`) and `site/build.mjs`,
+  both in open PRs; written up in the runbook. `run_worker_first` makes every page view count on kimo's 100,000 a
+  day.
+- OPEN. SignPath's certificate names "SignPath Foundation" as the Windows publisher, not the operator.
+- OPEN. `shield/*` is a synced copy of SShield-Extended: change hosts there first.
+
+Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.
