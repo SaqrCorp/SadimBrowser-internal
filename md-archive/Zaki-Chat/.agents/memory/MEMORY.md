@@ -1,0 +1,1 @@
+- [Zaki product principles](zaki-product-principles.md) — preserve real Pocket LLM behavior; avoid screenshot-only replacements.
