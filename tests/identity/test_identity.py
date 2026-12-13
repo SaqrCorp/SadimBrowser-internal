@@ -244,6 +244,16 @@ class Critique(unittest.TestCase):
         self.assertIn("chrome://browser/skin/sadim/icons/message-square-text.svg", patch)
         self.assertTrue((REPO / "theme/browser/themes/shared/sadim/icons/message-square-text.svg").exists())
 
+    def test_wasl_mark_in_sadims_colours(self):
+        # Owner, 2026-12-13: the Wasl mark follows Sadim's icon colours, never Wasl's gold; recoloured, never redrawn.
+        full = (REPO / "extensions/wasl/extension/icons/wasl.svg").read_text(encoding="utf-8")
+        small = (REPO / "theme/browser/themes/shared/sadim/wasl.svg").read_text(encoding="utf-8")
+        gold = re.compile(r"daa842|b38327|c99636|c0902f|8a6420", re.IGNORECASE)
+        self.assertIsNone(gold.search(full))
+        self.assertIsNone(gold.search(small))
+        self.assertIn(".eye { fill: #6c4f98; }", full)
+        self.assertIn('fill="context-fill"', small)
+
     def test_arabic_tab_hint(self):
         ftl = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
         self.assertIn("press-tab-label = اضغط على مفتاح Tab لتحديد:", ftl)
