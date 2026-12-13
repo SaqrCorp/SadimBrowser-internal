@@ -45,7 +45,8 @@ Added 2026-12-13 with SaqrCorp/Actopoth#9. Nothing is hosted and no host, email 
   name. `docs/LAUNCH-RUNBOOK.md` lists the two literals to edit on domain day: `saqrcorp@gmail.com` in
   `.github/SECURITY.md` (becomes `security@DOMAIN`) and `.github/CODE_OF_CONDUCT.md` (becomes `hello@DOMAIN`).
 - Hugging Face `SaqrCorp/...` ids and GitHub URLs stay unless the org is renamed.
-- OPEN [CONFIRM]. The future Tauri bundle id (`DOMAIN` reversed plus `.actopoth`) should be chosen before the first
-  signed release.
+- OPEN (owner, 2026-12-13). The future Tauri bundle id, and whether it says Saqr Tech or Saqr Corp, is decided when
+  the app is first published.
+- Domain: the Student Pack path (free Name.com domain, zone on kimo) is in the org runbook, section 4 step 1.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.

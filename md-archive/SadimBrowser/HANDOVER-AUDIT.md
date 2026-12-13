@@ -137,8 +137,8 @@ Added 2026-12-13 with SaqrCorp/SadimBrowser#64. Kept off the files open release 
   rewrites every literal on domain day.
 - Legal: `.github/GOVERNANCE.md` and `extensions/wasl/NOTICE` now say "Saqr Tech"; patch 0141's comment no longer
   names the archive repository. Brand vendor, installer `CompanyName` and copyright already said "Saqr Tech".
-- Domain day: custom domains `sadim.DOMAIN` (`sadimbrowser`), `shield.DOMAIN`, `shield-report.DOMAIN`, `icons.DOMAIN`;
-  Turnstile gains `shield-report.DOMAIN`; change SShield-Extended first and sync; `rewrite --dry-run`, `rewrite`,
+- Domain day: custom domains `sadim.DOMAIN` (`sadimbrowser`) and `icons.DOMAIN` (no SShield custom domains, see the
+  DECIDED line); change SShield-Extended first and sync; `rewrite --dry-run`, `rewrite`,
   `check`; hand edits it lists (`newtab/tippytop/sites.json`, SECURITY.md); ship dev, beta, release; Search Console;
   SignPath application.
 - Why old hosts stay: installed builds call the crash URL (sadimbrowser.sqr.workers.dev `/crash/submit`), Nour's
@@ -152,5 +152,7 @@ Added 2026-12-13 with SaqrCorp/SadimBrowser#64. Kept off the files open release 
   day.
 - OPEN. SignPath's certificate names "SignPath Foundation" as the Windows publisher, not the operator.
 - OPEN. `shield/*` is a synced copy of SShield-Extended: change hosts there first.
+- DECIDED 2026-12-13 (owner). `hosts.nour`, `hosts.shield` and `hosts.shieldReport` stay on workers.dev for good: Nour and SShield stay
+  on their own accounts behind free redirects (`nour.DOMAIN`, `sshield.DOMAIN`) that builds never use.
 
 Org-wide order of work: `md-archive/LAUNCH-RUNBOOK.md`. This repository's steps: its `docs/LAUNCH-RUNBOOK.md`.
