@@ -145,6 +145,7 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | ID | Requirement | Check |
 | --- | --- | --- |
 | R7.1 | No Mozilla or Firefox name in Sadim's branding (`brand.ftl`, `brand.properties`, `branding.nsi`, `configure.sh`, the Windows manifests, the About art) or in its brand-name overlays, in Latin or Arabic letters, except `trademarkInfo`, the "not officially associated with Mozilla" statement, which every locale must have | `scripts/check-names.sh` in `security.yml` |
+| R7.2 | No Firefox or Mozilla name or picture a user sees in a built package: programs' version information and manifests, installer and uninstall names, settings files, every string in every language and every picture. Exceptions: Mozilla where Mozilla acts, Firefox where it means the browser, and names Gecko or Windows looks up (ProgIDs, `StartMenuInternet`, the `firefox:` protocols, the LimitedAccessFeature identity), each listed with its reason | `scripts/check-package-names.py` with `scripts/package-names-allow.toml`, in `build-windows.yml` and `build-linux.yml` |
 
 ### R8. SShield
 
