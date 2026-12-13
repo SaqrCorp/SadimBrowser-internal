@@ -1,0 +1,3 @@
+- [Workspace navigation principles](workspace-navigation.md) — Preserve a Welcome tab, a distinct no-tabs state, and labs as playground subtabs.
+- [Model terminology](model-terminology.md) — User-facing copy should describe the downloaded artifacts as full models, not checkpoints.
+- [Wasl assistant](wasl-assistant.md) - Wasl is an assistant, never a run target; actions wait for Run, six steps at most, honest outcomes, 6,000-character snapshot with no paths, temporary requests, token in Rust.
