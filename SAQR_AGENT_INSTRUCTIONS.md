@@ -38,6 +38,7 @@ Every agent building for Saqr Tech must understand the institution behind the co
   - **Zaki (زكي):** Assistant model family.
   - **Wasl (وصل):** "Connection," the AI platform.
   - **TWLM:** TinyWorkLM, compact tool-calling language model family.
+  - **Saqr ID:** The one account and sign-in for Saqr Tech's products (Owner, 2026-12-14). "Saqr ID" in Latin letters in English and Arabic, never translated, never «هوية صقر»; Arabic prose says «حساب Saqr ID». Buttons: "Sign in with Saqr ID" / «الدخول باستخدام Saqr ID». Wasl is the assistant, not the account. Spec: SaqrCorp/Wasl `docs/SAQR_ID.md`.
   - **OrinOS:** From-scratch operating system track.
   - **Fitra (فطرة):** Stable-ethics principle.
 
