@@ -104,6 +104,7 @@ Reason: a company earns long-term ambitions by shipping and publishing first. Sh
 - **Sidra (سدرة):** the research architecture and flagship model line; named for the boundary of knowledge.
 - **CGS:** Continually Growing Self-aware, the architecture family.
 - **Zaki (زكي):** the assistant model family. **Wasl (وصل):** "connection," the AI platform. **TWLM:** TinyWorkLM, compact tool-calling model.
+- **Saqr ID:** the one account and sign-in for Saqr Tech's products (owner, 2026-12-14). Written "Saqr ID" in Latin letters on Arabic pages too, never translated and never «هوية صقر»; in Arabic prose it is «حساب Saqr ID». Buttons read "Sign in with Saqr ID" / «الدخول باستخدام Saqr ID». The account lives in Wasl's gateway, but Wasl names the assistant, not the account. Button spec and the products that use it: SaqrCorp/Wasl `docs/SAQR_ID.md`.
 - **Fitra (فطرة):** the stable-ethics principle.
 
 ---

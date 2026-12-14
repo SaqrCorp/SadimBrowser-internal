@@ -130,6 +130,7 @@ Reason: a company earns long-term ambitions by shipping and publishing first. Sh
 - **CGS (Continually Growing Self-aware, «النمو المستمر الواعي بالذات»):** the research programme and architecture family. Public text leads with CGS. Written in Latin letters on Arabic pages too. Founder decision, 2026-12-09.
 - **Sidra (سدرة):** the model planned on CGS; it has not been trained. Named once, on the CGS page, and not elsewhere until a model exists; named for the boundary of knowledge. Neither CGS nor Sidra weights are ever released.
 - **Zaki (زكي):** the assistant model family. **Wasl (وصل):** "connection," the AI platform. **TWLM:** TinyWorkLM, compact tool-calling model.
+- **Saqr ID:** the one account and sign-in for Saqr Tech's products (owner, 2026-12-14). Written "Saqr ID" in Latin letters on Arabic pages too, never translated and never «هوية صقر»; in Arabic prose it is «حساب Saqr ID». Buttons read "Sign in with Saqr ID" / «الدخول باستخدام Saqr ID». The account lives in Wasl's gateway, but Wasl names the assistant, not the account. Button spec and the products that use it: SaqrCorp/Wasl `docs/SAQR_ID.md`.
 - **Fitra (فطرة):** the stable-ethics principle.
 
 ---
