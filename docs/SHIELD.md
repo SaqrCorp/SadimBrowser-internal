@@ -23,7 +23,7 @@ serial 1797486936, checked with this copy's `SadimShieldRules.sys.mjs`: signatur
 | Hiding | Content process, every frame | Hides ad slots with a user style sheet and procedural rules (`:has-text()`, `:upward()`) |
 | Scriptlets | Content process, the page's own world | Runs the lists' small fix-up scripts (for example, stopping an anti-ad-blocker check) |
 | Updates | Parent process | Downloads a signed bundle every 6 hours and signed emergency rules every 30 minutes, checks them, compiles a new engine off the main thread and swaps it in |
-| Site panel | Firefox's trust panel | One switch for the site, what was stopped by category, and the hosts |
+| Site panel | Firefox's trust panel, from the SShield or the site information button | One protection area: what was stopped on the page, by category and host, the switch for the site, and tracking protection as a row under it |
 | Settings | Privacy and Security | On or off, Standard or Strict, list status, "Check now", the sites where SShield is off |
 
 ## 2. Decision
@@ -323,9 +323,13 @@ whose hash does not match; in each case the lists in use stay (verified).
 
 ## 7. Interface
 
-**Site panel.** Firefox's trust panel gets an SShield section after the tracking protection row: a `moz-toggle` "SShield
-on this site", the categories with counts for this page (Ads, Trackers, Harmful sites, Annoyances, Site fixes; rows
-with 0 are hidden), the hosts stopped, and "SShield settings". Turning the switch off pauses SShield on the site for an
+**Site panel.** Firefox's trust panel, from the SShield or the site information button, has one protection area led
+by SShield (owner, 2026-12-15): Firefox's "Sadim is protecting you" headline is hidden on web pages, and its tracking
+protection section and tracker count move into the area. Top to bottom: SShield's name; one status line ("Blocked on
+this page: 12" or "Nothing blocked on this page."); the categories with counts for this page (Ads, Trackers, Harmful
+sites, Annoyances, Site fixes; rows with 0 are hidden; the reader's digits) and the hosts stopped; a `moz-toggle`
+"SShield on this site"; tracking protection as a quiet row; Firefox's "If something looks broken" hint once; and
+"SShield settings". Firefox's own tracker count shows only while SShield does not block on the page. Turning the switch off pauses SShield on the site for an
 hour and reloads; a notification bar then asks "Is the site working now?". "No, turn SShield back on" turns it on and
 reloads, since SShield was not the cause; the bar stays through the reload. While paused, the panel says until when
 and offers "Keep SShield off on this site".

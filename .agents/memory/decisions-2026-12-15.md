@@ -1,6 +1,6 @@
 ---
 name: decisions-2026-12-15
-description: The owner's decisions of 2026-12-15 (Karim): «المتتبعات» for trackers and «يحظر» for block, Arabic-Indic digits in Arabic, a 2 px focus line, no SShield section in the site panel opened from the site button, Wasl's onboarding and help wording kept.
+description: The owner's decisions of 2026-12-15 (Karim): «المتتبعات» for trackers and «يحظر» for block, Arabic-Indic digits in Arabic, a 2 px focus line, one protection area in the site panel led by SShield, Wasl's onboarding and help wording kept.
 ---
 
 # Owner decisions, 2026-12-15
@@ -18,8 +18,12 @@ review (SaqrCorp/Wasl, research note of 2026-12-15). Do not reopen them without 
   anyone choose. This replaces the digits line of `international-defaults.md` (2026-12-11).
 - **Focus is a 2 px line** in `--sadim-focus`, as in Saqr Tech's other products, replacing the 1 px line of
   2026-12-11 (`docs/DESIGN.md`).
-- **The site panel** opened from the site information button has no SShield section: the SShield button in the
-  address bar already shows SShield's state, and opening the panel from that button still shows the section.
+- **The site panel** keeps its SShield section, from either button, and the new tab keeps SShield's block. What goes
+  is the protection status that repeats SShield's: Firefox's "Sadim is protecting you" headline is removed, and its
+  tracking protection switch folds into the SShield section. The panel has one protection area led by SShield: one
+  status line (the blocked count, or "Nothing blocked on this page."), the SShield switch, tracking protection as a
+  quiet row inside it, the "if something looks broken" hint once, and SShield settings. Corrected by the owner the
+  same day, with a screenshot: a first relay said "no SShield section in the site panel".
 - **Nour's regional defaults** (the Hijri date, Cairo's time zone) are off outside the Middle East and North Africa:
   a NourSearch change, recorded here for completeness.
 - **SShield's website** uses a real Sadim screenshot in place of the drawn browser at the top.
