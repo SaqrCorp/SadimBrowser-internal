@@ -49,14 +49,15 @@ The full list with ids is [INVENTORY.md](INVENTORY.md) section 14. The ones that
 
 1. **No backups of Wasl's database.** Every account, chat and memory sits in one D1 database with 7 days of Time
    Travel on the same account. The backup job exists and fails (missing token permission and key).
-2. **One person holds every login.** One Cloudflare member, one GitHub owner, one Gmail inbox, one registrar login.
+2. **One person holds every login**, and one of them has no second factor. One Cloudflare member per account, one
+   GitHub owner, one Gmail inbox, one registrar login; the SShield Cloudflare account's login has two-factor off.
 3. **Money against a $0 budget.** Blacksmith CI has charged $255.63 this billing period; its $100 limit only
    notifies. The `.tech` domain renews for a fee each year.
 4. **Stale credentials.** Four Cloudflare build tokens with no build, a stale secret on the Saqr ID Worker, and
    secrets seen by the builders that have not been rotated.
 5. **Two SShield crawlers** on two accounts; the repositories disagree on which is live.
 6. **No outside uptime monitor**: if a Worker or an account goes down, nothing tells anyone.
-7. **Parts not visible to the audit**: the SShield and Nour Cloudflare accounts, GitHub secrets, installed GitHub
+7. **Parts not visible to the audit**: Nour's Cloudflare account, GitHub secrets, installed GitHub
    Apps, Cloudflare API tokens, R2. Each is marked [OWNER TO CONFIRM].
 
 ## Rules that carry over

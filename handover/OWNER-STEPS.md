@@ -42,6 +42,8 @@ One person holds every login today (finding F2 in [INVENTORY.md](INVENTORY.md)).
 
 - [ ] GitHub `SaqrCorp`: add the lead engineer as a second **Owner**; Settings, Authentication security, **Require
       two-factor authentication**; turn off "Members can create repositories".
+- [ ] **Today:** sign in to Cloudflare as `saqrcorp@gmail.com` (the SShield account), My Profile, Authentication,
+      turn on two-factor sign-in. It is off, and that account holds Community's members and SShield's waitlist.
 - [ ] Cloudflare kimo, SShield account and Nour's account: Manage account, Members, **Invite**, role Administrator
       (Super Administrator only for the person who will own billing). Ask them to turn on two-factor.
 - [ ] Gmail `saqrcorp@gmail.com`: a recovery phone and recovery email you control, two-step verification on.
@@ -50,7 +52,7 @@ One person holds every login today (finding F2 in [INVENTORY.md](INVENTORY.md)).
 
 Mark each answer in [INVENTORY.md](INVENTORY.md) in place of **[OWNER TO CONFIRM]**.
 
-- [ ] The login email and account id of the SShield Cloudflare account and of Nour's (`nourengine`) account.
+- [ ] The login email and account id of Nour's (`nourengine`) account (the SShield account is `saqrcorp@gmail.com`).
 - [ ] Whether the old Community account (`saqrcommunity`) still holds anything.
 - [ ] Namify: login email, renewal date of `saqrcorp.tech`, auto-renew on, registrar lock on.
 - [ ] Hugging Face `SaqrCorp`: who is an admin, which tokens exist.

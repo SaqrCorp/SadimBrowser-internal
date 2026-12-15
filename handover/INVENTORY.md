@@ -21,7 +21,7 @@ Contents: [1. Accounts at a glance](#1-accounts-at-a-glance) ·
 | --- | --- | --- | --- |
 | GitHub organisation `SaqrCorp` | All 15 repositories, Actions, Releases (Sadim updates, Playground builds, Nour shards) | Owner `iiGreenFOXYT` (Karim); members `tyousefmedhat1029-cloud`, `yousefkoriem` | GitHub Free |
 | Cloudflare account `kimo` (`5c318db506d21e3dbe4d12955cb29930`) | Domain zone `saqrcorp.tech`, Wasl, Saqr ID, the company site, CMS, icons, Sadim's site, the forwarders, email routing, Access | `karemyossry147@gmail.com` (only member, Super Administrator, 2FA on) | Workers Free, zone Free |
-| Cloudflare SShield account (`a2c4a575fa37d9dfec7088f319cf622b`, subdomain `sshield`) | SShield's page and waitlist, its crawler, Community's backend and data | [OWNER TO CONFIRM] which email; the audit's connection to it (as `saqrcorp@gmail.com`) was refused (401) | Workers Free |
+| Cloudflare SShield account (`a2c4a575fa37d9dfec7088f319cf622b`, subdomain `sshield`) | SShield's page and waitlist, its crawler, Community's backend and data | `saqrcorp@gmail.com` (only member, Super Administrator, **two-factor off**; account name "Saqrcorp@gmail.com's Account") | Workers Free |
 | Cloudflare Nour account (subdomain `nourengine`) | Nour's search, ingest and About Workers, D1, queue, Workers AI | [OWNER TO CONFIRM] which email and account id | Workers Free (a card is on file for R2, nothing uses R2) |
 | Cloudflare Community account (subdomain `saqrcommunity`) | Named in older notes | [OWNER TO CONFIRM]: the code puts Community's backend on the SShield account; check whether this account still holds anything, then close it or list it here | Workers Free |
 | Google account `saqrcorp@gmail.com` | Inbox for hello@ and security@, Gmail sender for Saqr ID and waitlists, Firebase project, Colab, Search Console | Owner | Free |
@@ -116,19 +116,21 @@ Cron Triggers in use on kimo: `wasl` 2, `sadimbrowser` 1, `sadim-shield-crawler`
 
 ## 4. Cloudflare: SShield account
 
-Account `a2c4a575fa37d9dfec7088f319cf622b`, workers.dev subdomain `sshield`, Workers Free. The audit's connection was
-refused (401), so this is from the code and [OWNER TO CONFIRM] against the dashboard.
+Account `a2c4a575fa37d9dfec7088f319cf622b` ("Saqrcorp@gmail.com's Account"), workers.dev subdomain `sshield`, Workers
+Free. Read 2026-12-15 (read only). One member: `saqrcorp@gmail.com`, Super Administrator, two-factor **off**
+(finding F15). No KV, queues or custom domains. Three of five Cron Triggers in use. Turnstile widget "SShield report
+form" (managed) for `sadim-shield-crawler.sshield.workers.dev`.
 
 | Resource | Name | Repository |
 | --- | --- | --- |
-| Worker | `secure` (SShield page and waitlist), `secure.sshield.workers.dev`, cron `23 * * * *` | `SShield-Extended` `site/` |
-| D1 | `sshield-waitlist` | `SShield-Extended` |
-| Worker | `sadim-shield-crawler`, cron `7 */2 * * *`, Browser binding | `SShield-Extended` `crawler-worker/` |
-| D1 | `sadim-shield-crawler` | `SShield-Extended` |
-| Worker | `community` (Community backend), `community.sshield.workers.dev`, cron `41 3 * * *`, rate limits 1001 and 1002 | `-Community` |
-| D1 | `community` | `-Community` |
+| Worker | `secure` (SShield page and waitlist), `secure.sshield.workers.dev`; ASSETS, D1; cron `23 * * * *`; no secrets | `SShield-Extended` `site/` |
+| D1 | `sshield-waitlist` (`dca6d31b-a44f-403c-a156-de5e0d6d6946`, 53 KB; holds waitlist emails) | `SShield-Extended` |
+| Worker | `sadim-shield-crawler`; Browser, D1, var `TURNSTILE_SITE_KEY`; secrets `SHIELD_CRAWLER_TOKEN`, `TURNSTILE_SECRET_KEY`; cron `7 */2 * * *` | `SShield-Extended` `crawler-worker/` |
+| D1 | `sadim-shield-crawler` (`712d9001-cdc8-462a-819d-4a6b07e58426`, 168 KB) | `SShield-Extended` |
+| Worker | `community` (Community backend), `community.sshield.workers.dev`; ASSETS, D1, rate limits `POST_RATE` and `SEARCH_RATE`, vars `WASL_ORIGIN`, `STAFF_WASL_IDS` (empty: no moderators yet), `TURNSTILE_SITE_KEY` (empty); secrets `FRONT_SECRET`, `WASL_CONNECT_SECRET` (no `TURNSTILE_SECRET`); cron `41 3 * * *` | `-Community` |
+| D1 | `community` (`0a98425e-9a54-4da9-9ae9-765fb89d0a3c`, 147 KB) | `-Community` |
 
-Same free limits per account as kimo. Two Cron Triggers in use (three with the crawler).
+Same free limits per account as kimo.
 
 ## 5. Cloudflare: Nour's account
 
@@ -253,6 +255,7 @@ Worker. Nothing to hand over beyond the account itself, if one exists [OWNER TO 
 | F11 | `server/wrangler.toml` in Wasl names the account id literally (its one place; the deploy reads it from there for both Workers); other repositories take it from `CLOUDFLARE_ACCOUNT_ID` | Change it in the same pull request as any account move ([MOVE.md](MOVE.md#wasl-and-saqr-id)) | Wasl |
 | F12 | The Playground's `RELEASES_REPO` and `RELEASES_TOKEN` are unset, so its releases stay private and no installed copy can update | [OWNER-STEPS.md](OWNER-STEPS.md#playground) | twlm-playground |
 | F13 | `CRASH_READ_TOKEN` is not on the `sadimbrowser` Worker, so Sadim's daily crash record cannot run | Set it on the Worker and in GitHub ([SECRETS.md](SECRETS.md#sadim)) | SadimBrowser |
+| F15 | The SShield Cloudflare account's only login (`saqrcorp@gmail.com`) has two-factor sign-in **off**; it holds Community's members and SShield's waitlist emails | Turn it on today ([OWNER-STEPS.md](OWNER-STEPS.md) step 3) | SShield account |
 | F14 | CGS-Research's Colab notebook stops at its clone cell (a SyntaxError); D-MoE and CGS notebooks print the GitHub token in a failed clone's error | Fix in each repository; clear the output and rotate the token if it was printed | CGS-Research, D-MoE-Research |
 
 ## By project
