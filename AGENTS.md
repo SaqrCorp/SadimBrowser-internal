@@ -138,6 +138,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `docs/research/tab-layouts.md` | The two tab layouts: what Firefox ESR 153 ships (with source lines), Arc, Zen, Chrome, Edge, Vivaldi and Firefox 162, what Sadim adds, the spaces model, the design system check | Update with every change to `tabs/` |
 | `docs/research/unique-features.md` | Address bar actions, tab search, split view, Arabic reader view, Hijri dates, Arabic defaults, workspaces and spell check: how others do them, threats, cost, licence, Sadim's choice, rebase cost | Cite a URL, a source path or a dated run; mark the rest UNVERIFIED; other browsers' names stay out of the interface |
 | `docs/research/usable-browser-checklist.md` | 67 checks a build must pass before it is called usable | Replace "to test in Sadim" with date, commit and result as checks run |
+| `company/papers/` | Saqr Tech's investor memo and co-founder brief in English and Arabic: HTML sources, `paper.css`, `sources.json`, `build.mjs` (Playwright, run outside the repository), the PDFs in `pdf/`, screenshots and fonts in `assets/`, `UNSOURCED.md`; `README.md` | Every fact cites a `sources.json` key; planned work is labelled; no dashes (the build refuses them); rebuild and look at every page after an edit |
 | `scripts/fetch-source.sh` | Downloads the pinned version's source tarball, checks Mozilla's signatures on it and on `SHA256SUMS`, checks the sha256, extracts it into an emptied folder (which may be a mount point) | Keep the pinned key fingerprint; never skip a check |
 | `scripts/ci-swap.sh` | On a GitHub-hosted runner: turns off its 3 GB swap and makes one swap file of the given size (default 16 GB) on `/`, with low swappiness, so a link step that goes over the 16 GB of RAM slows down instead of being killed | Called by both build workflows' Runner step after `ci-disk.sh`; needs sudo |
 | `scripts/ci-memory.sh` | `start` samples MemTotal minus MemAvailable and swap in use every 5 seconds in the background; `report` prints the two peaks and stops it | The Resources step's "peak memory in use"; page cache is not counted, unlike the cgroup's `memory.peak` |
@@ -526,6 +527,11 @@ Status and branding
 
 - Native Arabic review deferred (owner, 2026-12-11; `.agents/memory/decisions-2026-12-11.md`): the current Arabic
   stands, and every Arabic string or wording marked `[CONFIRM]` for a native read stays marked until a later review.
+- Section 1 says nothing is released, but the beta 153.9.0.1b1 was published on SaqrCorp/SadimBrowser's releases on
+  2026-12-14 (read 2026-12-15 for `company/papers/`). Section 1, section 2 (Deploy) and `docs/ROADMAP.md` need the
+  beta.
+- Sections 1 and 4 say SShield's lists wait on a signing key, and `docs/SHIELD.md` section 11 says the same, but
+  signed list bundles are live at `secure.sshield.workers.dev` (bundle of 2026-12-15, read for `company/papers/`).
 - Builds are behind the `build` label (2026-12-11). In the 30 days to 2026-12-11 the two builds were $67.89 of
   SadimBrowser's $68.77 and of the org's $103.75 on Blacksmith: 67 Linux builds (p50 37 minutes, $0.59) and 75 Windows
   builds (p50 23 minutes, $0.37), on `blacksmith-8vcpu-ubuntu-2404` at $0.016 a minute (blacksmith.sh/pricing and
