@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   home:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     permissions:
       contents: read
     runs-on: ubuntu-24.04

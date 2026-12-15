@@ -29,6 +29,7 @@ env:
 
 jobs:
   test:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     permissions:
       contents: read
     name: Rules, engine, strings and preferences

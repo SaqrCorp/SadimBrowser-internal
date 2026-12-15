@@ -48,6 +48,7 @@ concurrency:
 
 jobs:
   patch-reasons:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     name: Every patch has a reason
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -63,6 +64,7 @@ jobs:
         run: python3 -m unittest discover -s tests/rebase -v
 
   check:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     name: Dry-run on Firefox ESR
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -154,7 +156,7 @@ jobs:
   propose:
     name: Open the rebase issue and pull request
     needs: check
-    if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true'
+    if: github.event_name != 'pull_request' && needs.check.outputs.newer == 'true' && github.repository == 'SaqrCorp/SadimBrowser'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The only job that writes; it runs no downloaded code and checks out nothing.

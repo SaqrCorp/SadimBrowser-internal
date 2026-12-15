@@ -53,6 +53,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     permissions:
       contents: read
     name: Plan
@@ -113,6 +114,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   windows:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     needs: check
     uses: ./.github/workflows/build-windows.yml
     # The called workflow's publish job asks for write access; it is skipped
@@ -126,6 +128,7 @@ jobs:
       safebrowsing_key: ${{ secrets.SADIM_SAFEBROWSING_KEY }}
 
   linux:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     needs: check
     uses: ./.github/workflows/build-linux.yml
     permissions:
@@ -149,7 +152,7 @@ jobs:
     # environment. Then an admin sets the repository variable
     # SADIM_RELEASE_ENV_PROTECTED to true (only admins can set variables)
     # (docs/AUDIT-2026-12.md S1; docs/SECURITY.md R6.7).
-    if: vars.SADIM_RELEASE_ENV_PROTECTED == 'true'
+    if: github.repository == 'SaqrCorp/SadimBrowser' && vars.SADIM_RELEASE_ENV_PROTECTED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Protected environment: required reviewer, main only
@@ -350,7 +353,7 @@ jobs:
       contents: read
     name: Update test (Linux)
     needs: [check, sign, linux]
-    if: needs.sign.outputs.signed == 'true'
+    if: github.repository == 'SaqrCorp/SadimBrowser' && (needs.sign.outputs.signed == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -395,7 +398,7 @@ jobs:
     name: Update test (Windows)
     needs: [check, sign, windows]
     # Beta only: Windows minutes cost twice Linux ones.
-    if: needs.check.outputs.channel == 'beta' && needs.sign.outputs.signed == 'true'
+    if: github.repository == 'SaqrCorp/SadimBrowser' && (needs.check.outputs.channel == 'beta' && needs.sign.outputs.signed == 'true')
     runs-on: windows-2025
     timeout-minutes: 30
     defaults:
