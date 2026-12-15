@@ -39,7 +39,13 @@ or the only source was a search snippet or a reported figure. Add one back only 
 
 ## Costs
 
-- Store fees for Apple, Windows and Chrome.
-- The price of an L4 GPU.
-- The cost of a domain.
+- The Microsoft Store fee: the launch runbook says free for individuals but asks for a re-check, so the feasibility
+  study marks it unconfirmed.
+- The price of an L4 GPU, or any rented GPU for training.
+- The price of a larger model for Wasl Plus, and of speech services for an Egyptian voice.
 - The range of Microsoft's startup credits.
+
+Added back on 2026-12-15 with a source, for the feasibility study: Google Play ($25 once) and the Apple Developer
+Program ($99 a year), from `docs/RESEARCH.md` section 4 and the vendors' pages it links; the Chrome Web Store ($5
+once) and a domain ($0 the first year, then about $11.17 a year for .com), from `md-archive/LAUNCH-RUNBOOK.md`
+section 7.

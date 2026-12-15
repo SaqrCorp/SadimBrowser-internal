@@ -322,5 +322,47 @@
     "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٨ معايير الهندسة: مستويات المراجعة وأولى خطوات الأمان",
     "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/08-engineering-standards.md",
     "read": "2026-12-15"
+  },
+  "waslcomp": {
+    "en": "Wasl against the assistants people already use: prices, complaints and ranked features",
+    "ar": "وصل مقابل المساعدات التي يستخدمها الناس: الأسعار والشكاوى والميزات مرتبة",
+    "ref": "SaqrCorp/Wasl docs/research/2026-12-15-competitors.md",
+    "read": "2026-12-15"
+  },
+  "nourcomp": {
+    "en": "Nour's competitors and the features worth building",
+    "ar": "منافسو نور والميزات التي تستحق البناء",
+    "ref": "SaqrCorp/NourSearch docs/research/2026-12-15-competitors.md",
+    "read": "2026-12-15"
+  },
+  "commcomp": {
+    "en": "Community's competitors: forums and help centres",
+    "ar": "منافسو المجتمع: المنتديات ومراكز المساعدة",
+    "ref": "SaqrCorp/-Community docs/research/2026-12-15-competitors.md",
+    "read": "2026-12-15"
+  },
+  "twlmcomp": {
+    "en": "TWLM Playground's competitors: local model desktop apps and tool-call testing",
+    "ar": "منافسو TWLM Playground: تطبيقات تشغيل النماذج على الحاسوب واختبارها",
+    "ref": "SaqrCorp/twlm-playground docs/research/2026-12-15-competitors.md",
+    "read": "2026-12-15"
+  },
+  "sadimcomp": {
+    "en": "Desktop browsers on 15 December 2026, and what Sadim builds next (pull request #89, under review; its rows are leads to check)",
+    "ar": "متصفحات سطح المكتب في ١٥ ديسمبر ٢٠٢٦ وما يبنيه سديم بعدها (طلب الدمج ‎#89، قيد المراجعة؛ صفوفه تحتاج تحققًا قبل النشر)",
+    "ref": "SaqrCorp/SadimBrowser docs/research/competitors-2026-12-15.md ; https://github.com/SaqrCorp/SadimBrowser/pull/89",
+    "read": "2026-12-15"
+  },
+  "signing": {
+    "en": "Sadim research, section 4: signing, stores and distribution, with each vendor's page",
+    "ar": "أبحاث سديم، القسم ٤: التوقيع والمتاجر والتوزيع، مع صفحة كل جهة",
+    "ref": "SaqrCorp/SadimBrowser-internal docs/RESEARCH.md",
+    "read": "2026-12-15"
+  },
+  "runbook": {
+    "en": "Launch runbook, section 7: new official accounts and their cost",
+    "ar": "دليل الانتقال إلى النطاق، القسم ٧: الحسابات الرسمية الجديدة وتكلفتها",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/LAUNCH-RUNBOOK.md",
+    "read": "2026-12-15"
   }
 }

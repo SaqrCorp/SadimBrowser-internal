@@ -1,11 +1,12 @@
 # Company papers
 
-Two papers about Saqr Tech for the owner to send, each in English and Arabic. Internal until the owner sends them.
+Papers about Saqr Tech for the owner to send: two in English and Arabic, and a feasibility study in Arabic. Internal until the owner sends them.
 
 | Paper | Source | PDF | Pages |
 | --- | --- | --- | --- |
 | Investor memo | `investor-memo.en.html`, `investor-memo.ar.html` | `pdf/investor-memo.en.pdf`, `pdf/investor-memo.ar.pdf` | 12, 12 |
 | Co-founder brief | `cofounder-brief.en.html`, `cofounder-brief.ar.html` | `pdf/cofounder-brief.en.pdf`, `pdf/cofounder-brief.ar.pdf` | 20, 18 |
+| Feasibility study (دراسة جدوى), Arabic only, in plain words for a reader with no technical background | `feasibility-study.ar.html` | `pdf/feasibility-study.ar.pdf` | 13 |
 
 The Arabic papers are written in Arabic, not translated from the English line by line, and say the same things.
 
@@ -37,7 +38,7 @@ outside it and run the script from there:
 ```sh
 mkdir -p /tmp/papers && cd /tmp/papers
 npm install playwright@1.61.1 && npx playwright install chromium
-node <repo>/company/papers/build.mjs                      # all four
+node <repo>/company/papers/build.mjs                      # all of them
 node <repo>/company/papers/build.mjs cofounder-brief.ar   # one
 ```
 
