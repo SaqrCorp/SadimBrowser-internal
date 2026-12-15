@@ -2,7 +2,9 @@
 
 Status: written 2026-12-09; §16 added the same day by a second pass on the
 evidence for and against each v6.0 module, after the first v6.0 CPU ladder
-([V6.md](V6.md) §3). Extends [RESEARCH.md](RESEARCH.md) (the reading list
+([V6.md](V6.md) §3); §17 added 2026-12-10 by a third pass and §18 added
+2026-12-15 by a fourth pass (recall in SSMs, Hebbian memory, seed noise and
+training on free GPUs). Extends [RESEARCH.md](RESEARCH.md) (the reading list
 behind the questions in [VISION.md](VISION.md)) with recent architecture and
 training work that could change what CGS tests. Every arXiv entry, blog, model
 card and repository below was opened on 2026-12-09; code licences come from the
@@ -549,3 +551,107 @@ table. In Arabic no open model below 0.9B has a useful knowledge score
 (RightNow-0.5B and Falcon-H1-0.5B near chance on ArabicMMLU), so the Arabic bar
 at our size is bits per byte and linguistic probes such as AraLingBench, not
 ArabicMMLU.
+
+## 18. Recall in SSMs, Hebbian memory, seed noise and free-GPU training (fourth pass, 2026-12-15)
+
+Why this pass: decision 30 (2026-12-15) moves CGS research onto Kaggle's GPU T4
+x2 and free Colab, with sessions that stop and resume. This pass looks for
+2025 to 2026 work on four questions that decide what the first GPU runs should
+measure: whether a Mamba-style backbone can do associative recall on its own,
+what recent work says about Hebbian or fast-weight memory in language models,
+how large seed noise is at small size, and what changes when training moves
+between GPUs or resumes. Every arXiv entry below was checked against the arXiv
+API and its abstract page on 2026-12-15; the full PDFs were not read, so every
+figure comes from the abstract or, for nanochat, the repository README.
+Numbers are the authors' (**reported**); readings for CGS are **hypothesis**.
+None of these sources was cited in §1 to §17. "Code" is the licence from the
+repository's LICENSE file where it was opened, otherwise "not checked".
+"Ablation" uses the same scale as §17: Yes, Later, or n/a for evaluation and
+method.
+
+### 18.1 Sources
+
+| Work | Date | What it shows (reported) | Scale | Code | Touches | Ablation |
+|---|---|---|---|---|---|---|
+| [Direct access attention, Dennis, 2611.38402](https://arxiv.org/abs/2611.38402) | 2026-11 | One-layer models at matched parameter counts: softmax and direct access are perfect from 8 to 512 pairs; at 512 pairs linear attention scores 0.340; "A selective state-space model with the same state size performs at chance beyond 32 pairs" | One layer, synthetic | not checked | [hebbian-memory](contracts/hebbian-memory.md), MQAR in [EVAL.md](EVAL.md) §2 | Yes |
+| [Echo, Sridhar, 2605.06997](https://arxiv.org/abs/2605.06997) | 2026-05 | On MQAR pure Mamba-2 stays at chance (about 3%) at every gap length and pair count; the 50M models with its spectral Koopman associative memory reach 100% on every tested setting, including 4,096-token gaps with 32 pairs | 50M | not checked | [mamba-backbone](contracts/mamba-backbone.md) | Later |
+| [Mechanistic evaluation of Transformers and SSMs, Arora, 2505.15105](https://arxiv.org/abs/2505.15105) | 2025-05 | Only Transformers and Based fully solve associative recall, with Mamba and DeltaNet close behind; Mamba implements induction through its short convolutions, not through the SSM | Synthetic | not checked | [mamba-backbone](contracts/mamba-backbone.md) | Yes |
+| [Naju, Lim, 2607.21000](https://arxiv.org/abs/2607.21000) | 2026-07 | One coupled gate forces retention plus write gain to be at most 1; decoupling them beats the Mamba baselines on WikiText-103, LRA and MQAR; no numbers in the abstract | Not in abstract | not checked | [mamba-backbone](contracts/mamba-backbone.md), [hebbian-memory](contracts/hebbian-memory.md) (fast and slow rates) | Later |
+| [Expressivity-efficiency tradeoffs for hybrids, Cooper, 2603.08859](https://arxiv.org/abs/2603.08859) | 2026-03 | On selective copying and associative recall, learned hybrids beat non-hybrid models with up to 6 times as many parameters | Synthetic | not checked | [mamba-backbone](contracts/mamba-backbone.md) | Later |
+| [Joint KV-cache and recurrent-state quantization, Shin, 2611.38968](https://arxiv.org/abs/2611.38968) | 2026-11 | In Gated DeltaNet hybrids a 4-bit state costs about one nat, while in a Mamba-2 hybrid it "costs nothing, pointing to the delta rule"; an 8-bit state cuts GSM8K from 0.600 to 0.345 unless error feedback is used | 0.8B to 9B, inference only | not checked | [hebbian-memory](contracts/hebbian-memory.md) precision (P23) | Yes |
+| [EMA is not all you need, Singh, 2604.08556](https://arxiv.org/abs/2604.08556) | 2026-03 | Hebbian multi-timescale traces reach 96% of a supervised BiGRU on grammatical roles, but a 130M EMA-only language model reaches C4 perplexity 260 (8 times GPT-2), and swapping in softmax attention as the predictor gives identical loss | 130M | not checked | [hebbian-memory](contracts/hebbian-memory.md) | Yes |
+| [Trained persistent memory for frozen decoders, Jeong, 2603.22329](https://arxiv.org/abs/2603.22329) | 2026-03 | Six memory adapters on a frozen GPT-2, tested on LoCoMo: at 1 times capacity Hebbian, cross-attention and slot write retain 7% to 18% and the other three under 0.4%; at 10 times capacity all six converge | GPT-2, frozen | not checked | [hebbian-memory](contracts/hebbian-memory.md), [EVAL.md](EVAL.md) §4 | Later |
+| [Engram neurons, Szelogowski, 2507.21474](https://arxiv.org/abs/2507.21474) | 2025-07 | A Hebbian memory-matrix RNN is "broadly comparable" to RNN, GRU and LSTM; all reach similar perplexity on WikiText-103, so no language-modelling gain | Not in abstract | not checked | [hebbian-memory](contracts/hebbian-memory.md) | n/a |
+| [nanochat, Karpathy](https://github.com/karpathy/nanochat) | 2025-10 | Time to GPT-2 on 8xH100 fell from 3.04 h (val_bpb 0.74833, 2026-01-29) to 1.65 h (val_bpb 0.71800, CORE 0.2626, 2026-03-14); below SM 80, such as the T4, it defaults to float32; fp16 is opt-in (`NANOCHAT_DTYPE=float16`) with a GradScaler | d12 to d26 | MIT (LICENSE opened) | The tuned baseline in [ROADMAP.md](ROADMAP.md) §4 | n/a |
+| [Terminal shrinkage averaging, Ousherovitch, 2609.25482](https://arxiv.org/abs/2609.25482) | 2026-09 | Blending the final weights with an average of recent checkpoints improves validation quality on depth-22 nanochat; one time-to-GPT-2 run finished faster than the public baseline (no number given) | nanochat d22 | not checked | Both GPT-2 arms (P25) | Yes |
+| [Newton-Muon, Du, 2604.01472](https://arxiv.org/abs/2604.01472) | 2026-04 | On a reproduction of the earliest modded-nanogpt Muon setup it reaches the target loss in 6% fewer steps and about 4% less wall-clock time | GPT-2 124M | not checked | [ROADMAP.md](ROADMAP.md) §4 and §6.1 P3 | Later |
+| [ufakzeka-1, Teke, 2609.25081](https://arxiv.org/abs/2609.25081) | 2026-09 | A 151M Turkish model on 13.5B tokens for about $286; "Training-seed variance was as large as the spread across every recipe we tried, so single-seed comparisons at this scale are uninformative" | 151M | not checked | P7 noise gate (decision 25), owner item d (3 seeds) | n/a |
+| [Linger and lose, Paudel, 2609.32902](https://arxiv.org/abs/2609.32902) | 2026-09 | GPT-2-style models at 2.5M to 50M and five precisions: under a cosine schedule ternary models keep as little as 6% of an fp16 model's knowledge capacity while perplexity rises only 1.4 to 1.6 times; a WSD schedule with a 10% cooldown raises capacity 2.7 times at 25M and 4.3 times at 50M | 2.5M to 50M | not checked | Schedules in both arms (P25); loss alone hides capacity (rule 3) | Yes |
+| [Parallelism layout changes the model, Xin, 2611.15271](https://arxiv.org/abs/2611.15271) | 2026-11 | Changing only the parallelism layout moves a dense model 0.12 times as much as a new seed in fp32, and 0.58 times in fp16 on GPU; resuming on a new layout at 84% of training barely changes the final model, resuming at 10% changes it substantially | 25M to 117M, 80 runs | not checked | Resumable stages (`stage.py`), owner item h | n/a |
+
+For resuming on preemptible GPUs, Xin is the only solid source found; the
+others the searches returned were systems papers about large clusters. No 2025
+to 2026 paper on chunked or `torch.compile` scans in plain PyTorch on a T4 was
+found.
+
+### 18.2 Where the findings touch the plan (hypothesis)
+
+1. **The backbone alone probably fails recall.** A selective SSM was at chance
+   beyond 32 pairs (Dennis) and pure Mamba-2 scored about 3% on MQAR (Echo).
+   That leaves room for the Hebbian memory to show a gain on MQAR that bits per
+   byte alone could miss.
+2. **The short convolution is a confound.** Mamba's induction runs through its
+   short convolution (Arora). A memory-module gain on recall should be checked
+   against a run without the convolution.
+3. **The outer-product state may suffer in fp16 on a T4.** Delta-rule states
+   were far more precision-sensitive than Mamba-2's (Shin). That was
+   inference-time quantization at 0.8B and up; whether it applies to training
+   is untested. It extends P17 (§17.8) from the scan to the Hebbian state.
+4. **Fixed-rate Hebbian traces may lose token identity.** Singh's EMA-only
+   model and the Engram network's null result on WikiText-103 point that way;
+   Naju's limit on coupled retention and writing suggests the fast and slow
+   memories need separate, input-dependent write gains. This is evidence for
+   the questions the Hebbian grid P8 (decision 28) already asks, not a change
+   to the accepted contract.
+5. **Single-seed runs may settle nothing.** Seed noise matched the spread
+   across recipes at 151M (Teke), and in fp16 a layout change alone moved a
+   dense model 0.58 times as much as a new seed (Xin). Moving between Kaggle's
+   two T4s and Colab's one T4 counts as a layout change, so the GPU count and
+   resume step belong in every row. This supports owner item d (3 seeds per
+   arm, `[CONFIRM 2026-12-10]`) and item h (the resume-equivalence rule,
+   `[CONFIRM 2026-12-15]`).
+6. **The tuned GPT-2 bar keeps moving.** The nanochat record changed four times
+   in 2026. The tuned arm is modded-nanogpt, pinned to one commit (§11.4.1,
+   decision 23); the same pin rule would apply if nanochat were ever used.
+   nanochat does not run fp16 on a T4 by default, so each baseline arm must
+   state its dtype in its row.
+
+### 18.3 Proposed follow-ups (proposals, not decisions)
+
+None of these changes an accepted threshold; none runs until the owner accepts
+it and it has a pre-registration in `results/prereg/`.
+
+| ID | Proposal | Evidence | Where it would go |
+|---|---|---|---|
+| P22 | **MQAR probe with three arms.** At 10M to 50M, 8 to 64 pairs: Mamba-1 alone, Mamba-1 plus the Hebbian memory, and Mamba-1 without its short convolution; three seeds per arm | Dennis 2026; Sridhar 2026; Arora 2025 | [EVAL.md](EVAL.md) §2, [hebbian-memory](contracts/hebbian-memory.md) ablation |
+| P23 | **Hebbian state in fp32.** One pre-registered run that keeps the Hebbian fast-weight state in fp32 while everything else stays fp16, against an all-fp16 run with the same seed, data and tokens | Shin 2026; P17 | [hebbian-memory](contracts/hebbian-memory.md), the throughput arms |
+| P24 | **Seeds and layout in every row.** At least three seeds per arm, the seed spread reported beside every bits-per-byte difference, and the GPU count and resume step logged in each results row | Teke 2026; Xin 2026 | [results/README.md](../results/README.md), P7, owner items d and h |
+| P25 | **WSD schedule and terminal averaging.** In both GPT-2 arms, each as one pre-registered change against the cosine schedule | Paudel 2026; Ousherovitch 2026 | [ROADMAP.md](ROADMAP.md) §4 |
+
+### 18.4 URLs opened on 2026-12-15
+
+- arXiv API searches: `abs:"associative recall" AND abs:"state space"`;
+  `abs:"delta rule" AND abs:"linear attention"`; `abs:Hebbian AND abs:"language
+  model"`; `abs:nanochat`; `abs:speedrun AND abs:GPT-2`; seed variance in small
+  language models; Mamba or state space with fp16 or half precision;
+  warmup-stable-decay or WSD schedule; preemptible, spot instances, bitwise
+  reproducibility or deterministic training with checkpoints; random seed or
+  seed variance in pretraining; Mamba, linear attention or selective scan with
+  `torch.compile`, pure PyTorch, consumer GPU or T4 (all at
+  `https://export.arxiv.org/api/query`, newest first).
+- The arXiv API `id_list` query for the fourteen ids above, and each abstract
+  page: 2611.38402, 2605.06997, 2505.15105, 2607.21000, 2611.38968, 2603.08859,
+  2604.08556, 2603.22329, 2507.21474, 2609.25482, 2604.01472, 2609.25081,
+  2609.32902, 2611.15271.
+- https://github.com/karpathy/nanochat and
+  https://raw.githubusercontent.com/karpathy/nanochat/master/LICENSE

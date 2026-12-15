@@ -5,7 +5,10 @@ description: Train on Colab (TRC after S0, if a placement comes), never on the o
 
 **Rule.**
 - Training runs only on Google Colab, and on TPU Research Cloud after step S0 if
-  a placement comes (not available as of 2026-12-09).
+  a placement comes (not available as of 2026-12-09). CGS research may also run
+  on Kaggle (decision 30, 2026-12-15) under this same rule: checkpoints never go
+  to `/kaggle/working` or a Kaggle dataset, only to private Hugging Face
+  repositories.
   Nothing is trained or stored on the owner's computer.
 - Checkpoints, token files, datasets and result artifacts (logs, plots, zips) are
   stored only in **private** Hugging Face repositories under the owner's account

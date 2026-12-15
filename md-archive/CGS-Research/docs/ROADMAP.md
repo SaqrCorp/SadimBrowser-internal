@@ -30,12 +30,17 @@ order. What was kept from them is listed in §7.3.
 ### 1.1 Platforms
 
 The budget is $0. Company training runs on **Google Colab** (owner, decision 4).
+CGS research may also run on **Kaggle**, research only (owner, decision 30,
+2026-12-15, which supersedes decision 4 for CGS research): every Kaggle
+notebook, dataset and output stays private, and no weights or checkpoints are
+published. TWLM and Zaki train on Colab, one account only.
 TPU Research Cloud (TRC) is in the owner's decisions too, but it is not
 available: the application was sent on 2026-05-24 and has had no reply (row
 below). Plans that would use TRC are blocked until a grant arrives and stay
 planned on Colab; free Colab is the only training compute. CGS_CONTEXT.md §10's hardware line (Kaggle 2×T4
-primary, Lightning AI secondary) is superseded: Kaggle is out for company use and
-Lightning AI is dropped. Kaggle figures stay for reference only. Nothing is
+primary, Lightning AI secondary) is superseded: Lightning AI is dropped, and
+Kaggle is back only for CGS research under decision 30 (row below), not as the
+primary platform and not for any product model. Nothing is
 trained or stored on the owner's computer (decision 24): CPU checks run in CI on
 Blacksmith runners or on a Colab CPU runtime, and every artifact is kept in
 private Hugging Face repositories (§1.6).
@@ -51,7 +56,7 @@ with the $1 cap (decision 15).
 | Google Colab CPU runtime | CPU runs too long for CI, or when CI is busy (decision 24) | Same notebook flow as the GPU runtime, CPU only | Same session limits as the GPU runtime; rows and artifacts leave the runtime at the end of every session (§1.6) |
 | Google Colab, free tier | GPU runs, closed work included (decision 12) | One GPU runtime per session when available. [Colab FAQ](https://research.google.com/colaboratory/faq.html): resources not guaranteed; usage limits, idle timeouts, VM lifetime and GPU types vary and are not published; free notebooks run for at most 12 hours. [Colab Additional Terms](https://research.google.com/colaboratory/tos_v6.html) (2026-08-13) have no non-commercial clause; they forbid sharing accounts and reselling access. | GPU type assumed T4, recorded by §3. Weekly hours unpublished; logged from §3. VMs can vanish: every run checkpoints to a private Hugging Face repository and resumes (§1.6). Each researcher uses their own account. |
 | TPU Research Cloud (TRC) | Blocked until a grant arrives. Planned: larger runs, once code runs on TPU and S0 is done; closed work with a public write-up and no weights (decision 12) | Free Cloud TPU quota ([about](https://sites.research.google/trc/about/), [FAQ](https://sites.research.google/trc/faq/)). **Not available.** The owner sent TRC's interest form on 2026-05-24 from his personal email and has had no reply. The form says TRC is oversubscribed, takes one submission per person, gives no status updates, and writes only if placement becomes possible. No grant has arrived, so anything planned for TRC is blocked until one does. Decision 4 (2026-12-09) kept TRC as an option; that was not a grant. | VMs and storage are billed: step S0, the billing guard (§1.5), first. `mamba-ssm` and `llm.c` are CUDA-only, so TPU runs need the pure-PyTorch reference (through PyTorch/XLA) or a port, checked before the first TPU run. Publications carry: "Research supported with Cloud TPUs from Google's TPU Research Cloud (TRC)". |
-| Kaggle 2×T4 | Reference only; out for company use | Weekly quota "30 hours or sometimes higher", as quoted by a secondary page ([maborak.com](https://www.maborak.com/blog/kaggle-free-gpu-ai-server)) | [Kaggle Terms of Use](https://www.kaggle.com/terms): "only use the Services for your own internal, personal, non-commercial use". Not used for company training. |
+| Kaggle, GPU T4 x2 | CGS research only (decision 30, 2026-12-15): the first GPU session, the resume check and later research stages; output is papers and reports. Notebooks `notebooks/kaggle_*.ipynb` | Weekly GPU quota "30 hours or sometimes higher depending on demand and resources" ([efficient GPU usage](https://www.kaggle.com/docs/efficient-gpu-usage)); a session runs at most 12 hours on CPU or GPU and 9 on TPU, and up to 20 GB in `/kaggle/working` is saved with a version ([notebooks](https://www.kaggle.com/docs/notebooks)); T4 x2 counts toward the quota like one GPU ([product feedback 361104](https://www.kaggle.com/discussions/product-feedback/361104)); a saved version ("Save & Run All") runs in the background with no idle timeout ([product feedback 179158](https://www.kaggle.com/discussions/product-feedback/179158)); private datasets up to 200 GB ([datasets](https://www.kaggle.com/docs/datasets)); secrets through `kaggle_secrets.UserSecretsClient`. The kaggle.com pages are rendered by JavaScript, so their text was read through search-result excerpts on 2026-12-15 (reported) | [Terms](https://www.kaggle.com/terms): "your own internal, personal, non-commercial use", so runs stay research and everything on Kaggle stays private; no weights or checkpoints are published or written to `/kaggle/working` (checkpoints go to private Hugging Face repositories, §1.6). The P100 was retired on 2026-09-15 ([announcement](https://www.kaggle.com/discussions/product-announcements/735239)) and recent PyTorch wheels have no sm_60 kernels ([Kaggle/docker-python#1546](https://github.com/Kaggle/docker-python/issues/1546)), so T4 x2 is the GPU. GPU and Internet need a phone-verified account, and the weekly reset is reported as Saturday 00:00 UTC (both secondary sources, unverified) |
 
 The [NVIDIA T4](https://www.nvidia.com/en-us/data-center/tesla-t4/) peaks at 65
 TFLOPS in mixed FP16/FP32 and 8.1 TFLOPS in FP32, with 16 GB of memory. It has
@@ -123,6 +128,9 @@ cap is $1:
 ### 1.6 Storage: private Hugging Face repositories (decision 24)
 
 Owner decision 24, 2026-12-09: training runs only on Colab (and TRC after S0).
+Decision 30 (2026-12-15) adds Kaggle for CGS research under the same storage
+rule: checkpoints go to private Hugging Face repositories, staged in a temporary
+folder, never to `/kaggle/working`, which becomes the notebook's output.
 Nothing is trained or kept on the owner's computer. Checkpoints, token files,
 datasets and result artifacts are stored **only** in private Hugging Face
 repositories under the owner's account or the Saqr organisation. Google Drive is
@@ -226,6 +234,19 @@ and modded-nanogpt are not in the notebook yet, and neither is CGS v6.0
 (`src/cgs_v6/`, built and run on CPU only). The pre-registration's file name
 uses `s3` for this section, §3; there is no S1 or S2.
 
+**Status, 2026-12-15.** Both arms of this section are ready on Kaggle (decision
+30): `notebooks/kaggle_first_session.ipynb` reruns L0 on the GPU, then runs four
+10-minute arms one after another on one T4: GPT-2 124M, and CGS v6.0 at the
+ablation size (40,016,450 parameters) with the sequential scan in fp16, the
+chunked scan in fp16 and the sequential scan in fp32. The fp16 and fp32 pair
+records `hebb_fast_norm` and `hebb_slow_norm` for red flag 1, without a mark.
+Pre-registration `results/prereg/kaggle-throughput.md`. A resume check
+(`results/prereg/kaggle-stage-resume.md`) trains one small v6.0 run unbroken on
+one T4 and in three resumed pieces from private checkpoints on the other.
+Neither has run. The same code found that `torch.cuda.is_bf16_supported()` says
+True on a T4 since PyTorch 2.4 (emulated bf16), so the benchmark's "auto"
+precision now asks for native bf16 only, as the S3 pre-registration intends.
+
 ## 4. Transformer baseline race
 
 From CGS_CONTEXT.md §9. CGS is compared with a transformer trained by us on the
@@ -311,8 +332,9 @@ one-module run on the P8 grid; P2 to P6 remain proposals.
 | P6 | DenseFormer weighted residual, one run, later | Pagliardini 2024 | One module (backbone residual); low priority |
 
 P7 to P16, from the second pass, are in §6.1.1. P17 to P21, from the third pass
-(evaluation and method only), are in [literature.md](literature.md) §17.8; they
-are proposals, not decisions.
+(evaluation and method only), are in [literature.md](literature.md) §17.8; P22 to
+P25, from the fourth pass (2026-12-15), are in [literature.md](literature.md)
+§18.3. All are proposals, not decisions.
 
 Kept out: Titans, ATLAS, Miras and Hope (no official code, reproduction weak or
 absent), BLT (non-commercial), nGPT (unverified), sparse attention (pays off only
@@ -468,7 +490,7 @@ as history only. Where CGS_CONTEXT.md is older than a decision here, the decisio
 wins. Conflicts among the lower sources need no owner answer
 ([lineage.md](lineage.md)).
 
-### 11.1 Owner decisions, 2026-12-09
+### 11.1 Owner decisions, 2026-12-09 (decision 30: 2026-12-15)
 
 | # | Question | Decision |
 |---|---|---|
@@ -501,8 +523,9 @@ wins. Conflicts among the lower sources need no owner answer
 | 27 | First CPU rerun | P12 stage 1 (curiosity baseline-lag fix) and P16 (the backbone liveness test judged at a fixed accuracy, not a fixed step count) |
 | 28 | Hebbian memory order | The capacity grid P8 first, then the weak-read fix P9 and the delta rule P1 as separate one-module runs on the P8 grid |
 | 29 | Self-vector | Kept in v6.0. SV-P1 now passes only if the SV also beats a learned input bias and a vector frozen at its final value from step 0, both by the P7 gate (P11) |
+| 30 | Compute for CGS research (2026-12-15) | CGS research runs on Kaggle as well as Colab, research only: the output is papers and reports. Every Kaggle notebook, dataset and output stays private; weights and checkpoints are never published. Colab and TRC stay allowed. TWLM and Zaki train on Colab, one account only. Supersedes decision 4 for CGS research. Risk: Kaggle's [Terms of Use](https://www.kaggle.com/terms) allow "your own internal, personal, non-commercial use", so a Kaggle run stays research and everything on Kaggle stays private, with no weights or checkpoints published. Unchanged: Sidra and CGS are never open weights (decision 13), no distillation from other companies' models (decisions 6 and 19), ArabicMMLU and MadinahQA scores stay internal (decision 3) |
 
-Rows 4, 5, 12, 15 and 24 name TRC. TRC is not available (§1.1: interest form
+Row 4 is superseded for CGS research by row 30. Rows 4, 5, 12, 15 and 24 name TRC. TRC is not available (§1.1: interest form
 sent 2026-05-24, no reply), so those rows apply only if a grant arrives; until
 then the parts that need TRC are blocked.
 
@@ -537,6 +560,16 @@ the first CPU rerun; each has a recommendation.
 | d | `[CONFIRM 2026-12-10]` "Same sign on every paired seed" needs every ablation arm on 3 seeds too, not only the baseline. P7's cost cell says 2 extra runs; SV-P1 with its P11 controls is 4 arms, so 12 runs of 0.3B tokens | GPU budget and the calendar | Accept 3 seeds per arm; the costs in §6.1.1 are read as per seed. The PolyPythias pre-check in P7 was not part of decision 25 and is not run unless accepted |
 | e | `[CONFIRM 2026-12-10]` The held-out set for bits per byte has no snapshot, size or dedup rule, FineWeb2 is not in the §11.5 licence table, and EVAL does not say whether bytes are counted before or after the Arabic normalisation | The first bits-per-byte mark | Count bytes on the original UTF-8 text before any normalisation, for every tokeniser; fix the source, date and byte count in the first bits-per-byte pre-registration; check FineWeb2's licence before it is used |
 | f | `[CONFIRM 2026-12-10]` The head-to-head is "100M" CGS (settled table) against the GPT-2 124M transformer (§4), and no 100M CGS configuration is written down | The final race (§4, §8) | Size CGS to about 124M parameters for the race, so the comparison is at equal parameters as well as equal tokens and wall clock; keep 10M to 50M for ablations |
+
+Raised on 2026-12-15 with decision 30 and the Kaggle code. None blocks the
+first Kaggle session or the resume check.
+
+| # | Item | Blocks | Recommendation |
+|---|---|---|---|
+| g | `[CONFIRM 2026-12-15]` Private Kaggle datasets as a second checkpoint store (200 GB private, attached to a notebook as input) | Nothing today; checkpoints go to private Hugging Face repositories (decision 24) | No: keep one store. A dataset is one more place weights could be made public by a click, and Hugging Face's private repositories already refuse public writes in code (`hf_store.py`) |
+| h | `[CONFIRM 2026-12-15]` A resume-equivalence rule: a run continued from checkpoints must end where an unbroken run ends | Any run longer than one session | Keep it an engineering rule, not a contract threshold: the CPU test (`tests/test_stage.py`, bit-identical) stays in CI, and the GPU resume check (`kaggle-stage-resume.md`) must pass before the first stage that spans sessions |
+| i | `[CONFIRM 2026-12-15]` Which long stage runs first on Kaggle, on which data | The first multi-session run | After the first session and the resume check, the Hebbian grid P8 (decision 28) as synthetic stages, which need no data pipeline; FineWeb text stages wait for item e |
+| j | `[CONFIRM 2026-12-15]` How the weekly Kaggle quota (about 30 GPU-hours) is spent and logged | The calendar | Log each session's GPU minutes in the pull request that adds its rows; spend the first week on the first session (about 45 minutes) and the resume check (minutes), then set the calendar from measured tokens per second |
 
 The second-pass proposals were decided by decisions 25 to 29 (§11.4.2). The
 proposals still open (P2 to P6, P10's ablation arms, P12 stage 2, P13) block
