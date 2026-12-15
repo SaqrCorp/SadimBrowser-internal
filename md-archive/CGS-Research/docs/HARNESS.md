@@ -18,9 +18,16 @@ tools are known to work before they judge anything new.
 | `src/cgs_harness/throughput.py` | The 10-minute throughput benchmark ([ROADMAP.md](ROADMAP.md) §3) |
 | `src/cgs_harness/results_log.py` | Writes CSV rows in the `results/README.md` format and the run config to `results/configs/<hash>.json`. The `hardware` column comes from the `CGS_HARDWARE` environment variable when set (CI and Colab set it), else `cpu-<arch>` |
 | `src/cgs_harness/hf_store.py` | Private Hugging Face storage (decision 24): `CheckpointStore` saves one commit per checkpoint, keeps the last 2 plus the best, and resumes from the newest; `upload_artifacts` sends a results folder to a private dataset. Both refuse a public repository |
+| `src/cgs_harness/runtime.py` | Where the code is running (Kaggle, Colab, CI), the GPU label for the `hardware` column (`kaggle-t4x2`, `colab-t4`), the secrets (environment first, then Kaggle's `UserSecretsClient` or Colab's `userdata`), the session clock (12 hours, minus a reserve) and an early failure on a GPU current PyTorch cannot run (the sm_60 P100). Reads only; never prints a secret |
+| `src/cgs_harness/stage.py` | Resumable stages (`STAGES`, first `resume-check`): one segment per session resumes from the newest private checkpoint, trains on batches drawn from `batch_seed(seed, step)` until the stage ends or the clock says stop, saves (also every 60 minutes, [ROADMAP.md](ROADMAP.md) §1.6), evaluates and writes one row to `results/stages.csv`; `judge_resume` compares an unbroken and a segmented run |
+| `src/cgs_harness/cloud.py` | One command per notebook step: `env`, `first-session`, `s3`, `resume-check`, `stage`, `push`. Every command but `push` ends by pushing the new rows to a `<platform>-results/<time>` branch and `results/` to the private `cgs-results` dataset |
 | `src/cgs_harness/runs.py` | The logged CPU runs: `ladder`, `synthetic`, `bpb-demo`. Every setting and pass mark is copied from a pre-registration in `results/prereg/` |
 | `tests/` | CPU checks run by CI |
+| `notebooks/kaggle_first_session.ipynb` | Kaggle GPU T4 x2: L0 on the GPU and four throughput arms (pre-registered in `results/prereg/kaggle-throughput.md`), about 45 minutes |
+| `notebooks/kaggle_stage.ipynb` | Kaggle: one segment of a resumable stage; set `STAGE` and `RUN_TAG`, and rerun with the same tag to resume. First stage: `resume-check` (`results/prereg/kaggle-stage-resume.md`) |
 | `notebooks/throughput_benchmark_colab.ipynb` | Colab: L0 on the GPU, then the throughput benchmark; uploads the results folder to the private `{HF_NAMESPACE}/cgs-results` dataset and pushes the CSV rows to a `colab-results/<time>` branch |
+| `notebooks/README.md` | The owner's steps for each notebook and where each secret goes |
+| `scripts/make_notebooks.py` | Writes every notebook; `--check` exits 1 when a committed notebook differs. Notebooks are never edited by hand |
 | `.github/workflows/ci.yml` | `uv sync --locked`, then `uv run pytest`, on `blacksmith-4vcpu-ubuntu-2604` |
 | `.github/workflows/cpu-runs.yml` | `CPU runs`, started by hand: one pre-registered CPU run on `blacksmith-4vcpu-ubuntu-2604`, then commits the new rows to the branch it ran on |
 
@@ -34,6 +41,15 @@ uv run python -m cgs_harness.runs ladder                 # L1 to L3 -> results/l
 uv run python -m cgs_harness.runs synthetic [--round r2] # L6 -> results/harness.csv
 uv run python -m cgs_harness.runs bpb-demo               # bits per byte -> results/harness.csv
 uv run python -m cgs_harness.throughput --preset tiny --minutes 0.5 --device cpu
+uv run python scripts/make_notebooks.py [--check]         # write or check the notebooks
+
+# GPU sessions: what the notebooks call (Kaggle or Colab, never the owner's computer)
+python -m cgs_harness.cloud env --strict                  # GPU, PyTorch and secrets; exit 2 on an unusable GPU
+python -m cgs_harness.cloud first-session                 # L0 and the four throughput arms
+python -m cgs_harness.cloud s3 [--with-compiled]          # the GPT-2 124M throughput run
+python -m cgs_harness.cloud resume-check --run-tag r1     # unbroken arm on GPU 0, segmented arm on GPU 1, judge row
+python -m cgs_harness.cloud stage --stage <name> --run-tag <tag>  # one segment of a stage in stage.STAGES
+python -m cgs_harness.cloud push --what <label>           # push rows and results/ (the others call it)
 ```
 
 A new experiment gets a new pre-registration file first, then code that copies
@@ -41,7 +57,8 @@ its settings, then the run. Pre-registrations are never edited after their run.
 
 **Where runs happen (decision 24).** Not on the owner's computer. CPU runs go
 through the `CPU runs` workflow (Actions tab, Run workflow, pick the branch and
-the run) or a Colab CPU runtime; GPU runs through the Colab notebook. The
+the run) or a Colab CPU runtime; GPU runs through the Colab notebook or, for
+CGS research only, the Kaggle notebooks (decision 30). The
 commands above are what those call. Checkpoints and artifacts go only to private
 Hugging Face repositories ([ROADMAP.md](ROADMAP.md) §1.6); CSV rows go to git.
 
@@ -75,12 +92,68 @@ marks compare against the transformer's measured score, not a fixed 0.90.
   dependency ([DEPENDENCIES.md](DEPENDENCIES.md)).
 - On CPU, "native" fp16 and bf16 are computed by casting, not by low-precision
   hardware, so they approximate what a GPU does. The notebook reruns L0 on CUDA.
-- The notebook clones the private repository with a Colab secret `GH_TOKEN` and
-  branch `main`.
+- Every notebook clones the private repository with the GitHub token secret
+  (`GITHUB_TOKEN` on Kaggle; `GH_TOKEN` or `GITHUB_TOKEN` on Colab) at
+  `REF = "main"`. Set `REF` to a branch to run code that is not merged yet.
+- Since PyTorch 2.4, `torch.cuda.is_bf16_supported()` is True on a T4 because
+  bf16 is emulated there. `throughput.pick_dtype` passes
+  `including_emulation=False`, so "auto" picks fp16 on a T4 and bf16 only where
+  the hardware has it.
+- `results_log.append_row` holds an `fcntl` lock on the CSV while it appends, so
+  the two processes of the resume check (one per GPU) can write to one file.
+- On Kaggle, checkpoints never go to `/kaggle/working`: that folder is saved
+  with the notebook version. Only CSV files are copied to the output.
 - `git_commit` ends in `+dirty` when `src/`, `pyproject.toml` or `uv.lock` differ
   from the commit; edits to documents do not mark a run dirty.
 
+## 5. GPU sessions on Kaggle and Colab (decision 30, 2026-12-15)
+
+CGS research may run on Kaggle's GPU T4 x2 as well as free Colab: research
+only, every notebook, dataset and output private, and no weights or
+checkpoints published ([ROADMAP.md](ROADMAP.md) §11.1, decision 30). TWLM and
+Zaki never train on Kaggle. Nothing below has run yet.
+
+How a session works:
+
+1. The notebook reads the secrets, clones the repository at `REF` into a
+   temporary folder, installs it and calls `python -m cgs_harness.cloud env
+   --strict`, which stops at once on a GPU PyTorch cannot use (the P100 was
+   retired on 2026-09-15 and has no sm_60 kernels in current PyTorch).
+2. It runs one command. `stage` loads the newest checkpoint from the private
+   repository `<ns>/cgs-ckpt-<stage>-<tag>`, trains until the stage is done or
+   `runtime.session()` says 45 minutes are left, evaluates, saves and writes
+   one row.
+3. The command pushes the rows to a `kaggle-results/<time>` (or
+   `colab-results/<time>`) branch and `results/` to the private dataset. The
+   owner opens a pull request from that branch, so rows reach `main` by review.
+4. The next session, started with the same `RUN_TAG`, resumes where the last
+   one saved. If a session was cut before it wrote its row, the next one writes
+   a "recovered" row first.
+
+Kaggle facts behind the defaults, checked 2026-12-15 (search excerpts; the
+pages need JavaScript): a weekly GPU quota of "30 hours or sometimes higher
+depending on demand and resources"; 12-hour sessions on CPU or GPU, 9 on TPU;
+T4 x2 counts as one GPU against the quota; Save & Run All runs to the end with
+the browser closed, while an open editor idles out after about 20 minutes.
+Secondary sources only: secrets do not reach kernels pushed through the API,
+phone verification is needed for GPU and Internet, and the weekly reset is
+Saturday 00:00 UTC.
+
 ## What this teaches
+
+- **Exact resume.** A run that stops and resumes should end where an unbroken
+  run ends. That needs every piece of state in the checkpoint (weights with
+  buffers, optimiser moments, the fp16 loss scaler, the step and the random
+  generators) and data that depends only on the step (`batch_seed(seed,
+  step)`), not on how many batches this process has drawn. The resume check
+  measures the difference instead of assuming it is zero; on GPU some kernels
+  are not deterministic, so its mark is pre-registered, not exact.
+- **Why two GPUs run one arm each.** The reference scan spends most of its time
+  in a Python loop, so two arms on two GPUs would compete for the CPU and change
+  each other's tokens per second. The throughput arms run one after another;
+  the resume check, which judges final weights and loss, not speed, uses both.
+- **Emulated is not native.** A library can say a format is "supported" when it
+  is emulated in a slower one. Ask for native support when the point is speed.
 
 - **Test the ruler before measuring with it.** Every metric here was first run on
   a model whose behaviour is known: a transformer should overfit one batch and

@@ -261,3 +261,22 @@ P21 ([literature.md](literature.md) §17.8), are proposals, not decisions.
 | [Lin et al. 2025, sparse memory finetuning](https://arxiv.org/abs/2510.15103) | Learning new facts costs 89% of NaturalQuestions F1 with full finetuning and 11% with sparse memory updates. | Q5 and the Hebbian memory: an external reference for a memory that stores facts without forgetting (P20). |
 | [BaseCal, Tan et al. 2026](https://arxiv.org/abs/2601.03042) | Post-trained models are more miscalibrated than their base models. | [EVAL.md](EVAL.md) §5. Measure calibration on the base model first (P21). |
 | [Zhou et al. 2025, multilingual calibration](https://arxiv.org/abs/2510.03136) | Calibration error is several times higher outside English; Arabic ECE 33.06 in one 8B family. | [EVAL.md](EVAL.md) §5. Arabic and English calibration reported separately (P21). |
+
+## 15. Recall, Hebbian memory and seed noise (fourth pass, 2026-12-15)
+
+Added 2026-12-15 by the fourth literature pass. Each arXiv source was checked
+against the arXiv API and its abstract page on that date; full texts were not
+read. The full set of 15, with numbers, is in [literature.md](literature.md)
+§18; these are the sources that most change what the first GPU runs measure.
+The follow-ups they imply, P22 to P25 ([literature.md](literature.md) §18.3),
+are proposals, not decisions.
+
+| Work | What it shows (reported) | Bearing on CGS |
+|---|---|---|
+| [Dennis 2026, direct access attention](https://arxiv.org/abs/2611.38402) | "A selective state-space model with the same state size performs at chance beyond 32 pairs." | [hebbian-memory](contracts/hebbian-memory.md). MQAR can show a memory gain that bits per byte misses (P22). |
+| [Arora et al. 2025, mechanistic evaluation](https://arxiv.org/abs/2505.15105) | Mamba implements induction through its short convolutions, not through the SSM. | [mamba-backbone](contracts/mamba-backbone.md). A recall gain is checked against a run without the convolution (P22). |
+| [Shin et al. 2026, recurrent-state quantization](https://arxiv.org/abs/2611.38968) | A delta-rule state is far more precision-sensitive than a Mamba-2 state (inference, 0.8B and up). | The Hebbian state in fp32 under fp16 autocast, as one run (P23). |
+| [Singh 2026, EMA is not all you need](https://arxiv.org/abs/2604.08556) | A 130M EMA-only language model reaches C4 perplexity 260, 8 times GPT-2. | The Hebbian grid P8 (decision 28): fixed-rate traces may lose token identity. |
+| [Teke 2026, ufakzeka-1](https://arxiv.org/abs/2609.25081) | At 151M "single-seed comparisons at this scale are uninformative". | P7 noise gate and owner item d (3 seeds per arm, P24). |
+| [Xin et al. 2026, parallelism layout](https://arxiv.org/abs/2611.15271) | In fp16 a layout change alone moves a model 0.58 times as much as a new seed; resuming late barely changes the final model. | Resumable stages on Kaggle and Colab: log GPU count and resume step (P24, owner item h). |
+| [Paudel et al. 2026, linger and lose](https://arxiv.org/abs/2609.32902) | A WSD schedule with a 10% cooldown raises knowledge capacity 2.7 to 4.3 times at 25M to 50M over cosine. | Both GPT-2 arms, one pre-registered change (P25). |

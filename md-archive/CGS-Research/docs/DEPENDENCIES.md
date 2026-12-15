@@ -45,10 +45,13 @@ Pinned by commit ([AGENTS.md](../AGENTS.md) §2).
 - `mamba-ssm`, `causal-conv1d`, llm.c, modded-nanogpt: not installed. They need
   CUDA, and each will be checked against the pure-PyTorch reference before use
   (rule 9). Adding any of them needs a row here first.
-- Google Colab's own packages are used only inside the notebook and are not
-  part of the lock.
-- `huggingface_hub` (`>=1.2`, installed by the Colab notebook only, not in the
-  lock): writes checkpoints and artifacts to private Hugging Face repositories
+- Google Colab's and Kaggle's own packages (`google.colab.userdata`,
+  `kaggle_secrets`) are used only inside the notebooks and by
+  `cgs_harness.runtime.secret`, imported lazily; they are not part of the lock.
+  Both platforms bring their own CUDA PyTorch, and its version goes into every
+  row.
+- `huggingface_hub` (`>=1.2`, installed by the Colab and Kaggle notebooks only,
+  not in the lock): writes checkpoints and artifacts to private Hugging Face repositories
   (decision 24, [ROADMAP.md](ROADMAP.md) §1.6). 1.2.0 is the first version that
   retries rate-limited (429) calls by itself; 2.6.0 was the newest on PyPI on
   2026-12-09. `cgs_harness.hf_store` imports it lazily, so CI and the tests never

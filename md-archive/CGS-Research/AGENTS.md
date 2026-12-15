@@ -47,8 +47,12 @@ and some liveness tests and failed L5 (CU-I2), SV-L, FI-L, MB-L and HM-P1
 (`docs/V6.md` §3). Decisions 25 to 29 set what follows: the P7 noise gate for
 every bits-per-byte gain, the first CPU rerun (P12 stage 1 and P16), then the
 Hebbian grid P8, then P9 and P1. TPU Research Cloud is not available (applied
-2026-05-24, no reply), so free Colab is the only training compute. Six owner
-items from the 2026-12-10 audit are open (`docs/ROADMAP.md` §11.3).
+2026-05-24, no reply). Free Colab is the training compute, and since decision 30
+(2026-12-15) CGS research also runs on Kaggle, research only and private, with
+no weights or checkpoints published; the Kaggle notebooks for the first GPU
+session and a resume check are ready and have not run. Ten owner items are open
+(`docs/ROADMAP.md` §11.3: a to f from the 2026-12-10 audit, g to j from
+2026-12-15).
 
 ## 2. Fast facts
 
@@ -57,9 +61,9 @@ items from the 2026-12-10 audit are open (`docs/ROADMAP.md` §11.3).
 | Package manager | uv 0.13.4, Python 3.12 (`.python-version`), lockfile `uv.lock`; CPU-only torch from the explicit `pytorch-cpu` index. Every dependency and its reason: `docs/DEPENDENCIES.md` |
 | Dev / build / lint / test | `uv sync`; `uv run pytest` (CPU tests in `tests/`). Runs: `uv run python -m cgs_l0_reference.run_l0`, `uv run python -m cgs_harness.runs {ladder,synthetic,bpb-demo}`, `uv run python -m cgs_harness.throughput` (`docs/HARNESS.md` §2); v6.0 ladder: `uv run python -m cgs_v6.ladder {l1-l3,l5,mb-live,hm-live,mb-p1,hm-p1}`; first CPU rerun: `{p12,p16-lr3e-4,p16-lr1e-3,p16-lr3e-3,p16-judge}` (`docs/V6.md` §2). No linter yet |
 | Deploy | Nothing is deployed. Outputs are papers and reports, published on the website once cleared |
-| Compute | $0. Nothing is trained or stored on the owner's computer (decision 24). CPU runs in CI with the `CPU runs` workflow (`.github/workflows/cpu-runs.yml`, Blacksmith runner) or on a Colab CPU runtime. GPU runs on Google Colab's free tier. TPU Research Cloud is not available (no placement, `docs/ROADMAP.md` §1.1); if one comes, larger runs go there behind a $1 hard spending cap and billing alert (step S0, the billing guard). Colab, and TRC only if a placement comes; Kaggle is out for company use and Lightning AI is dropped, superseding `CGS_CONTEXT.md` §10. Closed Sidra and CGS work may run on private Colab, and on TRC with a public write-up and no weights (decision 12, 2026-12-09) |
+| Compute | $0. Nothing is trained or stored on the owner's computer (decision 24). CPU runs in CI with the `CPU runs` workflow (`.github/workflows/cpu-runs.yml`, Blacksmith runner) or on a Colab CPU runtime. GPU runs on Google Colab's free tier and, for CGS research only, on Kaggle's GPU T4 x2 (decision 30, 2026-12-15: research only, every Kaggle notebook, dataset and output private, no weights or checkpoints published; Kaggle's terms say "your own internal, personal, non-commercial use"). TWLM and Zaki train on Colab, one account only. TPU Research Cloud is not available (no placement, `docs/ROADMAP.md` §1.1); if one comes, larger runs go there behind a $1 hard spending cap and billing alert (step S0, the billing guard). Lightning AI is dropped, superseding `CGS_CONTEXT.md` §10. Closed Sidra and CGS work may run on private Colab, and on TRC with a public write-up and no weights (decision 12, 2026-12-09) |
 | Storage | Checkpoints, token files, datasets and result artifacts only in private Hugging Face repositories under the owner's account or the Saqr organisation (`src/cgs_harness/hf_store.py`, `docs/ROADMAP.md` §1.6); never Google Drive, never git. CSV rows and configs go to git |
-| Run logs | CSV files in `results/` (`ladder.csv`, `harness.csv`, `throughput.csv`), configs in `results/configs/`, pre-registrations in `results/prereg/` (`results/README.md`) |
+| Run logs | CSV files in `results/` (`ladder.csv`, `harness.csv`, `throughput.csv`, `stages.csv`), configs in `results/configs/`, pre-registrations in `results/prereg/` (`results/README.md`) |
 | CI | `.github/workflows/ci.yml`: `uv sync --locked`, then `uv run pytest`, on `blacksmith-4vcpu-ubuntu-2604`, actions pinned by commit. New workflows follow the same runner and pinning rules |
 | Licence | Not chosen. The repository is private; add a `LICENSE` once decided. |
 | Branches | `main`; feature branches `<github-login>/<slug>` |
@@ -82,15 +86,16 @@ items from the 2026-12-10 audit are open (`docs/ROADMAP.md` §11.3).
 | `docs/ARCHITECTURE.md` | The six v6.0 modules, their evidence and red flags, the v5.5 to v6.0 fixes, where each v6 proposal item sits, hypotheses H1 to H6, the published claims mapped to modules | The working description of CGS; a direction is not a result |
 | `docs/contracts/` | `README.md` (the contract template, the model-level faults in the legacy code, the "healthy v6.0" rule) and one contract per v6.0 module: purpose, interface, invariants, liveness test, ablation pass/fail, the legacy faults with the check v6.0 must pass, and "What this teaches": `mamba-backbone.md`, `hebbian-memory.md`, `self-vector.md`, `curiosity.md`, `fitra.md`, `coherence-loss.md` | Drafted 2026-12-09 by [code]smith on the owner's instruction and accepted by the owner the same day (decision 23); every threshold marked "accepted 2026-12-09" and listed in `docs/ROADMAP.md` §11.4.1. Module code follows its contract (rule 1); thresholds never move after a run; a change needs a new owner decision first. Each §4 also holds an "Accepted tightening" block (decisions 25 to 29, 2026-12-09): measured without a pass/fail mark in its first run, binding from the next pre-registration |
 | `docs/PHILOSOPHY.md` | Saqr Tech's behaviour principles for Sidra and CGS (honest, calm, grounded, non-sycophantic, non-manipulative, says "I don't know", knows it is an AI, human dignity and agency, Arabic-first grounding), each mapped to Fitra, the identity and ethics data we write, and an evaluation check | Our own words, paraphrase only; "aligns with" the Pro-Human AI Declaration (not signed); identity and ethics data is written from it |
-| `docs/literature.md` | Literature survey, 2024 to 2026-12-09: checked sources for GatedDeltaNet-2, Mamba-3 and gated attention; linear attention and SSMs, hybrids, test-time memory, sinks and sparse attention, MoE, multi-token prediction, byte-level models, optimisers, residual variants, data efficiency, Arabic models, self-models and calibration; flags for unreproduced claims; §16, the second pass (2026-12-09): evidence for and against each v6.0 module (test-time memory, self-vector, curiosity, Fitra) and on seed noise, liveness and thresholds, with capacity and lag analyses; §17, the third pass (2026-12-10): Arabic models, data and evaluation, the bar a small model must clear, SSM precision and kernels, knowledge injection and calibration, with proposals P17 to P21 | Only papers that were opened; each row names the CGS module it touches and whether it fits a one-module ablation; proposals go to `docs/ROADMAP.md` §6.1 |
+| `docs/literature.md` | Literature survey, 2024 to 2026-12-09: checked sources for GatedDeltaNet-2, Mamba-3 and gated attention; linear attention and SSMs, hybrids, test-time memory, sinks and sparse attention, MoE, multi-token prediction, byte-level models, optimisers, residual variants, data efficiency, Arabic models, self-models and calibration; flags for unreproduced claims; §16, the second pass (2026-12-09): evidence for and against each v6.0 module (test-time memory, self-vector, curiosity, Fitra) and on seed noise, liveness and thresholds, with capacity and lag analyses; §17, the third pass (2026-12-10): Arabic models, data and evaluation, the bar a small model must clear, SSM precision and kernels, knowledge injection and calibration, with proposals P17 to P21; §18, the fourth pass (2026-12-15): recall in SSMs, Hebbian memory, seed noise and training on free GPUs, with proposals P22 to P25 | Only papers that were opened; each row names the CGS module it touches and whether it fits a one-module ablation; proposals go to `docs/ROADMAP.md` §6.1 |
 | `docs/ROADMAP.md` | Compute (Colab and TRC) and time estimates, step S0 (billing guard, $1 cap), where closed work may run, CPU validation ladder, throughput benchmark, transformer baseline race, v6.0 baseline, ablations in order, later axes, deferred and out-of-scope work, final run, run rules, outputs, owner decisions and precedence, the Cosmopedia-v2 exception (OpenHermes-2.5 dropped), open items that block work, settled items, proposed ablations (§6.1), training data licences (§11.5), CGS_CONTEXT.md §13 item by item; second-pass items P7 to P16 (§6.1.1) and the owner's decisions on them (decisions 25 to 29, §11.4.2) | Recompute every estimate after the throughput benchmark; thresholds pre-registered before each run |
 | `docs/EVAL.md` | Validation ladder and synthetic tasks (MAD, copy, selective copy, MQAR, induction), held-out bits per byte with baseline sanity numbers, knowledge injection, calibration, long context and cost, the OALL v2 task list run on our own compute, English sanity checks, contamination, pinned settings, reporting template | Same settings for every model; bits per byte across tokenisers; own runs never mixed with leaderboard numbers |
-| `docs/RESEARCH.md` | Related work by topic: what each source shows and which question or stage it informs | Every link opened or checked against the arXiv API; add the date when adding a source. §13 lists the second-pass sources that most change a test; §14 the third-pass sources that change how results are measured |
+| `docs/RESEARCH.md` | Related work by topic: what each source shows and which question or stage it informs | Every link opened or checked against the arXiv API; add the date when adding a source. §13 lists the second-pass sources that most change a test; §14 the third-pass sources that change how results are measured; §15 the fourth-pass sources (2026-12-15) that change what the first GPU runs measure |
 | `archive/legacy-2026/` | The owner's legacy Sidra and CGS files, received 2026-12-09: `sidra.py`, `CGS.py`, `CGS_100M.py`, `SIDRA_V6_DESIGN.md`, `SIDRA_CGS_V6_PREPLAN_FINAL.md`, `RESEARCH_GUIDE.md`, `current-state.md`, the v5 note and report PDFs, the ASIDE paper; `README.md` lists them | **Read-only.** Never edited, imported or run (rule 1); superseded by `docs/`; read in `docs/lineage.md` and each contract's §6. No weights ever go here |
 | `results/README.md` | The CSV format for run logs: required columns (including `peak_rss_gb`), `metric_<name>` columns, monitoring names, internal-only sets, and the files below | Every run, including failed ones, is a row; CC BY-NC set scores may be logged here and are never copied into a public report |
-| `results/ladder.csv`, `results/harness.csv`, `results/throughput.csv` | Run rows: L0 and L1 to L3; synthetic tasks and the bits-per-byte demo; throughput | Written only by `src/cgs_harness/results_log.py` or the Colab notebook; rows never edited |
+| `results/ladder.csv`, `results/harness.csv`, `results/throughput.csv` | Run rows: L0 and L1 to L3; synthetic tasks and the bits-per-byte demo; throughput (CGS rows add `hebb_fast_norm`, `hebb_slow_norm`, `metric_params`) | Written only by `src/cgs_harness/results_log.py`; rows never edited |
+| `results/stages.csv` | Resumable stage rows, one per session segment (`metric_run`, `metric_segment`, `metric_start_step`, `metric_final`, `metric_param_digest`), and the resume-check judge rows | Written by `src/cgs_harness/stage.py`; a session cut before its row was written gets a "recovered" row on the next resume |
 | `results/configs/` | Full config of each run as JSON, named by `config_hash` | Written by the harness |
-| `results/prereg/` | One pre-registration per experiment; `v6.0-cpu-rerun-p12-p16.md` is the first CPU rerun (decision 27) | Committed before its runs; never edited after them (rule 4) |
+| `results/prereg/` | One pre-registration per experiment; `v6.0-cpu-rerun-p12-p16.md` is the first CPU rerun (decision 27); `kaggle-throughput.md` and `kaggle-stage-resume.md` the first Kaggle session and the resume check (decision 30) | Committed before its runs; never edited after them (rule 4) |
 | `docs/HARNESS.md` | Layout, commands, results so far and gotchas of the harness and the L0 reference scan | Update with every harness change |
 | `docs/DEPENDENCIES.md` | Every tool, package and CI action with its version and one-line reason | A row before any new dependency |
 | `src/cgs_l0_reference/` | Ladder rung L0: the pure-PyTorch selective scan (sequential specification and chunked form) and causal convolution, and `run_l0.py` for its checks | The reference every fast kernel is checked against (rule 9); not a CGS module |
@@ -99,15 +104,19 @@ items from the 2026-12-10 audit are open (`docs/ROADMAP.md` §11.3).
 | `docs/V6.md` | Where each contract lives in code, ladder commands, results and "What this teaches" | Update with every v6 code change or run |
 | `results/v6-ladder.csv`, `results/v6-synthetic.csv` | v6.0 ladder rows (L1 to L5, L4 liveness, and the P12 and P16 rerun rows) and L6 synthetic rows | Written by `src/cgs_v6/ladder.py`; rows never edited |
 | `tests/` | CPU tests for the above, run by CI | |
-| `notebooks/throughput_benchmark_colab.ipynb` | Colab: L0 on the GPU, then the 10-minute throughput benchmark; uploads the results folder to the private `{HF_NAMESPACE}/cgs-results` dataset and pushes the CSV rows to a `colab-results/<time>` branch | Colab secrets `GH_TOKEN` (contents read and write), `HF_TOKEN`, `HF_NAMESPACE`; saves no checkpoint |
-| `src/cgs_harness/hf_store.py` | Private Hugging Face storage: `CheckpointStore` (one commit per save, keep last 2 plus best, resume from newest), `upload_artifacts` | Creates every repository private and refuses a public one; imports `huggingface_hub` lazily, so it is not in the lock (decision 24) |
+| `notebooks/` | `kaggle_first_session.ipynb` (L0 and four throughput arms), `kaggle_stage.ipynb` (a resumable stage; first `resume-check`), `throughput_benchmark_colab.ipynb` (L0 and the GPT-2 throughput run), and `README.md` (owner steps, where each secret goes) | Written by `scripts/make_notebooks.py`, never by hand; a notebook holds only the bootstrap and calls to `cgs_harness.cloud`. Secrets: `GITHUB_TOKEN` (Colab also `GH_TOKEN`), `HF_TOKEN`, optional `HF_NAMESPACE` |
+| `scripts/make_notebooks.py` | Writes every notebook; `--check` exits 1 when a committed one differs | `tests/test_notebooks.py` runs the check and parses every code cell |
+| `src/cgs_harness/runtime.py` | Platform (Kaggle, Colab, CI), GPU label (`kaggle-t4x2`), secrets from the environment, Kaggle or Colab, the session clock (12 h, a 45-minute reserve), and an early failure on a GPU PyTorch cannot run (sm_60 P100) | Reads only; never prints a secret |
+| `src/cgs_harness/stage.py` | Resumable stages (`STAGES`): each session resumes from the newest private checkpoint, trains until done or the session clock stops it, saves, logs one row; the resume-check judge | Exact resume on CPU (model with buffers, optimiser, fp16 scaler, step, RNG; data from `batch_seed`); a resume with another config hash is refused; checkpoints never in git or `/kaggle/working` |
+| `src/cgs_harness/cloud.py` | One command per notebook step: `env`, `first-session`, `s3`, `resume-check`, `stage`, `push` | Each run ends by pushing rows to a `<platform>-results/<time>` branch and `results/` to the private dataset; on Kaggle CSVs only are copied to the notebook output |
+| `src/cgs_harness/hf_store.py` | Private Hugging Face storage: `CheckpointStore` (one commit per save, keep last 2 plus best, resume from newest; used by `stage.py`), `upload_artifacts` | Creates every repository private and refuses a public one; imports `huggingface_hub` lazily, so it is not in the lock (decision 24) |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Project metadata, locked versions, Python version | Change with `uv`, and record the reason in `docs/DEPENDENCIES.md` |
 | `.github/workflows/ci.yml` | CI: install from the lock, run the CPU tests | Blacksmith runner, actions pinned by commit |
 | `.github/workflows/cpu-runs.yml` | `CPU runs`, started by hand: one pre-registered CPU run (L0, the harness runs, or a v6.0 ladder command `v6-l1-l3` to `v6-hm-p1`, or the first rerun's `v6-p12`, `v6-p16-lr…` and `v6-p16-judge`) on a Blacksmith runner, then commits the new `results/` rows to the branch it ran on | Where CPU runs happen (decision 24); `contents: write`; writes no checkpoint |
 | `.gitignore` | Ignores the virtual environment, caches and checkpoints | |
 | `.agents/memory/no-open-weights.md` | Sidra and CGS are never open weights; Zaki may be | Owner rule; wins over any plan or archived note |
 | `.agents/memory/research-plan.md` | How CGS work is planned and reported: CGS_CONTEXT.md first, rules 1 to 11, version names internal only, CSV logs, data rules and the one exception | |
-| `.agents/memory/compute-and-licences.md` | Colab (TRC only if a placement comes; not available), never Kaggle; TRC spend capped first; CC BY-NC eval sets internal only | Owner decisions, 2026-12-09 |
+| `.agents/memory/compute-and-licences.md` | Colab (TRC only if a placement comes; not available); Kaggle for CGS research only, private, no weights published (decision 30); TRC spend capped first; CC BY-NC eval sets internal only | Owner decisions, 2026-12-09 and 2026-12-15 |
 | `.agents/memory/storage-private-hf.md` | Train on Colab (TRC after S0, if a placement comes), never on the owner's computer; artifacts only in private Hugging Face repositories; CSV rows to git; CPU runs in CI or Colab | Owner decision 24, 2026-12-09 |
 | `.agents/memory/legacy-archive.md` | How the legacy files are used: evidence only, never code to copy or run; their plans to publish weights are overridden | |
 
@@ -150,11 +159,22 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
   that leave the accepted design unchanged by default: `CGSConfig.cur_ema` and
   `cur_bias_correct` (the P12 stage 1 curiosity baseline), and
   `train_on_task(eval_every=N)` (the accuracy curve P16 is judged on).
-- No data pipeline and no checkpoints yet. Checkpoints, when they exist, go
-  through `hf_store.CheckpointStore` to a private Hugging Face model repository,
-  one per run, and stay out of git (`.gitignore`). CPU runs happen in the
-  `CPU runs` workflow or on Colab; `results_log` takes the `hardware` label from
-  `CGS_HARDWARE` there.
+- No data pipeline and no checkpoints yet. Checkpoints go through
+  `hf_store.CheckpointStore` to a private Hugging Face model repository, one per
+  run (`<ns>/cgs-ckpt-<stage>-<tag>[-<arm>]`), and stay out of git
+  (`.gitignore`). CPU runs happen in the `CPU runs` workflow or on Colab;
+  `results_log` takes the `hardware` label from `CGS_HARDWARE` there.
+- GPU sessions (decision 30): a generated notebook reads the secrets, clones the
+  repository into a temporary folder and calls `python -m cgs_harness.cloud`.
+  `env` checks the GPU and secrets; `first-session` and `s3` run L0 and the
+  throughput arms; `stage` runs one segment of a stage from `stage.STAGES`: it
+  loads the newest checkpoint, trains on batches drawn from
+  `batch_seed(seed, step)` until the stage ends or `runtime.session()` says 45
+  minutes are left, evaluates, logs one row in `results/stages.csv` and saves.
+  `resume-check` runs the unbroken arm on GPU 0 and the segmented arm (three
+  processes of 1,000 steps) on GPU 1, then writes a judge row. Every command
+  ends with `push`. `results_log.append_row` holds an `fcntl` lock on the CSV so
+  the two GPUs' processes can append to one file.
 
 ## 5. Invariants
 
@@ -220,8 +240,11 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
   and listed in `docs/ROADMAP.md` §11.3. Questions that only reconcile old
   experiments are recorded in `docs/lineage.md` §6 as historical, not needed.
 - Company training runs on Google Colab; TPU Research Cloud only if a placement
-  comes (not available as of 2026-12-09, `docs/ROADMAP.md` §1.1). Never Kaggle
-  (its terms are personal and non-commercial); Lightning AI is dropped. Closed
+  comes (not available as of 2026-12-09, `docs/ROADMAP.md` §1.1). CGS research
+  may run on Kaggle (decision 30, 2026-12-15): research only, every notebook,
+  dataset and output private, no weights or checkpoints published or written to
+  `/kaggle/working`, because Kaggle's terms are personal and non-commercial.
+  TWLM and Zaki train on Colab, never Kaggle. Lightning AI is dropped. Closed
   Sidra and CGS work may run on private Colab, and on TRC, if a grant arrives,
   with a public write-up and no weights released (decision 12, 2026-12-09).
 - Nothing is trained or stored on the owner's computer. Checkpoints, token
@@ -272,8 +295,23 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
 - On CPU, "native" fp16 and bf16 in the L0 checks are emulated by casting; they
   passed on CPU, which does not prove a GPU passes. The Colab notebook reruns L0
   on CUDA.
-- The Colab notebook clones the private repository with a `GH_TOKEN` secret and
-  `BRANCH = "main"`.
+- Every notebook clones the private repository with the GitHub token secret and
+  `REF = "main"`; set `REF` to a branch to run code that is not merged. Notebooks
+  are written by `scripts/make_notebooks.py`: the hand-edited Colab notebook had a
+  SyntaxError (a missing comma in the secrets `assert`), fixed on 2026-12-15 by
+  regenerating it.
+- Since PyTorch 2.4, `torch.cuda.is_bf16_supported()` returns True on a T4
+  (emulated bf16). `throughput.pick_dtype` asks for native bf16 only
+  (`including_emulation=False`), so "auto" means fp16 on a T4.
+- Kaggle: the P100 was retired on 2026-09-15 and current PyTorch has no sm_60
+  kernels, so pick GPU T4 x2; `cloud env --strict` stops on an unusable GPU.
+  Secrets reach a notebook run from the web editor (Save & Run All); a
+  secondary source says they do not reach kernels pushed through the API, so
+  runs start from the editor. An open editor session idles out after about 20
+  minutes; a saved version does not.
+- On T4 x2 the throughput arms run one after another on GPU 0, not side by side:
+  the reference scan's per-step cost is Python-bound, so a second process would
+  change the measurement. The resume check uses both GPUs.
 - Synthetic results on the transformer baseline (`results/harness.csv`): round 1
   (copy 1,500 steps, the other tasks 3,000) passed copy only; round 2 (10,000 steps) passed selective copy
   and induction, and MQAR missed at 0.885 against 0.90. The contracts compare
@@ -288,8 +326,9 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
   legacy files say "Saqr Corp" too.
 - `CGS_CONTEXT.md` is older than some owner decisions. Its §10 hardware line
   (Kaggle 2×T4 primary, Lightning AI secondary) is superseded by decision 4
-  (Colab, and TRC if a placement comes). Do not reintroduce Kaggle or Lightning AI
-  from it.
+  (Colab, and TRC if a placement comes) and, for CGS research, decision 30
+  (Kaggle allowed, research only, private). Do not reintroduce Lightning AI, and
+  do not use Kaggle for anything but CGS research.
 - TRC is not available and was never granted. The application (TRC's interest
   form) was sent on 2026-05-24 and has had no reply; TRC is oversubscribed,
   takes one submission per person and gives no status updates
@@ -311,6 +350,10 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
   risk notes kept) and dropped OpenHermes-2.5 (decision 17). Do not reintroduce it
   from the context file. It also lists a humanstatement.org crawl: never crawled
   or trained on (decision 18).
+- Four owner items from 2026-12-15, g to j, `[CONFIRM 2026-12-15]` in
+  `docs/ROADMAP.md` §11.3: private Kaggle datasets as a checkpoint store
+  (recommended: no), the resume-equivalence rule, the first long Kaggle stage and
+  its data, and the quota plan. None blocks the first Kaggle session.
 - Six open owner items, a to f, all `[CONFIRM 2026-12-10]` in
   `docs/ROADMAP.md` §11.3, from the 2026-12-10 documentation audit: how SV-L and
   FI-L get another chance; which curiosity design v6.0 carries after P12; the
@@ -348,6 +391,11 @@ Code, 2026-12-09 (`docs/HARNESS.md`):
   "TRC after S0" in its docstring; frozen pre-registrations keep their wording
   (`s3-throughput-gpt2-124m.md` says v6.0 has no code); there is no root
   `README.md`, `AGENTS.md` and `CLAUDE.md` are the entry points.
+- The fourth literature pass (`docs/literature.md` §18, 2026-12-15) reports a
+  selective SSM at chance on recall beyond 32 pairs, Mamba's induction running
+  through its short convolution, seed noise as large as recipe differences at
+  151M, and an fp16 layout change moving a model 0.58x as much as a new seed.
+  Its proposals P22 to P25 are not decisions.
 - The third literature pass (`docs/literature.md` §17, 2026-12-10) found that
   MMLU and GSM8K carry no signal below about 150M to 400M parameters, that
   letter-answer MMLU is biased against recurrent models, that the OALL v2 copies
