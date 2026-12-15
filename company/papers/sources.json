@@ -104,13 +104,13 @@
   "wasl": {
     "en": "Wasl, open beta (live site)",
     "ar": "وصل، النسخة التجريبية المفتوحة (الموقع الحي)",
-    "ref": "https://wasl.sqr.workers.dev",
+    "ref": "https://wasl.saqrcorp.tech",
     "read": "2026-12-15"
   },
   "waslpricing": {
     "en": "Wasl plans and limits as served by the live API",
     "ar": "خطط وصل وحدودها كما تعرضها الواجهة الحية",
-    "ref": "https://wasl.sqr.workers.dev/api/pricing",
+    "ref": "https://wasl.saqrcorp.tech/api/pricing",
     "read": "2026-12-15"
   },
   "waslrepo": {
@@ -122,7 +122,7 @@
   "saqrid": {
     "en": "Saqr ID: site, Connect clients, passkeys",
     "ar": "Saqr ID: الموقع وعملاء Connect ومفاتيح المرور",
-    "ref": "https://id.sqr.workers.dev ; SaqrCorp/Wasl docs/SAQR_ID.md",
+    "ref": "https://id.saqrcorp.tech ; SaqrCorp/Wasl docs/SAQR_ID.md",
     "read": "2026-12-15"
   },
   "nourhealth": {
@@ -134,7 +134,7 @@
   "nourabout": {
     "en": "About Nour",
     "ar": "عن نور",
-    "ref": "https://about.nourengine.workers.dev",
+    "ref": "https://nour.saqrcorp.tech ; https://about.nourengine.workers.dev",
     "read": "2026-12-15"
   },
   "nouragents": {
@@ -164,7 +164,7 @@
   "sadimsite": {
     "en": "Sadim website",
     "ar": "موقع سديم",
-    "ref": "https://sadimbrowser.sqr.workers.dev",
+    "ref": "https://sadim.saqrcorp.tech",
     "read": "2026-12-15"
   },
   "sadimrelease": {
@@ -188,7 +188,7 @@
   "sshield": {
     "en": "SShield site and list bundle of 15 December 2026",
     "ar": "موقع SShield وحزمة القوائم بتاريخ ١٥ ديسمبر ٢٠٢٦",
-    "ref": "https://secure.sshield.workers.dev",
+    "ref": "https://sshield.saqrcorp.tech",
     "read": "2026-12-15"
   },
   "sshieldcom": {
@@ -200,13 +200,13 @@
   "community": {
     "en": "Saqr Tech Community and help centre",
     "ar": "مجتمع صقر تك ومركز المساعدة",
-    "ref": "https://community.sqr.workers.dev",
+    "ref": "https://community.saqrcorp.tech",
     "read": "2026-12-15"
   },
   "icons": {
     "en": "Saqr Icons",
     "ar": "Saqr Icons",
-    "ref": "https://icons.sqr.workers.dev",
+    "ref": "https://icons.saqrcorp.tech",
     "read": "2026-12-15"
   },
   "twlm": {
@@ -363,6 +363,294 @@
     "en": "Launch runbook, section 7: new official accounts and their cost",
     "ar": "دليل الانتقال إلى النطاق، القسم ٧: الحسابات الرسمية الجديدة وتكلفتها",
     "ref": "SaqrCorp/SadimBrowser-internal md-archive/LAUNCH-RUNBOOK.md",
+    "read": "2026-12-15"
+  },
+  "waslstatus": {
+    "en": "Wasl status API: models online and probe results per day",
+    "ar": "واجهة حالة وصل: النماذج المتاحة ونتائج الفحص اليومية",
+    "ref": "https://wasl.saqrcorp.tech/api/status",
+    "read": "2026-12-15"
+  },
+  "waslinfo": {
+    "en": "Wasl service settings as served live: payments off, legal pages off, Saqr ID clients",
+    "ar": "إعدادات خدمة وصل كما تعرضها الواجهة الحية: الدفع متوقف والصفحات القانونية متوقفة وعملاء Saqr ID",
+    "ref": "https://wasl.saqrcorp.tech/api/info",
+    "read": "2026-12-15"
+  },
+  "wasld1": {
+    "en": "Wasl's live database, totals only (accounts, messages per day, Plus waitlist, API keys, Spotlight campaigns), one read-only query each, about 22:40 UTC",
+    "ar": "قاعدة بيانات وصل الحية، مجاميع فقط (الحسابات والرسائل في اليوم وقائمة انتظار Plus ومفاتيح الواجهة وحملات Spotlight)، باستعلام قراءة فقط لكل منها نحو الساعة ٢٢:٤٠ بتوقيت غرينتش",
+    "ref": "Cloudflare D1 database wasl, account kimo",
+    "read": "2026-12-15"
+  },
+  "appwaitlists": {
+    "en": "Waitlist and forum totals in the live databases: Sadim, SShield, Community",
+    "ar": "مجاميع قوائم الانتظار والمنتدى في قواعد البيانات الحية: سديم وSShield والمجتمع",
+    "ref": "Cloudflare D1 sadim-crashes (waitlist_entries), sshield-waitlist (waitlist), community (members, topics)",
+    "read": "2026-12-15"
+  },
+  "cfrequests": {
+    "en": "Cloudflare request counts per day and per Worker on the kimo account, 8 to 15 December 2026 (bots and status checks included)",
+    "ar": "عدد الطلبات في اليوم ولكل Worker على حساب kimo في Cloudflare، من ٨ إلى ١٥ ديسمبر ٢٠٢٦ (يشمل البرامج الآلية وفحوص الحالة)",
+    "ref": "Cloudflare GraphQL Analytics, workersInvocationsAdaptive",
+    "read": "2026-12-15"
+  },
+  "sadimdl": {
+    "en": "Sadim beta 153.9.0.1b1: downloads of all its files from GitHub's API, about 22:45 UTC",
+    "ar": "نسخة سديم التجريبية 153.9.0.1b1: عدد تنزيلات كل ملفاتها من واجهة GitHub، نحو الساعة ٢٢:٤٥ بتوقيت غرينتش",
+    "ref": "https://api.github.com/repos/SaqrCorp/SadimBrowser/releases",
+    "read": "2026-12-15"
+  },
+  "bsbill": {
+    "en": "Blacksmith spend limits and usage for SaqrCorp: billing period from 2026-12-03, runner and [code]smith spend",
+    "ar": "حدود الإنفاق والاستخدام في Blacksmith لـSaqrCorp: فترة الفوترة من ٣ ديسمبر ٢٠٢٦ وإنفاق الخوادم و[code]smith",
+    "ref": "https://app.blacksmith.sh/SaqrCorp/settings/spend-limits",
+    "read": "2026-12-15"
+  },
+  "inventory": {
+    "en": "Handover kit: inventory of every account, service, free limit and cost",
+    "ar": "حقيبة التسليم: جرد كل حساب وخدمة وحد مجاني وتكلفة",
+    "ref": "SaqrCorp/SadimBrowser-internal handover/INVENTORY.md",
+    "read": "2026-12-15"
+  },
+  "ownersteps": {
+    "en": "Handover kit: the owner's steps in order",
+    "ar": "حقيبة التسليم: خطوات المالك بالترتيب",
+    "ref": "SaqrCorp/SadimBrowser-internal handover/OWNER-STEPS.md",
+    "read": "2026-12-15"
+  },
+  "secaudit": {
+    "en": "Security audit of 2026-12-15 across all repositories",
+    "ar": "التدقيق الأمني في ١٥ ديسمبر ٢٠٢٦ لكل المستودعات",
+    "ref": "SaqrCorp/SadimBrowser-internal security/AUDIT-2026-12-15.md",
+    "read": "2026-12-15"
+  },
+  "waslbilling": {
+    "en": "Wasl billing: PAYMENT_NEEDS, the payments switch, plans as 30-day passes, commercial model check",
+    "ar": "فوترة وصل: PAYMENT_NEEDS ومفتاح الدفع والخطط كتصاريح لثلاثين يومًا وفحص النماذج التجارية",
+    "ref": "SaqrCorp/Wasl packages/core/src/billing.ts ; server/src/store/payments.ts ; packages/core/src/commercialUse.ts",
+    "read": "2026-12-15"
+  },
+  "waslapi": {
+    "en": "Wasl developer API: wasl_ keys, OpenAI-compatible /api/v1, allowance per plan",
+    "ar": "واجهة وصل للمطورين: مفاتيح wasl_ وواجهة ‎/api/v1 المتوافقة مع OpenAI والحصة لكل خطة",
+    "ref": "SaqrCorp/Wasl server/src/routes/openai.ts ; server/src/routes/apiKeys.ts",
+    "read": "2026-12-15"
+  },
+  "waslspot": {
+    "en": "Wasl Spotlight: free accounts only, at most 4 cards a day, campaigns from /admin",
+    "ar": "Spotlight في وصل: للحسابات المجانية فقط، ٤ بطاقات في اليوم على الأكثر، والحملات من ‎/admin",
+    "ref": "SaqrCorp/Wasl packages/core/src/spotlight.ts ; apps/web/src/features/spotlight/select.ts",
+    "read": "2026-12-15"
+  },
+  "waslref": {
+    "en": "Wasl sign-up codes (?ref=) counted in /admin/growth, and public share links",
+    "ar": "رموز التسجيل في وصل (‎?ref=) تُعدّ في ‎/admin/growth، وروابط المشاركة العامة",
+    "ref": "SaqrCorp/Wasl server/src/signupRef.ts ; server/src/routes/shares.ts ; pull request #238",
+    "read": "2026-12-15"
+  },
+  "waslci": {
+    "en": "Wasl and Nour workflows: every job on Blacksmith runner labels, no fallback",
+    "ar": "مسارات العمل في وصل ونور: كل مهمة على خوادم Blacksmith بلا بديل",
+    "ref": "SaqrCorp/Wasl .github/workflows ; SaqrCorp/NourSearch .github/workflows",
+    "read": "2026-12-15"
+  },
+  "waslpipe": {
+    "en": "Wasl pipeline: deploy by hand with wrangler, rollback, backups",
+    "ar": "مسار وصل: النشر يدويًا بـwrangler والتراجع والنسخ الاحتياطية",
+    "ref": "SaqrCorp/Wasl docs/PIPELINE.md",
+    "read": "2026-12-15"
+  },
+  "nourkeys": {
+    "en": "Nour pull request #151 (open): a key for every caller of the search API; Wasl #255 pairs with it",
+    "ar": "طلب الدمج ‎#151 في نور (مفتوح): مفتاح لكل من يستدعي واجهة البحث؛ ويرافقه ‎#255 في وصل",
+    "ref": "https://github.com/SaqrCorp/NourSearch/pull/151 ; https://github.com/SaqrCorp/Wasl/pull/255",
+    "read": "2026-12-15"
+  },
+  "nourmon": {
+    "en": "Nour sponsored results: rules, the switch SPONSORS, open questions",
+    "ar": "نتائج نور المموّلة: القواعد والمفتاح SPONSORS والأسئلة المفتوحة",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/NourSearch/docs/MONETIZATION.md",
+    "read": "2026-12-15"
+  },
+  "launchpay": {
+    "en": "Wasl launch payments: Paymob in the company's name after registration, legal review",
+    "ar": "إطلاق الدفع في وصل: Paymob باسم الشركة بعد التسجيل، ومراجعة قانونية",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/LAUNCH_PAYMENTS.md",
+    "read": "2026-12-15"
+  },
+  "servingterms": {
+    "en": "Wasl serving terms: each provider and model checked against a paid product, open blockers",
+    "ar": "شروط تشغيل وصل: كل مزوّد ونموذج مقابل منتج مدفوع، والعوائق المفتوحة",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/SERVING_TERMS.md",
+    "read": "2026-12-15"
+  },
+  "sellspot": {
+    "en": "Selling Spotlight by hand: written order, invoice, payment link or transfer",
+    "ar": "بيع Spotlight يدويًا: طلب مكتوب وفاتورة ورابط دفع أو تحويل",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/SELLING-SPOTLIGHT.md",
+    "read": "2026-12-15"
+  },
+  "modelterms": {
+    "en": "Owner decision: paid plans only on models whose host and licence allow selling; notebooks never serve",
+    "ar": "قرار المالك: الخطط المدفوعة على نماذج يسمح مضيفها وترخيصها بالبيع فقط؛ ولا تخدم الدفاتر الخدمة أبدًا",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/.agents/memory/model-terms.md",
+    "read": "2026-12-15"
+  },
+  "growthmem": {
+    "en": "Owner decision: no countdowns, scarcity or referral schemes in Wasl's waitlist",
+    "ar": "قرار المالك: لا عدّ تنازلي ولا ندرة مصطنعة ولا برامج إحالة في قائمة انتظار وصل",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/.agents/memory/growth-plan.md",
+    "read": "2026-12-15"
+  },
+  "nosocial": {
+    "en": "Owner rule: Saqr Tech has no social accounts; none is named until the owner gives its address",
+    "ar": "قاعدة المالك: لا حسابات لصقر تك على مواقع التواصل، ولا يُذكر أي حساب حتى يعطي المالك عنوانه",
+    "ref": "SaqrCorp/Wasl AGENTS.md, Invariants, No social accounts",
+    "read": "2026-12-15"
+  },
+  "cfstartups": {
+    "en": "Cloudflare for Startups: tiers, eligibility (incorporated, website, business email), Workers AI not covered from 1 December",
+    "ar": "Cloudflare for Startups: الفئات والشروط (شركة مؤسسة وموقع وبريد عمل)، وWorkers AI خارج الأرصدة منذ ١ ديسمبر",
+    "ref": "https://www.cloudflare.com/forstartups/",
+    "read": "2026-12-15"
+  },
+  "gcpstartups": {
+    "en": "Google for Startups Cloud Program: Start tier of $2,000, plans to seek venture funding",
+    "ar": "برنامج Google for Startups السحابي: فئة البداية بـ٢٬٠٠٠ دولار، مع نية طلب تمويل استثماري",
+    "ref": "https://cloud.google.com/startup",
+    "read": "2026-12-15"
+  },
+  "googleaccel": {
+    "en": "Google for Startups Accelerator: Africa, applications closed 18 March 2026",
+    "ar": "مسرّعة Google for Startups في أفريقيا: أُغلق التقديم في ١٨ مارس ٢٠٢٦",
+    "ref": "https://startup.google.com/programs/accelerator/africa/",
+    "read": "2026-12-15"
+  },
+  "msstartups": {
+    "en": "Microsoft for Startups: up to $5,000 after business verification; investor path needs a referral code",
+    "ar": "Microsoft for Startups: حتى ٥٬٠٠٠ دولار بعد التحقق من النشاط؛ ومسار المستثمرين يحتاج رمز إحالة",
+    "ref": "https://www.microsoft.com/en-us/startups ; https://learn.microsoft.com/en-nz/answers/questions/4372517/founders-hub-program-changes",
+    "read": "2026-12-15"
+  },
+  "awsactivate": {
+    "en": "AWS Activate: Founders from $1,000 up to $5,000; AWS account on a paid plan",
+    "ar": "AWS Activate: فئة المؤسسين من ١٬٠٠٠ حتى ٥٬٠٠٠ دولار؛ بحساب AWS على خطة مدفوعة",
+    "ref": "https://aws.amazon.com/startups/credits/",
+    "read": "2026-12-15"
+  },
+  "itida": {
+    "en": "ITIDA and TIEC incubation, Start IT: EGP 480,000, 0% equity, applications any time, assessed quarterly",
+    "ar": "احتضان ITIDA وTIEC، برنامج Start IT: ‏٤٨٠٬٠٠٠ جنيه دون حصة، والتقديم طوال العام، والتقييم كل ثلاثة أشهر",
+    "ref": "https://itida.gov.eg/English/Pages/Incubation.aspx",
+    "read": "2026-12-15"
+  },
+  "paymobfaq": {
+    "en": "Paymob FAQ: documents usually required (commercial register, tax card, bank account, ID); individuals served with other documents",
+    "ar": "الأسئلة الشائعة في Paymob: المستندات المعتادة (سجل تجاري وبطاقة ضريبية وحساب بنكي وبطاقة هوية)؛ والأفراد بمستندات مختلفة",
+    "ref": "https://paymob.com/support/faqs",
+    "read": "2026-12-15"
+  },
+  "pdpl": {
+    "en": "Egypt's Personal Data Protection Law 151 of 2020: executive regulations (Decision 816 of 2025, in force 2 November 2025), licences, fines",
+    "ar": "قانون حماية البيانات الشخصية المصري رقم ١٥١ لسنة ٢٠٢٠: اللائحة التنفيذية (القرار ٨١٦ لسنة ٢٠٢٥، سارية من ٢ نوفمبر ٢٠٢٥) والتراخيص والغرامات",
+    "ref": "https://consortiolawfirm.com/egypt-data-protection-law-executive-regulations-2025-english/ ; https://www.kennedyslaw.com/en/thought-leadership/article/2026/egypt-s-personal-data-protection-law-the-compliance-countdown-has-begun/",
+    "read": "2026-12-15"
+  },
+  "law6": {
+    "en": "Egypt Law 6 of 2025: simplified tax of 0.4% to 1.5% of turnover for small projects up to EGP 20 million",
+    "ar": "القانون المصري رقم ٦ لسنة ٢٠٢٥: ضريبة مبسطة من ٠٫٤٪ إلى ١٫٥٪ من رقم الأعمال للمشروعات الصغيرة حتى ٢٠ مليون جنيه",
+    "ref": "https://www.ey.com/en_gl/technical/tax-alerts/egypt-introduces-tax-incentives-and-benefits-for-small-enterprises",
+    "read": "2026-12-15"
+  },
+  "kaggleterms": {
+    "en": "Kaggle terms of use: internal, personal, non-commercial use only",
+    "ar": "شروط استخدام Kaggle: استخدام داخلي شخصي غير تجاري فقط",
+    "ref": "https://www.kaggle.com/terms",
+    "read": "2026-12-15"
+  },
+  "gptoss": {
+    "en": "OpenAI gpt-oss-120b and gpt-oss-20b: Apache 2.0 licence and usage policy",
+    "ar": "نموذجا gpt-oss-120b وgpt-oss-20b من OpenAI: ترخيص Apache 2.0 وسياسة الاستخدام",
+    "ref": "https://huggingface.co/openai/gpt-oss-120b ; https://huggingface.co/openai/gpt-oss-20b",
+    "read": "2026-12-15"
+  },
+  "llama4": {
+    "en": "Llama 4 Community License: Built with Llama, the 700 million user clause, acceptable use",
+    "ar": "ترخيص Llama 4 المجتمعي: عبارة Built with Llama وبند ٧٠٠ مليون مستخدم وسياسة الاستخدام المقبول",
+    "ref": "https://www.llama.com/llama4/license/",
+    "read": "2026-12-15"
+  },
+  "ghactions": {
+    "en": "GitHub Actions billing: free on public repositories; free organisations get $12 of runner time a month",
+    "ar": "فوترة GitHub Actions: مجانية في المستودعات العامة؛ والمؤسسات المجانية تحصل على ١٢ دولارًا من وقت الخوادم شهريًا",
+    "ref": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "read": "2026-12-15"
+  },
+  "cfbuilds": {
+    "en": "Cloudflare Workers Builds: 3,000 build minutes a month on the free plan",
+    "ar": "Cloudflare Workers Builds: ‏٣٬٠٠٠ دقيقة بناء شهريًا في الخطة المجانية",
+    "ref": "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/",
+    "read": "2026-12-15"
+  },
+  "cfkv": {
+    "en": "Cloudflare Workers limits: Error 1027 past 100,000 requests a day; D1 returns errors past its daily limits",
+    "ar": "حدود Cloudflare Workers: الخطأ 1027 بعد ١٠٠٬٠٠٠ طلب في اليوم؛ وD1 يرد بأخطاء بعد حدوده اليومية",
+    "ref": "https://developers.cloudflare.com/workers/platform/limits/ ; https://developers.cloudflare.com/d1/platform/pricing/",
+    "read": "2026-12-15"
+  },
+  "porkbun": {
+    "en": "Porkbun price list for .tech: $50.98 a year to renew",
+    "ar": "قائمة أسعار Porkbun لنطاق ‎.tech: ‏٥٠٫٩٨ دولارًا سنويًا للتجديد",
+    "ref": "https://porkbun.com/tld/tech",
+    "read": "2026-12-15"
+  },
+  "lemonsq": {
+    "en": "Lemon Squeezy: no new sign-ups, shutting down 31 March 2027",
+    "ar": "Lemon Squeezy: لا تسجيل جديد، ويُغلق في ٣١ مارس ٢٠٢٧",
+    "ref": "https://docs.lemonsqueezy.com/help/getting-started/supported-countries",
+    "read": "2026-12-15"
+  },
+  "gumroad": {
+    "en": "Gumroad payouts: Egypt (EGP) on the bank payout list",
+    "ar": "مدفوعات Gumroad: مصر (بالجنيه) ضمن قائمة التحويل البنكي",
+    "ref": "https://gumroad.com/help/article/13-getting-paid",
+    "read": "2026-12-15"
+  },
+  "sshieldwait": {
+    "en": "SShield waitlist features: hourly bundles, crawler feed, higher limits, no badge, email support, DPA; all closed",
+    "ar": "ميزات قائمة انتظار SShield: حزم كل ساعة وتغذية الزاحف وحدود أعلى ودون الشارة ودعم بالبريد واتفاقية معالجة بيانات؛ وكلها مغلقة",
+    "ref": "SaqrCorp/SShield-Extended waitlist/features.json ; site/worker/waitlist.mjs",
+    "read": "2026-12-15"
+  },
+  "sshieldedge": {
+    "en": "SShield edge: headers, request guard, rate limit and dangerous-link check for any Worker",
+    "ar": "طبقة SShield الطرفية: الترويسات وحارس الطلبات وحد المعدل وفحص الروابط الخطرة لأي Worker",
+    "ref": "SaqrCorp/SShield-Extended edge/README.md",
+    "read": "2026-12-15"
+  },
+  "codesmithusage": {
+    "en": "Blacksmith usage for SaqrCorp from 2026-12-03: [code]smith $113.84 over 549 sessions, runners $157.24",
+    "ar": "استخدام Blacksmith لـSaqrCorp منذ ٣ ديسمبر ٢٠٢٦: ‏[code]smith بـ١١٣٫٨٤ دولارًا في ٥٤٩ جلسة، والخوادم بـ١٥٧٫٢٤ دولارًا",
+    "ref": "Blacksmith usage reports for SaqrCorp ([code]smith and runner usage), read through the Blacksmith CI connection",
+    "read": "2026-12-15"
+  },
+  "site": {
+    "en": "Saqr Tech's website",
+    "ar": "موقع صقر تك",
+    "ref": "https://saqrcorp.tech",
+    "read": "2026-12-15"
+  },
+  "runwithout": {
+    "en": "Handover kit: running Saqr Tech without agents, the CI move to GitHub's free minutes and the billing block",
+    "ar": "حقيبة التسليم: تشغيل صقر تك من دون وكلاء، ونقل البناء والاختبار إلى دقائق GitHub المجانية، وحجب الفوترة",
+    "ref": "SaqrCorp/SadimBrowser-internal handover/RUN-WITHOUT-AGENTS.md",
+    "read": "2026-12-15"
+  },
+  "waslrev": {
+    "en": "Wasl pull request #279 (open): Revenue and marketing in /admin, and a Sponsored cards switch, off by default",
+    "ar": "طلب الدمج #279 في وصل (مفتوح): الإيرادات والتسويق في /admin، ومفتاح للبطاقات المموّلة مطفأ افتراضيًا",
+    "ref": "https://github.com/SaqrCorp/Wasl/pull/279",
     "read": "2026-12-15"
   }
 }

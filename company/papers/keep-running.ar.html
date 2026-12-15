@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صقر تك: الاستمرار بلا أدوات مدفوعة، ديسمبر 2026</title>
+<link rel="stylesheet" href="paper.css">
+<style>
+@page {
+  @top-right { content: "صقر تك  |  الاستمرار بلا أدوات مدفوعة  |  ديسمبر ٢٠٢٦"; font-family: "Plex Arabic", sans-serif; font-size: 8.5pt; color: #535b68; }
+  @bottom-center { content: counter(page, arabic-indic); font-family: "Plex Arabic", sans-serif; font-size: 9pt; }
+}
+.sheet { font-size: 9.2pt; line-height: 1.45; }
+.sheet h2 { margin-block-start: 0; }
+.sheet h3 { margin-block: 3mm 1mm; font-size: 10.5pt; }
+.sheet ul, .sheet ol { margin-block: 0 1mm; padding-inline-start: 5mm; }
+.sheet li { margin-block-end: 0.6mm; }
+.sheet .cols { gap: 6mm; }
+.sheet code { font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <h2>كيف تستمر صقر تك بلا أدوات مدفوعة</h2>
+  <p class="lead">تشغيل المنتجات لا يكلّف شيئًا. الأدوات المدفوعة تبنيها وتغيّرها فقط. وإذا توقف Blacksmith و[code]smith تبقى كل المواقع تجيب؛ ويتوقف التغيير وبعض عمليات البناء. رُوجع في 15 ديسمبر 2026.</p>
+
+  <div class="cols">
+    <div>
+      <h3>يبقى يعمل على الخطط المجانية</h3>
+      <ul>
+        <li>المواقع الثمانية على <span class="ltr">saqrcorp.tech</span>، على الخطة المجانية من Cloudflare؛ وأكثر الأيام الأخيرة ازدحامًا على الحساب الرئيسي استهلك نحو 11% من الطلبات المجانية <cite data-s="site cfrequests cfworkers"></cite>.</li>
+        <li>جمع الأخبار في نور كل 15 دقيقة، بجدول Cloudflare نفسه <cite data-s="nouragents"></cite>.</li>
+        <li>نماذج وصل على الخطط المجانية، نحو 170 رسالة في اليوم <cite data-s="growthstudy"></cite>.</li>
+        <li>البناء والاختبار لسديم وSShield على أجهزة GitHub المجانية، لأن مستودعيهما عامّان <cite data-s="ghactions sadimagents"></cite>.</li>
+        <li>خاصية Time Travel في D1: سبعة أيام من قاعدة بيانات وصل، على الحساب نفسه <cite data-s="inventory"></cite>.</li>
+      </ul>
+      <h3>يتوقف إذا توقف Blacksmith</h3>
+      <ul>
+        <li>البناء والاختبار والنشر لوصل ونور: كل المهام على Blacksmith، بلا بديل <cite data-s="waslci"></cite>.</li>
+        <li>بناء فهرس الويب اليومي في نور، والبناء الشهري، ومراقب الاستخدام <cite data-s="waslci nouragents"></cite>.</li>
+        <li>النسخ الاحتياطي الأسبوعي لوصل، وهو لم يعمل قط: الرمز بلا صلاحية تعديل D1 <cite data-s="inventory secaudit"></cite>.</li>
+        <li>[code]smith، برنامج كتابة الكود: 113٫84 دولارًا من 258٫88 منذ 3 ديسمبر <cite data-s="codesmithusage bsbill"></cite>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>النشر بدونه</h3>
+      <ul>
+        <li>من حاسوب محمول: <code>npx wrangler deploy</code> في مجلد الـWorker <cite data-s="waslpipe"></cite>.</li>
+        <li>أو Cloudflare Workers Builds: ثلاثة آلاف دقيقة بناء في الشهر مجانًا <cite data-s="cfbuilds"></cite>.</li>
+        <li>نسخة احتياطية لوصل يدويًا مرة في الشهر: <code>npx wrangler d1 export wasl --remote --output wasl-2027-01.sql</code>، تُحفظ خارج الحساب (تحتاج رمزًا بصلاحية تعديل D1) <cite data-s="waslpipe inventory"></cite>.</li>
+      </ul>
+      <h3>ما زال يكلّف مالًا</h3>
+      <ul>
+        <li>النطاق <span class="ltr">saqrcorp.tech</span>، اشتُري في 15 ديسمبر 2026 من Namify؛ وتاريخ التجديد غير مسجّل <cite data-s="inventory"></cite>. وتجديد نطاق <span class="ltr">.tech</span> عند مسجّل آخر 50٫98 دولارًا في السنة <cite data-s="porkbun"></cite>.</li>
+        <li>Blacksmith بعد ثلاثة آلاف دقيقة مجانية في الشهر <cite data-s="inventory"></cite>؛ وتنبيه المئة دولار يُخطر فقط <cite data-s="bsbill"></cite>.</li>
+        <li>حساب Cloudflare الخاص بنور عليه بطاقة دفع من أجل R2؛ ولا شيء يستخدم R2 <cite data-s="inventory"></cite>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>نقل البناء والاختبار بعيدًا عن Blacksmith</h3>
+  <ul>
+    <li>لكل مستودع خاص طلب دمج ينقل البناء والاختبار إلى أجهزة GitHub، بحجم يناسب 2٬000 دقيقة مجانية في الشهر: وصل #278 وNourSearch #171 وتسعة غيرهما؛ ولم يُدمج أي منها <cite data-s="runwithout"></cite>.</li>
+    <li>اليوم يرفض GitHub كل مهمة على أجهزته في مستودعات SaqrCorp الخاصة لأن دفعة فشلت. ولا يصلح ذلك إلا المؤسس، من «Billing and plans» في إعدادات المنظمة، بميزانية صفر لـActions توقف الاستخدام <cite data-s="runwithout"></cite>.</li>
+    <li>أصلح الفوترة أولًا، ثم ادمج الطلبات واحدًا واحدًا: وصل والمنتدى أولًا، وNourSearch آخرًا <cite data-s="runwithout"></cite>.</li>
+  </ul>
+
+  <h3>مرة في الشهر، 30 دقيقة</h3>
+  <ol>
+    <li>افتح المواقع الثمانية وصفحة حالة وصل؛ يجب أن يكون كل جزء «operational» <cite data-s="waslstatus"></cite>.</li>
+    <li>Cloudflare، الحسابان: استخدام Workers وD1 أقل من 70% من الحدود المجانية <cite data-s="cfworkers cfd1"></cite>.</li>
+    <li>Blacksmith، الإعدادات، حدود الإنفاق: حدّ صارم مضبوط، واقرأ إنفاق الشهر <cite data-s="bsbill ownersteps"></cite>. وGitHub، «Billing and plans»: أقل من 2٬000 دقيقة ولا دفعة فاشلة <cite data-s="runwithout"></cite>.</li>
+    <li>ملف حزمة SShield ينتهي بعد أكثر من أسبوعين؛ فالحزم تنتهي بعد 30 يومًا من توقيعها <cite data-s="runwithout"></cite>.</li>
+    <li>صفحة <code>/admin</code> في وصل: قوائم الانتظار ورموز النمو ورسائل التواصل؛ ورُدّ على كل منها <cite data-s="waslref"></cite>.</li>
+    <li>صدّر قاعدة بيانات وصل كما سبق واحفظ الملف خارج الحساب.</li>
+    <li>Namify: التجديد التلقائي مُشغّل، وتاريخ التجديد مكتوب في جرد التسليم <cite data-s="inventory"></cite>.</li>
+    <li>المنتدى: رُدّ على كل موضوع مفتوح <cite data-s="community"></cite>.</li>
+  </ol>
+  <p class="small muted">الخطوات الكاملة لكل حساب في حقيبة التسليم <cite data-s="ownersteps inventory"></cite>.</p>
+</section>
+
+<section class="chapter">
+  <h2>المصادر</h2>
+  <p class="small muted">المسارات الداخلية في مستودعات صقر تك الخاصة على GitHub. قُرئ كل مصدر في 15 ديسمبر 2026 ما لم يُذكر تاريخ آخر.</p>
+  <ol class="sources"></ol>
+</section>
+
+</body>
+</html>

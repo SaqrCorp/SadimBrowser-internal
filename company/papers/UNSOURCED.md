@@ -49,3 +49,17 @@ Added back on 2026-12-15 with a source, for the feasibility study: Google Play (
 Program ($99 a year), from `docs/RESEARCH.md` section 4 and the vendors' pages it links; the Chrome Web Store ($5
 once) and a domain ($0 the first year, then about $11.17 a year for .com), from `md-archive/LAUNCH-RUNBOOK.md`
 section 7.
+
+## Not verified for the revenue strategy and the keep-running sheet (2026-12-15)
+
+Named in the papers as open, or left out:
+
+- Freelance platforms (Mostaql, Khamsat, Upwork): their terms and fees were not read, and selling work through them
+  waits on the owner's decision under the registration rule.
+- Paymob's fee of 2.75% plus EGP 3: not read on Paymob's own site.
+- The domain's renewal price and date at Namify: not recorded anywhere.
+- Nour's usage and waitlist: Nour runs on its own Cloudflare account, which this session could not read.
+- AWS Activate and Microsoft for Startups: eligibility for an unregistered company not confirmed.
+- Whether ITIDA's Start IT needs a registered company: its page says nothing; the 2026-12-15 audit says every
+  programme does.
+- Whether an unpaid pilot counts as a sale for the proof gates: a question for a lawyer.

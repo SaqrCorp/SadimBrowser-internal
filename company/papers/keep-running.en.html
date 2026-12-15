@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Saqr Tech: keep running without paid tools, December 2026</title>
+<link rel="stylesheet" href="paper.css">
+<style>
+@page { @top-left { content: "Saqr Tech  |  Keep running without paid tools  |  December 2026"; font-family: "Inter", sans-serif; font-size: 8pt; color: #535b68; } }
+.sheet { font-size: 8.8pt; line-height: 1.4; }
+.sheet h2 { margin-block-start: 0; }
+.sheet h3 { margin-block: 3mm 1mm; font-size: 10pt; }
+.sheet td, .sheet th { padding-block: 1mm; }
+.sheet ul, .sheet ol { margin-block: 0 1mm; padding-inline-start: 5mm; }
+.sheet li { margin-block-end: 0.6mm; }
+.sheet .cols { gap: 6mm; }
+.sheet code { font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <h2>Keep Saqr Tech running without paid tools</h2>
+  <p class="lead">The products cost nothing to serve. The paid tools only build and change them. If Blacksmith and [code]smith stop, every site keeps answering; changes and some builds stop. Checked 15 December 2026.</p>
+
+  <div class="cols">
+    <div>
+      <h3>Keeps working on free plans</h3>
+      <ul>
+        <li>All eight sites on saqrcorp.tech, on Cloudflare's free plan; the busiest recent day on the main account used about 11% of the free requests <cite data-s="site cfrequests cfworkers"></cite>.</li>
+        <li>Nour's news ingest, every 15 minutes, on Cloudflare's own schedule <cite data-s="nouragents"></cite>.</li>
+        <li>Wasl's models on free tiers, about 170 messages a day <cite data-s="growthstudy"></cite>.</li>
+        <li>Sadim's and SShield's CI on GitHub's free runners, as public repositories <cite data-s="ghactions sadimagents"></cite>.</li>
+        <li>D1 Time Travel: 7 days of Wasl's database, on the same account <cite data-s="inventory"></cite>.</li>
+      </ul>
+      <h3>Stops if Blacksmith stops</h3>
+      <ul>
+        <li>Wasl's and Nour's CI and deploys: every job is on Blacksmith, with no fallback <cite data-s="waslci"></cite>.</li>
+        <li>Nour's daily web index build, monthly builds and usage watcher <cite data-s="waslci nouragents"></cite>.</li>
+        <li>Wasl's weekly backup, which has never run: the token lacks D1 Edit <cite data-s="inventory secaudit"></cite>.</li>
+        <li>[code]smith, the coding agent: $113.84 of the $258.88 since 3 December <cite data-s="codesmithusage bsbill"></cite>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Deploy without it</h3>
+      <ul>
+        <li>From a laptop: <code>npx wrangler deploy</code> in the Worker's folder <cite data-s="waslpipe"></cite>.</li>
+        <li>Or Cloudflare Workers Builds: 3,000 build minutes a month free <cite data-s="cfbuilds"></cite>.</li>
+        <li>Back up Wasl by hand once a month: <code>npx wrangler d1 export wasl --remote --output wasl-2027-01.sql</code>, kept off the account (needs a token with D1 Edit) <cite data-s="waslpipe inventory"></cite>.</li>
+      </ul>
+      <h3>Still costs money</h3>
+      <ul>
+        <li>The domain saqrcorp.tech, bought 15 December 2026 at Namify; renewal date not recorded <cite data-s="inventory"></cite>. A .tech renewal elsewhere is $50.98 a year <cite data-s="porkbun"></cite>.</li>
+        <li>Blacksmith past 3,000 free minutes a month <cite data-s="inventory"></cite>; its $100 alert only notifies <cite data-s="bsbill"></cite>.</li>
+        <li>Nour's Cloudflare account has a card on file for R2; nothing uses R2 <cite data-s="inventory"></cite>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Moving CI off Blacksmith</h3>
+  <ul>
+    <li>One pull request per private repository moves its CI to GitHub's runners, sized to fit the 2,000 free minutes a month: Wasl #278, NourSearch #171 and nine more; none is merged <cite data-s="runwithout"></cite>.</li>
+    <li>Today GitHub refuses every hosted job in SaqrCorp's private repositories because a payment failed. Only the owner can fix it, in the organisation's Billing and plans, with an Actions budget of $0 that stops usage <cite data-s="runwithout"></cite>.</li>
+    <li>Fix billing first, then merge one at a time, Wasl and Community first, NourSearch last <cite data-s="runwithout"></cite>.</li>
+  </ul>
+
+  <h3>Once a month, 30 minutes</h3>
+  <ol>
+    <li>Open the eight sites and Wasl's status page; every part should say operational <cite data-s="waslstatus"></cite>.</li>
+    <li>Cloudflare, both accounts: Workers and D1 usage under 70% of the free limits <cite data-s="cfworkers cfd1"></cite>.</li>
+    <li>Blacksmith, Settings, Spend limits: a hard limit set, and the month's spend read <cite data-s="bsbill ownersteps"></cite>. GitHub, Billing and plans: under 2,000 minutes and no failed payment <cite data-s="runwithout"></cite>.</li>
+    <li>SShield's bundle manifest expires more than two weeks ahead; bundles expire 30 days after signing <cite data-s="runwithout"></cite>.</li>
+    <li>Wasl <code>/admin</code>: waitlists, growth codes and contact messages; answer each <cite data-s="waslref"></cite>.</li>
+    <li>Export Wasl's database as above and store the file off the account.</li>
+    <li>Namify: auto-renew on, and the renewal date written in the handover inventory <cite data-s="inventory"></cite>.</li>
+    <li>Community: answer every open topic <cite data-s="community"></cite>.</li>
+  </ol>
+  <p class="small muted">Full steps for each account are in the handover kit <cite data-s="ownersteps inventory"></cite>.</p>
+</section>
+
+<section class="chapter">
+  <h2>Sources</h2>
+  <p class="small muted">Internal paths are in Saqr Tech's private repositories on GitHub. Every source was read on 15 December 2026 unless another date is given.</p>
+  <ol class="sources"></ol>
+</section>
+
+</body>
+</html>
