@@ -11,6 +11,7 @@ and the code. Nothing here holds a secret value.
 | [INVENTORY.md](INVENTORY.md) | You need to know what exists: every account, Worker, database, domain record and outside service, with its free limit, and the findings of the live read |
 | [SECRETS.md](SECRETS.md) | You need to know where a secret lives, what breaks without it, and how to rotate it |
 | [ACCESS.md](ACCESS.md) | You add or remove a person, or make a token |
+| [RUN-WITHOUT-AGENTS.md](RUN-WITHOUT-AGENTS.md) | You run the products with no agent: what runs by itself, what needs a person, CI minutes and GitHub billing, the monthly checklist (English and Arabic) |
 | [MOVE.md](MOVE.md) | You move a project to another Cloudflare account, GitHub organisation or registrar |
 
 Each product repository also has `docs/HANDOVER.md`: that project's parts, how to run and deploy it, its secrets
