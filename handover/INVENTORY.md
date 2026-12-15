@@ -13,7 +13,7 @@ Contents: [1. Accounts at a glance](#1-accounts-at-a-glance) ·
 [6. Domain and DNS](#6-domain-and-dns) · [7. Email](#7-email) · [8. Google](#8-google) ·
 [9. Hugging Face, Kaggle, Colab](#9-hugging-face-kaggle-colab) · [10. Model providers and data APIs](#10-model-providers-and-data-apis) ·
 [11. CI: Blacksmith](#11-ci-blacksmith) · [12. Monitoring](#12-monitoring) · [13. Payments](#13-payments) ·
-[14. Findings from the live read](#14-findings-from-the-live-read)
+[14. Findings from the live read](#14-findings-from-the-live-read) · [By project](#by-project)
 
 ## 1. Accounts at a glance
 
@@ -91,8 +91,8 @@ Rendering: 10 browser minutes a day. Access Free: 50 users. Email Routing: free.
 | `nour-forwarder` | `nour.saqrcorp.tech` only | None; forwards to `search.nourengine.workers.dev` | `NourSearch` `forwarder/` | By hand (Nour `docs/LAUNCH-RUNBOOK.md` section 4) |
 | `nour` | `nour.sqr.workers.dev` | None; a 301 to `search.nourengine.workers.dev` (old links from 2026-12-11). Its code is in no repository | none | By hand, once |
 | `sshield` | `sshield.saqrcorp.tech` only | Var `TARGET=https://secure.sshield.workers.dev` | `SShield-Extended` `forwarder/` | By hand |
-| `sadim-shield` | `sadim-shield.sqr.workers.dev` | Static assets: SShield's signed bundles (`server.json` `server`) | `SadimBrowser` `shield-publish.yml` [OWNER TO CONFIRM which repository publishes today] | Workflow, environment `shield` |
-| `sadim-shield-crawler` | `sadim-shield-crawler.sqr.workers.dev` | Browser, D1 `sadim-shield-crawler`, secrets `SHIELD_CRAWLER_TOKEN`, `TURNSTILE_SECRET_KEY`; cron `7 */2 * * *` | `SadimBrowser` (older copy); SShield-Extended deploys its own to the SShield account | Workflow (finding F5) |
+| `sadim-shield` | `sadim-shield.sqr.workers.dev` | Static assets: SShield's signed bundles, the address installed Sadim builds fetch | `SadimBrowser` `shield-publish.yml` (SShield-Extended's publishing fails at signing since 2026-12-12) | Workflow, environment `shield` |
+| `sadim-shield-crawler` | `sadim-shield-crawler.sqr.workers.dev` | Browser, D1 `sadim-shield-crawler`, secrets `SHIELD_CRAWLER_TOKEN`, `TURNSTILE_SECRET_KEY`; cron `7 */2 * * *` | `SadimBrowser` `shield-crawler-deploy.yml`; SShield-Extended deploys its own to the SShield account | Workflow (finding F5) |
 
 Cron Triggers in use on kimo: `wasl` 2, `sadimbrowser` 1, `sadim-shield-crawler` 1: 4 of 5.
 
@@ -244,10 +244,77 @@ Worker. Nothing to hand over beyond the account itself, if one exists [OWNER TO 
 | F2 | One person holds every login: one Cloudflare member on kimo, one GitHub owner, the Gmail inbox, the registrar | [ACCESS.md](ACCESS.md) | all |
 | F3 | Worker `id` still holds a secret `NOUR_CONNECT_SECRET`, read by nothing since 2026-12-15 (Wasl `docs/DEPLOYMENT.md`, "Saqr ID") | Delete it ([OWNER-STEPS.md](OWNER-STEPS.md) step 9) | kimo |
 | F4 | Four Workers Builds tokens have no build trigger: "wasl", "zakilink" and two "digitalaman". Each is a live Cloudflare API token | Revoke ([OWNER-STEPS.md](OWNER-STEPS.md) step 9) | kimo |
-| F5 | Two SShield crawlers: `sadim-shield-crawler` on kimo (from SadimBrowser's older workflows, secrets set) and the one SShield-Extended deploys to the SShield account, which `server.json` `reportURL` names; SadimBrowser `launch/hosts.json` still names the kimo one as `shieldReport` | Decide which is live, point both repositories at it, delete the other and its D1 | kimo, SShield |
+| F5 | Two SShield crawlers: `sadim-shield-crawler` on kimo (used by installed Sadim builds and SadimBrowser's `shield-publish.yml`) and the one SShield-Extended deploys to the SShield account (named by `server.json`) | [OWNER-STEPS.md](OWNER-STEPS.md) step 7 | kimo, SShield |
 | F6 | KV namespace `database` on kimo is bound by no Worker | Check and delete | kimo |
 | F7 | Worker `nour` on kimo (the 301 from `nour.sqr.workers.dev`) has no source in any repository | Keep (old links), and record its code in NourSearch `forwarder/` or here | kimo |
 | F8 | Blacksmith spend $255.63 this period against a $0 budget; the $100 limit only notifies | [OWNER-STEPS.md](OWNER-STEPS.md) step 12 | Blacksmith |
 | F9 | DMARC is `p=none` and MTA-STS is not deployed | Move to `p=quarantine` after two weeks of clean reports; deploy `mail/mta-sts` | zone |
 | F10 | On GitHub Free, private repositories cannot limit environments to `main`; anyone with write access can run a workflow that reads a deploy token | Keep every token scoped to one job and one account, with an expiry ([ACCESS.md](ACCESS.md) section 3) | all private repositories |
-| F11 | `server/wrangler.toml` in Wasl names the account id literally; every other repository takes it from `CLOUDFLARE_ACCOUNT_ID` | Recommended change in the Wasl handover pull request | Wasl |
+| F11 | `server/wrangler.toml` in Wasl names the account id literally (its one place; the deploy reads it from there for both Workers); other repositories take it from `CLOUDFLARE_ACCOUNT_ID` | Change it in the same pull request as any account move ([MOVE.md](MOVE.md#wasl-and-saqr-id)) | Wasl |
+| F12 | The Playground's `RELEASES_REPO` and `RELEASES_TOKEN` are unset, so its releases stay private and no installed copy can update | [OWNER-STEPS.md](OWNER-STEPS.md#playground) | twlm-playground |
+| F13 | `CRASH_READ_TOKEN` is not on the `sadimbrowser` Worker, so Sadim's daily crash record cannot run | Set it on the Worker and in GitHub ([SECRETS.md](SECRETS.md#sadim)) | SadimBrowser |
+| F14 | CGS-Research's Colab notebook stops at its clone cell (a SyntaxError); D-MoE and CGS notebooks print the GitHub token in a failed clone's error | Fix in each repository; clear the output and rotate the token if it was printed | CGS-Research, D-MoE-Research |
+
+## By project
+
+Where each project's parts are, in one place. Each repository's `docs/HANDOVER.md` has the detail.
+
+## Wasl and Saqr ID
+
+Repository `Wasl` (private). Cloudflare kimo: Workers `wasl` and `id`, D1 `wasl`, Durable Objects, Analytics Engine,
+Workers AI, 2 of kimo's 5 Cron Triggers. Outside: Gmail sender, Firebase `wasl-chat-99381`, Groq, Gemini,
+OpenRouter, Turnstile. Every product signs in through Saqr ID here. Findings F1, F3, F11.
+
+## Nour
+
+Repository `NourSearch` (private). Nour's own Cloudflare account (`nourengine`): `search`, `nour-ingest`, `about`, D1
+`nour-news`, queue, Workers AI, R2 `nour-wiki` (unused). On kimo: `nour-forwarder` (`nour.saqrcorp.tech`) and the
+old `nour` 301 Worker (finding F7). Shards are GitHub Releases. The web index build runs on Blacksmith (paid, off
+while `WEB_APPLY` is not `true`).
+
+## Community
+
+Repository `-Community` (private). SShield account: backend Worker `community`, D1 `community`. kimo: front Worker
+`community` (`community.saqrcorp.tech`). Signs in through Saqr ID.
+
+## SShield
+
+Repository `SShield-Extended` (public). SShield account: `secure` (page, waitlist, D1 `sshield-waitlist`),
+`sadim-shield-crawler` (D1, Browser Rendering). kimo: `sshield` forwarder. Bundles are published to kimo's
+`sadim-shield` from SadimBrowser today. Findings F5, F9 (MTA-STS lives here).
+
+## Sadim
+
+Repository `SadimBrowser` (public). kimo: `sadimbrowser` (site, crash intake, waitlist, D1 `sadim-crashes`),
+`sadim-shield`, `sadim-shield-crawler`. GitHub Releases: the `updates` prerelease every installed build reads, and
+draft test builds. Most of the Blacksmith spend (finding F8). Signing keys not made yet. Finding F13.
+
+## Company site and CMS
+
+Repository `saqrcorp.github.io` (private). kimo: `saqrtech` (apex, Workers Builds) and `cms` (`cms.saqrcorp.tech`,
+behind Access). No data, no secrets. Each CMS editor signs in to GitHub with their own fine-grained token.
+
+## Icons site
+
+Repository `icons.saqrtech.github.io` (public). kimo: `icons` (Workers Builds); GitHub Pages; npm package
+`saqr-icons` (not published yet, so the name is not reserved).
+
+## Playground
+
+Repository `twlm-playground` (private). No Cloudflare. GitHub Releases in the repository named by `RELEASES_REPO`
+(unset, finding F12); models from Hugging Face `SaqrCorp`; the Wasl assistant at `wasl.saqrcorp.tech`. Builds are
+unsigned.
+
+## Zaki-Chat
+
+Repository `Zaki-Chat` (private). Nothing deployed and nothing released. A Replit workspace holds the API server
+and preview [OWNER TO CONFIRM] who owns the Repl and whether it is deployed. Reads public `SaqrCorp/zaki*` models on
+Hugging Face. Licence undecided (GPL-3.0 app).
+
+## Model and research repos
+
+Repositories `ZakiPipeline`, `twlm-model-dev`, `D-MoE-Research`, `CGS-Research`, `Actopoth` (all private). Compute:
+free Colab (Kaggle only for the stopped alphas). Storage: private Hugging Face repositories under `SaqrCorp`, 100 GB
+private storage shared by the organisation on the free plan; no `SaqrCorp` model is public yet except the empty
+`twlm-alpha-19m`. `KarimSaqr/Sidra-300m` sits on a personal account [OWNER TO CONFIRM] whether to move it, still
+private. Finding F14. Sidra and CGS weights are never released.

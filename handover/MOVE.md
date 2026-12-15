@@ -25,9 +25,11 @@ Contents: [Moving a GitHub repository](#moving-a-github-repository) · [Domain](
 
 Transferring a repository to another organisation (Settings, General, Transfer) keeps issues, pull requests,
 releases and stars, and GitHub redirects the old address. It does **not** keep repository secrets, variables or
-environments: re-enter them from [SECRETS.md](SECRETS.md) before the first workflow runs. Sadim's updater reads
-`https://github.com/SaqrCorp/SadimBrowser/releases/download/updates/...`; GitHub's redirect covers release downloads,
-but do not reuse the name `SaqrCorp/SadimBrowser` for anything else afterwards. Workers Builds triggers (site, icons)
+environments: re-enter them from [SECRETS.md](SECRETS.md) before the first workflow runs. Two repositories must
+**not** be renamed or transferred while installed apps exist: `SaqrCorp/SadimBrowser` (Sadim's updater reads
+`https://github.com/SaqrCorp/SadimBrowser/releases/download/updates/...`) and the Playground's releases repository
+(`RELEASES_REPO`). Whether GitHub's redirect covers release downloads after a move was not verified
+[OWNER TO CONFIRM], so treat both names as fixed. Workers Builds triggers (site, icons)
 must be reconnected in Cloudflare after a transfer.
 
 ## Domain

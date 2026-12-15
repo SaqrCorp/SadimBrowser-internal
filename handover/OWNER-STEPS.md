@@ -75,12 +75,14 @@ Nothing tells anyone if a Worker or the whole account goes down.
 
 ## 7. Decide which SShield crawler is live
 
-Two copies exist (finding F5). The SShield page and SShield-Extended's `server.json` use the one on the SShield
-account; SadimBrowser's `launch/hosts.json` still names the one on kimo.
+Two copies exist (finding F5). Installed Sadim builds and SadimBrowser's `shield-publish.yml` use the one on kimo
+(`sadim-shield-crawler.sqr.workers.dev`). The SShield page and SShield-Extended's `server.json` use the one on the
+SShield account, and SShield-Extended's own publishing has failed at signing since 2026-12-12.
 
-- [ ] Pick one (recommended: the SShield account's, where SShield-Extended deploys).
-- [ ] Merge the SadimBrowser handover pull request's note, then delete the other Worker and its D1 database in the
-      Cloudflare dashboard (Workers and Pages; Storage and databases, D1).
+- [ ] Keep both running until one publisher (SadimBrowser or SShield-Extended) signs and publishes end to end.
+- [ ] Then keep the one that publisher uses, turn off the other's cron (Workers and Pages, the Worker, Settings,
+      Triggers), and after 30 days delete that Worker and its D1 database. If the kimo one goes, leave a forwarder
+      at its address: installed builds report to it.
 
 ## 8. Rotate the secrets the owner and the agents have seen
 
@@ -98,6 +100,8 @@ Each is a live credential or a leftover. Removing them changes nothing that runs
 
 - [ ] Workers and Pages, `id`, Settings, Variables and Secrets: delete `NOUR_CONNECT_SECRET` (read by nothing since
       2026-12-15).
+- [ ] GitHub, Wasl, Settings, Secrets and variables, Actions, Variables: `SAQR_ID_ORIGIN` still says
+      `https://id.sqr.workers.dev`. Set it to `https://id.saqrcorp.tech`, run Deploy, sign in once to check.
 - [ ] Manage account, Account API tokens: delete "wasl build token", "zakilink build token" and both "digitalaman
       build token" (no build uses them). Keep "saqrtech build token" and "icons build token".
 - [ ] Storage and databases, KV: open `database`. If it is empty or unknown, delete it.
@@ -139,3 +143,67 @@ Do this only after steps 1 to 12, when the new team can deploy on its own.
 - [ ] Cloudflare (each account), My Profile, API Tokens: delete every token made for an AI tool or MCP connection.
 - [ ] Hugging Face, Google, Blacksmith: revoke tokens and sessions made for agents.
 - [ ] GitHub personal access tokens of the old owner: Settings, Developer settings, revoke.
+
+## By project
+
+The steps above that touch each project, plus the ones only one project has.
+
+## Wasl and Saqr ID
+
+Steps 1, 2 (backups), 6 (monitor), 8 (rotate model keys, Gmail, connect secrets), 9 (`id` stale secret,
+`SAQR_ID_ORIGIN`). Never change `PASSWORD_PEPPER`.
+
+## Nour
+
+Step 4 (write down the Nour account's login and id). Decide whether to delete the unused R2 bucket `nour-wiki` (the
+account has a card on file). Keep `search.nourengine.workers.dev` answering for good.
+
+## Community
+
+Step 4 (confirm the SShield account login), step 8 (`WASL_CONNECT_SECRET`, `FRONT_SECRET`).
+
+## SShield
+
+Step 7 (which crawler). Make the signing key's offline backup before anything else touches it.
+
+## Sadim
+
+- [ ] Make the update signing keys and the protected `release` environment once, with
+      `scripts/setup-release.sh` (SadimBrowser `docs/RELEASING-UPDATES.md`), on your own computer.
+- [ ] Set `CRASH_READ_TOKEN` on the `sadimbrowser` Worker and in GitHub (finding F13).
+- [ ] Never rename or transfer `SaqrCorp/SadimBrowser` or delete its `updates` release: every installed build reads
+      it.
+
+## Company site and CMS
+
+Step 10 (Access policy emails). The site's `security.txt` expires 2027-12-01: renew it before then.
+
+## Icons site
+
+- [ ] Before the first `icons-v*` tag: create the GitHub environment `npm` with yourself as reviewer, then follow
+      the icons repository's `docs/RELEASES.md` for trusted publishing, and delete `NPM_TOKEN` after the first publish.
+
+## Playground
+
+Installed copies cannot update today (finding F12).
+
+- [ ] Create a public repository `SaqrCorp/twlm-playground-releases` with one commit (a README).
+- [ ] Make a fine-grained GitHub token: owner SaqrCorp, that repository only, Contents read and write, an expiry.
+      Save it as the twlm-playground secret `RELEASES_TOKEN`.
+- [ ] Set the twlm-playground variable `RELEASES_REPO` to `SaqrCorp/twlm-playground-releases`. It is compiled into
+      every build after that, so choose the name once.
+- [ ] Decide on code signing (Apple $99 a year; Windows signing is paid unless free for open source). Until then
+      builds show a warning on install.
+
+## Zaki-Chat
+
+- [ ] Decide the licence (the app is GPL-3.0; a GPL app must ship with its source) and the store app id before the
+      first upload. Both are in Zaki-Chat `docs/LAUNCH-RUNBOOK.md`.
+- [ ] Say who owns the Replit workspace and whether anything there is deployed or paid.
+
+## Model and research repos
+
+- [ ] Make a dedicated Hugging Face account for Saqr Tech, add it to `SaqrCorp`, and replace personal tokens in
+      Colab and Kaggle with its fine-grained tokens.
+- [ ] Revoke the `HF_TOKEN` in your Kaggle secrets (Kaggle is personal use only and the alpha is stopped).
+- [ ] Decide where `KarimSaqr/Sidra-300m` and the Kaggle-trained CGS v5 weights live; private either way.

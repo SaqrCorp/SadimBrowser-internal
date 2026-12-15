@@ -118,8 +118,8 @@ Worker `id`: no secrets should exist. Live, it still holds `NOUR_CONNECT_SECRET`
 
 | Name | Kind | Notes |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub secret, variable | Site deploy on kimo |
-| `CRASH_READ_TOKEN` | GitHub secret (Worker secret too, not set live) | Reads crash counts |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Environment secret and variable, in both `production` (site) and `shield` (bundles, crawler) | Deploys on kimo. [OWNER TO CONFIRM] whether the two environments hold one token or two; two, each with only its permissions, is safer |
+| `CRASH_READ_TOKEN` | Repository secret and Worker secret on `sadimbrowser` (same value) | Reads crash counts. Not on the Worker today, so the daily crash record cannot run |
 | `SADIM_MAR_KEY_PRIMARY` | GitHub secret, environment `release` | Update signing key; public certificate in `updates/certs/`. Not made yet (placeholders) |
 | `SADIM_SAFEBROWSING_KEY` | GitHub secret | Sadim's own Google key, not made yet |
 | `SADIM_SHIELD_SIGNING_KEY`, `SHIELD_CRAWLER_TOKEN`, `TURNSTILE_SECRET_KEY` | GitHub secrets | Older copies of SShield's; remove once SShield-Extended publishes alone |
@@ -143,13 +143,13 @@ through the editor's own GitHub login (SaqrCorp/saqrcorp.github.io `docs/CMS.md`
 | --- | --- | --- |
 | `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | GitHub secrets | Update signing; public half in `tauri.conf.json`. Never rotate casually |
 | `RELEASES_TOKEN` | GitHub secret | Writes releases to `RELEASES_REPO` |
-| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID` | GitHub secrets | macOS signing; not in use yet [OWNER TO CONFIRM] |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID` | GitHub secrets | macOS signing and notarization; unset (release run of 2026-12-15), so builds are ad hoc signed. Needs the paid Apple Developer Program |
 | `WINDOWS_CERTIFICATE_BASE64`, `WINDOWS_CERTIFICATE_PASSWORD` | GitHub secrets | Windows signing; not in use yet |
-| `MACOS_X64_RUNNER`, `RELEASES_REPO` | GitHub variables | |
+| `MACOS_X64_RUNNER`, `RELEASES_REPO` | GitHub variables | Both unset today: no macOS Intel build, and releases stay private so no installed copy can update ([OWNER-STEPS.md](OWNER-STEPS.md#playground)). `RELEASES_REPO` is compiled into the app: once set and shipped, never change it casually |
 
 ## Zaki-Chat
 
-No workflow secrets. Provider keys a user types are kept on the device (`secure_storage.dart`).
+No workflow secrets and no provider keys: the app no longer takes Groq or OpenRouter keys and deletes old saved ones at start. The Replit workspace reads `ALLOWED_ORIGINS` (CORS of the API server) and, if set, `DATABASE_URL`. The Android upload key (`android/key.properties`, gitignored) is not made yet; Zaki-Chat `docs/HANDOVER.md` has the commands.
 
 ## Model and research repos
 

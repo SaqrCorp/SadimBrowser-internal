@@ -114,3 +114,58 @@ step 13):
 - GitHub: uninstall the agent's GitHub App from `SaqrCorp` and revoke any personal access tokens made for agents.
 - Cloudflare: delete every API token and OAuth connection made for an MCP server, on each account.
 - Rotate every secret an agent saw ([SECRETS.md](SECRETS.md), "Rotate at handover").
+
+## By project
+
+Who needs what to work on each project, beyond GitHub write access to its repository.
+
+## Wasl and Saqr ID
+
+Cloudflare kimo (Administrator) to set Worker secrets and roll back; the Wasl deploy token lives in GitHub only.
+Firebase project Editor. Model provider consoles (Groq, Google AI Studio, OpenRouter) under a company login. The
+Gmail app password is set by the owner.
+
+## Nour
+
+Nour's Cloudflare account (Administrator); kimo too for the forwarder, which is deployed by hand.
+
+## Community
+
+SShield account (backend) and kimo (front), Administrator on both. `STAFF_WASL_IDS` names moderators by Saqr ID
+account id.
+
+## SShield
+
+SShield account (Administrator); kimo for the `sshield` forwarder. The bundle signing key stays with the owner and in
+the `shield` environment; nobody needs a copy to work on the code.
+
+## Sadim
+
+kimo (Administrator) for the site Worker. The `release` environment's reviewers decide who can ship an update:
+make it two people. MAR signing keys stay offline with the owner.
+
+## Company site and CMS
+
+Editors need a place in the Access policy "Saqr Tech CMS" and their own fine-grained GitHub token (SaqrCorp, the
+four editor repositories only, Contents read and write, an expiry). Engineers need kimo only to change Workers
+Builds settings.
+
+## Icons site
+
+npm: an owner on the `saqr-icons` package, publishing through trusted publishing; a GitHub environment `npm` with
+required reviewers before the first tag.
+
+## Playground
+
+GitHub: write on the releases repository for `RELEASES_TOKEN`'s owner. The Tauri updater key stays with the owner and
+in GitHub secrets.
+
+## Zaki-Chat
+
+The Replit workspace: invite the engineer, or move the code off Replit [OWNER TO CONFIRM] who owns it. Google Play
+and Apple developer accounts do not exist yet.
+
+## Model and research repos
+
+Hugging Face: a dedicated Saqr Tech account that is a member of `SaqrCorp` (free plan tokens belong to people, not
+the organisation), with fine-grained tokens per repository group. Each researcher uses their own Colab account.
