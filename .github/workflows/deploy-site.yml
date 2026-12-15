@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: github.repository == 'SaqrCorp/SadimBrowser' && (vars.DEPLOY_ENABLED == 'true')
     name: Build and deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 10

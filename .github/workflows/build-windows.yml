@@ -166,6 +166,7 @@ jobs:
     # labelled "build", and another label added later does not build again.
     # The fork gate: a pull request from a fork never builds, labelled or not.
     if: >-
+      github.repository == 'SaqrCorp/SadimBrowser' &&
       (github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build'))) &&
@@ -528,7 +529,7 @@ jobs:
     # Only this repository's branches get a draft release: a pull request from
     # a fork never receives a token that can write. Beta and release builds go
     # to release.yml's signing job instead of a test draft.
-    if: (inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'SaqrCorp/SadimBrowser' && ((inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write

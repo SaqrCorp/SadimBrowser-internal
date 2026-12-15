@@ -35,6 +35,7 @@ env:
 
 jobs:
   checks:
+    if: github.repository == 'SaqrCorp/SadimBrowser'
     name: Security checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
