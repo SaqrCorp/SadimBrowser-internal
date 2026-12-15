@@ -19,6 +19,10 @@ Regional features, all off until the user turns them on:
 - Arabic news on the new tab
 - Regional sponsored tiles
 
+**Exception (owner, 2026-12-13).** Retype in Arabic and English (`sadim.regional.layoutFix.enabled`) is on by
+default. It sits in the Regional section, but it shows nothing unless a text field holds text typed in the wrong
+keyboard layout, so it adds nothing for anyone else (`decisions-2026-12-13.md`).
+
 **Where they live.** One Settings section, "Regional" / «إقليمي», owned by the `iiGreenFOXYT/international` pull
 request, and the new tab's customise panel, one click each. A first-run page may offer them later as unticked choices
 (installer pull request). Nothing turns on from the system region, the IP address or the language.
