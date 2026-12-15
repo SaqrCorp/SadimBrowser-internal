@@ -54,7 +54,7 @@ direction (back, forward).
    for Sadim's other pages (search choice, the catalogue) get their own output when those pages land.
 3. Run `node scripts/sync-icons.mjs`. It needs network access to GitHub.
 4. Commit the script and the regenerated `theme/`, `extensions/wasl/extension/icons/` and `homepage/lib/icons/`
-   files together. Never edit them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the gold mark, and
+   files together. Never edit them by hand (the Wasl mark is hand-kept there: `wasl.svg`, the mark in Sadim's steel and violet, and
    `wasl-16.svg`, a copy of the theme's one-colour 16 px mark).
 
 Since 2026-12-11 (`docs/design/IDENTITY.md` row I13) `ICONS` covers every icon the toolbar, the main menu, the

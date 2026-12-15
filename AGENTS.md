@@ -65,6 +65,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/engine-gecko-fork.md` | The engine decision: a Firefox fork on Gecko with an add-ons store (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/saqr-icons.md` | Every interface icon is a Saqr Icons icon (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/decisions-2026-12-13.md` | The owner's decisions on #42 round 3: primary buttons in steel everywhere, the About window's version without "esr", Arabic About buttons without access key underlines, Retype on by default | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, the blocker a design only, the name SShield, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is a photo hero with the clock and Nour's weather, no default tiles; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
@@ -175,7 +176,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `scripts/setup-release.sh` | The owner's one-time release setup in one command: Actions settings, the protected `release` environment (reviewer, `main` only), both MAR keys, the primary key secret and `SADIM_RELEASE_ENV_PROTECTED`, optionally the Safe Browsing key, and a pull request with the public certificates | Run on the owner's computer as an admin; protects the environment before any secret; never in CI |
 | `scripts/sign-mar.sh` | `sign` a MAR with the key in `SADIM_MAR_KEY_PRIMARY` or `SADIM_MAR_KEY_FILE`, `verify` it against a certificate; refuses a key that matches no committed certificate | No fallback key; used by `release.yml` and `tests/update/` |
 | `scripts/make-update-xml.py` | `info` prints a MAR's product, version, channel and build ID; `write` makes an update file and updates `channels.json` (current moves to previous, no downgrade); `manifests` writes every channel's and target's file, empty when halted; `halt` sets a channel's stop | Standard library only |
-| `scripts/sadim-version.py` | `plan --channel` names a build from `version.txt` (version, display version with `esr`, tag, MAR channel ID, next beta number); `stamp` writes `sadim/config/version*.txt` into the tree for `scripts/apply.sh`; `compare` orders versions as Firefox's `nsVersionComparator` | Standard library only; `tests/update/test_versions.py` |
+| `scripts/sadim-version.py` | `plan --channel` names a build from `version.txt` (version, display version with `esr`, which the About window drops (`patches/0172`, owner 2026-12-13), tag, MAR channel ID, next beta number); `stamp` writes `sadim/config/version*.txt` into the tree for `scripts/apply.sh`; `compare` orders versions as Firefox's `nsVersionComparator` | Standard library only; `tests/update/test_versions.py` |
 | `scripts/crash-summary.py` | Turns a day of crash counts from the Worker into `crashes/YYYY-MM-DD.json`: names functions from the releases' Breakpad symbols, a signature from Sadim's own frames, `<other module>` below `SHOW_MODULE_AT` reports `[CONFIRM]` | Standard library only; `tests/crash/` |
 | `scripts/sponsored-sign.mjs` | Makes the sponsored list's Ed25519 key, signs and verifies a list, prints the public TEST key; Node's own crypto | The private key never enters this repository |
 | `patches/` | Patches to Firefox's source, applied in name order, each with its reason in `patches/README.md`. By range: `0001` to `0004` vendor, theme, Wasl in the chatbot sidebar (`0003-wasl-provider.patch`), multi-locale brand names; `0010` user agent name; `0020` to `0025` installer and first run; `0030`, `0031` updates; `0040` to `0049` product UI; `0060` to `0062` Tor window; `0070` to `0072` VPN; `0080` site panel; `0090` to `0097` features; `0100` performance; `0110` to `0113` sponsored; `0120` to `0123` home page and the private window clock; `0130` to `0138` languages and regions; `0140` to `0145` Arc importer; `0150`, `0151` tab layouts; `0152` Sora and IBM Plex Sans Arabic in the global skin, `0153` the new tab's plain-mark tab icon, `0154` `font-src chrome:` on the new tab, `0155` the Wasl mark at 20 px in the sidebar, `0156` a line round the chosen section of Settings | Keep the set small; patches add calls into Sadim's own files, not logic; each area keeps its number range |
@@ -191,7 +192,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `l10n/*/toolkit/toolkit/neterror/netError.ftl` | The VPN error page's title and text, naming no product | Same ids in both languages |
 | `theme/` | Saqr Icons at the paths of the Firefox icons they replace (the toolbar icons and the import wizard's loading icon), plus Saqr Icons' licence notices | Generated by `scripts/sync-icons.mjs`; `scripts/apply.sh` fails if Firefox no longer has a target file |
 | `theme/toolkit/themes/shared/sadim/` | `tokens.css` (Sadim's colours from its mark, steel and violet, as Firefox's tokens, light and dark, unlayered; `--sadim-line-strong` #6f7682 / #7d8390; the faces Sora and IBM Plex Sans Arabic with Plex Arabic at `size-adjust` 130%, one UI size 13 px and one small size 12 px; Sadim's menus and panels off macOS), `content.css` (Firefox's pages, the new tab's plain mark and wordmark, its 1 px focus line), `reader.css` (`patches/0091`), `sponsored.css` (`patches/0113`), `fonts/` (the woff2 faces from Fontsource 5.3.1 with their OFL texts, `patches/0152`, and Wasl's Plex Arabic TTFs for the panel and web pages); `scripts/apply.sh` adds `brand/sadim/sadim-mark*.svg` here (`patches/0048`, `patches/0152`) | Hand-written; no Saqr Tech colour (`.agents/memory/no-saqr-colours.md`); never under a user theme or high contrast; registered by `patches/0002`; values and contrasts in `docs/design/IDENTITY.md` sections 6 to 8 |
-| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules; imports `tabs.css` before any rule; the UI size on the root, the address bar's 1 px focus line, the selected tab's weight 500, the main menu's Saqr Icons; hides the "Ask" chatbot menu items), `features.css` (`patches/0094`), `privacy-panel.css` (`patches/0080`), `wasl.svg` (the 16 px Wasl mark in `context-fill`, for the address bar's quick actions and, as the add-on's copy, the Wasl panel's sidebar entry; the chatbot entry uses the `message-square-text` icon) | Hand-written; the Wasl mark is never redrawn, only recoloured |
+| `theme/browser/themes/shared/sadim/` | `browser.css` (frame rules; imports `tabs.css` before any rule; the UI size on the root, the address bar's 1 px focus line, the selected tab's weight 500, the main menu's Saqr Icons; hides the "Ask" chatbot menu items), `features.css` (`patches/0094`), `privacy-panel.css` (`patches/0080`), `notifications.css` (notification bars, permission panels, prompt frames and the private window's badge, imported by `browser.css` and packed by `patches/0002`), `wasl.svg` (the 16 px Wasl mark in `context-fill`, for the address bar's quick actions and, as the add-on's copy, the Wasl panel's sidebar entry; the chatbot entry uses the `message-square-text` icon) | Hand-written; the Wasl mark is never redrawn, only recoloured |
 | `theme/browser/themes/shared/sadim/icons/` | Saqr Icons for Sadim's features (address bar actions, `globe` for Settings, Regional) | Generated by `scripts/sync-icons.mjs` (`FEATURE_ICONS`), which owns the folder; never edit by hand |
 | `theme/browser/themes/shared/sadim/tabs/` | Saqr Icons for spaces and the sidebar's tab group folders | Generated by `scripts/sync-icons.mjs` (`TABS_ICONS`) |
 | `theme/browser/themes/shared/sadim/privacy/` | The site panel's three shields, in place of the fox mascot | Generated by `scripts/sync-privacy-icons.mjs` |
@@ -217,7 +218,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `search/` | `nour.json` (Nour's two engines, `nour` and `nour-ar`, the default and the order) and `nour.svg` (Nour's mark) | Firefox's search-config-v2 schema; check a change with Firefox's own selector |
 | `newtab/tippytop/` | Bundled icons for new tab shortcuts the user visits (Wasl, Nour) and `sites.json`, merged into Firefox's `top_sites.json` by `scripts/apply.sh` | Each source in `docs/ICON-LICENSES.md`; a domain or file Firefox already has fails the apply |
 | `extensions/wasl/` | The Wasl panel, a built-in WebExtension (`wasl@sadim`) in Firefox's sidebar: sign-in, attach, streamed answers, page actions, and `window.SadimWasl` (`run`, `toggle`) through one experiment API; a port of twlm-playground's Wasl client; `README.md` | Apache-2.0 with `NOTICE`; answers only its own panel; reads a page only when the user asks; `tests/` must pass |
-| `extensions/wasl/extension/icons/` | The panel's Saqr Icons (`ADDON_ICONS`); `wasl.svg`, the gold Wasl mark for the panel and the add-on's icon; `wasl-16.svg`, a copy of the theme's 16 px mark for the sidebar entry | Never edit the generated icons by hand |
+| `extensions/wasl/extension/icons/` | The panel's Saqr Icons (`ADDON_ICONS`); `wasl.svg`, the Wasl mark in Sadim's steel and violet for the panel and the add-on's icon (2026-12-13); `wasl-16.svg`, a copy of the theme's 16 px mark for the sidebar entry | Never edit the generated icons by hand |
 | `homepage/` | The new tab's blocks: `lib/` (`SadimHome.mjs`, `home.css`, the feed `SadimHomeFeed.sys.mjs`, rules, adhan, cities, the picture), `locales/` (`newtab.ftl`), `tests/` | On by default: the picture, the mark, the greeting, search, the clock and the weather; no default tiles; only the feed uses the network (tests check it); `docs/research/home-page.md` |
 | `homepage/lib/icons/` | The home page's Saqr Icons (`HOME_ICONS`) | Generated by `scripts/sync-icons.mjs`; never edit by hand |
 | `sponsored/` | The sponsored shortcut: `SadimSponsoredRules.mjs`, `SadimSponsored.sys.mjs`, `locales/`, `tests/`, `test/` (a list signed with the TEST key) | Copied into the new tab's `lib/`; `docs/MONETIZATION.md` |
@@ -443,7 +444,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   The Hijri date, prayer times and qibla, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news and
   regional sponsored tiles live in Settings, Regional, and the new tab's customise panel; none turns on from the
   system region, IP or language, and digits are Western by default. The interface language following the system is
-  localisation, not a regional feature (`.agents/memory/international-defaults.md`, owner 2026-12-11).
+  localisation, not a regional feature (`.agents/memory/international-defaults.md`, owner 2026-12-11). One exception:
+  Retype in Arabic and English is on, since it shows only for text typed in the wrong layout (owner, 2026-12-13;
+  `.agents/memory/decisions-2026-12-13.md`).
 - Every public claim points to something that exists (the proof rule).
 - Every interface icon Sadim adds or replaces is a Saqr Icons outline icon (24 grid, 1.75 stroke, square caps),
   fetched by `scripts/sync-icons.mjs` (or its sibling scripts) at the pinned commit. No other icon set, no emoji as
@@ -453,7 +456,8 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   Motion; owner rule, 2026-12-11). Decided exception: horizontal tabs keep Firefox's 100 ms open and close, and
   vertical tab rows are instant (`.agents/memory/decisions-2026-12-11.md`).
 - Sadim changes colours, not Firefox's shapes: buttons, toggles, cards, menus and panels keep Firefox's radii and
-  shadows; no pills, Sadim shadows or gradients (`docs/DESIGN.md`, Frame).
+  shadows; no pills, Sadim shadows or gradients (`docs/DESIGN.md`, Frame). Primary buttons are steel everywhere
+  (`tokens.css` `--sadim-primary`, `#3a5a7a` / `#899caf`), not ink; the Wasl panel keeps Wasl's (owner, 2026-12-13).
 - Two tab layouts ship and stay: horizontal by default, the Arc-style sidebar one switch away; a change to the frame,
   toolbar or sidebar is checked in both, in English and Arabic (`.agents/memory/two-tab-layouts.md`).
 - No hype words. See SAQR_AGENT_INSTRUCTIONS.md §1.5 and brand/SAQR_TECH.md.
@@ -492,8 +496,10 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   (`homepage/lib/home.css`, checked by `homepage/tests/repo.test.mjs`). No prompt, nag, upsell or assistant on the new
   tab (`.agents/memory/new-tab-hero.md`).
 - No Saqr Tech colour in Sadim: no gold (`#DAA842`, `#c0902f`, `#8a6420`) and no Saqr ink (`#14171D`) as a brand
-  colour; Sadim's colours come from its mark, steel `#3a5a7a` and violet `#6c4f98`. Only the Wasl panel and Wasl's
-  chatbot entry keep Wasl's colours (owner, 2026-12-11; `.agents/memory/no-saqr-colours.md`, `tests/identity/`).
+  colour; Sadim's colours come from its mark, steel `#3a5a7a` and violet `#6c4f98`. Only the Wasl panel's own
+  interface keeps Wasl's colours (owner, 2026-12-11); the Wasl mark takes Sadim's colours wherever Sadim shows it
+  (steel and violet, or `context-fill`), recoloured and never redrawn (owner, 2026-12-13;
+  `.agents/memory/no-saqr-colours.md`, `.agents/memory/assistant-is-wasl.md`, `tests/identity/`).
 - Sadim is never called Firefox and never uses Mozilla's logos (the user agent's `Firefox/` token is for sites, not
   people: `docs/SECURITY.md` M8); every `brand.ftl` value is Sadim's; the "not officially associated with Mozilla"
   statement stays (Mozilla's trademark policy).
@@ -673,8 +679,8 @@ Wasl
   tab. The guard then covers Wasl with its warning after a single main-thread stall over 150 ms instead of two in a
   row, which a slow machine can hit. The fix belongs in Wasl (`docs/SECURITY.md` finding L13): measure the gap
   against the window's own sidebar width, or require two stalls in a row as on a plain browser.
-- The add-on's sidebar entry draws the 16 px Wasl mark (`wasl-16.svg`) in one colour through `context-fill`; the gold
-  mark showed as two gold squares at that size. Built-in add-ons get context paint because Firefox treats them as
+- The add-on's sidebar entry draws the 16 px Wasl mark (`wasl-16.svg`) in one colour through `context-fill`; the
+  full mark is in Sadim's steel and violet (owner, 2026-12-13), never Wasl's gold. Built-in add-ons get context paint because Firefox treats them as
   privileged.
 - Firefox builds "Ask" chatbot items in the page, selection and tab context menus without reading
   `browser.ml.chat.menu`; `browser.css` hides them, so the Wasl page actions are the only Wasl items there.
