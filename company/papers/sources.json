@@ -1,0 +1,326 @@
+{
+  "brand": {
+    "en": "Who Saqr Tech is: definition, mission and principles, section 1",
+    "ar": "من هي صقر تك: التعريف والرسالة والمبادئ، القسم ١",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/SAQR_TECH.md",
+    "read": "2026-12-15"
+  },
+  "growth": {
+    "en": "Growth plan: targets (section 11) and the founder's dated decisions (section 13)",
+    "ar": "خطة النمو: الأهداف (القسم ١١) وقرارات المؤسس المؤرخة (القسم ١٣)",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/GROWTH_PLAN.md",
+    "read": "2026-12-15"
+  },
+  "regfirst": {
+    "en": "Owner decision of 2026-12-11: register first, as an LLC with at least two partners, after the proof gates; no money taken before registration",
+    "ar": "قرار المالك في ١١ ديسمبر ٢٠٢٦: التسجيل أولًا، شركة ذات مسؤولية محدودة بشريكين على الأقل، بعد بوابات الإثبات؛ ولا تحصيل لأي مال قبل التسجيل",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/.agents/memory/registration-first.md",
+    "read": "2026-12-15"
+  },
+  "auditreadme": {
+    "en": "December 2026 company audit, summary and verdict",
+    "ar": "تدقيق الشركة في ديسمبر ٢٠٢٦، الملخص والحكم",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/README.md",
+    "read": "2026-12-15"
+  },
+  "audit01": {
+    "en": "December 2026 audit, 01 institutional audit",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠١ التدقيق المؤسسي",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/01-institutional-audit.md",
+    "read": "2026-12-15"
+  },
+  "audit02": {
+    "en": "December 2026 audit, 02 product audit (compute hours for Zaki)",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٢ تدقيق المنتجات (ساعات الحوسبة لزكي)",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/02-product-audit.md",
+    "read": "2026-12-15"
+  },
+  "audit04": {
+    "en": "December 2026 audit, 04 business economics: cost stages, break-even, funding in Egypt",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٤ اقتصاديات العمل: مراحل التكلفة ونقطة التعادل والتمويل في مصر",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/04-business-economics.md",
+    "read": "2026-12-15"
+  },
+  "econc": {
+    "en": "December 2026 audit, research C: economics (shadow cost, cost per message)",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، البحث C: الاقتصاديات (التكلفة الظلية وتكلفة الرسالة)",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/research/C-economics.md",
+    "read": "2026-12-15"
+  },
+  "audit05": {
+    "en": "December 2026 audit, 05 legal and incorporation",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٥ الوضع القانوني والتأسيس",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/05-legal-incorporation.md",
+    "read": "2026-12-15"
+  },
+  "audit06": {
+    "en": "December 2026 audit, 06 management blueprint: team, review load, hire order, salary medians",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٦ مخطط الإدارة: الفريق وعبء المراجعة وترتيب التعيين ومتوسطات الرواتب",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/06-management-blueprint.md",
+    "read": "2026-12-15"
+  },
+  "audit09": {
+    "en": "December 2026 audit, 09 roadmap",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٩ خارطة الطريق",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/09-roadmap.md",
+    "read": "2026-12-15"
+  },
+  "feas": {
+    "en": "Business feasibility study, December 2026: proof gates (9.2), credits (section 14), usage in the 7 days to 2026-12-12 (15.12)",
+    "ar": "دراسة الجدوى، ديسمبر ٢٠٢٦: بوابات الإثبات (٩٫٢) والأرصدة (القسم ١٤) والاستخدام في ٧ أيام حتى ١٢ ديسمبر ٢٠٢٦ (١٥٫١٢)",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/research/BUSINESS_FEASIBILITY_2026-12.md",
+    "read": "2026-12-15"
+  },
+  "growthstudy": {
+    "en": "Wasl growth study, section 5: what the free model tiers carry a day",
+    "ar": "دراسة نمو وصل، القسم ٥: ما تحمله الطبقات المجانية للنماذج في اليوم",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/GROWTH_STUDY.md",
+    "read": "2026-12-15"
+  },
+  "bizplan": {
+    "en": "Wasl business plan: Paymob fees, Spotlight's expected value per free account",
+    "ar": "خطة وصل التجارية: رسوم Paymob والقيمة المتوقعة لـSpotlight لكل حساب مجاني",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/BUSINESS_PLAN.md",
+    "read": "2026-12-15"
+  },
+  "waslarch": {
+    "en": "Wasl architecture (archived full version): Spotlight's placement rules",
+    "ar": "بنية وصل (النسخة الكاملة المؤرشفة): قواعد ظهور Spotlight",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/Wasl/docs/ARCHITECTURE.md",
+    "read": "2026-12-15"
+  },
+  "competitors": {
+    "en": "Competitor and market research, each line labelled verified or reported",
+    "ar": "بحث المنافسين والسوق، وكل سطر موسوم بمؤكد أو منقول",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/marketing/COMPETITORS.md",
+    "read": "2026-12-13"
+  },
+  "sadimagents": {
+    "en": "Sadim repository map, section 7: Blacksmith spend in the 30 days to 2026-12-11 and the move to free runners",
+    "ar": "خريطة مستودع سديم، القسم ٧: إنفاق Blacksmith في ٣٠ يومًا حتى ١١ ديسمبر ٢٠٢٦ والانتقال إلى الخوادم المجانية",
+    "ref": "SaqrCorp/SadimBrowser-internal AGENTS.md",
+    "read": "2026-12-15"
+  },
+  "wasl": {
+    "en": "Wasl, open beta (live site)",
+    "ar": "وصل، النسخة التجريبية المفتوحة (الموقع الحي)",
+    "ref": "https://wasl.sqr.workers.dev",
+    "read": "2026-12-15"
+  },
+  "waslpricing": {
+    "en": "Wasl plans and limits as served by the live API",
+    "ar": "خطط وصل وحدودها كما تعرضها الواجهة الحية",
+    "ref": "https://wasl.sqr.workers.dev/api/pricing",
+    "read": "2026-12-15"
+  },
+  "waslrepo": {
+    "en": "Wasl repository: map, invariants, models, dialect replies (packages/core/src/dialect.ts)",
+    "ar": "مستودع وصل: الخريطة والثوابت والنماذج والرد باللهجة (packages/core/src/dialect.ts)",
+    "ref": "SaqrCorp/Wasl AGENTS.md",
+    "read": "2026-12-15"
+  },
+  "saqrid": {
+    "en": "Saqr ID: site, Connect clients, passkeys",
+    "ar": "Saqr ID: الموقع وعملاء Connect ومفاتيح المرور",
+    "ref": "https://id.sqr.workers.dev ; SaqrCorp/Wasl docs/SAQR_ID.md",
+    "read": "2026-12-15"
+  },
+  "nourhealth": {
+    "en": "Nour health endpoint: index sizes and feeds",
+    "ar": "نقطة صحة نور: أحجام الفهارس والمصادر الإخبارية",
+    "ref": "https://search.nourengine.workers.dev/api/v1/health",
+    "read": "2026-12-15"
+  },
+  "nourabout": {
+    "en": "About Nour",
+    "ar": "عن نور",
+    "ref": "https://about.nourengine.workers.dev",
+    "read": "2026-12-15"
+  },
+  "nouragents": {
+    "en": "Nour repository map: privacy rules, Workers Free, web build cost, static asset count",
+    "ar": "خريطة مستودع نور: قواعد الخصوصية وWorkers Free وتكلفة بناء فهرس الويب وعدد الملفات الثابتة",
+    "ref": "SaqrCorp/NourSearch AGENTS.md",
+    "read": "2026-12-15"
+  },
+  "noureval": {
+    "en": "Nour evaluation against Google and Bing on 90 queries with pooled judgments, 2026-12-11",
+    "ar": "تقييم نور مقابل Google وBing على ٩٠ استعلامًا بأحكام مجمّعة، ١١ ديسمبر ٢٠٢٦",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/NourSearch/eval/README.md",
+    "read": "2026-12-15"
+  },
+  "nourweb": {
+    "en": "Nour against a web engine, 362 queries, 2026-12-14 (proxy measure, not human grades)",
+    "ar": "نور مقابل محرك ويب، ٣٦٢ استعلامًا، ١٤ ديسمبر ٢٠٢٦ (مقياس تقريبي، لا تقييم بشري)",
+    "ref": "SaqrCorp/NourSearch eval/web-compare/results/2026-12-14-after-123.md",
+    "read": "2026-12-15"
+  },
+  "nourbiz": {
+    "en": "Nour business notes, section 1.3: the planned API price",
+    "ar": "ملاحظات نور التجارية، القسم ١٫٣: سعر الواجهة المخطط",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/NourSearch/docs/BUSINESS.md",
+    "read": "2026-12-15"
+  },
+  "sadimsite": {
+    "en": "Sadim website",
+    "ar": "موقع سديم",
+    "ref": "https://sadimbrowser.sqr.workers.dev",
+    "read": "2026-12-15"
+  },
+  "sadimrelease": {
+    "en": "Sadim releases: beta 153.9.0.1b1 published 2026-12-14, asset download counts from GitHub's API",
+    "ar": "إصدارات سديم: النسخة التجريبية 153.9.0.1b1 المنشورة في ١٤ ديسمبر ٢٠٢٦، وأعداد التنزيل من واجهة GitHub",
+    "ref": "https://github.com/SaqrCorp/SadimBrowser/releases",
+    "read": "2026-12-15"
+  },
+  "sadimperf": {
+    "en": "Sadim against Brave on one machine, build d2236a1, 2026-12-11",
+    "ar": "سديم مقابل Brave على جهاز واحد، البناء d2236a1، ١١ ديسمبر ٢٠٢٦",
+    "ref": "SaqrCorp/SadimBrowser-internal docs/PERFORMANCE.md",
+    "read": "2026-12-15"
+  },
+  "sadimmon": {
+    "en": "Sadim's sponsored shortcut: built and off",
+    "ar": "اختصار سديم المموَّل: مبني ومتوقف",
+    "ref": "SaqrCorp/SadimBrowser-internal docs/MONETIZATION.md",
+    "read": "2026-12-15"
+  },
+  "sshield": {
+    "en": "SShield site and list bundle of 15 December 2026",
+    "ar": "موقع SShield وحزمة القوائم بتاريخ ١٥ ديسمبر ٢٠٢٦",
+    "ref": "https://secure.sshield.workers.dev",
+    "read": "2026-12-15"
+  },
+  "sshieldcom": {
+    "en": "SShield commercial tiers, draft pending legal review",
+    "ar": "فئات SShield التجارية، مسودة بانتظار المراجعة القانونية",
+    "ref": "SaqrCorp/SShield-Extended COMMERCIAL.md",
+    "read": "2026-12-15"
+  },
+  "community": {
+    "en": "Saqr Tech Community and help centre",
+    "ar": "مجتمع صقر تك ومركز المساعدة",
+    "ref": "https://community.sqr.workers.dev",
+    "read": "2026-12-15"
+  },
+  "icons": {
+    "en": "Saqr Icons",
+    "ar": "Saqr Icons",
+    "ref": "https://icons.sqr.workers.dev",
+    "read": "2026-12-15"
+  },
+  "twlm": {
+    "en": "TWLM Playground: repository map and its 13 dev pre-releases, 2026-12-10 to 2026-12-15",
+    "ar": "TWLM Playground: خريطة المستودع وإصداراته التطويرية الـ١٣، من ١٠ إلى ١٥ ديسمبر ٢٠٢٦",
+    "ref": "SaqrCorp/twlm-playground AGENTS.md and GitHub releases",
+    "read": "2026-12-15"
+  },
+  "zakichat": {
+    "en": "Zaki app repository map",
+    "ar": "خريطة مستودع تطبيق زكي",
+    "ref": "SaqrCorp/Zaki-Chat AGENTS.md",
+    "read": "2026-12-15"
+  },
+  "zakipipe": {
+    "en": "Zaki model pipeline: the stopped alpha and the planned Zaki-160M (decisions D14 to D16)",
+    "ar": "مسار نماذج زكي: النسخة ألفا المتوقفة وZaki-160M المخطط (القرارات D14 إلى D16)",
+    "ref": "SaqrCorp/ZakiPipeline AGENTS.md, docs/ROADMAP.md",
+    "read": "2026-12-15"
+  },
+  "cgs": {
+    "en": "CGS and Sidra research: rules and logged runs",
+    "ar": "أبحاث CGS وسدرة: القواعد والتجارب المسجلة",
+    "ref": "SaqrCorp/CGS-Research AGENTS.md, results/",
+    "read": "2026-12-15"
+  },
+  "dmoe": {
+    "en": "D-MoE research: rules and logged runs",
+    "ar": "أبحاث D-MoE: القواعد والتجارب المسجلة",
+    "ref": "SaqrCorp/D-MoE-Research AGENTS.md, results/e0_runs.csv",
+    "read": "2026-12-15"
+  },
+  "cfworkers": {
+    "en": "Cloudflare Workers limits",
+    "ar": "حدود Cloudflare Workers",
+    "ref": "https://developers.cloudflare.com/workers/platform/limits/",
+    "read": "2026-12-15"
+  },
+  "cfd1": {
+    "en": "Cloudflare D1 limits and free daily rows",
+    "ar": "حدود Cloudflare D1 والصفوف اليومية المجانية",
+    "ref": "https://developers.cloudflare.com/d1/platform/limits/ ; https://developers.cloudflare.com/d1/platform/pricing/",
+    "read": "2026-12-15"
+  },
+  "datareportal": {
+    "en": "DataReportal, Digital 2026: Egypt",
+    "ar": "تقرير DataReportal الرقمي لعام 2026 عن مصر",
+    "ref": "https://datareportal.com/reports/digital-2026-egypt",
+    "read": "2026-12-13"
+  },
+  "eyeo": {
+    "en": "eyeo, 2026 ad blocking report",
+    "ar": "eyeo، تقرير حظر الإعلانات ٢٠٢٦",
+    "ref": "https://eyeo.com/wp-content/uploads/2026/05/eyeo_2026-ad-blocking-report.pdf",
+    "read": "2026-12-13"
+  },
+  "msdiff": {
+    "en": "Microsoft, AI Diffusion Report, Q2 2026",
+    "ar": "Microsoft، تقرير انتشار الذكاء الاصطناعي، الربع الثاني ٢٠٢٦",
+    "ref": "https://www.microsoft.com/en-us/research/wp-content/uploads/2026/09/Microsoft-AI-Diffusion-Report-2026-Q2.pdf",
+    "read": "2026-12-13"
+  },
+  "similarweb": {
+    "en": "Similarweb, top websites in Egypt, November 2026 (reported)",
+    "ar": "Similarweb، أكثر المواقع زيارة في مصر، نوفمبر ٢٠٢٦ (منقول)",
+    "ref": "https://www.similarweb.com/top-websites/egypt/",
+    "read": "2026-12-13"
+  },
+  "statcounter": {
+    "en": "StatCounter, browser market share in Egypt, November 2026",
+    "ar": "StatCounter، حصص المتصفحات في مصر، نوفمبر ٢٠٢٦",
+    "ref": "https://gs.statcounter.com/browser-market-share/all/egypt",
+    "read": "2026-12-13"
+  },
+  "brave100": {
+    "en": "Brave, 100 million monthly users (30 September 2025)",
+    "ar": "Brave، ١٠٠ مليون مستخدم شهري (٣٠ سبتمبر ٢٠٢٥)",
+    "ref": "https://brave.com/blog/100m-mau/",
+    "read": "2026-12-13"
+  },
+  "kagi": {
+    "en": "Kagi, public member count",
+    "ar": "Kagi، عدد الأعضاء المعلن",
+    "ref": "https://kagi.com/stats",
+    "read": "2026-12-11"
+  },
+  "bing": {
+    "en": "Microsoft, Bing Search APIs retirement on 11 August 2025",
+    "ar": "Microsoft، إيقاف واجهات Bing Search في ١١ أغسطس ٢٠٢٥",
+    "ref": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+    "read": "2026-12-13"
+  },
+  "aipriceatlas": {
+    "en": "AI Price Atlas, Egypt prices",
+    "ar": "AI Price Atlas، الأسعار في مصر",
+    "ref": "https://aipriceatlas.com/en/regions/eg",
+    "read": "2026-12-10"
+  },
+  "googlestudents": {
+    "en": "Egyptian Streets, free year of Google AI for Egyptian students",
+    "ar": "Egyptian Streets، عام مجاني من Google AI لطلاب مصر",
+    "ref": "https://egyptianstreets.com/2026/10/14/egyptian-students-to-receive-free-year-of-google-ai-access/",
+    "read": "2026-12-13"
+  },
+  "cfai": {
+    "en": "Cloudflare Workers AI pricing: free neurons a day",
+    "ar": "تسعير Cloudflare Workers AI: الوحدات المجانية في اليوم",
+    "ref": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "read": "2026-12-15"
+  },
+  "audit08": {
+    "en": "December 2026 audit, 08 engineering standards: review tiers and the first safety steps",
+    "ar": "تدقيق ديسمبر ٢٠٢٦، ٠٨ معايير الهندسة: مستويات المراجعة وأولى خطوات الأمان",
+    "ref": "SaqrCorp/SadimBrowser-internal md-archive/saqrcorp.github.io/brand/audit/2026-12/08-engineering-standards.md",
+    "read": "2026-12-15"
+  }
+}

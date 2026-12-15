@@ -43,6 +43,9 @@ listed here.
 | libevent | 2.1.13, in the expert bundle | tor | tor's event loop | BSD-3-Clause |
 | adhan | 4.4.6 (`homepage/lib/adhan.mjs`, the npm package's `lib/bundles/adhan.esm.js`, unchanged) | the new tab's prayer times and qibla | Computes prayer times on the device for the city the user picks, with the official methods (Umm al-Qura, Egyptian, Dubai and others); checked within 2 minutes of the published timetables of Cairo, Riyadh and Dubai (`docs/research/home-page.md`) | MIT, licence in `homepage/lib/adhan-LICENSE.txt` |
 | GeoNames cities | `cities15000` and `alternateNamesV2`, downloaded 2026-12-11 (`scripts/make-cities.py` writes `homepage/lib/cities.json`) | the new tab's city picker | 6,368 capitals and places of 100,000 people or more, with English and Arabic names, coordinates and time zone, so picking a city sends nothing | CC BY 4.0, GeoNames, credited in the panel and `docs/research/home-page.md` |
+| Inter (papers) | Fontsource `@fontsource-variable/inter` 5.3.2: latin subset, weight axis, woff2 | `company/papers/assets/fonts/`, loaded by `company/papers/paper.css` | Latin text of the company papers; licence text beside the file | OFL-1.1 |
+| IBM Plex Sans Arabic (papers) | Fontsource `@fontsource/ibm-plex-sans-arabic` 5.3.1: 400 to 700, arabic and latin subsets, woff2 | `company/papers/assets/fonts/`, loaded by `company/papers/paper.css` | Arabic text of the company papers, in Saqr Tech's Arabic typeface; licence text beside the files | OFL-1.1 |
+| Playwright (papers, not installed here) | 1.61.1, installed outside the repository by whoever rebuilds | `company/papers/build.mjs` | Prints the papers to PDF with its Chromium; nothing in the repository installs or ships it | Apache-2.0 |
 
 Every Python package is pinned by sha256. The two in `scripts/requirements.txt` run only when the branding art is
 regenerated, and the ones in `scripts/requirements-updates.txt` only in update tests and the release's signing job;

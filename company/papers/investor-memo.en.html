@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Saqr Tech: investor memo, December 2026</title>
+<link rel="stylesheet" href="paper.css">
+<style>
+@page { @top-left { content: "Saqr Tech  |  Investor memo  |  December 2026"; font-family: "Inter", sans-serif; font-size: 8pt; color: #535b68; } }
+@page cover { @top-left { content: none; } }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img class="mark" src="assets/brand/mark.svg" alt="">
+  <div class="org">Saqr Tech</div>
+  <h1>Investor memo</h1>
+  <p class="sub">What Saqr Tech has built, what it costs, how it would earn, and what money would change.</p>
+  <div class="rule"></div>
+  <div class="meta">
+    <strong>December 2026</strong><br>
+    Facts checked on 15 December 2026. Numbers in brackets point to the Sources at the end.<br>
+    Labels: <strong>Live</strong> works today for anyone. <strong>Built, off</strong> exists in code and is switched off. <strong>Planned</strong> does not exist yet.<br>
+    Confidential. Prepared for Karim, founder.
+  </div>
+</section>
+
+<section>
+  <h2>Summary</h2>
+  <p class="lead">Saqr Tech is a technology company working in artificial intelligence, software, web security and design <cite data-s="brand"></cite>. One founder builds it with AI coding agents <cite data-s="audit06"></cite>. Seven products and services are live on free cloud tiers, and the company spends no cash each month <cite data-s="audit04"></cite>.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">7</div><div class="l">live products and services, each at a public address</div></div>
+    <div class="kpi"><div class="n">EGP 0</div><div class="l">monthly cash spend today <cite data-s="audit04"></cite></div></div>
+    <div class="kpi"><div class="n">EGP 0</div><div class="l">revenue to date; paid plans are built and switched off <cite data-s="feas waslpricing"></cite></div></div>
+    <div class="kpi"><div class="n">360</div><div class="l">Wasl messages from 8 accounts in the 7 days to 12 December <cite data-s="feas"></cite></div></div>
+    <div class="kpi"><div class="n">14</div><div class="l">Sadim beta packages downloaded in its first day <cite data-s="sadimrelease"></cite></div></div>
+    <div class="kpi"><div class="n">0</div><div class="l">outside equity, by the founder's decision of 9 December 2026 <cite data-s="growth"></cite></div></div>
+  </div>
+
+  <h3>What exists</h3>
+  <ul>
+    <li><strong>Wasl</strong>, an AI assistant, in open beta, with free accounts and guest use <cite data-s="wasl"></cite>.</li>
+    <li><strong>Saqr ID</strong>, one account that signs people in to Wasl, Nour, Sadim, Community and TWLM Playground <cite data-s="saqrid"></cite>.</li>
+    <li><strong>Nour</strong>, a search engine with its own index, a JSON API and answers with citations <cite data-s="nourhealth"></cite>.</li>
+    <li><strong>Sadim</strong>, a web browser built on Firefox ESR, in public beta for Windows and Linux since 14 December 2026 <cite data-s="sadimrelease"></cite>.</li>
+    <li><strong>SShield</strong>, the blocker for ads, trackers and phishing inside Sadim, with signed lists updated daily <cite data-s="sshield"></cite>.</li>
+    <li><strong>Community</strong>, a forum and help centre with 49 articles in each language <cite data-s="community"></cite>, and <strong>Saqr Icons</strong>, a set of 2,055 icons <cite data-s="icons"></cite>.</li>
+  </ul>
+
+  <h3>What does not exist yet</h3>
+  <p>The company is not registered: the founder operates every product as an individual <cite data-s="audit05"></cite>. No payment has been taken. No one besides the founder works on it. No Saqr Tech model has been released.</p>
+
+  <div class="note">
+    <p><strong>The funding position, stated plainly.</strong> The founder decided to take no outside equity in 2027 and to apply only to equity-free programmes <cite data-s="growth"></cite>. On 11 December 2026 he added a rule: no money of any kind is taken before the company is registered, and registration waits for written proof gates <cite data-s="regfirst feas"></cite>. This memo is for grant and credit programmes, pilot customers and sponsors after registration, and for anyone weighing a partner role.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2>Products at a glance</h2>
+  <table>
+    <thead><tr><th>Product</th><th>What it does for a person</th><th>State</th><th>Address</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Wasl</strong></td><td>Answers questions, plans, teaches and checks answers; reads files on the device; replies in the person's own Arabic variety</td><td><span class="tag live">Live</span> open beta</td><td class="small">wasl.sqr.workers.dev</td></tr>
+      <tr><td><strong>Saqr ID</strong></td><td>One account and sign-in for every product, with passkeys</td><td><span class="tag live">Live</span></td><td class="small">id.sqr.workers.dev</td></tr>
+      <tr><td><strong>Nour</strong></td><td>Search over Wikipedia, news, the Quran and a links index; Ask Wasl answers with citations; no query logs</td><td><span class="tag live">Live</span></td><td class="small">search.nourengine.workers.dev</td></tr>
+      <tr><td><strong>Sadim</strong></td><td>A browser with the blocker, the Wasl sidebar, Nour search, a Tor window and two tab layouts</td><td><span class="tag live">Live</span> public beta</td><td class="small">sadimbrowser.sqr.workers.dev</td></tr>
+      <tr><td><strong>SShield</strong></td><td>Blocks ads, trackers and phishing in Sadim from signed lists</td><td><span class="tag live">Live</span> in Sadim</td><td class="small">secure.sshield.workers.dev</td></tr>
+      <tr><td><strong>Community</strong></td><td>Questions, ideas, bug reports and help articles for every product</td><td><span class="tag live">Live</span></td><td class="small">community.sqr.workers.dev</td></tr>
+      <tr><td><strong>Saqr Icons</strong></td><td>2,055 icons in 38 categories, free to use with credit</td><td><span class="tag live">Live</span></td><td class="small">icons.sqr.workers.dev</td></tr>
+      <tr><td><strong>TWLM Playground</strong></td><td>A desktop app to run and test small models on one's own computer</td><td><span class="tag off">Built, off</span> dev builds only</td><td class="small">private</td></tr>
+      <tr><td><strong>Zaki</strong></td><td>An on-device chat app and a family of small open models</td><td><span class="tag planned">Planned</span></td><td class="small">none yet</td></tr>
+    </tbody>
+    <caption>Addresses and states checked 15 December 2026 <cite data-s="wasl saqrid nourhealth sadimsite sshield community icons twlm zakichat"></cite>.</caption>
+  </table>
+
+  <div class="pair">
+    <figure><img src="assets/shots/wasl-en.jpg" alt="Wasl home page"><figcaption>Wasl, open beta. Captured 15 December 2026.</figcaption></figure>
+    <figure><img src="assets/shots/nour-results-en.jpg" alt="Nour results page"><figcaption>Nour, a results page. Captured 15 December 2026.</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2>Wasl and Saqr ID</h2>
+  <p>Wasl is an AI assistant on the web and the desktop. Its main model today is GPT-OSS 120B served by Groq, with GPT-OSS 20B and Llama 4 Scout as fallbacks <cite data-s="waslrepo"></cite>. A guest can send three messages; an account adds Planner, Learn and Check-this-answer modes, kids' accounts, Python that runs in the browser, long files kept on the device, live data cards and 14 voices with transcription <cite data-s="wasl"></cite>. Wasl replies in the Arabic variety the person writes in <cite data-s="waslrepo"></cite>.</p>
+  <p>Saqr ID is the account behind it. Five products sign in through it: Sadim, Community, TWLM Playground, Wasl and Nour. It supports passkeys and two-step verification, and asks for an extra check when a sign-in from a new device looks risky <cite data-s="saqrid"></cite>.</p>
+
+  <h3>Plans as the live service defines them</h3>
+  <table>
+    <thead><tr><th>Plan</th><th class="num">Price</th><th>Daily messages</th><th>Files</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Free</td><td class="num">EGP 0</td><td>150 (40 on the first day)</td><td>32 MB</td><td><span class="tag live">Live</span></td></tr>
+      <tr><td>Plus</td><td class="num">EGP 199 per 30 days</td><td>750</td><td>64 MB</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>Enterprise</td><td class="num">EGP 5,000 per 30 days</td><td>3,000, plus 10,000 API requests</td><td></td><td><span class="tag off">Built, off</span></td></tr>
+    </tbody>
+    <caption>From the live pricing API, 15 December 2026 <cite data-s="waslpricing"></cite>. Payments and the legal pages are switched off; the terms and privacy texts are drafts pending legal review.</caption>
+  </table>
+  <p>Payments would go through Paymob at 2.75% plus EGP 3 a card payment, plus 14% VAT on that fee <cite data-s="bizplan"></cite>. Spotlight, a sponsored card shown at most four times a day and never in paid plans or temporary chats, is built with no campaigns; the plan models it at about $0.05 a month per free account <cite data-s="waslarch bizplan"></cite>. An OpenAI-compatible API is built and answers only with a key.</p>
+
+  <h3>Use so far</h3>
+  <p>In the 7 days to 12 December 2026 Wasl had 8 accounts, the founder's included, 7 of them active, 360 messages and one guest session. The Plus waitlist had no sign-ups <cite data-s="feas"></cite>. These are early numbers from people the founder reached himself.</p>
+</section>
+
+<section>
+  <h2 class="gap">Nour</h2>
+  <p>Nour is a search engine that reads its own index. Its health check on 15 December 2026 lists 200,000 Arabic Wikipedia articles, 200,000 English Wikipedia articles, 200,000 Arabic Wiktionary entries, 786,328 links, the 6,236 verses of the Quran and 33 news feeds kept for 45 days <cite data-s="nourhealth"></cite>. Ask Wasl writes a short answer with citations when a reader asks. Nour keeps no query in its logs and stores nothing about a reader who does not sign in <cite data-s="nouragents"></cite>.</p>
+
+  <h3>Quality, measured honestly</h3>
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Nour</th><th class="num">Reference</th></tr></thead>
+    <tbody>
+      <tr><td>nDCG@10, Arabic queries (one agent's grades)</td><td class="num">0.474</td><td class="num">Google 0.539</td></tr>
+      <tr><td>nDCG@10, English queries (one agent's grades)</td><td class="num">0.226</td><td class="num">Google 0.529</td></tr>
+      <tr><td>First result on a named site, navigational queries</td><td class="num">96%</td><td class="num">expected site</td></tr>
+      <tr><td>First result on a host in the reference top 3, everyday Arabic queries</td><td class="num">17%</td><td class="num">Brave Search API</td></tr>
+    </tbody>
+    <caption>90 queries against Google on 11 December 2026, and 362 queries against the Brave Search API on 14 December 2026 <cite data-s="noureval nourweb"></cite>. Neither is a human relevance grade.</caption>
+  </table>
+  <p>Nour finds named sites well and is weaker on everyday questions, most of all in English. The gap to Google on Arabic is smaller than on English.</p>
+
+  <h3>Why a search index now</h3>
+  <p>Microsoft retired the Bing Search APIs on 11 August 2025 <cite data-s="bing"></cite>, so a product that needs web results needs its own index or a paid one. Nour's public API is free at 60 requests a minute today. A paid tier is <span class="tag planned">Planned</span> at $2 per 1,000 calls with 2,000 free a month, and EGP 100 per 1,000 in Egypt; the price is not confirmed <cite data-s="nourbiz"></cite>. Sponsored results are built and off, with no price.</p>
+
+</section>
+
+<section class="chapter">
+  <h2>Sadim and SShield</h2>
+  <p>Sadim is a web browser built on Firefox ESR 153.9.0 and licensed MPL-2.0. Its first public beta, <span class="ltr">153.9.0.1b1</span>, was published on 14 December 2026 for Windows and Linux. By 15 December its packages had been downloaded 14 times: 6 English and Arabic Windows installers, 2 Windows zips and 6 Linux archives <cite data-s="sadimrelease"></cite>. The installers are not code signed, so Windows warns before running them.</p>
+  <p>Sadim ships SShield, the Wasl sidebar, Nour as its search engine, a private window that runs through Tor, two tab layouts, an importer for Arc, a handler for the user's own VPN, memory and energy savers, and a new tab with weather from Nour <cite data-s="sadimsite"></cite>. A sponsored shortcut is built and off, with no price <cite data-s="sadimmon"></cite>.</p>
+
+  <table>
+    <thead><tr><th>Measured on one machine, 11 December 2026</th><th class="num">Sadim</th><th class="num">Brave 1.101.63</th></tr></thead>
+    <tbody>
+      <tr><td>Cold start</td><td class="num">636 ms</td><td class="num">302 ms</td></tr>
+      <tr><td>Speedometer 3.1</td><td class="num">22.5</td><td class="num">27.4</td></tr>
+    </tbody>
+    <caption>Build d2236a1 in a sandbox limited to 2 cores and 4 GB <cite data-s="sadimperf"></cite>. Sadim is slower than Brave on both today.</caption>
+  </table>
+
+  <h3>SShield</h3>
+  <p>SShield's list bundle of 15 December 2026 holds 13 lists: 166,017 ad and tracker rules and 935,866 phishing hosts and links, signed with Ed25519. Sadim checks for a new bundle every 6 hours, and a new one arrives about once a day <cite data-s="sshield"></cite>. Sadim is its only way to users today; there is no extension. The free Community tier is <span class="tag live">Live</span>; Business and Enterprise tiers are <span class="tag planned">Planned</span>, unpriced and waiting for legal review <cite data-s="sshieldcom"></cite>.</p>
+  <div class="pair">
+    <figure><img src="assets/shots/sadim-en.jpg" alt="Sadim website"><figcaption>Sadim's website and download page. Captured 15 December 2026.</figcaption></figure>
+    <figure><img src="assets/shots/sshield-en.jpg" alt="SShield website"><figcaption>SShield's website. Captured 15 December 2026.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="gap">Models and research</h2>
+  <table>
+    <thead><tr><th>Line</th><th>State</th><th>Facts</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Zaki models</strong></td><td><span class="tag planned">Planned</span></td><td>Zaki-160M (158,522,880 parameters) is planned for about 86 hours on a free T4 GPU; nothing has run on a GPU yet. Its weights may be released openly once the licence is chosen. The earlier 500M alpha was stopped on 14 December 2026 at step 132,000; it trained on Kaggle, whose terms allow only personal use, so it stays internal <cite data-s="zakipipe"></cite>.</td></tr>
+      <tr><td><strong>Zaki app</strong></td><td><span class="tag planned">Planned</span></td><td>A chat app that runs models on the phone. Its tools only open a system screen to confirm an alarm, a calendar event or a message draft. No release yet <cite data-s="zakichat"></cite>.</td></tr>
+      <tr><td><strong>TWLM</strong></td><td><span class="tag off">Built, off</span></td><td>TWLM Playground has 13 development pre-releases from 10 to 15 December 2026, unsigned, in a private repository. No TWLM model is published <cite data-s="twlm"></cite>.</td></tr>
+      <tr><td><strong>Sidra and CGS</strong></td><td>Research</td><td>Never released as open weights. 36 runs logged on CPU: 19 passed, 10 failed, 7 not applicable <cite data-s="cgs"></cite>.</td></tr>
+      <tr><td><strong>D-MoE</strong></td><td>Research</td><td>45 runs logged on CPU: 14 passed, 23 marked ok, 7 failed, 1 errored. No GPU run yet <cite data-s="dmoe"></cite>.</td></tr>
+    </tbody>
+  </table>
+  <p>Free Google Colab is the only training compute. Google's TPU Research Cloud was applied for on 24 May 2026 and has not answered <cite data-s="zakipipe"></cite>. Free Colab gives about 520 to 1,040 T4-hours a year <cite data-s="audit02"></cite>.</p>
+
+  <h2 class="gap">How each product would earn</h2>
+  <table>
+    <thead><tr><th>Product</th><th>Source of revenue</th><th>Price</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>Wasl</td><td>Plus subscriptions</td><td>EGP 199 per 30 days</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>Wasl</td><td>Enterprise plan with API access</td><td>EGP 5,000 per 30 days</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>Wasl</td><td>Spotlight sponsored cards</td><td>not set</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>Nour</td><td>Paid API calls</td><td>$2 per 1,000 (not confirmed)</td><td><span class="tag planned">Planned</span></td></tr>
+      <tr><td>Nour</td><td>Sponsored results</td><td>not set</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>Sadim</td><td>One sponsored shortcut on the new tab</td><td>not set</td><td><span class="tag off">Built, off</span></td></tr>
+      <tr><td>SShield</td><td>Business and Enterprise tiers</td><td>not set</td><td><span class="tag planned">Planned</span></td></tr>
+      <tr><td>Community, Saqr Icons</td><td>None</td><td></td><td></td></tr>
+    </tbody>
+    <caption>Every paid line waits for registration <cite data-s="regfirst waslpricing nourbiz sadimmon sshieldcom"></cite>.</caption>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2>Market and competitors</h2>
+  <p>Each figure below comes from a public source; none is a Saqr Tech estimate.</p>
+  <table>
+    <thead><tr><th>Fact</th><th>Figure</th></tr></thead>
+    <tbody>
+      <tr><td>People in Egypt, and internet users, end of 2025</td><td>119 million; 98.2 million <cite data-s="datareportal"></cite></td></tr>
+      <tr><td>Share of working-age people using AI, Q2 2026</td><td>UAE 73.3%, Saudi Arabia 31.4%, Egypt 15.5% <cite data-s="msdiff"></cite></td></tr>
+      <tr><td>Rank of chatgpt.com among all websites in Egypt, November 2026</td><td>No. 5 (reported) <cite data-s="similarweb"></cite></td></tr>
+      <tr><td>People who blocked ads in 2025</td><td>Egypt 30%, Saudi Arabia 28%, UAE 24% <cite data-s="eyeo"></cite></td></tr>
+      <tr><td>Firefox's share of browsing in Egypt, November 2026</td><td>2.62% <cite data-s="statcounter"></cite></td></tr>
+      <tr><td>Brave's monthly users, 30 September 2025</td><td>101 million <cite data-s="brave100"></cite></td></tr>
+      <tr><td>Kagi's members</td><td>77,235 <cite data-s="kagi"></cite></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Who Wasl meets</h3>
+  <p>ChatGPT Go costs about EGP 220 to 250 a month in Egypt <cite data-s="aipriceatlas"></cite>. Google gives Egyptian students a free year of Google AI Plus for those who register by 31 December 2026 <cite data-s="googlestudents"></cite>. Regional models such as Jais, HUMAIN, Fanar and ALLaM are backed by large institutions <cite data-s="competitors"></cite>. Wasl's case is narrow: it runs on free tiers, replies in the person's variety of Arabic, and its paid plan would cost less than ChatGPT Go.</p>
+
+  <h3>Who Nour and Sadim meet</h3>
+  <p>Brave grew to its size over years with a browser, a search engine and a blocker together <cite data-s="brave100"></cite>. Kagi shows that some people pay for search <cite data-s="kagi"></cite>. Sadim and Nour follow the same shape, with Wasl beside them, at a much earlier stage.</p>
+
+  <h2 class="gap">Costs and free limits</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td>Monthly cash spend</td><td>EGP 0 <cite data-s="audit04"></cite></td></tr>
+      <tr><td>Cost at list prices if every free tier ended, at current use</td><td>about $3.40 a month (estimate) <cite data-s="econc"></cite></td></tr>
+      <tr><td>Build service bill, 30 days to 11 December 2026, unpaid; browser builds then moved to free runners</td><td>$103.75 <cite data-s="sadimagents"></cite></td></tr>
+      <tr><td>Nour's daily web index build on a paid runner</td><td>about $3 to 7 a month <cite data-s="nouragents"></cite></td></tr>
+      <tr><td>Cost of a Wasl message at list price, against the plan's figure</td><td>$0.00243 against $0.00107 (estimate) <cite data-s="audit04"></cite></td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Free limit the products live inside</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare Workers</td><td>100,000 requests a day, 10 ms of CPU a request <cite data-s="cfworkers"></cite></td></tr>
+      <tr><td>Cloudflare D1</td><td>5 million rows read and 100,000 written a day; 500 MB a database; 10 databases <cite data-s="cfd1"></cite></td></tr>
+      <tr><td>Cloudflare Workers AI</td><td>10,000 neurons a day <cite data-s="cfai"></cite></td></tr>
+      <tr><td>Wasl's free model tiers together</td><td>about 170 messages a day, enough for 15 to 20 students <cite data-s="growthstudy"></cite></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 class="gap">Risks</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>One person</td><td>One founder holds every key and reviews every change. Reading even a tenth of Wasl's changes would take about 237 hours a month <cite data-s="audit06"></cite>.</td></tr>
+      <tr><td>No legal entity</td><td>Live products process personal data while the operator in law is the founder as an individual <cite data-s="audit01 audit05"></cite>.</td></tr>
+      <tr><td>Decisions that do not hold</td><td>The December audit found a decision reversed five times in one week <cite data-s="auditreadme"></cite>. The plan named three active slots <cite data-s="growth"></cite>; seven products are live.</td></tr>
+      <tr><td>Free capacity</td><td>Wasl's free tiers carry about 170 messages a day <cite data-s="growthstudy"></cite>. Growth past that needs paid capacity, which waits for registration.</td></tr>
+      <tr><td>Quality</td><td>Nour trails Google, most of all in English. Sadim starts slower than Brave <cite data-s="noureval sadimperf"></cite>.</td></tr>
+      <tr><td>Unsigned software</td><td>Sadim's and TWLM Playground's installers carry no code signature, so operating systems warn <cite data-s="sadimrelease twlm"></cite>.</td></tr>
+      <tr><td>Strong competitors</td><td>Free AI from large companies reaches the same students Wasl serves first <cite data-s="googlestudents"></cite>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="gap">What money would change</h2>
+  <p>Every programme below needs a registered company <cite data-s="audit04"></cite>. None takes equity except where noted.</p>
+  <table>
+    <thead><tr><th>Source</th><th>Terms</th><th>Fit</th></tr></thead>
+    <tbody>
+      <tr><td>ITIDA and TIEC Start IT</td><td>EGP 480,000, no equity</td><td>The closest fit <cite data-s="audit04"></cite></td></tr>
+      <tr><td>ITAC</td><td>Up to EGP 5 million, reimbursed in rounds</td><td>For research, after registration <cite data-s="audit04"></cite></td></tr>
+      <tr><td>Cloudflare for Startups</td><td>$10,000 in credits for a year at tier 3</td><td>Compute <cite data-s="feas"></cite></td></tr>
+      <tr><td>AWS Activate Founders</td><td>$1,000, up to $5,000 in credits</td><td>Compute <cite data-s="feas"></cite></td></tr>
+      <tr><td>Flat6Labs Cairo</td><td>EGP 500,000 to 750,000 for 10%</td><td>Conflicts with the no-equity decision <cite data-s="audit04"></cite></td></tr>
+    </tbody>
+  </table>
+
+  <h3>What it would pay for</h3>
+  <table>
+    <thead><tr><th>Item</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>First registered year: company fees, accountant, auditor</td><td>about EGP 45,000 a year <cite data-s="audit04"></cite></td></tr>
+      <tr><td>A first team of two engineers at Egyptian medians</td><td>about EGP 104,000 a month, EGP 1.25 million a year (estimate) <cite data-s="audit06"></cite></td></tr>
+      <tr><td>Registered, with 2 to 3 hires</td><td>EGP 78,338 to 199,339 a month (estimate) <cite data-s="audit04"></cite></td></tr>
+      <tr><td>Training compute past free Colab</td><td>A 0.5B model from scratch needs about 2,600 T4-hours against 520 to 1,040 free a year <cite data-s="audit02"></cite></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Break-even for the first registered year</h3>
+  <p>The first registered year breaks even at 29 Plus subscribers with no free users to carry, 65 with free users, or 1.2 Enterprise contracts (estimates) <cite data-s="audit04"></cite>.</p>
+
+  <h3>The order of steps</h3>
+  <ol>
+    <li>Meet the proof gates: weekly Wasl users and retention, Nour or Sadim in real use, written letters of intent worth EGP 120,000 a year, a partner with signed terms, and a lawyer's and accountant's review <cite data-s="feas"></cite>.</li>
+    <li>Register the company. The plan of 9 December named a One Person Company by January 2027 <cite data-s="growth"></cite>; the decision of 11 December names an LLC with at least two partners <cite data-s="regfirst"></cite>. Which form is still open.</li>
+    <li>Apply to equity-free programmes, open Wasl Plus to its waitlist, then sell Nour's API and sponsorships.</li>
+  </ol>
+  <p>The growth plan's targets for 2027, all <span class="tag planned">Planned</span>: register in January, programmes and payments in February, Wasl Plus to 50 people in March, a public launch in May, and open TinyWorkLM weights under Apache 2.0 in June <cite data-s="growth"></cite>. Since 11 December these dates depend on the gates.</p>
+</section>
+
+<section class="chapter">
+  <h2>Sources</h2>
+  <p class="small muted">Internal paths are in Saqr Tech's private repositories on GitHub. Every source was read on 15 December 2026 unless another date is given.</p>
+  <ol class="sources"></ol>
+</section>
+
+</body>
+</html>
