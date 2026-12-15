@@ -15,7 +15,11 @@ const { chromium } = require('playwright');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sources = JSON.parse(readFileSync(join(here, 'sources.json'), 'utf8'));
-const papers = ['investor-memo.en', 'investor-memo.ar', 'cofounder-brief.en', 'cofounder-brief.ar', 'feasibility-study.ar'];
+const papers = [
+  'investor-memo.en', 'investor-memo.ar', 'cofounder-brief.en', 'cofounder-brief.ar',
+  'feasibility-study.en', 'feasibility-study.ar', 'revenue-strategy.en', 'revenue-strategy.ar',
+  'keep-running.en', 'keep-running.ar',
+];
 const only = process.argv.slice(2);
 
 const browser = await chromium.launch();
