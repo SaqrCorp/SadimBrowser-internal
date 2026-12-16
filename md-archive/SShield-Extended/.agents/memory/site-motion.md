@@ -5,6 +5,8 @@ description: The SShield page (site/) shows SShield in a browser, drawn in HTML 
 
 # The SShield page: pictures and scroll motion
 
+Superseded 2026-12-16 (owner): the scroll motion and `motion.js` were removed; nothing moves on the page (SShield-Extended #72, `.agents/memory/site-headline.md`). The drawn pictures stay.
+
 Owner decision, 2026-12-13: the product sites should feel like real product sites, with scroll-based animation.
 Research and measurements: `docs/research/2026-12-13-product-site-motion.md`.
 
