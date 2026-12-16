@@ -10,6 +10,10 @@ import { dirOf, esc, fill, otherLang } from "./html.mjs";
 
 export const SITE = "https://sadimbrowser.sqr.workers.dev";
 
+// Saqr Icons "globe" at c51c245 (theme/browser/themes/shared/sadim/icons/globe.svg; CC BY 4.0 and ISC,
+// docs/ICON-LICENSES.md), so the language link reads as one before its name is read.
+const GLOBE = `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path d="M22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2C17.52 2 22 6.48 22 12Z"/><path d="M2 12H22M12 2C9.43 4.7 8 8.28 8 12C8 15.72 9.43 19.3 12 22C14.57 19.3 16 15.72 16 12C16 8.28 14.57 4.7 12 2Z"/></svg>`;
+
 function layout(lang, { title, description, path, body, assets, script = false }) {
   const t = COPY[lang];
   const other = otherLang(lang);
@@ -37,7 +41,7 @@ function layout(lang, { title, description, path, body, assets, script = false }
 <nav>
 <a href="/${lang}/#download">${esc(t.navDownload)}</a>
 <a href="/${lang}/update-log/">${esc(t.navUpdateLog)}</a>
-<a href="${alt(other)}" lang="${other}" hreflang="${other}">${esc(t.switchLang)}</a>
+<a class="lang" href="${alt(other)}" lang="${other}" hreflang="${other}">${GLOBE}${esc(t.switchLang)}</a>
 </nav>
 </div>
 </header>
@@ -90,14 +94,12 @@ ${note}`;
 export function homePage(lang, { platforms, assets }) {
   const t = COPY[lang];
   const features = t.features.map(([title, body]) => `<li><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`).join("\n");
-  const cta = platforms.length
-    ? `<a class="button" href="#download">${esc(t.downloadCta)}</a>`
-    : `<p class="meta">${esc(t.notReleased)}</p>`;
+  // Before a release the hero offers nothing to press; the Download section says why
+  const cta = platforms.length ? `<a class="button" href="#download">${esc(t.downloadCta)}</a>\n` : "";
   const body = `<section class="hero">
-<h1>${esc(t.name)}</h1>
+<h1>${esc(t.headline)}</h1>
 <p class="lead">${esc(t.tagline)}</p>
-${cta}
-</section>
+${cta}</section>
 <section aria-labelledby="features">
 <h2 id="features">${esc(t.featuresTitle)}</h2>
 <ul class="features">
@@ -107,6 +109,7 @@ ${features}
 <section aria-labelledby="updates">
 <h2 id="updates">${esc(t.updatesTitle)}</h2>
 <p>${esc(t.updatesBody)}</p>
+<p class="meta">${esc(t.updatesSigned)}</p>
 <p><a href="/${lang}/update-log/">${esc(t.navUpdateLog)}</a></p>
 </section>
 <section id="download" aria-labelledby="download-title">

@@ -146,11 +146,14 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-Focused by default (owner, 2026-12-16, replacing the mark, greeting and switches of 2026-12-11): the picture of the
-day, one 584 px search box (Nour, or the engine the user chose), and the clock and the weather as two cards under it,
-nothing else. Every surface on the picture is glass: the dark card tint over the blurred picture, a thin light line,
-white text, no shadow (`docs/design/SYSTEM.md` section 1.4). The one control on first sight is the customise button
-at the top inline end; the mark, Shortcuts and News are switches in its panel. No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
+Sadim's own (owner, 2026-12-16; `.agents/memory/new-tab-hero.md`): the picture of the day, the plain mark, and one
+600 px panel shaped like a small Sadim window. Its head carries the greeting by the hour and the date at the inline
+start and the weather ("17°C Partly cloudy, Cairo") and the time at the inline end; its body is the search box (Nour,
+or the engine the user chose), set 6 px in as the page sits in the frame. On the picture the panel is glass: the dark
+card tint over the blurred picture, a thin light line, white text, no shadow (`docs/design/SYSTEM.md` section 1.4).
+The one control on first sight is the customise button at the top inline end; the mark, Shortcuts and News are
+switches in its panel. Ideas are taken from other browsers, never copied, and improved (`docs/design/IDENTITY.md`
+row I31). No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
 (`browser.newtabpage.activity-stream.default.sites` is empty). Privacy and the regional blocks are off; each is one
 click in the customise panel (Home page blocks, below). No search shortcut tiles. At most one sponsored shortcut,
 after the user's own, labelled «إعلان» / "Sponsored" as plain muted text on its own line under the name (Firefox's
@@ -163,8 +166,9 @@ the same spec:
 
 | Part | Spec |
 | --- | --- |
-| Mark | Off by default since 2026-12-16 (`browser.newtabpage.activity-stream.hideLogo` true, "Sadim mark" in the panel). The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
-| Search box | 584 px wide (`--sadim-search`), 52 px, fully round. On the plain page: page-raised fill, a 1 px line (`#e6e6e2` light, `#2e2f35` dark), no shadow, focus a 1 px steel line (`--sadim-focus`). On the picture: glass (the card tint, 24 px blur, a `rgb(255 255 255 / 0.22)` line, white text), focus a 1 px `#a9b8c6` line; no ring or glow |
+| Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel), above the panel. The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
+| Panel | 600 px wide (`--sadim-search`), radius 8, a soft 1 px line, no shadow. Head: 12 by 16 px inside, the greeting at the title size, weight 500; the date and the weather in the secondary colour; the time at the title size, weight 600, tabular figures; each figure isolated for Arabic. Body: the search box 6 px in (`--sadim-inset`). On the plain page the page-raised surface; on the picture glass (the card tint, 24 px blur, a `rgb(255 255 255 / 0.22)` line, white text). Without a head (a private window with the clock off) the box closes the panel alone |
+| Search box | 52 px, Firefox's 6 px radius, no pill. On the plain page: page-raised fill, a 1 px `#7d848e` / `#747986` line (3:1, a text field's edge), no shadow, focus a 1 px steel line (`--sadim-focus`). In the glass panel: white at 8% with a white line at 60% (3:1 or more over a white or a black picture, `GLASS_FIELD`), focus a 1 px `#a9b8c6` line; no ring or glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Sora (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
 | Hover and focus | The whole shortcut takes a flat tint (`rgb(20 21 27 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is a 1 px steel outline (`--sadim-focus`) | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.
@@ -178,9 +182,9 @@ else is off until the user turns it on, with one click on the page or in the cus
 | Block | Default | What it shows |
 | --- | --- | --- |
 | Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process; its title, author, licence and source open from the info button at the bottom inline end. No veil covers the picture: every text or button on it sits on glass, the card tint `rgb(10 11 14 / 0.7)` over the blurred picture; text on the picture is white (7.5:1 or more on a white picture; `docs/design/IDENTITY.md`, row I22). In the sidebar layout the same picture, blurred, is the frame's glass. Plain is the page colour (`#ffffff`, `#18191c` dark); Sadim is a flat `#191929`, the mark's colours at 30% over black (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is white on a picture |
-| Clock and date | On | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start. The only block in a private or Tor window |
+| Greeting, date and clock | On | On the panel's head: "Good morning" («صباح الخير») by the hour and the Gregorian date (and the Hijri date when that regional row is on) at the inline start, the time at the inline end. A private or Tor window shows the clock and date only |
 | Privacy | Off | Trackers Sadim blocked this week, counted on this device, and no time figure; opens `about:protections` |
-| Weather | On | Beside the clock: icon, temperature, condition, place, high and low, and a "Change" link to the city picker. One request to Nour's `/api/v1/here`, which reads the city from the connection as any site can; a picked city wins. Only while the new tab is visible, cached 30 minutes, hidden on failure, never in a private or Tor window |
+| Weather | On | One line before the time on the panel's head: icon, temperature, condition and place; the city is picked in the customise panel. One request to Nour's `/api/v1/here`, which reads the city from the connection as any site can; a picked city wins. Only while the new tab is visible, cached 30 minutes, hidden on failure, never in a private or Tor window |
 | News | Off | Headlines from Nour (`sadim.home.news.endpoint` `[CONFIRM]`) in the interface language; hidden when empty |
 | Prayer times and qibla | Off | Worked out on the device for the chosen city (adhan, `homepage/lib/adhan.mjs`), the qibla as a still needle |
 | Ramadan times | Off | Suhoor and iftar under the clock, only in Ramadan |

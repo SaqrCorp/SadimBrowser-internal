@@ -371,14 +371,14 @@ pref("browser.sadim.kids.enabled", false);
 
 // Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
 // 0122, docs/design/IDENTITY.md "New tab"). The same defaults for everyone,
-// everywhere, Arabic included. Focused (owner, 2026-12-16, replacing the
-// mark, greeting and switches of 2026-12-11): the picture of the day, one
-// search box, the clock and the weather, nothing else. The Sadim mark, the
-// shortcuts and the news are off, each one switch in the customise panel
-// behind the page's one gear button, and stay as the user leaves them.
-// Privacy stats and the regional blocks are off.
+// everywhere, Arabic included (.agents/memory/new-tab-hero.md): the picture
+// of the day, the Sadim mark, and one glass panel in Sadim's own shape: the
+// greeting, the date, the weather and the time on its head and the search box
+// set into it (owner, 2026-12-16). The shortcuts and the news are off, each
+// one switch in the customise panel behind the page's one gear button, and
+// stay as the user leaves them. Privacy stats and the regional blocks are off.
 pref("sadim.home.background", "daily");
-pref("browser.newtabpage.activity-stream.hideLogo", true);
+pref("browser.newtabpage.activity-stream.hideLogo", false);
 pref("browser.newtabpage.activity-stream.feeds.topsites", false);
 pref("sadim.home.clock", true);
 pref("sadim.home.stats", false);
@@ -472,10 +472,9 @@ pref("sidebar.verticalTabs", true);
 // list in the sidebar ("vertical-tabs"), nothing in the tab strip, and in the
 // toolbar sidebar, back, forward, reload, the address bar between Firefox's
 // two springs, downloads (shown once there is one) and extensions, the main
-// menu beside them. In the Arc-style sidebar tabs/tabs.css hides the springs,
-// since the address field has its own row; with tabs above they keep the
-// address bar and its list over the page (docs/research/usable-browser-checklist.md
-// row 70). Firefox ESR 153 builds a broken toolbar when it has none to start
+// menu beside them. The address bar stays here at the top in both layouts
+// (owner, 2026-12-16), and the springs keep it and its list over the page
+// (docs/research/usable-browser-checklist.md row 70). Firefox ESR 153 builds a broken toolbar when it has none to start
 // from (see the AGENTS.md note on toolbar order), so it is given here; a
 // user's own layout replaces it. New tab sits at the end of the tab list, as
 // Firefox's vertical tabs draw it, so the toolbar has no new tab button.
@@ -508,9 +507,9 @@ pref("browser.proton.toolbar.version", 3);
 // PlacesUIUtils.maybeToggleBookmarkToolbarVisibility(true); View, Toolbars or
 // Ctrl+Shift+B shows it by hand.
 pref("browser.toolbars.bookmarks.visibility", "never");
-// The sidebar layout, Arc-style, when vertical tabs are on: the address bar at
-// the top of the sidebar, spaces at the bottom, compact mode off.
-pref("sadim.tabs.addressInSidebar", true);
+// The sidebar layout, Arc-style, when vertical tabs are on: tabs, pinned tabs
+// and spaces in the sidebar, compact mode off. The address bar stays in the
+// toolbar at the top in both layouts (owner, 2026-12-16).
 pref("sadim.tabs.compact", false);
 pref("sadim.spaces.enabled", true);
 // Firefox's sidebar expands on hover over 400 ms (firefox.js:2206,

@@ -176,9 +176,14 @@
     --background-color-list-item-hover: var(--sadim-hover);
     --text-color: var(--sadim-text);
     --text-color-deemphasized: var(--sadim-text-muted);
-    --border-color: var(--sadim-line-strong);
+    /* No strong borders on tabs, buttons and highlightable items (owner, 2026-12-16): boxes, badges and buttons take
+       the soft line or none, so a control reads by its fill. The 3:1 line stays only where WCAG 1.4.11 needs an edge
+       to find the control: checkboxes, toggles and text fields (below), and the focus line. */
+    --border-color: var(--sadim-line);
     --border-color-deemphasized: var(--sadim-line);
-    --border-color-interactive: var(--sadim-line-strong);
+    --border-color-interactive: var(--sadim-line);
+    --checkbox-border-color: var(--sadim-line-strong);
+    --toggle-border-color: var(--sadim-line-strong);
     --border-color-selected: var(--sadim-accent);
     --icon-color: var(--sadim-text-muted);
 
@@ -199,6 +204,7 @@
     --input-text-background-color: var(--sadim-raised);
     --input-text-color: var(--sadim-text);
     --input-border-color: var(--sadim-line-strong);
+    --input-text-border-color: var(--sadim-line-strong);
     --card-background-color: var(--sadim-raised);
     --card-border-color: var(--sadim-line);
     --panel-background-color: var(--sadim-raised);
@@ -242,11 +248,12 @@
      * Glass (owner, 2026-12-16; docs/design/SYSTEM.md section 1.4): the frame's tone made translucent over the
      * blurred picture of the day, with a thin light line and no shadow. Text on it keeps 4.5:1 over a black and over
      * a white picture (tabs/tests/glass.test.mjs), so muted text on glass is a step darker in light and lighter in
-     * dark than --sadim-text-muted.
+     * dark than --sadim-text-muted. Light glass is 0.65, not 0.78, so the picture shows through the sidebar instead
+     * of a flat pale grey (owner's review, 2026-12-16); muted text there is #33373f to keep 4.5:1 over black.
      */
-    --sadim-glass: light-dark(rgb(246 246 250 / 0.78), rgb(17 17 27 / 0.74));
+    --sadim-glass: light-dark(rgb(246 246 250 / 0.65), rgb(17 17 27 / 0.74));
     --sadim-glass-line: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.14));
-    --sadim-glass-text-muted: light-dark(#474e5a, #c3c7ce);
+    --sadim-glass-text-muted: light-dark(#33373f, #c3c7ce);
     --sadim-glass-blur: 32px;
   }
 

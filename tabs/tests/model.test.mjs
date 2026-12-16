@@ -119,7 +119,6 @@ test('the layout follows the switches', () => {
   assert.equal(layoutOf({ verticalTabs: false, compact: true }), 'horizontal');
   assert.equal(layoutOf({ verticalTabs: true }), 'sidebar');
   assert.equal(layoutOf({ verticalTabs: true, compact: true }), 'sidebar-compact');
-  assert.equal(layoutOf({ verticalTabs: true, addressInSidebar: false }), 'vertical');
   assert.equal(layoutOf({ verticalTabs: true, visibility: 'expand-on-hover' }), 'vertical');
 });
 

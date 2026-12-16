@@ -11,6 +11,10 @@ sadim-home-credit-separator = {"، "}
 sadim-home-credit-unknown = مصوّر لم يُذكر اسمه
 sadim-home-credit-source = ويكيميديا كومنز
 sadim-home-credit-label = عن هذه الصورة
+sadim-home-credit-sadim = صورة سديم الخاصة، رُسمت له. تحلّ محلها صورة اليوم حين تُحمَّل.
+sadim-home-greeting-morning = صباح الخير
+sadim-home-greeting-afternoon = مساء الخير
+sadim-home-greeting-evening = مساء الخير
 # $time (String) - وقت من اليوم، مثل 5:42 م
 sadim-home-iftar = الإفطار { $time }
 sadim-home-suhoor = ينتهي السحور { $time }
@@ -26,9 +30,9 @@ sadim-home-weather-fog = ضباب
 sadim-home-weather-rain = مطر
 sadim-home-weather-snow = ثلج
 sadim-home-weather-thunder = عواصف رعدية
-# $high (String) و $low (String) - درجتا حرارة، مثل 21°C
-sadim-home-weather-range = العظمى { $high }، الصغرى { $low }
-sadim-home-weather-change = تغيير
+# $temp (String) - درجة الحرارة، مثل 17°C؛ $condition (String) - حال السماء؛ $place (String) - المدينة
+sadim-home-weather-line = { $temp } { $condition }، { $place }
+sadim-home-weather-line-noplace = { $temp } { $condition }
 sadim-home-choose-city = اختر مدينة
 sadim-home-prayer-title = مواقيت الصلاة
 sadim-home-prayer-fajr = الفجر

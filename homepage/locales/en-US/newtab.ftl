@@ -11,6 +11,10 @@ sadim-home-credit-separator = {", "}
 sadim-home-credit-unknown = an unnamed author
 sadim-home-credit-source = Wikimedia Commons
 sadim-home-credit-label = About this picture
+sadim-home-credit-sadim = Sadim's own picture, drawn for Sadim. The picture of the day replaces it once it has loaded.
+sadim-home-greeting-morning = Good morning
+sadim-home-greeting-afternoon = Good afternoon
+sadim-home-greeting-evening = Good evening
 # $time (String) - a time of day, for example 5:42 PM
 sadim-home-iftar = Iftar { $time }
 sadim-home-suhoor = Suhoor ends { $time }
@@ -26,9 +30,9 @@ sadim-home-weather-fog = Fog
 sadim-home-weather-rain = Rain
 sadim-home-weather-snow = Snow
 sadim-home-weather-thunder = Thunderstorms
-# $high (String) and $low (String) - temperatures, for example 21°C
-sadim-home-weather-range = High { $high }, low { $low }
-sadim-home-weather-change = Change
+# $temp (String) - the temperature, for example 17°C; $condition (String) - the sky, for example Partly cloudy; $place (String) - a city
+sadim-home-weather-line = { $temp } { $condition }, { $place }
+sadim-home-weather-line-noplace = { $temp } { $condition }
 sadim-home-choose-city = Choose a city
 sadim-home-prayer-title = Prayer times
 sadim-home-prayer-fajr = Fajr

@@ -28,7 +28,6 @@
 export const PREFS = Object.freeze({
   verticalTabs: "sidebar.verticalTabs",
   visibility: "sidebar.visibility",
-  addressInSidebar: "sadim.tabs.addressInSidebar",
   compact: "sadim.tabs.compact",
   spacesEnabled: "sadim.spaces.enabled",
   spaceIds: "sadim.spaces.ids",
@@ -261,16 +260,17 @@ export function nextColor(used) {
 /**
  * The layout a window shows for a set of preferences, for Settings and tests.
  * Firefox's own "expand on hover" and "hide tabs and sidebar" keep Firefox's
- * sidebar with the toolbar above the page.
+ * own sidebar. The toolbar and its address field are at the top in every
+ * layout (owner, 2026-12-16).
  *
- * @param {{verticalTabs: boolean, visibility?: string, addressInSidebar?: boolean, compact?: boolean}} prefs
+ * @param {{verticalTabs: boolean, visibility?: string, compact?: boolean}} prefs
  * @returns {"horizontal"|"vertical"|"sidebar"|"sidebar-compact"}
  */
-export function layoutOf({ verticalTabs, visibility = "always-show", addressInSidebar = true, compact = false }) {
+export function layoutOf({ verticalTabs, visibility = "always-show", compact = false }) {
   if (!verticalTabs) {
     return "horizontal";
   }
-  if (visibility !== "always-show" || !addressInSidebar) {
+  if (visibility !== "always-show") {
     return "vertical";
   }
   return compact ? "sidebar-compact" : "sidebar";

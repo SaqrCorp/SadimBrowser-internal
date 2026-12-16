@@ -8,9 +8,10 @@
  * shadow, pill or gradient, logical properties only, so Arabic mirrors the layout and the order of the shortcuts and
  * nothing else: no icon or picture is flipped. Every size and space below comes from the tokens here.
  *
- * Focused by default (owner, 2026-12-16): the picture, one search box, the clock and the weather. On the picture
- * every surface is glass (docs/design/SYSTEM.md section 1.4): the card tint over the picture blurred by
- * --sadim-glass-blur, a thin light line, never a shadow.
+ * Sadim's own hero (owner, 2026-12-16; .agents/memory/new-tab-hero.md): the picture, the plain mark, and one panel
+ * shaped like a small Sadim window: a head with the greeting, the date, the weather and the time, and the search box
+ * set into it by the frame's 6 px inset. On the picture every surface is glass (docs/design/SYSTEM.md section 1.4): the
+ * card tint over the picture blurred by --sadim-glass-blur, a thin light line, never a shadow.
  */
 
 /* On :root, because the blocks sit inside Firefox's content column and the tint also covers Firefox's shortcuts. */
@@ -33,28 +34,27 @@
   --sadim-space-8: 32px;
   --sadim-space-12: 48px;
   --sadim-space-16: 64px;
+  /* Firefox's shapes: 8 px for a panel, the small radius for a button; never a pill */
   --sadim-radius: 8px;
   --sadim-radius-small: 4px;
-  /* The clock and weather cards, as Nour's home cards at f594907 (docs/design/IDENTITY.md, New tab) */
-  --sadim-radius-card: 16px;
-  --sadim-card-big: 28px;
-  --sadim-card-words: 16px;
-  --sadim-card-sub: 14px;
-  --sadim-card-gap: 2px;
-  --sadim-card-leading: 1.6;
-  --sadim-card-icon: 24px;
+  --sadim-radius-card: 8px;
+  /* The frame's inset (browser.css): the page sits 6 px inside the window, and the search box 6 px inside the panel */
+  --sadim-inset: 6px;
   --sadim-icon: 20px;
   --sadim-control: 32px;
-  /* The search box at 1440 px: 584 px, inside the owner's 560 to 600 (docs/design/IDENTITY.md, New tab) */
-  --sadim-search: 584px;
+  /* The panel at 1440 px: 600 px, so the box inside it is 588 px, in the owner's 560 to 600 (IDENTITY.md, New tab) */
+  --sadim-search: 600px;
   /*
-   * The tint of every glass surface on the picture (the search box, the clock and weather cards, the buttons, the
-   * shortcuts, the blocks, the news and the panel): over a pure white picture white text is 7.5:1 and secondary text
-   * 6.1:1 (SadimHomeRules.mjs CARD). The thin light line round each, and the blur behind it (owner, 2026-12-16).
+   * The tint of every glass surface on the picture (the panel round the search box, the buttons, the shortcuts, the
+   * blocks, the news and the customise panel): over a pure white picture white text is 7.5:1 and secondary text 6.1:1
+   * (SadimHomeRules.mjs CARD). The thin light line round each, and the blur behind it (owner, 2026-12-16).
    */
   --sadim-card-tint: rgb(10 11 14 / 0.7);
   --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
   --sadim-glass-edge: rgb(255 255 255 / 0.22);
+  /* The search box on the glass: a faint white fill and a 3:1 edge, as a text field keeps (SadimHomeRules.mjs GLASS_FIELD) */
+  --sadim-glass-field: rgb(255 255 255 / 0.08);
+  --sadim-glass-field-edge: rgb(255 255 255 / 0.6);
   --sadim-glass-blur: 24px;
   --sadim-line: light-dark(#e2e2e8, #2e2f35);
   --sadim-surface: light-dark(#ffffff, #1b1c20);
@@ -66,7 +66,6 @@
   --sadim-focus: light-dark(#3a5a7a, #899caf);
 }
 :root:dir(rtl) {
-  --sadim-card-leading: 1.8;
   --sadim-type-caption: 14px;
   --sadim-type-caption-line: 24px;
   --sadim-type-body: 16px;
@@ -129,12 +128,6 @@ body.activity-stream.sadim-image {
 .sadim-topbar > * {
   pointer-events: auto;
 }
-.sadim-ramadan {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sadim-space-3);
-  font-weight: 600;
-}
 /* The gear: an icon only, in the secondary colour, so the page reads as the search box. The one control on first sight. */
 .sadim-gear {
   display: grid;
@@ -150,8 +143,7 @@ body.activity-stream.sadim-image {
 }
 .sadim-gear[hidden],
 .sadim-widgets[hidden],
-.sadim-clock[hidden],
-.sadim-weather[hidden] {
+.sadim-widgets [hidden] {
   display: none;
 }
 .sadim-gear:hover {
@@ -204,21 +196,20 @@ body.sadim-image :is(.sadim-gear, .sadim-credit-button):hover {
   background: color-mix(in srgb, #ffffff 12%, var(--sadim-card-tint));
 }
 /*
- * On the picture the search box is glass whatever the theme (owner, 2026-12-16): the card tint over the blurred
- * picture, a thin light line, white text, no shadow. Its focus is a 1 px line in steel mixed toward white (GLASS_FOCUS
- * in SadimHomeRules.mjs: 9.9:1 on the glass over a black picture, 3.7:1 over a white one), no ring or glow.
+ * On the picture the search box sits in the panel's glass (owner, 2026-12-16): a faint white fill, a light edge 3:1
+ * against the field and the glass over a white or a black picture, white text, no shadow and no blur of its own. Its
+ * focus is a 1 px line in steel mixed toward white (GLASS_FOCUS in SadimHomeRules.mjs), no ring or glow.
  */
 :root body.activity-stream.sadim-image .search-wrapper content-search-handoff-ui {
   /* The engine's icon follows the box, not the page: the light mark on the dark glass */
   color-scheme: dark;
-  --content-search-handoff-ui-background-color: var(--sadim-card-tint);
-  --content-search-handoff-ui-unfocused-border-color: var(--sadim-glass-edge);
+  --content-search-handoff-ui-background-color: var(--sadim-glass-field);
+  --content-search-handoff-ui-unfocused-border-color: var(--sadim-glass-field-edge);
   --content-search-handoff-ui-fakefocus-border-color: #a9b8c6;
   --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
   --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
   --content-search-handoff-ui-color: #ffffff;
   --content-search-handoff-ui-fill: #ffffff;
-  backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.4);
 }
 /* On the picture the plain Sadim mark and the wordmark are white, as on dark (content.css paints the mark in this colour) */
 body.sadim-image #root .logo-and-wordmark {
@@ -226,137 +217,130 @@ body.sadim-image #root .logo-and-wordmark {
 }
 
 /*
- * The hero: the search box and the clock and weather under it, a little above the window's middle. The search box is
- * --sadim-search wide; Chrome's is 744 px and Sadim's was 852 px at 1440 (docs/design/IDENTITY.md).
+ * The hero, Sadim's own (owner, 2026-12-16): the plain mark, then one panel shaped like a small Sadim window, a little
+ * above the window's middle. Its head is the window's toolbar: the greeting and the date at the inline start, the
+ * weather and the time at the inline end, Ramadan's times on a line of their own. Its body is the page: Firefox's
+ * search box, set in by the frame's 6 px inset. Radius 8 outside, the box's 6 inside (content.css), no pill, no
+ * shadow, a soft line. One surface instead of a box and two cards; Arabic mirrors it. Nothing moves on load.
  */
 body.activity-stream #root main.content > .search-wrapper,
-body.activity-stream #root main.content .search-wrapper .search-inner-wrapper {
+body.activity-stream #root main.content .search-wrapper :is(.sadim-widgets, .search-inner-wrapper) {
+  box-sizing: border-box;
   inline-size: min(var(--sadim-search), 100%);
   max-inline-size: var(--sadim-search);
   margin-inline: auto;
 }
-/* The cards sit right under the box: Firefox's space under it goes */
 body.activity-stream #root main.content > .search-wrapper {
   margin-block-end: 0;
   padding-block-end: 0;
 }
 :root[sadim-home-ready] body.activity-stream #root main.content {
-  padding-block-start: max(var(--sadim-space-16), 30vh);
+  padding-block-start: max(var(--sadim-space-12), 22vh);
 }
-/*
- * The clock and the weather: two cards side by side under the search box, together as wide as the box, the same
- * height (owner, 2026-12-11). Every size, tint, blur, line and space is Nour's home card at SaqrCorp/NourSearch
- * f594907 (.hw in worker/public/home.css): 12 px apart, 12 by 16 px inside, a 16 px radius, a 1 px line, the time and
- * temperature at 28 px, the day period and the sky at 16 px, the other lines at 14 px. Either card alone keeps one
- * card's width, centred, at the same height. Nothing moves on load (docs/design/IDENTITY.md, New tab).
- */
 .sadim-widgets {
   display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: var(--sadim-space-3);
-  inline-size: min(var(--sadim-search), 100%);
-  margin: var(--sadim-space-4) auto var(--sadim-space-3);
-}
-.sadim-widgets > :is(.sadim-clock, .sadim-weather) {
-  flex: 0 1 calc((100% - var(--sadim-space-3)) / 2);
-  min-inline-size: 0;
-  box-sizing: border-box;
-  display: grid;
-  align-content: start;
-  gap: var(--sadim-card-gap);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sadim-space-1) var(--sadim-space-4);
+  margin-block: var(--sadim-space-6) 0;
   padding: var(--sadim-space-3) var(--sadim-space-4);
-  border: 1px solid light-dark(#e6e6e2, #2e2f35);
-  border-radius: var(--sadim-radius-card);
-  background: light-dark(#f7f7f5, #111214);
+  border: 1px solid var(--sadim-line);
+  border-block-end: 0;
+  border-start-start-radius: var(--sadim-radius);
+  border-start-end-radius: var(--sadim-radius);
+  background: var(--sadim-surface);
   color: var(--sadim-text);
   text-align: start;
-  line-height: var(--sadim-card-leading);
-  /* Three lines high even alone or with fewer lines, so a lone clock keeps the pair's height */
-  min-block-size: calc(
-    var(--sadim-card-big) * 1.15 + 2 * var(--sadim-card-sub) * var(--sadim-card-leading) + 2 * var(--sadim-card-gap) +
-      2 * var(--sadim-space-3) + 2px
-  );
 }
 .sadim-widgets p {
   margin: 0;
 }
-/* Every figure, date and name is isolated, so "3:32 ص" and "22°C" keep their order in Arabic */
+.sadim-lead,
+.sadim-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sadim-space-1) var(--sadim-space-3);
+  min-inline-size: 0;
+}
+/* The weather and the time keep to the inline end, also when a narrow head puts them on a line of their own */
+.sadim-status {
+  margin-inline-start: auto;
+}
+.sadim-greeting {
+  font-size: var(--sadim-type-title);
+  line-height: var(--sadim-type-title-line);
+  font-weight: 500;
+}
+.sadim-dates,
+.sadim-weather {
+  color: var(--sadim-text-secondary);
+}
+.sadim-weather {
+  display: flex;
+  align-items: center;
+  gap: var(--sadim-space-1);
+}
+/* Every figure, date and name is isolated, so "3:32 ص" and "17°C" keep their order in Arabic */
 .sadim-widgets bdi,
-.sadim-widgets :is(.sadim-time, .sadim-date, .sadim-hijri) {
+.sadim-widgets :is(.sadim-time, .sadim-hijri) {
   unicode-bidi: isolate;
 }
-/* The large line of each card: the time and its day period, or the icon, the temperature and the sky */
-.sadim-time,
-.sadim-weather-now {
+.sadim-time {
   display: flex;
   align-items: baseline;
-  gap: var(--sadim-space-2);
-  margin: 0;
-  font-size: var(--sadim-card-big);
+  gap: var(--sadim-space-1);
+  font-size: var(--sadim-type-title);
+  line-height: var(--sadim-type-title-line);
   font-weight: 600;
-  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.sadim-weather-now .sadim-icon {
-  --sadim-icon: var(--sadim-card-icon);
-  align-self: center;
-}
-.sadim-ampm,
-.sadim-weather-condition {
-  font-size: var(--sadim-card-words);
+.sadim-ampm {
+  font-size: var(--sadim-type-body);
   font-weight: 500;
 }
-/* The smaller lines: the dates; the day's range; the place and its change link. One line each, cut with an ellipsis */
-.sadim-date,
-.sadim-hijri,
-.sadim-weather-sky,
-.sadim-weather-place {
-  max-inline-size: 100%;
-  overflow: hidden;
-  color: var(--sadim-text-secondary);
-  font-size: var(--sadim-card-sub);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.sadim-ramadan {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--sadim-space-3);
+  font-weight: 500;
 }
 .sadim-widgets .sadim-link {
   color: inherit;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-/*
- * On a picture each card is glass, as the search box: the picture blurred behind it, the dark card tint (row I22), a
- * thin light line, white text, no shadow (owner, 2026-12-11; glass on every new tab surface, 2026-12-16).
- */
-body.sadim-image .sadim-widgets > :is(.sadim-clock, .sadim-weather) {
+/* The panel's body: the search box, 6 px inside it */
+body.activity-stream #root main.content .search-wrapper .search-inner-wrapper {
+  block-size: auto;
+  padding: var(--sadim-inset);
+  border: 1px solid var(--sadim-line);
+  border-radius: var(--sadim-radius);
+  background: var(--sadim-surface);
+}
+body.activity-stream #root main.content .search-wrapper .sadim-widgets:not([hidden]) + .search-inner-wrapper {
+  padding-block-start: 0;
+  border-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+/* On the picture the panel is glass: the picture blurred behind it, the card tint (row I22), the thin light line */
+body.sadim-image #root main.content .search-wrapper :is(.sadim-widgets, .search-inner-wrapper) {
   border-color: var(--sadim-glass-edge);
   background: var(--sadim-card-tint);
   backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.4);
   color: #ffffff;
 }
-body.sadim-image .sadim-widgets :is(.sadim-date, .sadim-hijri, .sadim-weather-sky, .sadim-weather-place) {
+body.sadim-image .sadim-widgets :is(.sadim-dates, .sadim-weather) {
   color: var(--sadim-card-text-secondary);
 }
-/* A narrow window: Nour's phone sizes */
+/* A narrow window: a tighter head; its two halves wrap onto two lines */
 @media (max-width: 735px) {
-  :root {
-    --sadim-card-big: 22px;
-    --sadim-card-words: 14px;
-    --sadim-card-sub: 12px;
-    --sadim-card-icon: 20px;
-  }
-  :root:dir(rtl) {
-    --sadim-card-sub: 13px;
-  }
   .sadim-widgets {
-    gap: var(--sadim-space-2);
-  }
-  .sadim-widgets > :is(.sadim-clock, .sadim-weather) {
     padding: var(--sadim-space-2) var(--sadim-space-3);
-  }
-  :is(.sadim-time, .sadim-weather-now) {
-    gap: var(--sadim-space-1);
   }
 }
 
@@ -426,6 +410,9 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 }
 .sadim-credit-text a {
   color: inherit;
+}
+.sadim-credit-text > * {
+  unicode-bidi: isolate;
 }
 
 /* Blocks under the shortcuts: columns of text on the page itself, separated by space alone. */
@@ -663,10 +650,11 @@ body.sadim-image .sadim-panel {
   body.sadim-image .sadim-gear,
   body.sadim-image .sadim-credit-button,
   body.sadim-image #root .top-site-outer .title,
-  body.sadim-image .sadim-widgets :is(.sadim-clock, .sadim-weather, .sadim-date, .sadim-hijri, .sadim-weather-sky, .sadim-weather-place, .sadim-link) {
+  body.sadim-image .sadim-widgets :is(.sadim-greeting, .sadim-dates, .sadim-weather, .sadim-clock, .sadim-ramadan, .sadim-link) {
     color: CanvasText;
   }
-  body.sadim-image :is(.sadim-widgets > .sadim-clock, .sadim-widgets > .sadim-weather, .sadim-panel),
+  body.sadim-image .sadim-panel,
+  body.sadim-image #root main.content .search-wrapper :is(.sadim-widgets, .search-inner-wrapper),
   :root body.activity-stream.sadim-image .search-wrapper content-search-handoff-ui {
     border-color: CanvasText;
     backdrop-filter: none;

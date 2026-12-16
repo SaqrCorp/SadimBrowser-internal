@@ -40,7 +40,9 @@ class FreshProfile(unittest.TestCase):
         # The Arc-style sidebar is the default (owner, 2026-12-16); the toolbar is given in the vertical shape, and
         # the tab strip Firefox restores on the switch to tabs above the address bar is given too.
         self.assertIs(self.prefs["sidebar.verticalTabs"], True)
-        self.assertIs(self.prefs["sadim.tabs.addressInSidebar"], True)
+        # The address bar stays in the toolbar at the top (owner, 2026-12-16): no setting moves it into the sidebar.
+        self.assertNotIn("sadim.tabs.addressInSidebar", self.prefs)
+        self.assertIn("urlbar-container", json.loads(self.prefs["browser.uiCustomization.state"])["placements"]["nav-bar"])
         self.assertIs(self.prefs["sadim.tabs.compact"], False)
         placements = json.loads(self.prefs["browser.uiCustomization.state"])["placements"]
         self.assertEqual(placements["vertical-tabs"], ["tabbrowser-tabs"])
@@ -81,10 +83,10 @@ class FreshProfile(unittest.TestCase):
         self.assertFalse([s for s in sites if "aljazeera.net" in s["domains"]])
 
     def test_new_tab_hero(self):
-        # Focused (owner, 2026-12-16): the picture of the day, the search box, the clock and the weather; the mark,
-        # shortcuts and news off, each one switch in the customise panel.
+        # Sadim's own hero (owner, 2026-12-16): the picture of the day, the plain mark, and one panel with the
+        # greeting, the date, the weather, the time and the search box; shortcuts and news one switch away.
         self.assertEqual(self.prefs["sadim.home.background"], "daily")
-        self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], True)
+        self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], False)
         self.assertIs(self.prefs["sadim.home.clock"], True)
         self.assertIs(self.prefs["sadim.home.weather"], True)
         self.assertIs(self.prefs["browser.newtabpage.activity-stream.feeds.topsites"], False)

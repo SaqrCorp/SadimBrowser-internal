@@ -10,6 +10,8 @@ import {
   LAYOUTS,
   CARD,
   GLASS_FOCUS,
+  GLASS_FIELD,
+  greetingOf,
   SETTINGS,
   HERE_CACHE_MS,
   cleanWikimediaURL,
@@ -76,6 +78,25 @@ test("the search box's focus line on glass is 3:1 or more over a white and a bla
   for (const picture of [[255, 255, 255], [0, 0, 0]]) {
     assert.ok(contrast(GLASS_FOCUS, over(CARD.color, CARD.alpha, picture)) >= 3, String(picture));
   }
+});
+
+test("the search box in the glass panel: a 3:1 edge, the focus line and its text, over a white and a black picture", () => {
+  for (const picture of [[255, 255, 255], [0, 0, 0]]) {
+    const glass = over(CARD.color, CARD.alpha, picture);
+    const field = over([255, 255, 255], GLASS_FIELD.fill, glass);
+    const edge = over([255, 255, 255], GLASS_FIELD.edge, field);
+    assert.ok(contrast(edge, field) >= 3, `edge on the box, ${picture}`);
+    assert.ok(contrast(edge, glass) >= 3, `edge on the glass, ${picture}`);
+    assert.ok(contrast(GLASS_FOCUS, field) >= 3, `focus, ${picture}`);
+    assert.ok(contrast([255, 255, 255], field) >= 4.5, `text, ${picture}`);
+  }
+});
+
+test("the greeting follows the hour: morning from 5, afternoon from 12, evening from 18", () => {
+  assert.deepEqual(
+    [0, 4, 5, 11, 12, 17, 18, 23].map(greetingOf),
+    ["evening", "evening", "morning", "morning", "afternoon", "afternoon", "evening", "evening"]
+  );
 });
 
 test("every block on the picture keeps 4.5:1 on a pure white picture, with no tint over the picture", () => {

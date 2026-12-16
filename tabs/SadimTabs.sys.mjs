@@ -11,7 +11,7 @@
  * - the sizes tabs.css lays the sidebar out with (--sadim-sidebar-width,
  *   --sadim-toolbox-height), kept up to date by a ResizeObserver;
  * - compact mode: the edge strip that shows the sidebar when the pointer
- *   reaches it, focus that shows it (Ctrl+L, F6, Tab), and hiding it again
+ *   reaches it, focus that shows it (F6, Tab), and hiding it again
  *   when the pointer and focus leave; the window's root gets
  *   [sadim-compact-shown] while it is out;
  * - the keys: Ctrl+Alt+C turns compact mode on and off, Ctrl+Alt+PageDown and
@@ -198,7 +198,6 @@ export const SadimTabs = {
     const sidebar = doc.getElementById("sidebar-container");
     return (
       Services.prefs.getBoolPref(PREFS.verticalTabs, false) &&
-      Services.prefs.getBoolPref(PREFS.addressInSidebar, true) &&
       Services.prefs.getBoolPref(PREFS.compact, false) &&
       !!sidebar &&
       !sidebar.hidden &&
@@ -212,8 +211,7 @@ export const SadimTabs = {
     const doc = win.document;
     const root = doc.documentElement;
     const sidebar = doc.getElementById("sidebar-container");
-    const toolbox = doc.getElementById("navigator-toolbox");
-    if (!sidebar || !toolbox) {
+    if (!sidebar) {
       return;
     }
 
@@ -223,8 +221,8 @@ export const SadimTabs = {
     doc.getElementById("browser").append(edge);
 
     let hideTimer = null;
-    const inside = node =>
-      !!node && (sidebar.contains(node) || toolbox.contains(node));
+    // Only the sidebar hides: the toolbar and its address field stay at the top.
+    const inside = node => !!node && sidebar.contains(node);
     const popupOpen = () =>
       [...doc.querySelectorAll("menupopup, panel")].some(
         popup =>
@@ -245,9 +243,7 @@ export const SadimTabs = {
         if (
           inside(doc.activeElement) ||
           sidebar.matches(":hover") ||
-          toolbox.matches(":hover") ||
-          popupOpen() ||
-          win.gURLBar?.view?.isOpen
+          popupOpen()
         ) {
           return;
         }
@@ -258,17 +254,15 @@ export const SadimTabs = {
     edge.addEventListener("mouseenter", show);
     // Back to the page without passing over the sidebar.
     edge.addEventListener("mouseleave", hideSoon);
-    for (const el of [sidebar, toolbox]) {
-      el.addEventListener("mouseenter", show);
-      el.addEventListener("mouseleave", hideSoon);
-      // Keyboard: Ctrl+L, F6 or Tab into the sidebar shows it; leaving hides it.
-      el.addEventListener("focusin", show);
-      el.addEventListener("focusout", event => {
-        if (!inside(event.relatedTarget)) {
-          hideSoon();
-        }
-      });
-    }
+    sidebar.addEventListener("mouseenter", show);
+    sidebar.addEventListener("mouseleave", hideSoon);
+    // Keyboard: F6 or Tab into the sidebar shows it; leaving hides it.
+    sidebar.addEventListener("focusin", show);
+    sidebar.addEventListener("focusout", event => {
+      if (!inside(event.relatedTarget)) {
+        hideSoon();
+      }
+    });
     // Escape in the sidebar puts focus back on the page, which hides it.
     sidebar.addEventListener("keydown", event => {
       if (event.key == "Escape" && this.compactActive(win) && !event.defaultPrevented) {
@@ -310,7 +304,7 @@ export const SadimTabs = {
         show();
       }
     };
-    const prefs = [PREFS.compact, PREFS.verticalTabs, PREFS.addressInSidebar];
+    const prefs = [PREFS.compact, PREFS.verticalTabs];
     for (const pref of prefs) {
       Services.prefs.addObserver(pref, update);
     }

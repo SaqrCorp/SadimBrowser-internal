@@ -11,9 +11,11 @@ preferences are at the end of `settings/prefs.js`.
   (`sidebar.verticalTabs` true), on glass over the picture of the day, as Brave's and Zen's vertical tab windows
   start focused on the page (`docs/design/SYSTEM.md` section 1.4). Until then tabs started above the address bar, as in
   Firefox, Chrome, Edge and Safari; that layout stays one switch away.
-- The sidebar layout is Firefox's vertical tabs, laid out like Arc: the toolbar with the address field at the top of
-  the sidebar, pinned tabs as a grid of icons, tab groups as folders, spaces at the bottom, and a compact mode that
-  hides the sidebar until the pointer reaches the window's edge.
+- The sidebar layout is Firefox's vertical tabs, laid out like Arc in the sidebar only: pinned tabs as a grid of icons,
+  tab groups as folders, spaces at the bottom, and a compact mode that hides the sidebar until the pointer reaches the
+  window's edge. The address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16:
+  "Keep the address bar at the top"), as in Firefox and every Sadim build before; the earlier option that moved it to
+  the top of the sidebar (`sadim.tabs.addressInSidebar`) is removed.
 - One switch moves between them and keeps every tab, group and pin: Settings, Tabs and browsing, "Browser layout";
   "Turn on vertical tabs" in the tab context menu; the same item in the toolbar context menu (Firefox's).
 - `[CONFIRM]` horizontal as the default. It replaces the vertical default of 2026-12-10 (`docs/DESIGN.md`, Frame) and
@@ -58,7 +60,7 @@ or hides; a set of tabs that shows in every space (Arc's Favorites, Zen's Essent
 
 ## 4. What Sadim does
 
-### Horizontal (default)
+### Horizontal
 
 Firefox's tab strip above the toolbar. A fresh profile gets the toolbar from `browser.uiCustomization.state` in
 `settings/prefs.js`: the tab list, new tab and list-all-tabs in `TabsToolbar`; sidebar, back, forward, reload, the
@@ -67,24 +69,23 @@ and its list clear of a tab column (#17's checklist row 70). The selected tab is
 
 ### Sidebar (Arc-style)
 
-- The toolbar sits at the top of the sidebar, as wide as it: the buttons on one row, the address field across the
-  next (`sadim.tabs.addressInSidebar`, on). The page starts at the top of the window. Opened, the address field and its
-  list move over the page, 16 px from the sidebar and up to 75 rem wide (Firefox's own width at 1440 px), clear of the
-  tab column, as Arc's and Zen's do; the springs are hidden, since the field has its own row. Collapsed to icons, customizing or in full screen, the toolbar goes back above the
-  page.
+- The toolbar stays at the top of the window, across it, with the address field between Firefox's two springs, as in
+  the horizontal layout (owner, 2026-12-16). The sidebar under it holds tabs, pinned tabs and spaces only. Firefox's
+  springs keep the opened address field and its list over the page, clear of the tab column.
+- New tab is one + button at the end of the tab list, its name in the tooltip, so an open new tab is the only row
+  that reads "New tab" (owner's review, 2026-12-16).
 - Pinned tabs: Firefox's grid of icons, with no fill until hovered; the selected one on the page's tone.
 - Tab groups read as folders: a folder icon (open or closed) in the group's colour, the name in bold, no filled label.
 - Spaces at the bottom of the sidebar, below Firefox's tools: one 32 px button per space with its icon in its colour,
   the selected one on the selected tab's tone, and a button for a new space. Right-click a space to edit it (Firefox's
   container dialog: name, colour, icon) or remove it; its tabs then show in main.
-- Compact mode (`sadim.tabs.compact`, off; Ctrl+Alt+C; Settings): the sidebar and toolbar leave the window and the
-  page fills it. They come back over the page when the pointer reaches the 4 px strip at the window's edge or focus
-  moves into them (Ctrl+L, F6), and leave 300 ms after the pointer and focus do, unless a menu opened from them is
-  still open.
-- Right to left: the sidebar is on the right in Arabic, the toolbar over it, everything mirrored by logical
+- Compact mode (`sadim.tabs.compact`, off; Ctrl+Alt+C; Settings): the sidebar leaves the window and the page takes its
+  width; the toolbar stays. The sidebar comes back over the page, under the toolbar, when the pointer reaches the 4 px
+  strip at the window's edge or focus moves into it (F6, Tab), and leaves 300 ms after the pointer and focus do,
+  unless a menu opened from it is still open.
+- Right to left: the sidebar is on the right in Arabic, the toolbar above it, everything mirrored by logical
   properties.
-- Settings, Tabs and browsing, under "Browser layout", shown only with vertical tabs: "Address bar at the top of the
-  sidebar", "Compact mode", "Spaces".
+- Settings, Tabs and browsing, under "Browser layout", shown only with vertical tabs: "Compact mode", "Spaces".
 
 ### Keys
 

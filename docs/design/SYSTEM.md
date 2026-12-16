@@ -71,21 +71,24 @@ panels, Settings, the horizontal layout and Firefox's pages stay flat.
 
 | Where | Surface | Line | Blur | Text |
 | --- | --- | --- | --- | --- |
-| The frame round the page in the sidebar layout (`tabs/tabs.css`, Glass) | `--sadim-glass`: the frame tone at 78% light (`rgb(246 246 250 / 0.78)`), 74% dark (`rgb(17 17 27 / 0.74)`), over the new tab's picture | `--sadim-glass-line`, white at 60% light, 14% dark, round the page panel | 32 px, once, on the picture layer (`#sadim-frame-picture`); the toolbar and sidebar above it need none | `--sadim-text`; muted `--sadim-glass-text-muted` `#474e5a` / `#c3c7ce` |
+| The frame round the page in the sidebar layout (`tabs/tabs.css`, Glass) | `--sadim-glass`: the frame tone at 65% light (`rgb(246 246 250 / 0.65)`), so the picture shows through, 74% dark (`rgb(17 17 27 / 0.74)`), over the new tab's picture | `--sadim-glass-line`, white at 60% light, 14% dark, round the page panel | 32 px, once, on the picture layer (`#sadim-frame-picture`); the toolbar and sidebar above it need none | `--sadim-text`; muted `--sadim-glass-text-muted` `#33373f` / `#c3c7ce` |
 | The compact sidebar over the page | `--sadim-glass` | none | 32 px backdrop blur | as above |
-| The new tab's search box, clock and weather cards, customise panel (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
+| The new tab's panel (its head and the search box's frame) and the customise panel (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
+| The search box inside the new tab's panel | white at 8% over the panel | white at 60%, a text field's 3:1 edge | none of its own | white |
 
 Measured contrast (WCAG 2), worst picture of black or white under the glass:
 
 | Text | On | Over black | Over white |
 | --- | --- | --- | --- |
-| `#14151b` | frame glass, light | 10.02 | 17.18 |
-| `#474e5a` | frame glass, light | 4.61 | 7.91 |
+| `#14151b` | frame glass, light | 6.97 | 17.35 |
+| `#33373f` | frame glass, light | 4.57 | 11.37 |
 | `#ececee` | frame glass, dark | 16.45 | 6.89 |
 | `#c3c7ce` | frame glass, dark | 11.44 | 4.80 |
 | white | new tab glass | 19.1 | 7.5 |
 | white at 86% | new tab glass | 13.9 | 6.1 |
 | focus line `#a9b8c6` | new tab glass | 9.90 | 3.72 |
+| box edge, white at 60% | the search box in the new tab panel | 6.87 | 3.36 |
+| focus line `#a9b8c6` | the search box in the new tab panel | 8.45 | 3.01 |
 
 Rules: no shadow under or round glass; no gradient on it; the picture is never mirrored. A user theme, forced colours,
 `prefers-contrast` and `prefers-reduced-transparency` get the flat frame and an opaque card. A private window shows no

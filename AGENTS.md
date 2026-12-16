@@ -67,10 +67,10 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, the blocker a design only, the name SShield, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
-| `.agents/memory/new-tab-hero.md` | The new tab is focused (owner, 2026-12-16): the picture of the day, one search box, the clock and Nour's weather, every surface glass, no default tiles; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own (owner, 2026-12-16): the picture of the day, the plain mark, and one glass panel shaped like a small Sadim window (greeting, date, Nour's weather and the time on its head, the search box set into it), no default tiles; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
-| `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): the Arc-style sidebar on glass by default, horizontal one switch away (owner, 2026-12-16) | Change only with a new owner decision |
+| `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): the Arc-style sidebar on glass by default, horizontal one switch away; the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's update files on its GitHub Releases, signed with Sadim's keys; keys never in the repository; a rollback is the next build number (2026-12-10, updated 2026-12-11) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR; crash report symbols for dev, beta and release; hands them to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; `ubuntu-24.04` only (section 2, CI); `permissions: {}` |
@@ -218,7 +218,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `newtab/tippytop/` | Bundled icons for new tab shortcuts the user visits (Wasl, Nour) and `sites.json`, merged into Firefox's `top_sites.json` by `scripts/apply.sh` | Each source in `docs/ICON-LICENSES.md`; a domain or file Firefox already has fails the apply |
 | `extensions/wasl/` | The Wasl panel, a built-in WebExtension (`wasl@sadim`) in Firefox's sidebar: sign-in, attach, streamed answers, page actions, and `window.SadimWasl` (`run`, `toggle`) through one experiment API; a port of twlm-playground's Wasl client; `README.md` | Apache-2.0 with `NOTICE`; answers only its own panel; reads a page only when the user asks; `tests/` must pass |
 | `extensions/wasl/extension/icons/` | The panel's Saqr Icons (`ADDON_ICONS`); `wasl.svg`, the gold Wasl mark for the panel and the add-on's icon; `wasl-16.svg`, a copy of the theme's 16 px mark for the sidebar entry | Never edit the generated icons by hand |
-| `homepage/` | The new tab's blocks: `lib/` (`SadimHome.mjs`, `home.css`, the feed `SadimHomeFeed.sys.mjs`, rules, adhan, cities, the picture), `locales/` (`newtab.ftl`), `tests/` | On by default (focused, owner 2026-12-16): the picture, search, the clock and the weather, each on glass; the mark, shortcuts and news off behind the one customise button; no default tiles; only the feed uses the network (tests check it); `docs/research/home-page.md` |
+| `homepage/` | The new tab's blocks: `lib/` (`SadimHome.mjs`, `home.css`, the feed `SadimHomeFeed.sys.mjs`, rules, adhan, cities, the picture), `locales/` (`newtab.ftl`), `tests/` | On by default (owner 2026-12-16): the picture, the plain mark, and one panel with the greeting, the date, the weather and the time on its head and the search box 6 px into it, glass on the picture; shortcuts and news off behind the one customise button; no default tiles; only the feed uses the network (tests check it); `docs/research/home-page.md` |
 | `homepage/lib/icons/` | The home page's Saqr Icons (`HOME_ICONS`) | Generated by `scripts/sync-icons.mjs`; never edit by hand |
 | `sponsored/` | The sponsored shortcut: `SadimSponsoredRules.mjs`, `SadimSponsored.sys.mjs`, `locales/`, `tests/`, `test/` (a list signed with the TEST key) | Copied into the new tab's `lib/`; `docs/MONETIZATION.md` |
 | `tabs/` | The two tab layouts: `tabs.css` (Arc-style sidebar, compact mode, groups as folders, spaces switcher), `SadimTabs.sys.mjs` (per window), `SadimSpaces.sys.mjs` (spaces as containers, the Arc importer's API), `SadimTabsModel.sys.mjs` (rules), `sadim-tabs-settings.mjs`, `locales/`, `tests/` | Copied to `browser/components/sadimtabs/`; every model rule has a test (not in CI); `tests/check_browser.py` drives a built Sadim |
@@ -297,8 +297,9 @@ default (`international/`, `docs/research/international.md`).
 Tabs (`tabs/`, `docs/research/tab-layouts.md`). Tabs start in the Arc-style sidebar (owner, 2026-12-16); tabs above
 the address bar are one switch away (Settings, Tabs and browsing; the tab context menu; the toolbar context menu; first
 run), and Firefox restores the tab strip from `browser.uiCustomization.horizontalTabstrip`. With vertical tabs on,
-`tabs/` puts the address field at the top of the sidebar, pinned tabs in a grid, tab groups as folders with the
-folder icon in the group's colour, spaces at the bottom, and offers compact mode. The frame round the page is glass:
+the address bar stays in the toolbar at the top (owner, 2026-12-16), and the sidebar holds pinned tabs in a grid, the
+tab list ending in a + alone (so "New tab" is written once), tab groups as folders with the folder icon in the group's
+colour, and spaces at the bottom; compact mode hides the sidebar only. The frame round the page is glass:
 `SadimTabs.initFramePicture` puts the new tab's picture (`framePictureOf` in `SadimTabsModel.sys.mjs`: the saved
 `moz-newtab-wallpaper://` picture of the day or the built-in one, never a remote address) in `#sadim-frame-picture` at
 the back of the window, and `tabs.css` draws it blurred under the frame's translucent tone; never in a private window,
@@ -492,9 +493,14 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   on its own line under the name, never a pill, a border or a background (owner, 2026-12-11). A campaign marked
   `"regional": true` shows only after the reader turns on `sadim.regional.sponsored.enabled` (false; its switch is in
   Settings, Regional) `[CONFIRM]`.
-- The new tab is focused (owner, 2026-12-16): the picture of the day, one search box, the clock and the weather, nothing
-  else by default, every surface glass, customise behind one button; no default or pinned tiles; the mark, shortcuts
-  and news are opt-in. The mark is the plain one-colour mark, never a tile or a
+- The new tab is Sadim's own (owner, 2026-12-16): the picture of the day, the plain mark, and one panel shaped like a
+  small Sadim window (the greeting, the date, the weather and the time on its head, the search box set 6 px into it),
+  glass on the picture, customise behind one button; no default or pinned tiles; shortcuts and news are opt-in.
+- Ideas, never copies (owner, 2026-12-16): take an idea from another browser, change it into Sadim's own and improve
+  it; a screen that could pass for a competitor with the name swapped is redone. A pull request that borrows lists
+  each idea, its source and what Sadim improved.
+- No strong borders on tabs, buttons and highlightable items (owner, 2026-12-16): they use the soft `--sadim-line` or
+  none; `--sadim-line-strong` (3:1) stays only on checkbox, toggle and text field edges, and the focus line is steel. The mark is the plain one-colour mark, never a tile or a
   gradient. The weather is one request to Nour, never a third party,
   never a geolocation prompt, never in a private or Tor window. One type scale, a 4 px grid, no shadows, pills or gradients
   (`homepage/lib/home.css`, checked by `homepage/tests/repo.test.mjs`). No prompt, nag, upsell or assistant on the new

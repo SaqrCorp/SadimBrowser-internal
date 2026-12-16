@@ -83,7 +83,7 @@ def run(d, spaces_module=SPACES_MODULE):
                 " && !!p && getComputedStyle(p).display == 'block'"),
     )
 
-    # 3. The sidebar layout: the address field above the tabs, beside the page.
+    # 3. The sidebar layout: the address field in the toolbar at the top, the sidebar and the page under it.
     wait(d, "return document.getElementById('sidebar-container').hasAttribute('sidebar-launcher-expanded')")
     time.sleep(0.5)
     rects = chrome(
@@ -95,9 +95,8 @@ def run(d, spaces_module=SPACES_MODULE):
                    inset: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sadim-inset')) || 0};""",
     )
     u, s, t = rects["u"], rects["s"], rects["t"]
-    check("address field inside the sidebar", u[0] >= s[0] - 1 and u[1] <= s[1] + 1, str(rects))
-    check("address field above the tabs", u[2] <= rects["tabsTop"] + 1, str(rects))
-    check("page starts at the top of the window", t[1] <= rects["inset"] + 1, str(rects))
+    check("address field at the top, above the sidebar", u[2] <= rects["tabsTop"] + 1 and u[1] > s[1] + 1, str(rects))
+    check("page starts under the toolbar", t[1] >= u[2] - 1, str(rects))
     side_ok = s[0] > t[0] if rects["rtl"] else s[1] <= t[0] + 8
     check("sidebar on the inline-start side", side_ok, str(rects))
     check(
@@ -171,7 +170,12 @@ def run(d, spaces_module=SPACES_MODULE):
         str(offscreen),
     )
     chrome(d, "gURLBar.focus()")
-    check("compact: focus in the address field shows it", wait(d, "return document.documentElement.hasAttribute('sadim-compact-shown')"))
+    check(
+        "compact: the address field stays at the top and does not bring the sidebar",
+        wait(d, "return !document.documentElement.hasAttribute('sadim-compact-shown') && document.getElementById('urlbar-container').getBoundingClientRect().height > 0", 2),
+    )
+    chrome(d, "gBrowser.selectedTab.focus()")
+    check("compact: focus in the sidebar shows it", wait(d, "return document.documentElement.hasAttribute('sadim-compact-shown')"))
     chrome(d, "gBrowser.selectedBrowser.focus()")
     check(
         "compact: focus back on the page hides it",

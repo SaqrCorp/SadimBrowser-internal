@@ -390,6 +390,14 @@ export function placeName(city, here, locale, cities = []) {
   return here.city;
 }
 
+/** The greeting for an hour of the day, 0 to 23: morning from 5, afternoon from 12, evening from 18. */
+export function greetingOf(hour) {
+  if (hour >= 5 && hour < 12) {
+    return "morning";
+  }
+  return hour >= 12 && hour < 18 ? "afternoon" : "evening";
+}
+
 export function toFahrenheit(celsius) {
   return (celsius * 9) / 5 + 32;
 }
@@ -427,6 +435,12 @@ export const CARD = { color: [10, 11, 14], alpha: 0.7, secondary: 0.86 };
  * white or a black picture (homepage/tests/rules.test.mjs). No Saqr Tech colour.
  */
 export const GLASS_FOCUS = [169, 184, 198];
+
+/**
+ * The search box inside the glass panel (home.css --sadim-glass-field and --sadim-glass-field-edge): white at these
+ * alphas over the panel's glass. The edge keeps 3:1 against the box and the glass, as a text field's edge must.
+ */
+export const GLASS_FIELD = { fill: 0.08, edge: 0.6 };
 
 /** City search: case, Latin accents and Arabic letter forms folded, so "sao paulo" finds "São Paulo". */
 export function fold(text) {
