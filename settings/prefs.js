@@ -35,7 +35,7 @@ pref("termsofuse.bypassNotification", true);
 pref("browser.preonboarding.enabled", false);
 
 // Tabs (docs/RESEARCH.md section 9, the feature matrix). The sidebar that
-// holds vertical tabs is on; a new profile starts with horizontal tabs and
+// holds vertical tabs is on; a new profile starts with tabs in the sidebar and
 // its toolbar is set in "Tab layouts" at the end of this file, the only place
 // sidebar.verticalTabs and browser.uiCustomization.state are set.
 // Tab groups and split view are on in Firefox already and stay on. Smart tab
@@ -371,13 +371,14 @@ pref("browser.sadim.kids.enabled", false);
 
 // Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
 // 0122, docs/design/IDENTITY.md "New tab"). The same defaults for everyone,
-// everywhere, Arabic included (owner, 2026-12-11): the picture of the day
-// behind the Sadim mark, a greeting, the search box, the clock and the
-// weather. Nothing under the search box: the shortcuts and the news are off,
-// behind two quiet switches under it and in the customise panel, and stay as
-// the user leaves them. Privacy stats and the regional blocks are off.
+// everywhere, Arabic included. Focused (owner, 2026-12-16, replacing the
+// mark, greeting and switches of 2026-12-11): the picture of the day, one
+// search box, the clock and the weather, nothing else. The Sadim mark, the
+// shortcuts and the news are off, each one switch in the customise panel
+// behind the page's one gear button, and stay as the user leaves them.
+// Privacy stats and the regional blocks are off.
 pref("sadim.home.background", "daily");
-pref("browser.newtabpage.activity-stream.hideLogo", false);
+pref("browser.newtabpage.activity-stream.hideLogo", true);
 pref("browser.newtabpage.activity-stream.feeds.topsites", false);
 pref("sadim.home.clock", true);
 pref("sadim.home.stats", false);
@@ -457,27 +458,33 @@ pref("sadim.arcImport.dataDir", "");
 pref("sadim.arcImport.maxTabs", 500);
 // --- end of Arc import ------------------------------------------------------
 
-// Tab layouts (tabs/, docs/research/tab-layouts.md). The owner's decision,
+// Tab layouts (tabs/, docs/research/tab-layouts.md). Both layouts ship (owner,
 // 2026-12-11: "Make sure Sadim has both the normal tab placement and the
-// vertical one like in that browser that will shut down (Arc)." Tabs start
-// above the address bar; the Arc-style sidebar is one switch away (Settings,
-// Tabs and browsing; the tab context menu; the toolbar context menu). This is
-// the only place the tab position and the toolbar layout are set
-// (tests/defaults): a layout made for vertical tabs would start a horizontal
-// profile with the tab list in the empty sidebar.
-pref("sidebar.verticalTabs", false);
-// The toolbar on a fresh profile: the tab list, new tab and all tabs above;
-// below them sidebar, back, forward, reload, the address bar between Firefox's
+// vertical one like in that browser that will shut down (Arc)"). Since the
+// owner's decision of 2026-12-16 a new profile starts with the Arc-style
+// sidebar; tabs above the address bar are one switch away (Settings, Tabs and
+// browsing; the tab context menu; the toolbar context menu; first run). This
+// is the only place the tab position and the toolbar layout are set
+// (tests/defaults): the toolbar below must match the tab position, or a fresh
+// profile starts with the tab list in the wrong place.
+pref("sidebar.verticalTabs", true);
+// The toolbar on a fresh profile, in Firefox's vertical tabs shape: the tab
+// list in the sidebar ("vertical-tabs"), nothing in the tab strip, and in the
+// toolbar sidebar, back, forward, reload, the address bar between Firefox's
 // two springs, downloads (shown once there is one) and extensions, the main
-// menu beside them. The springs keep the address bar and its list over the
-// page, clear of a tab column (docs/research/usable-browser-checklist.md row 70); in the Arc-style
-// sidebar tabs/tabs.css hides them, since the address field has its own row. Firefox ESR 153
-// builds a broken toolbar when it has none to start from (see the AGENTS.md
-// note on toolbar order), so it is given here; a user's own layout replaces
-// it. Turning on vertical tabs moves the tab list into the sidebar and the two
-// buttons into the toolbar, and turning them off puts them back (Firefox's
-// CustomizableUI does both).
-pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"],\"vertical-tabs\":[],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+// menu beside them. In the Arc-style sidebar tabs/tabs.css hides the springs,
+// since the address field has its own row; with tabs above they keep the
+// address bar and its list over the page (docs/research/usable-browser-checklist.md
+// row 70). Firefox ESR 153 builds a broken toolbar when it has none to start
+// from (see the AGENTS.md note on toolbar order), so it is given here; a
+// user's own layout replaces it. New tab sits at the end of the tab list, as
+// Firefox's vertical tabs draw it, so the toolbar has no new tab button.
+pref("browser.uiCustomization.state", "{\"placements\":{\"widget-overflow-fixed-list\":[],\"unified-extensions-area\":[],\"nav-bar\":[\"sidebar-button\",\"back-button\",\"forward-button\",\"stop-reload-button\",\"customizableui-special-spring1\",\"vertical-spacer\",\"urlbar-container\",\"customizableui-special-spring2\",\"downloads-button\",\"unified-extensions-button\"],\"toolbar-menubar\":[\"menubar-items\"],\"TabsToolbar\":[],\"vertical-tabs\":[\"tabbrowser-tabs\"],\"PersonalToolbar\":[\"personal-bookmarks\"]},\"seen\":[\"reset-pbm-toolbar-button\",\"developer-button\",\"screenshot-button\"],\"dirtyAreaCache\":[\"nav-bar\",\"TabsToolbar\",\"vertical-tabs\"],\"currentVersion\":24,\"newElementCount\":0}");
+// The tab strip Firefox restores when the user switches to tabs above the
+// address bar (CustomizableUI's restoreSavedHorizontalTabStripState reads it
+// and clears only the user's copy, so this default stays for the next
+// switch): the tab list, new tab and all tabs, without Firefox View.
+pref("browser.uiCustomization.horizontalTabstrip", "[\"tabbrowser-tabs\",\"new-tab-button\",\"alltabs-button\"]");
 // A compact toolbar (docs/design/IDENTITY.md row I12): the extensions button
 // shows only when an extension needs it (a pinned button, a permission
 // request), as Chrome's puzzle piece does; Extensions and themes stays in the

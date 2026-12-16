@@ -17,7 +17,11 @@
  * - the keys: Ctrl+Alt+C turns compact mode on and off, Ctrl+Alt+PageDown and
  *   Ctrl+Alt+PageUp go to the next and previous space;
  * - "Turn on vertical tabs" and "Turn off vertical tabs" in the tab context menu;
- * - spaces (SadimSpaces.sys.mjs).
+ * - spaces (SadimSpaces.sys.mjs);
+ * - the glass frame's picture: the new tab's picture of the day behind the
+ *   frame, blurred, in a box at the back of the window
+ *   (#sadim-frame-picture); the root gets [sadim-frame-picture] while it has
+ *   one. Never in a private window.
  *
  * Nothing here listens to web pages: the keys belong to the window and the
  * pointer is read from the window's own chrome.
@@ -26,8 +30,10 @@
 import {
   PREFS,
   atRevealEdge,
+  framePictureOf,
 } from "moz-src:///browser/components/sadimtabs/SadimTabsModel.sys.mjs";
 import { SadimSpaces } from "moz-src:///browser/components/sadimtabs/SadimSpaces.sys.mjs";
+import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 
 export const TABS_FTL = "browser/sadim/tabs.ftl";
 
@@ -45,7 +51,46 @@ export const SadimTabs = {
     this.addKeys(win);
     this.addContextMenuItem(win);
     this.initCompact(win);
+    this.initFramePicture(win);
     SadimSpaces.initWindow(win);
+  },
+
+  /**
+   * The picture behind the glass frame (tabs/tabs.css, "Glass"): a box at the back of the window's body, under the
+   * toolbar, the sidebar and the page, showing the new tab's picture. tabs.css draws it only in the sidebar layout,
+   * blurred, under the glass tone. It follows the new tab's Background setting and the day's picture as they change.
+   */
+  initFramePicture(win) {
+    const doc = win.document;
+    if (PrivateBrowsingUtils.isWindowPrivate(win) || !doc.body) {
+      return;
+    }
+    const root = doc.documentElement;
+    const layer = doc.createXULElement("box");
+    layer.id = "sadim-frame-picture";
+    doc.body.prepend(layer);
+    const update = () => {
+      const url = framePictureOf({
+        background: Services.prefs.getCharPref(PREFS.homeBackground, "daily"),
+        image: Services.prefs.getStringPref(PREFS.dailyImage, ""),
+      });
+      layer.style.setProperty("--sadim-frame-picture", url ? `url("${url}")` : "none");
+      root.toggleAttribute("sadim-frame-picture", !!url);
+    };
+    const prefs = [PREFS.homeBackground, PREFS.dailyImage];
+    for (const pref of prefs) {
+      Services.prefs.addObserver(pref, update);
+    }
+    win.addEventListener(
+      "unload",
+      () => {
+        for (const pref of prefs) {
+          Services.prefs.removeObserver(pref, update);
+        }
+      },
+      { once: true }
+    );
+    update();
   },
 
   /** Turns vertical tabs on or off in every window, as Firefox's own switch does. */

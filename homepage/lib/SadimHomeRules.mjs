@@ -390,14 +390,6 @@ export function placeName(city, here, locale, cities = []) {
   return here.city;
 }
 
-/** The greeting for an hour of the day, 0 to 23: morning from 5, afternoon from 12, evening from 18. */
-export function greetingOf(hour) {
-  if (hour >= 5 && hour < 12) {
-    return "morning";
-  }
-  return hour >= 12 && hour < 18 ? "afternoon" : "evening";
-}
-
 export function toFahrenheit(celsius) {
   return (celsius * 9) / 5 + 32;
 }
@@ -422,20 +414,19 @@ export function over(top, alpha, bottom) {
 }
 
 /**
- * The soft shade behind the Sadim mark and the greeting on the picture, the only shade on it (no tint covers the whole
- * picture, docs/design/IDENTITY.md row I22): a neutral near-black, at this opacity at its core, with white text only
- * (no Saqr Tech colour, .agents/memory/no-saqr-colours.md). The worst case is a white picture: 0.62 over white gives
- * 5.6:1, above WCAG's 4.5:1 (homepage/tests/rules.test.mjs).
- */
-export const SHADE = { color: [10, 11, 14], alpha: 0.62 };
-
-/**
- * Every block on the picture (the clock and weather cards, after Nour's home cards at SaqrCorp/NourSearch f594907, the
- * switches, the buttons, the shortcuts, the blocks and the news) lays this dark ink under its white text, with
+ * Every glass surface on the picture (the search box, the clock and weather cards, after Nour's home cards at
+ * SaqrCorp/NourSearch f594907, the buttons, the shortcuts, the blocks, the news and the panel) lays this dark ink
+ * over the blurred picture under its white text, with
  * secondary text at `secondary` white. Darker than Nour's 0.62 because nothing else darkens the picture: over a pure
  * white picture the white text is 7.5:1 and the secondary text 6.1:1 (homepage/tests/rules.test.mjs).
  */
 export const CARD = { color: [10, 11, 14], alpha: 0.7, secondary: 0.86 };
+
+/**
+ * The search box's 1 px focus line on glass: the mark's steel mixed toward white, 3:1 or more against the glass over a
+ * white or a black picture (homepage/tests/rules.test.mjs). No Saqr Tech colour.
+ */
+export const GLASS_FOCUS = [169, 184, 198];
 
 /** City search: case, Latin accents and Arabic letter forms folded, so "sao paulo" finds "São Paulo". */
 export function fold(text) {

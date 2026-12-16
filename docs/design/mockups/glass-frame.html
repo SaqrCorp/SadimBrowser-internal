@@ -1,0 +1,252 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sadim mockup: glass frame and new tab</title>
+<!--
+  The default window since the owner's decision of 2026-12-16: the Arc-style sidebar, glass over the picture of the
+  day, and the focused new tab (the picture, one search box, the clock and the weather). Every value below is copied
+  from the files that ship it, named beside each block: theme/toolkit/themes/shared/sadim/tokens.css (--sadim-*),
+  theme/browser/themes/shared/sadim/browser.css (the inset page, rows I2 to I6), tabs/tabs.css (Glass) and
+  homepage/lib/home.css (the new tab). Open with ?lang=en|ar&theme=light|dark. Not built into Sadim.
+-->
+<style>
+  @font-face { font-family: "Sora"; font-weight: 400; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-400-normal.woff2"); }
+  @font-face { font-family: "Sora"; font-weight: 500; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-500-normal.woff2"); }
+  @font-face { font-family: "Sora"; font-weight: 600 700; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-600-normal.woff2"); }
+  /* tokens.css: Plex Arabic at 130% so its letter body matches Sora's x-height */
+  @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+  @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+  @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600 700; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+
+  :root {
+    color-scheme: light dark;
+    /* tokens.css */
+    --sadim-text: light-dark(#14151b, #ececee);
+    --sadim-raised: light-dark(#ffffff, #222328);
+    --sadim-hover: light-dark(rgb(20 21 27 / 0.05), rgb(255 255 255 / 0.06));
+    --sadim-active: light-dark(rgb(20 21 27 / 0.09), rgb(255 255 255 / 0.1));
+    --sadim-line-strong: light-dark(#6f7682, #7d8390);
+    --sadim-focus: light-dark(#3a5a7a, #899caf);
+    --sadim-accent: light-dark(#6c4f98, #a795c1);
+    --sadim-glass: light-dark(rgb(246 246 250 / 0.78), rgb(17 17 27 / 0.74));
+    --sadim-glass-line: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.14));
+    --sadim-glass-text-muted: light-dark(#474e5a, #c3c7ce);
+    --sadim-glass-blur: 32px;
+    /* browser.css */
+    --sadim-inset: 6px;
+    --sadim-panel-radius: 8px;
+    --sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));
+    /* home.css */
+    --sadim-card-tint: rgb(10 11 14 / 0.7);
+    --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
+    --sadim-glass-edge: rgb(255 255 255 / 0.22);
+    --sadim-home-blur: 24px;
+    --sadim-search: 584px;
+    --sadim-card-big: 28px;
+    --sadim-card-words: 16px;
+    --sadim-card-sub: 14px;
+    --sidebar: 248px;
+    --picture: url("assets/images/potd-nilgiris.jpg");
+    font: 13px/18px "Sora", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    color: var(--sadim-text);
+  }
+  :root.light { color-scheme: light; }
+  :root.dark { color-scheme: dark; }
+  :root:dir(rtl) { --sadim-card-sub: 14px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; block-size: 100%; overflow: hidden; }
+  body { position: relative; contain: paint; background: light-dark(#e7e7ee, #11111b); }
+
+  /* tabs.css, Glass: the frame's tone over the picture, blurred once, past the window's edges */
+  .frame-picture {
+    position: absolute;
+    inset: calc(-2 * var(--sadim-glass-blur));
+    z-index: -1;
+    background-image: image(var(--sadim-glass)), var(--picture);
+    background-image: linear-gradient(var(--sadim-glass), var(--sadim-glass)), var(--picture);
+    background-position: center;
+    background-size: auto, cover;
+    filter: blur(var(--sadim-glass-blur)) saturate(1.5);
+  }
+
+  .window { display: flex; block-size: 100%; }
+  .ic { inline-size: 16px; block-size: 16px; flex: none; }
+  .flip:dir(rtl) { transform: scaleX(-1); }
+  .fav { inline-size: 16px; block-size: 16px; border-radius: 3px; flex: none; }
+
+  /* The sidebar: the toolbar on top (tabs.css, two rows), pinned tabs, the tab list, the launcher and spaces */
+  .sidebar {
+    inline-size: var(--sidebar);
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 8px 8px;
+    gap: 4px;
+  }
+  .row { display: flex; align-items: center; gap: 2px; }
+  .tb {
+    display: grid; place-items: center;
+    inline-size: 32px; block-size: 32px;
+    border: 0; border-radius: 6px; background: none; color: inherit; padding: 0;
+  }
+  .tb[disabled] { opacity: 0.4; }
+  .tb:hover { background: var(--sadim-hover); }
+  .spring { flex: 1; }
+  /* browser.css row I6: the raised field in a 1 px line, 6 px radius */
+  .urlbar {
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden;
+    block-size: 32px; padding-inline: 10px;
+    border: 1px solid var(--sadim-control-line); border-radius: 6px;
+    background: var(--sadim-raised);
+    color: var(--sadim-glass-text-muted);
+  }
+  .urlbar span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-block: 6px 2px; }
+  .pin {
+    display: grid; place-items: center; block-size: 40px;
+    border-radius: 6px; background: var(--sadim-hover);
+    border: 1px solid var(--sadim-glass-line);
+  }
+  .pin .fav { inline-size: 18px; block-size: 18px; }
+  .label { margin: 8px 8px 2px; color: var(--sadim-glass-text-muted); font-size: 12px; }
+  .tabs { display: flex; flex-direction: column; gap: 2px; flex: 1; min-block-size: 0; }
+  .tab {
+    display: flex; align-items: center; gap: 8px;
+    block-size: 32px; padding-inline: 8px; border-radius: 6px;
+    white-space: nowrap; overflow: hidden;
+  }
+  .tab .t { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* browser.css row I3: the chosen tab raised and outlined; weight 500 */
+  .tab.sel { background: var(--sadim-raised); outline: 1px solid var(--sadim-control-line); outline-offset: -1px; font-weight: 500; }
+  .tab.new { color: var(--sadim-glass-text-muted); }
+  .tab .x { visibility: hidden; }
+  .tab.sel .x { visibility: visible; }
+  .foot { display: flex; align-items: center; gap: 2px; padding-block-start: 6px; border-block-start: 1px solid var(--sadim-glass-line); }
+  .space { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 6px; }
+  .space.on { background: var(--sadim-raised); outline: 1px solid var(--sadim-control-line); outline-offset: -1px; }
+  .dot { inline-size: 10px; block-size: 10px; border-radius: 50%; }
+
+  /* browser.css row I2: the page is a panel set into the frame, 6 px in, 8 px radius, the glass's light line */
+  .page {
+    position: relative;
+    flex: 1;
+    margin: var(--sadim-inset);
+    margin-inline-start: 0;
+    border-radius: var(--sadim-panel-radius);
+    outline: 1px solid var(--sadim-glass-line);
+    overflow: clip;
+    background: #191929 var(--picture) center / cover no-repeat;
+    color: #ffffff;
+  }
+
+  /* home.css: focused, a little above the middle: the search box, then the clock and the weather */
+  .hero { position: absolute; inset-inline: 0; inset-block-start: 30%; display: grid; justify-items: center; gap: 16px; padding-inline: 24px; }
+  .search {
+    display: flex; align-items: center; gap: 12px;
+    inline-size: min(var(--sadim-search), 100%); block-size: 52px;
+    padding-inline: 18px;
+    border: 1px solid var(--sadim-glass-edge); border-radius: 26px;
+    background: var(--sadim-card-tint);
+    backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.4);
+    color: var(--sadim-card-text-secondary);
+    font-size: 15px;
+  }
+  .search img { inline-size: 20px; block-size: 20px; }
+  .widgets { display: flex; gap: 12px; inline-size: min(var(--sadim-search), 100%); }
+  .card {
+    flex: 1 1 0; min-inline-size: 0;
+    display: grid; gap: 2px; align-content: start;
+    padding: 12px 16px;
+    border: 1px solid var(--sadim-glass-edge); border-radius: 16px;
+    background: var(--sadim-card-tint);
+    backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.4);
+    line-height: 1.6;
+  }
+  :root:dir(rtl) .card { line-height: 1.8; }
+  .big { display: flex; align-items: center; gap: 8px; font-size: var(--sadim-card-big); line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big small { font-size: var(--sadim-card-words); font-weight: 500; }
+  .sub { color: var(--sadim-card-text-secondary); font-size: var(--sadim-card-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub u { text-decoration-thickness: 1px; text-underline-offset: 0.2em; color: #ffffff; }
+  .big-ic { inline-size: 24px; block-size: 24px; }
+  .corner {
+    position: absolute; display: grid; place-items: center;
+    inline-size: 32px; block-size: 32px; border: 0; border-radius: 4px; padding: 0;
+    background: var(--sadim-card-tint); color: #ffffff;
+  }
+  .corner .ic { inline-size: 20px; block-size: 20px; }
+  .gear { inset-block-start: 16px; inset-inline-end: 24px; }
+  .info { inset-block-end: 16px; inset-inline-end: 24px; }
+  bdi { unicode-bidi: isolate; }
+</style>
+<body>
+<script src="assets/icons.js"></script>
+<script src="frame.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.classList.add(q.get("theme") === "dark" ? "dark" : "light");
+  const { t, icon, fav } = Mock;
+  const ar = Mock.lang === "ar";
+  // The home page's Saqr Icons (homepage/lib/icons/): cloud-sun is not in the mockups' bundle, so its body is copied here.
+  const CLOUD_SUN = '<path d="M12 2V4"/><path d="M4.93 4.93L6.34 6.34"/><path d="M20 12H22"/><path d="M19.07 4.93L17.66 6.34"/><path d="M15.95 12.65C16.07 11.9 15.98 11.14 15.69 10.44C15.39 9.75 14.91 9.15 14.29 8.72C13.67 8.28 12.94 8.04 12.18 8C11.43 7.97 10.68 8.15 10.02 8.52"/><path d="M13 22H7C6.05 22 5.13 21.73 4.33 21.23C3.53 20.72 2.89 20 2.48 19.14C2.08 18.29 1.92 17.34 2.04 16.4C2.15 15.46 2.53 14.57 3.13 13.84C3.73 13.1 4.52 12.56 5.42 12.26C6.32 11.96 7.28 11.92 8.2 12.15C9.12 12.37 9.95 12.85 10.61 13.54C11.26 14.22 11.71 15.07 11.9 16H13C13.8 16 14.56 16.32 15.12 16.88C15.68 17.44 16 18.2 16 19C16 19.8 15.68 20.56 15.12 21.12C14.56 21.68 13.8 22 13 22Z"/>';
+  const home = (name) => name === "cloud-sun"
+    ? `<svg class="ic big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${CLOUD_SUN}</svg>`
+    : icon(name, "home-ic");
+  const tabs = [
+    { site: "wikipedia", title: t("Cairo Metro - Wikipedia", "مترو القاهرة - ويكيبيديا") },
+    { site: "github", title: "Pull requests · SaqrCorp/SadimBrowser" },
+    { site: "aljazeera", title: "الجزيرة نت: آخر الأخبار" },
+    { site: "mdn", title: "CSS logical properties and values - CSS | MDN" },
+    { site: "youtube", title: "IBM Plex Sans Arabic: designing the typeface - YouTube" },
+  ];
+  const row = (tab) => `<div class="tab">${fav(tab.site)}<span class="t" dir="${Mock.dirOf(tab.title)}">${tab.title}</span></div>`;
+  const pins = ["gmail", "wasl", "notion", "figma"].map((s) => `<div class="pin">${fav(s)}</div>`).join("");
+  Mock.render(`
+    <div class="frame-picture" aria-hidden="true"></div>
+    <div class="window">
+      <nav class="sidebar" aria-label="${t("Tabs", "التبويبات")}">
+        <div class="row">
+          <button class="tb" title="${t("Sidebar", "الشريط الجانبي")}">${icon("panel-left")}</button>
+          <button class="tb" title="${t("Back", "رجوع")}">${icon("arrow-left")}</button>
+          <button class="tb" title="${t("Forward", "تقدّم")}" disabled>${icon("arrow-right")}</button>
+          <button class="tb" title="${t("Reload", "أعد التحميل")}">${icon("rotate-cw")}</button>
+          <span class="spring"></span>
+          <button class="tb" title="${t("Menu", "القائمة")}">${icon("menu")}</button>
+        </div>
+        <div class="urlbar">${icon("search")}<span>${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}</span></div>
+        <div class="pins">${pins}</div>
+        <div class="tabs">
+          <div class="tab new">${icon("plus")}<span class="t">${t("New tab", "تبويب جديد")}</span></div>
+          <div class="tab sel"><img class="fav" src="../../../brand/sadim/sadim-mark-auto.svg" alt=""><span class="t">${t("New tab", "تبويب جديد")}</span><span class="x">${icon("x")}</span></div>
+          ${tabs.map(row).join("")}
+        </div>
+        <div class="foot">
+          <button class="tb" title="${t("History", "السجل")}">${icon("clock")}</button>
+          <button class="tb" title="${t("Bookmarks", "الإشارات المرجعية")}">${icon("bookmark")}</button>
+          <button class="tb" title="${t("Wasl", "وصل")}"><img class="fav" src="assets/sites/wasl.png" alt=""></button>
+          <span class="spring"></span>
+          <span class="space on" title="${t("Main", "الرئيسية")}">${icon("house")}</span>
+          <span class="space" title="${t("Work", "العمل")}"><span class="dot" style="background:#3a7d5a"></span></span>
+          <span class="space" title="${t("Add a space", "أضف مساحة")}">${icon("plus")}</span>
+        </div>
+      </nav>
+      <main class="page">
+        <button class="corner gear" title="${t("Customise the new tab", "خصّص التبويب الجديد")}">${home("settings")}</button>
+        <div class="hero">
+          <div class="search"><img src="assets/sites/nour-mark-white.svg" alt="">${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}</div>
+          <div class="widgets">
+            <div class="card">
+              <div class="big"><bdi dir="ltr">9:41</bdi><small>${t("AM", "ص")}</small></div>
+              <div class="sub"><bdi>${t("Wednesday 16 December", "الأربعاء 16 ديسمبر")}</bdi></div>
+              <div class="sub">&nbsp;</div>
+            </div>
+            <div class="card">
+              <div class="big">${home("cloud-sun")}<bdi dir="ltr">17°C</bdi><small>${t("Partly cloudy", "غائم جزئيًا")}</small></div>
+              <div class="sub"><bdi>${t("High \u206617°C\u2069, low \u20669°C\u2069", "العظمى \u206617°C\u2069، الصغرى \u20669°C\u2069")}</bdi></div>
+              <div class="sub"><bdi>${t("Cairo", "القاهرة")}</bdi> · <u>${t("Change", "غيّر")}</u></div>
+            </div>
+          </div>
+        </div>
+        <button class="corner info" title="${t("About this picture", "عن هذه الصورة")}">${home("info")}</button>
+      </main>
+    </div>`);
+</script>
+</body>

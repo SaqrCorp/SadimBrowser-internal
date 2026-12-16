@@ -49,14 +49,11 @@ SPACES_MODULE = "moz-src:///browser/components/sadimtabs/SadimSpaces.sys.mjs"
 def run(d, spaces_module=SPACES_MODULE):
     """Runs every check in a browser window that has Sadim's tab code loaded."""
     chrome(d, "window.SadimSpaces = ChromeUtils.importESModule(arguments[0]).SadimSpaces", spaces_module)
-    # 1. The default: tabs above the address bar.
-    check("horizontal by default", chrome(d, "return !Services.prefs.getBoolPref('sidebar.verticalTabs')"))
-    check(
-        "the tab list is in the tab strip",
-        chrome(d, "return gBrowser.tabContainer.closest('#TabsToolbar') != null && !document.getElementById('TabsToolbar').collapsed"),
-    )
+    # 1. The default: the Arc-style sidebar (owner, 2026-12-16).
+    check("sidebar by default", chrome(d, "return Services.prefs.getBoolPref('sidebar.verticalTabs')"))
+    check("the tab list is in the sidebar", wait(d, "return gBrowser.tabContainer.verticalMode"))
 
-    # 2. The tab context menu switches to the sidebar layout and back.
+    # 2. The tab context menu switches to tabs above the address bar and back.
     def menu_label():
         return chrome(
             d,
@@ -67,10 +64,24 @@ def run(d, spaces_module=SPACES_MODULE):
                return i && document.l10n.getAttributes(i).id;""",
         )
 
-    check("menu offers turning vertical tabs on", menu_label() == "sadim-tabs-context-vertical-on", menu_label())
+    check("menu offers turning vertical tabs off", menu_label() == "sadim-tabs-context-vertical-off", menu_label())
     chrome(d, "document.getElementById('context_sadimToggleVerticalTabs').doCommand()")
-    check("menu turns vertical tabs on", wait(d, "return gBrowser.tabContainer.verticalMode"))
-    check("menu offers turning them off", menu_label() == "sadim-tabs-context-vertical-off", menu_label())
+    check("menu turns vertical tabs off", wait(d, "return !gBrowser.tabContainer.verticalMode"))
+    check(
+        "the tab list is in the tab strip, with new tab beside it",
+        wait(d, "return gBrowser.tabContainer.closest('#TabsToolbar') != null && !document.getElementById('TabsToolbar').collapsed"
+                " && !!document.querySelector('#TabsToolbar #new-tab-button')"),
+    )
+    check("menu offers turning them on", menu_label() == "sadim-tabs-context-vertical-on", menu_label())
+    chrome(d, "document.getElementById('context_sadimToggleVerticalTabs').doCommand()")
+    check("menu turns vertical tabs back on", wait(d, "return gBrowser.tabContainer.verticalMode"))
+
+    # The glass frame: the new tab's picture behind the frame (tabs/tabs.css, "Glass"), never in a private window.
+    check(
+        "glass: the picture is behind the frame",
+        wait(d, "let p=document.getElementById('sadim-frame-picture'); return document.documentElement.hasAttribute('sadim-frame-picture')"
+                " && !!p && getComputedStyle(p).display == 'block'"),
+    )
 
     # 3. The sidebar layout: the address field above the tabs, beside the page.
     wait(d, "return document.getElementById('sidebar-container').hasAttribute('sidebar-launcher-expanded')")

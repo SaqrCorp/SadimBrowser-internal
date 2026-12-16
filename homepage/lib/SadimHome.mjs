@@ -3,13 +3,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab):
- * the picture of the day behind everything, the customise button at the top, the greeting above Firefox's search box,
- * the clock and the weather from Nour as two cards under it, two quiet switches (shortcuts and news), the cards
- * (privacy stats, prayer times and qibla), the news list, the picture's credit behind an info button and the customise
- * panel. Firefox's React page keeps the Sadim mark, the search box and the shortcuts; this module adds its own
- * elements beside them and never edits Firefox's, except one id on the shortcuts' section for its switch's
- * aria-controls.
+ * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab).
+ * Focused by default (owner, 2026-12-16): the picture of the day behind everything, Firefox's search box, and the
+ * clock and the weather from Nour as two glass cards under it. Everything else waits behind the one customise
+ * button at the top inline end: the cards (privacy stats, prayer times and qibla), the news list, the shortcuts and
+ * the mark. The picture's credit sits behind an info button. Firefox's React page keeps the Sadim mark, the search
+ * box and the shortcuts; this module adds its own elements beside them and never edits Firefox's.
  *
  * It runs in the new tab's content process and only talks to SadimHomeFeed in the parent, through the page's own
  * activity-stream channel. Nothing here fetches from the network.
@@ -18,7 +17,7 @@
  * and 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, greetingOf, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -112,8 +111,6 @@ const topbar = el("header", { class: "sadim-topbar" });
 const clock = el("div", { class: "sadim-clock", role: "group" });
 const weather = el("div", { class: "sadim-weather", role: "group" });
 const widgets = el("div", { class: "sadim-widgets" }, clock, weather);
-const greeting = el("p", { class: "sadim-greeting" });
-const switches = el("div", { class: "sadim-switches", role: "group" });
 const gear = el("button", {
   class: "sadim-gear",
   type: "button",
@@ -318,43 +315,6 @@ function renderWeather() {
   );
 }
 
-/** The greeting above the search box, by the hour on this device. */
-function renderGreeting() {
-  greeting.textContent = t(`sadim-home-greeting-${greetingOf(new Date().getHours())}`);
-  greeting.hidden = !!state.private;
-}
-
-/**
- * Two quiet text switches under the search box, Shortcuts and News, off by default: Nour's words with a chevron that
- * turns while the section is shown. Each is a real button that says open or closed (aria-expanded) and names the
- * section it shows (aria-controls).
- */
-const SHORTCUTS_ID = "sadim-shortcuts";
-function renderSwitches() {
-  const quiet = (id, label, on, controls, onToggle) =>
-    el(
-      "button",
-      {
-        class: "sadim-switch",
-        type: "button",
-        id,
-        "aria-expanded": String(!!on),
-        "aria-controls": controls,
-        onclick: () => onToggle(!on),
-      },
-      el("span", { text: label }),
-      icon("chevron-down")
-    );
-  switches.replaceChildren(
-    quiet("sadim-switch-shortcuts", t("sadim-home-shortcuts"), state.firefox.topsites, SHORTCUTS_ID, v =>
-      send({ kind: "firefox", name: "feeds.topsites", value: v })
-    ),
-    quiet("sadim-switch-news", t("sadim-home-news"), state.settings.news, news.id, v => set("news", v))
-  );
-  switches.setAttribute("aria-label", t("sadim-home-blocks"));
-  switches.hidden = !!state.private;
-}
-
 function prayerCard() {
   const s = state.settings;
   if (!s.city) {
@@ -415,8 +375,8 @@ function renderCards() {
 }
 
 /**
- * Keep the greeting just above Firefox's search box, the clock and weather cards just under it, then the two
- * switches, and the cards and news after the shortcuts, inside Firefox's content column, whatever React re-renders.
+ * Keep the clock and weather cards just under Firefox's search box, and the cards and news after the shortcuts, inside
+ * Firefox's content column, whatever React re-renders.
  */
 function place() {
   const content = document.querySelector("#root main.content");
@@ -426,20 +386,12 @@ function place() {
     }
     return;
   }
-  const search = content.querySelector(":scope > .sticky-search-sentinel");
   const box = content.querySelector(":scope > .search-wrapper, :scope > div:has(.search-handoff-button, .search-inner-wrapper)");
-  if (search && greeting.nextElementSibling !== search) {
-    search.before(greeting);
-  }
-  if (box && (box.nextElementSibling !== widgets || widgets.nextElementSibling !== switches)) {
-    box.after(widgets, switches);
+  if (box && box.nextElementSibling !== widgets) {
+    box.after(widgets);
   }
   const anchor = content.querySelector(":scope > .top-sites, :scope > section.top-sites, :scope > div:has(> .top-sites)");
-  const shortcuts = content.querySelector("section.top-sites");
-  if (shortcuts && shortcuts.id !== SHORTCUTS_ID) {
-    shortcuts.id = SHORTCUTS_ID;
-  }
-  const after = anchor ?? (switches.parentNode === content ? switches : content.lastElementChild);
+  const after = anchor ?? (widgets.parentNode === content ? widgets : content.lastElementChild);
   if (after?.nextElementSibling !== cards || cards.nextElementSibling !== news) {
     if (after) {
       after.after(cards, news);
@@ -678,8 +630,6 @@ function render() {
   renderBackground();
   renderClock();
   renderWeather();
-  renderGreeting();
-  renderSwitches();
   renderCards();
   place();
 }
@@ -721,7 +671,6 @@ async function start() {
     if (state.settings) {
       keepFocus(document, [clock, cards, news], () => {
         renderClock();
-        renderGreeting();
         if (state.settings.prayer) {
           renderCards();
           place();
@@ -762,9 +711,6 @@ const STRING_IDS = [
   "sadim-home-weather-thunder",
   "sadim-home-weather-range",
   "sadim-home-weather-change",
-  "sadim-home-greeting-morning",
-  "sadim-home-greeting-afternoon",
-  "sadim-home-greeting-evening",
   "sadim-home-credit-label",
   "sadim-home-choose-city",
   "sadim-home-prayer-title",

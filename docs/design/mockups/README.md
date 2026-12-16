@@ -11,6 +11,10 @@ built into Sadim or Nour.
   `tools/build-icons.py` bundles them into `assets/icons.js`). Site icons in `assets/sites/` are the sites' own, used
   to show real tabs. Photos in `assets/images/` are from Wikimedia Commons, credited in `assets/images/CREDITS.md`.
 - Headlines, snippets and article text are sample text written for the mockups, not quotes.
+- `glass-frame.html` (2026-12-16) is the default window since the owner's decision of that day: the Arc-style sidebar
+  on glass over the picture of the day and the focused new tab. Its values are copied from `tokens.css`, `browser.css`,
+  `tabs/tabs.css` and `homepage/lib/home.css`, each named in the page; its picture is `assets/images/potd-nilgiris.jpg`
+  (credited in `assets/images/CREDITS.md`). Render it at 1366x768 with `?lang=en|ar&theme=light|dark`.
 
 To render again (Playwright 1.61.1 and Pillow; do not commit `node_modules`):
 

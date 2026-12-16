@@ -24,6 +24,8 @@ Sadim:
 - Any icon that is not Saqr Icons (outline, 24 grid, 1.75 stroke, square caps), and emoji used as icons. Icons mirror
   right to left only when they point a direction (`docs/ICON-LICENSES.md`).
 - Gradients, gradient text, glows, halos, pulsing or glowing dots.
+- Glass anywhere but the sidebar layout's frame and the new tab, and any shadow under glass (owner, 2026-12-16;
+  `docs/design/SYSTEM.md` section 1.4).
 - Status-pill clutter: badges and chips that repeat what the screen already says.
 - Uppercase eyebrows, emoji, sparkles as decoration, dashed borders.
 
@@ -36,12 +38,17 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
 
 - **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar between Firefox's two
   springs, downloads (once there is one), extensions, the menu (`browser.uiCustomization.state` in
-  `settings/prefs.js`). Settings opens from the main menu only. Tabs start above the address bar; one switch moves
-  them into Firefox's sidebar at the inline start, laid out like Arc, with history, bookmarks and Wasl below them
-  (owner, 2026-12-11; `docs/research/tab-layouts.md`, #29, which replaces #17's vertical default). Tab groups in the
-  sidebar show the folder icon (owner, 2026-12-11).
-- **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page; the active tab takes the
-  page's surface, as in Wasl's sidebar rows.
+  `settings/prefs.js`). Settings opens from the main menu only. Since the owner's decision of 2026-12-16 tabs start
+  in Firefox's sidebar at the inline start, laid out like Arc (the address field on top, pinned tabs as a grid, the
+  tab list, history, bookmarks and Wasl, then spaces at the bottom); one switch puts them above the address bar
+  (owner, 2026-12-11 for both layouts; `docs/research/tab-layouts.md`). Tab groups in the sidebar show the folder
+  icon (owner, 2026-12-11).
+- **Glass in the sidebar layout** (owner, 2026-12-16): the frame round the page is one sheet of glass over the new
+  tab's picture of the day, blurred, with the page as a panel inset 6 px and a thin light line round it, no shadow.
+  Sadim's own: the frame's tone, steel and violet, never gold; a user theme, high contrast, reduced transparency and
+  private windows keep the flat frame (`docs/design/SYSTEM.md` section 1.4, `tabs/tabs.css`).
+- **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page (glass in the sidebar
+  layout); the active tab takes the page's surface, as in Wasl's sidebar rows.
 - **Colours from Sadim's mark, never Saqr Tech's** (owner, 2026-12-11; `.agents/memory/no-saqr-colours.md`): violet
   (`#6c4f98`, `#a795c1` dark) marks the selected Settings section and primary buttons; steel (`#3a5a7a`, `#899caf`
   dark) is the focus line. No gold and no Saqr ink; only the Wasl panel keeps Wasl's colours. The selected tab is
@@ -139,10 +146,11 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-By default (owner, 2026-12-11, replacing the plain page): the picture of the day under one dark overlay, the plain
-Sadim mark with its wordmark, a greeting («صباح الخير», "Good morning"), one 584 px search box (Nour, or the engine the user chose),
-and the clock and the weather as two cards under it. Two quiet text switches under the search box turn on Shortcuts and News.
-No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
+Focused by default (owner, 2026-12-16, replacing the mark, greeting and switches of 2026-12-11): the picture of the
+day, one 584 px search box (Nour, or the engine the user chose), and the clock and the weather as two cards under it,
+nothing else. Every surface on the picture is glass: the dark card tint over the blurred picture, a thin light line,
+white text, no shadow (`docs/design/SYSTEM.md` section 1.4). The one control on first sight is the customise button
+at the top inline end; the mark, Shortcuts and News are switches in its panel. No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
 (`browser.newtabpage.activity-stream.default.sites` is empty). Privacy and the regional blocks are off; each is one
 click in the customise panel (Home page blocks, below). No search shortcut tiles. At most one sponsored shortcut,
 after the user's own, labelled «إعلان» / "Sponsored" as plain muted text on its own line under the name (Firefox's
@@ -155,9 +163,8 @@ the same spec:
 
 | Part | Spec |
 | --- | --- |
-| Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel). The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
-| Greeting | "Good morning", "Good afternoon", "Good evening" by the hour («صباح الخير», «مساء الخير»), Firefox's heading font, white on the picture; hidden in private windows |
-| Search box | 584 px wide (`--sadim-search`), 52 px, fully round, page-raised fill, a 1 px line (`#e6e6e2` light, `#2e2f35` dark), no shadow. Focus: the line turns steel (`--sadim-focus`), still 1 px, no ring or glow |
+| Mark | Off by default since 2026-12-16 (`browser.newtabpage.activity-stream.hideLogo` true, "Sadim mark" in the panel). The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
+| Search box | 584 px wide (`--sadim-search`), 52 px, fully round. On the plain page: page-raised fill, a 1 px line (`#e6e6e2` light, `#2e2f35` dark), no shadow, focus a 1 px steel line (`--sadim-focus`). On the picture: glass (the card tint, 24 px blur, a `rgb(255 255 255 / 0.22)` line, white text), focus a 1 px `#a9b8c6` line; no ring or glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Sora (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
 | Hover and focus | The whole shortcut takes a flat tint (`rgb(20 21 27 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is a 1 px steel outline (`--sadim-focus`) | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.
@@ -170,7 +177,7 @@ else is off until the user turns it on, with one click on the page or in the cus
 
 | Block | Default | What it shows |
 | --- | --- | --- |
-| Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process; its title, author, licence and source open from the info button at the bottom inline end. No veil covers the picture: a soft shade, `rgb(10 11 14 / 0.62)` at its core, sits behind the mark and the greeting only, and every other text or button on it sits on the card tint `rgb(10 11 14 / 0.7)`; text on the picture is white (5.58:1 or more measured on a white picture; `docs/design/IDENTITY.md`, row I22). Plain is the page colour (`#ffffff`, `#18191c` dark); Sadim is a flat `#191929`, the mark's colours at 30% over black (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is white on a picture |
+| Background | Picture of the day | Wikimedia Commons' picture of the day (landscape only), fetched once a day by the parent process; its title, author, licence and source open from the info button at the bottom inline end. No veil covers the picture: every text or button on it sits on glass, the card tint `rgb(10 11 14 / 0.7)` over the blurred picture; text on the picture is white (7.5:1 or more on a white picture; `docs/design/IDENTITY.md`, row I22). In the sidebar layout the same picture, blurred, is the frame's glass. Plain is the page colour (`#ffffff`, `#18191c` dark); Sadim is a flat `#191929`, the mark's colours at 30% over black (`wallpaper.svg`). Until the day's picture is saved, and offline, the page shows the Sadim picture. The mark above the search box is white on a picture |
 | Clock and date | On | Time, the Gregorian date, and the Hijri date when that regional row is on, top inline start. The only block in a private or Tor window |
 | Privacy | Off | Trackers Sadim blocked this week, counted on this device, and no time figure; opens `about:protections` |
 | Weather | On | Beside the clock: icon, temperature, condition, place, high and low, and a "Change" link to the city picker. One request to Nour's `/api/v1/here`, which reads the city from the connection as any site can; a picked city wins. Only while the new tab is visible, cached 30 minutes, hidden on failure, never in a private or Tor window |
@@ -183,8 +190,8 @@ Regional rows (Hijri, prayer, Ramadan, digits) are off by default in every regio
 2026-12-11), and use the `sadim.regional.*` prefs shared with the Regional Settings section.
 
 The gear at the top inline end opens the customise panel, a `<dialog>` under the button with Firefox's own controls
-(`moz-radio-group`, `moz-toggle`, `moz-select`, `moz-input-search`): Layout (Focused: search on the plain page;
-Inspirational, the default: the picture, the clock and the weather; Informational: adds privacy and news), Background, the blocks,
+(`moz-radio-group`, `moz-toggle`, `moz-select`, `moz-input-search`): Layout ("Search only": search on the plain page;
+"Picture", the default: the picture, search, the clock and the weather; "More": adds privacy and news), Background, the blocks,
 the regional rows and the city. A layout never changes a regional row. Firefox's own customise button is hidden;
 the same rows are in Settings, Home, and its "Choose a wallpaper" link opens this panel (`about:home#sadim-customize`).
 No prompt, nag, upsell or assistant appears on the page.

@@ -36,18 +36,26 @@ class FreshProfile(unittest.TestCase):
     def setUpClass(cls):
         cls.prefs = final_prefs()
 
-    def test_horizontal_tabs(self):
-        self.assertIs(self.prefs["sidebar.verticalTabs"], False)
+    def test_sidebar_tabs(self):
+        # The Arc-style sidebar is the default (owner, 2026-12-16); the toolbar is given in the vertical shape, and
+        # the tab strip Firefox restores on the switch to tabs above the address bar is given too.
+        self.assertIs(self.prefs["sidebar.verticalTabs"], True)
+        self.assertIs(self.prefs["sadim.tabs.addressInSidebar"], True)
+        self.assertIs(self.prefs["sadim.tabs.compact"], False)
         placements = json.loads(self.prefs["browser.uiCustomization.state"])["placements"]
-        self.assertIn("tabbrowser-tabs", placements["TabsToolbar"])
-        self.assertEqual(placements["vertical-tabs"], [])
+        self.assertEqual(placements["vertical-tabs"], ["tabbrowser-tabs"])
+        self.assertEqual(placements["TabsToolbar"], [])
+        self.assertNotIn("new-tab-button", placements["nav-bar"])
+        strip = json.loads(self.prefs["browser.uiCustomization.horizontalTabstrip"])
+        self.assertEqual(strip[0], "tabbrowser-tabs")
+        self.assertIn("new-tab-button", strip)
 
     def test_tab_layout_is_set_once(self):
         text = (REPO / "settings/prefs.js").read_text(encoding="utf-8")
-        for name in ("sidebar.verticalTabs", "browser.uiCustomization.state"):
+        for name in ("sidebar.verticalTabs", "browser.uiCustomization.state", "browser.uiCustomization.horizontalTabstrip"):
             self.assertEqual(text.count(f'pref("{name}"'), 1, name)
 
-    def test_first_run_preselects_horizontal_tabs(self):
+    def test_first_run_preselects_sidebar_tabs(self):
         for screen in json.loads((REPO / "settings/firstrun.json").read_text(encoding="utf-8")):
             for tile in screen.get("content", {}).get("tiles", []) or []:
                 if not isinstance(tile, dict):
@@ -55,8 +63,9 @@ class FreshProfile(unittest.TestCase):
                 choices = {d["id"]: d for d in tile.get("data", [])}
                 if "top" not in choices:
                     continue
-                self.assertEqual(tile["selected"], "top", screen["id"])
-                self.assertEqual(tile["data"][0]["id"], "top", screen["id"])
+                self.assertEqual(tile["selected"], "side", screen["id"])
+                self.assertEqual(tile["data"][0]["id"], "side", screen["id"])
+                self.assertIs(choices["side"]["action"]["data"]["pref"]["value"], True)
                 self.assertIs(choices["top"]["action"]["data"]["pref"]["value"], False)
 
     def test_no_empty_bookmarks_toolbar(self):
@@ -72,9 +81,10 @@ class FreshProfile(unittest.TestCase):
         self.assertFalse([s for s in sites if "aljazeera.net" in s["domains"]])
 
     def test_new_tab_hero(self):
-        # The picture of the day, the mark, the clock and the weather on; shortcuts and news off.
+        # Focused (owner, 2026-12-16): the picture of the day, the search box, the clock and the weather; the mark,
+        # shortcuts and news off, each one switch in the customise panel.
         self.assertEqual(self.prefs["sadim.home.background"], "daily")
-        self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], False)
+        self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], True)
         self.assertIs(self.prefs["sadim.home.clock"], True)
         self.assertIs(self.prefs["sadim.home.weather"], True)
         self.assertIs(self.prefs["browser.newtabpage.activity-stream.feeds.topsites"], False)

@@ -237,6 +237,17 @@
     --tab-attention-dot-color: var(--sadim-accent);
 
     --urlbar-box-background-color: var(--sadim-active);
+
+    /*
+     * Glass (owner, 2026-12-16; docs/design/SYSTEM.md section 1.4): the frame's tone made translucent over the
+     * blurred picture of the day, with a thin light line and no shadow. Text on it keeps 4.5:1 over a black and over
+     * a white picture (tabs/tests/glass.test.mjs), so muted text on glass is a step darker in light and lighter in
+     * dark than --sadim-text-muted.
+     */
+    --sadim-glass: light-dark(rgb(246 246 250 / 0.78), rgb(17 17 27 / 0.74));
+    --sadim-glass-line: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.14));
+    --sadim-glass-text-muted: light-dark(#474e5a, #c3c7ce);
+    --sadim-glass-blur: 32px;
   }
 
   /*

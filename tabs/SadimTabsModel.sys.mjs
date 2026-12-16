@@ -32,7 +32,36 @@ export const PREFS = Object.freeze({
   compact: "sadim.tabs.compact",
   spacesEnabled: "sadim.spaces.enabled",
   spaceIds: "sadim.spaces.ids",
+  // The new tab's background and its saved picture of the day (homepage/lib/SadimHomeFeed.sys.mjs).
+  homeBackground: "sadim.home.background",
+  dailyImage: "sadim.home.daily.image",
 });
+
+/** Sadim's own picture, the new tab's fallback until the day's picture is saved (homepage/lib/wallpaper.svg). */
+export const BUILT_IN_PICTURE = "chrome://newtab/content/sadim/wallpaper.svg";
+
+/**
+ * The picture the sidebar layout's glass frame shows, the same one the new tab shows (owner, 2026-12-16): the saved
+ * picture of the day, Sadim's picture until it is saved, or none when the new tab is plain. Only a picture the feed
+ * saved in the profile (moz-newtab-wallpaper://) or the built-in one is ever returned, so the frame loads nothing
+ * from the network.
+ *
+ * @param {{background: string, image: string}} prefs sadim.home.background and sadim.home.daily.image (JSON).
+ * @returns {string} A URL, or "" for no picture.
+ */
+export function framePictureOf({ background, image }) {
+  if (background === "sadim") {
+    return BUILT_IN_PICTURE;
+  }
+  if (background !== "daily") {
+    return "";
+  }
+  let url = null;
+  try {
+    url = JSON.parse(image || "null")?.url;
+  } catch {}
+  return typeof url === "string" && /^moz-newtab-wallpaper:\/\/[A-Za-z0-9._-]+$/.test(url) ? url : BUILT_IN_PICTURE;
+}
 
 /** The main space: tabs in no space's container. */
 export const MAIN_SPACE = 0;

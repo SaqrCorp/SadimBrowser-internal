@@ -7,9 +7,11 @@ preferences are at the end of `settings/prefs.js`.
 
 ## 1. Decision
 
-- Tabs start above the address bar (horizontal), as in Firefox, Chrome, Edge and Safari. A new profile has
-  `sidebar.verticalTabs` false.
-- The second layout is Firefox's vertical tabs, laid out like Arc: the toolbar with the address field at the top of
+- Since the owner's decision of 2026-12-16 a new profile starts with Firefox's vertical tabs laid out like Arc
+  (`sidebar.verticalTabs` true), on glass over the picture of the day, as Brave's and Zen's vertical tab windows
+  start focused on the page (`docs/design/SYSTEM.md` section 1.4). Until then tabs started above the address bar, as in
+  Firefox, Chrome, Edge and Safari; that layout stays one switch away.
+- The sidebar layout is Firefox's vertical tabs, laid out like Arc: the toolbar with the address field at the top of
   the sidebar, pinned tabs as a grid of icons, tab groups as folders, spaces at the bottom, and a compact mode that
   hides the sidebar until the pointer reaches the window's edge.
 - One switch moves between them and keeps every tab, group and pin: Settings, Tabs and browsing, "Browser layout";

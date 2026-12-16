@@ -12,7 +12,9 @@ import {
   MAIN_SPACE,
   SPACE_COLORS,
   SPACE_ICONS,
+  BUILT_IN_PICTURE,
   atRevealEdge,
+  framePictureOf,
   iconFor,
   layoutOf,
   nextColor,
@@ -132,4 +134,15 @@ test('the compact sidebar comes back from its own edge', () => {
   assert.equal(atRevealEdge(1439, 1440, { rtl: false, positionEnd: true }), true);
   assert.equal(atRevealEdge(2, 1440, { rtl: true, positionEnd: true }), true);
   assert.equal(atRevealEdge(10, 1440, { rtl: false, positionEnd: false }), false);
+});
+
+test('the glass frame shows the new tab picture, only one saved in the profile or the built-in one', () => {
+  const saved = JSON.stringify({ url: 'moz-newtab-wallpaper://sadim-potd-20261216.jpg', title: 'x' });
+  assert.equal(framePictureOf({ background: 'daily', image: saved }), 'moz-newtab-wallpaper://sadim-potd-20261216.jpg');
+  assert.equal(framePictureOf({ background: 'daily', image: '' }), BUILT_IN_PICTURE);
+  assert.equal(framePictureOf({ background: 'daily', image: '{bad' }), BUILT_IN_PICTURE);
+  assert.equal(framePictureOf({ background: 'daily', image: JSON.stringify({ url: 'https://example.com/a.jpg' }) }), BUILT_IN_PICTURE);
+  assert.equal(framePictureOf({ background: 'daily', image: JSON.stringify({ url: 'moz-newtab-wallpaper://a")b' }) }), BUILT_IN_PICTURE);
+  assert.equal(framePictureOf({ background: 'sadim', image: saved }), BUILT_IN_PICTURE);
+  assert.equal(framePictureOf({ background: 'plain', image: saved }), '');
 });

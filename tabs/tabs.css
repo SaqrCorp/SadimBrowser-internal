@@ -6,19 +6,22 @@
  * Sadim's two tab layouts (docs/research/tab-layouts.md). Imported by Sadim's browser.css, so it applies from the
  * window's first paint.
  *
- * Horizontal (the default, sidebar.verticalTabs false): Firefox's tab strip above the address bar, with the few
- * rules below that keep it flat.
- *
- * Sidebar (sidebar.verticalTabs true): Firefox's vertical tabs, laid out like Arc. The toolbar with the address
- * field moves to the top of the sidebar (sadim.tabs.addressInSidebar), pinned tabs are a grid of icons, tab groups
- * read as folders and the spaces switcher sits at the bottom (SadimSpaces.sys.mjs). In compact mode
- * (sadim.tabs.compact) the sidebar leaves the window and comes back over the page from its edge
- * (SadimTabs.sys.mjs sets [sadim-compact-shown]). The sidebar is on the inline start: left in English, right in
+ * Sidebar (the default since 2026-12-16, sidebar.verticalTabs true): Firefox's vertical tabs, laid out like Arc.
+ * The toolbar with the address field moves to the top of the sidebar (sadim.tabs.addressInSidebar), pinned tabs are
+ * a grid of icons, tab groups read as folders and the spaces switcher sits at the bottom (SadimSpaces.sys.mjs). The
+ * page is a card inset from the window's edges, and the frame round it is glass over the new tab's picture (below,
+ * "Glass"). In compact mode (sadim.tabs.compact) the sidebar leaves the window and comes back over the page from its
+ * edge (SadimTabs.sys.mjs sets [sadim-compact-shown]). The sidebar is on the inline start: left in English, right in
  * Arabic, because Firefox places it with logical order.
  *
+ * Horizontal (one switch away, sidebar.verticalTabs false): Firefox's tab strip above the address bar, with the few
+ * rules below that keep it flat.
+ *
  * Rules (docs/design/SYSTEM.md): one type scale (Firefox's --font-size-*), weights 400 and 500, a 4 px grid
- * (Firefox's --space-*), the radii of docs/design/IDENTITY.md row I4, Firefox's own controls, no shadows, pills or gradients,
- * the selected item marked by tone, logical properties only. The only motion is the compact sidebar opening from
+ * (Firefox's --space-*), the radii of docs/design/IDENTITY.md row I4, Firefox's own controls, no shadows, pills or
+ * gradients, the selected item marked by tone, logical properties only. Glass is the one exception to flat surfaces
+ * (owner, 2026-12-16; SYSTEM.md section 1.4): a translucent tone over the blurred picture and a thin light line, never
+ * a shadow. The only motion is the compact sidebar opening from
  * its edge (200 ms, decelerating) and closing to it (150 ms, accelerating), position only, instant with reduced
  * motion; hover colours change at once, and switching spaces, menus and tab rows have no motion. High contrast and
  * user themes keep Firefox's colours: every colour here is a Firefox token, which those modes set.
@@ -98,7 +101,7 @@
       inset-inline-start: var(--space-large);
     }
 
-    /* The page sits beside the sidebar with no line or shadow between them. */
+    /* The page is the inset panel of browser.css (row I2), beside the sidebar with no shadow between them. */
     #tabbrowser-tabbox {
       --content-area-shadow: none;
     }
@@ -110,6 +113,52 @@
 
     #vertical-pinned-tabs-splitter {
       border-block-start-color: transparent;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Glass (owner, 2026-12-16): in the sidebar layout the frame round the page card is one sheet of glass over the new
+ * tab's picture of the day. SadimTabs.sys.mjs puts the picture in #sadim-frame-picture at the back of the body and
+ * sets [sadim-frame-picture] while there is one (none in a private window or with a plain new tab). The box draws
+ * the frame's glass tone over the picture and blurs both once, so the toolbar and the sidebar above it stay clear
+ * and need no blur of their own. A user theme, high contrast and reduced transparency keep the flat frame.
+ * ------------------------------------------------------------------------------------------------------------ */
+
+#sadim-frame-picture {
+  display: none;
+}
+
+@media -moz-pref("sidebar.verticalTabs") and -moz-pref("sadim.tabs.addressInSidebar") {
+  @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
+    :root[sadim-frame-picture]:not([lwtheme], [customizing], [inFullscreen], [inDOMFullscreen], [chromehidden~="toolbar"]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden])) {
+      /* Muted text on glass, 4.5:1 over a black or a white picture (tabs/tests/glass.test.mjs) */
+      --sadim-text-muted: var(--sadim-glass-text-muted);
+
+      /* The frame's own surfaces let the glass show through; the page panel takes the glass's light line */
+      #browser,
+      #sidebar-container,
+      sidebar-main {
+        background-color: transparent;
+      }
+
+      #tabbrowser-tabbox {
+        outline-color: var(--sadim-glass-line);
+      }
+
+      #sadim-frame-picture {
+        display: block;
+        position: absolute;
+        /* Past the window's edges, so the blur has no faded rim; the body clips it (contain: paint) */
+        inset: calc(-2 * var(--sadim-glass-blur));
+        z-index: -1;
+        background-image: image(var(--sadim-glass)), var(--sadim-frame-picture);
+        background-position: center;
+        background-size: auto, cover;
+        background-repeat: no-repeat;
+        filter: blur(var(--sadim-glass-blur)) saturate(1.5);
+        pointer-events: none;
+      }
     }
   }
 }
@@ -139,6 +188,14 @@
 
     #navigator-toolbox {
       z-index: calc(var(--browser-area-z-index-sidebar-expand-on-hover, 3) + 1);
+    }
+
+    /* Over the page the sidebar is glass too, blurring the page under it. */
+    &[sadim-frame-picture]:not([lwtheme]) :is(#navigator-toolbox, #sidebar-container) {
+      @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
+        background-color: var(--sadim-glass);
+        backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.5);
+      }
     }
 
     #sidebar-container {

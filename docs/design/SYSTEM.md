@@ -62,6 +62,35 @@ Rules:
 - Site icons are the sites' own. Dark icons (The New York Times' black "T") disappear on the dark frame; a favicon
   well (`--favicon-well`) behind dark icons is proposed `[CONFIRM]`. Chrome and Firefox show the icon as is.
 
+### 1.4 Glass (owner, 2026-12-16)
+
+Exception to "surfaces by tone" and to "no shadow, no gradient, no blur", decided by the owner on 2026-12-16: the
+sidebar layout and the new tab may use glass, a translucent surface with a backdrop blur over the picture of the day
+and a thin light line, with no shadow. It must be Sadim's own, not a copy of another browser. Nowhere else: menus,
+panels, Settings, the horizontal layout and Firefox's pages stay flat.
+
+| Where | Surface | Line | Blur | Text |
+| --- | --- | --- | --- | --- |
+| The frame round the page in the sidebar layout (`tabs/tabs.css`, Glass) | `--sadim-glass`: the frame tone at 78% light (`rgb(246 246 250 / 0.78)`), 74% dark (`rgb(17 17 27 / 0.74)`), over the new tab's picture | `--sadim-glass-line`, white at 60% light, 14% dark, round the page panel | 32 px, once, on the picture layer (`#sadim-frame-picture`); the toolbar and sidebar above it need none | `--sadim-text`; muted `--sadim-glass-text-muted` `#474e5a` / `#c3c7ce` |
+| The compact sidebar over the page | `--sadim-glass` | none | 32 px backdrop blur | as above |
+| The new tab's search box, clock and weather cards, customise panel (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
+
+Measured contrast (WCAG 2), worst picture of black or white under the glass:
+
+| Text | On | Over black | Over white |
+| --- | --- | --- | --- |
+| `#14151b` | frame glass, light | 10.02 | 17.18 |
+| `#474e5a` | frame glass, light | 4.61 | 7.91 |
+| `#ececee` | frame glass, dark | 16.45 | 6.89 |
+| `#c3c7ce` | frame glass, dark | 11.44 | 4.80 |
+| white | new tab glass | 19.1 | 7.5 |
+| white at 86% | new tab glass | 13.9 | 6.1 |
+| focus line `#a9b8c6` | new tab glass | 9.90 | 3.72 |
+
+Rules: no shadow under or round glass; no gradient on it; the picture is never mirrored. A user theme, forced colours,
+`prefers-contrast` and `prefers-reduced-transparency` get the flat frame and an opaque card. A private window shows no
+picture behind the frame. `tabs/tests/glass.test.mjs` and `homepage/tests/` check every value above.
+
 ## 2. Type
 
 One family, IBM Plex Sans Arabic, which `tokens.css` already ships (Regular and Bold). Weights 400 and 700 only.
@@ -92,7 +121,10 @@ Arabic's smallest step is 13 px (`docs/DESIGN.md`, Checklist). No italics, no le
   collapsed rail 48 px. Firefox's own tab heights are 36 (regular), 29 (compact) and 32 px (vertical rows).
 - Horizontal tabs shrink to 112 px, then the strip scrolls (`browser.tabs.tabMinWidth`, Firefox's default is 76 px):
   at 76 px a title shows two or three letters, which is no help in Arabic.
-- Elevation: one shadow step, for menus, panels and toasts only. No hover shadows.
+- Elevation: one shadow step, for menus, panels and toasts only. No hover shadows. Glass (section 1.4, owner
+  2026-12-16) has no shadow at all; its edge is a thin light line.
+- The sidebar layout (the default since 2026-12-16): the page is a panel 6 px in from the window on every side, 8 px
+  radius, with the glass line; the sidebar 248 px; pinned tabs a grid of four 40 px tiles; spaces at the bottom.
 
 ## 4. Icons
 

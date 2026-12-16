@@ -72,32 +72,8 @@
           "subtitle": {
             "string_id": "sadim-firstrun-tabs"
           },
-          "selected": "top",
+          "selected": "side",
           "data": [
-            {
-              "id": "top",
-              "label": {
-                "string_id": "sadim-firstrun-tabs-top"
-              },
-              "style": {
-                "width": "128px",
-                "paddingBlock": "12px 4px"
-              },
-              "icon": {
-                "background": "center / contain no-repeat url('chrome://browser/content/preferences/browser-layout-horizontal.svg')",
-                "width": "81px",
-                "height": "63px"
-              },
-              "action": {
-                "type": "SET_PREF",
-                "data": {
-                  "pref": {
-                    "name": "sidebar.verticalTabs",
-                    "value": false
-                  }
-                }
-              }
-            },
             {
               "id": "side",
               "label": {
@@ -118,6 +94,30 @@
                   "pref": {
                     "name": "sidebar.verticalTabs",
                     "value": true
+                  }
+                }
+              }
+            },
+            {
+              "id": "top",
+              "label": {
+                "string_id": "sadim-firstrun-tabs-top"
+              },
+              "style": {
+                "width": "128px",
+                "paddingBlock": "12px 4px"
+              },
+              "icon": {
+                "background": "center / contain no-repeat url('chrome://browser/content/preferences/browser-layout-horizontal.svg')",
+                "width": "81px",
+                "height": "63px"
+              },
+              "action": {
+                "type": "SET_PREF",
+                "data": {
+                  "pref": {
+                    "name": "sidebar.verticalTabs",
+                    "value": false
                   }
                 }
               }
@@ -216,32 +216,8 @@
           "subtitle": {
             "string_id": "sadim-firstrun-tabs"
           },
-          "selected": "top",
+          "selected": "side",
           "data": [
-            {
-              "id": "top",
-              "label": {
-                "string_id": "sadim-firstrun-tabs-top"
-              },
-              "style": {
-                "width": "128px",
-                "paddingBlock": "12px 4px"
-              },
-              "icon": {
-                "background": "center / contain no-repeat url('chrome://browser/content/preferences/browser-layout-horizontal.svg')",
-                "width": "81px",
-                "height": "63px"
-              },
-              "action": {
-                "type": "SET_PREF",
-                "data": {
-                  "pref": {
-                    "name": "sidebar.verticalTabs",
-                    "value": false
-                  }
-                }
-              }
-            },
             {
               "id": "side",
               "label": {
@@ -262,6 +238,30 @@
                   "pref": {
                     "name": "sidebar.verticalTabs",
                     "value": true
+                  }
+                }
+              }
+            },
+            {
+              "id": "top",
+              "label": {
+                "string_id": "sadim-firstrun-tabs-top"
+              },
+              "style": {
+                "width": "128px",
+                "paddingBlock": "12px 4px"
+              },
+              "icon": {
+                "background": "center / contain no-repeat url('chrome://browser/content/preferences/browser-layout-horizontal.svg')",
+                "width": "81px",
+                "height": "63px"
+              },
+              "action": {
+                "type": "SET_PREF",
+                "data": {
+                  "pref": {
+                    "name": "sidebar.verticalTabs",
+                    "value": false
                   }
                 }
               }
