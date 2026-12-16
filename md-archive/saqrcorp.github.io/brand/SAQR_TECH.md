@@ -57,8 +57,10 @@ Fitra and the Pro-Human AI Declaration are not on the public page (owner, 2026-1
 |---|---|---|
 | **Research** | CGS research programme and technical reports | Active research |
 | **Models** | Zaki Alpha family (Instruct, Coder, Business); TinyWorkLM (TWLM). **TinyWorkLM is the 2027 model line** and the first model with open weights (Apache 2.0); Zaki Alpha waits for a second model slot (decided 2026-12-09, `GROWTH_PLAN.md` §13) | In development `[CONFIRM per item]` |
-| **Software** | Wasl (AI platform); Formatix (file conversion); TWLM Playground | Wasl: In development · Formatix: Live · Playground: In development `[CONFIRM]` |
+| **Software** | Wasl (AI platform); TWLM Playground | Wasl: In development · Playground: In development `[CONFIRM]` |
 | **Systems** | OrinOS (from-scratch OS; desktop and Pocket edition) | **Parked** (decided 2026-12-09; revisit at Stage C of `GROWTH_PLAN.md` §6). Not shown on the website. |
+
+Formatix and Digital Aman are Karim's personal projects, not Saqr Tech products (owner, 2026-12-16).
 
 **Departments (founder decisions 19 and 20, 2026-12-09, `GROWTH_PLAN.md` §13).** AI (Wasl's models, TinyWorkLM, Zaki; research on CGS, Sidra and D-MoE), Software (Wasl, TWLM Playground, Nour search (live), Sadim browser (public beta)), Hardware (components, embedded systems and a TPU-like processor of Saqr Tech's own design and naming; research only), and Gaming under the sub-brand **Talon Interactions** (indie games; research only). Hardware and Gaming hold no active slot until one opens. Talon Interactions is the one sub-brand outside the endorsed model: the name is reserved and appears on no public page until its first game ships.
 
