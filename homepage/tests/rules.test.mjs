@@ -80,14 +80,12 @@ test("the search box's focus line on glass is 3:1 or more over a white and a bla
   }
 });
 
-test("the search box in the glass panel: a 3:1 edge, the focus line and its text, over a white and a black picture", () => {
+test("the search box in the glass panel: a soft fill, the focus line and its text, over a white and a black picture", () => {
   for (const picture of [[255, 255, 255], [0, 0, 0]]) {
     const glass = over(CARD.color, CARD.alpha, picture);
     const field = over([255, 255, 255], GLASS_FIELD.fill, glass);
-    const edge = over([255, 255, 255], GLASS_FIELD.edge, field);
-    assert.ok(contrast(edge, field) >= 3, `edge on the box, ${picture}`);
-    assert.ok(contrast(edge, glass) >= 3, `edge on the glass, ${picture}`);
     assert.ok(contrast(GLASS_FOCUS, field) >= 3, `focus, ${picture}`);
+    assert.ok(contrast(GLASS_FOCUS, glass) >= 3, `focus on the glass, ${picture}`);
     assert.ok(contrast([255, 255, 255], field) >= 4.5, `text, ${picture}`);
   }
 });

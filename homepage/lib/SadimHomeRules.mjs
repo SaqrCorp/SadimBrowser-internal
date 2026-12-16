@@ -437,10 +437,10 @@ export const CARD = { color: [10, 11, 14], alpha: 0.7, secondary: 0.86 };
 export const GLASS_FOCUS = [169, 184, 198];
 
 /**
- * The search box inside the glass panel (home.css --sadim-glass-field and --sadim-glass-field-edge): white at these
- * alphas over the panel's glass. The edge keeps 3:1 against the box and the glass, as a text field's edge must.
+ * The search box inside the glass panel (home.css --sadim-glass-field): white at this alpha over the panel's glass,
+ * with no line at rest (owner, 2026-12-16). Kept low so the focus line still has 3:1 against it.
  */
-export const GLASS_FIELD = { fill: 0.08, edge: 0.6 };
+export const GLASS_FIELD = { fill: 0.08 };
 
 /** City search: case, Latin accents and Arabic letter forms folded, so "sao paulo" finds "São Paulo". */
 export function fold(text) {

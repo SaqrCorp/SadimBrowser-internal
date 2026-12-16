@@ -139,7 +139,6 @@ test("one panel in Sadim's shapes: the head and the box share its width, radius 
   assert.match(css, /--sadim-radius: 8px;/);
   assert.match(css, /--sadim-search: 600px;/);
   assert.match(css, new RegExp(`--sadim-glass-field: rgb\\(255 255 255 / ${GLASS_FIELD.fill}\\);`));
-  assert.match(css, new RegExp(`--sadim-glass-field-edge: rgb\\(255 255 255 / ${GLASS_FIELD.edge}\\);`));
 });
 
 test("the search box: 52 px, Firefox's 6 px radius, focus a 1 px steel line with no ring", () => {
@@ -153,19 +152,22 @@ test("the search box: 52 px, Firefox's 6 px radius, focus a 1 px steel line with
   assert.match(css, /--content-search-handoff-ui-fakefocus-border-color: #a9b8c6;/);
 });
 
-test("the search box's resting line is 3:1 or more against the plain page and the box, light and dark", () => {
+test("the search box is a soft fill with no line at rest; the steel line shows only while focused, 3:1 or more", () => {
   const content = read("theme/toolkit/themes/shared/sadim/content.css");
+  // No strong border on anything that highlights, text fields included (owner, 2026-12-16)
+  const resting = [...(content + css).matchAll(/--content-search-handoff-ui-unfocused-border-color: ([^;]+);/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(resting)], ["transparent"]);
+  assert.doesNotMatch(css, /--sadim-glass-field-edge/);
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const [light, dark] = content
-    .match(/--content-search-handoff-ui-unfocused-border-color: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/)
+    .match(/--content-search-handoff-ui-background-color: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);/)
     .slice(1)
     .map(rgb);
-  for (const [line, page, box] of [
-    [light, "#ffffff", "#ffffff"],
-    [dark, "#18191c", "#222328"],
+  for (const [focus, fill] of [
+    ["#3a5a7a", light],
+    ["#899caf", dark],
   ]) {
-    assert.ok(contrast(line, rgb(page)) >= 3);
-    assert.ok(contrast(line, rgb(box)) >= 3);
+    assert.ok(contrast(rgb(focus), fill) >= 3);
   }
 });
 

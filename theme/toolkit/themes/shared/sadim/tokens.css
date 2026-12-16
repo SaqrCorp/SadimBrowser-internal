@@ -176,9 +176,9 @@
     --background-color-list-item-hover: var(--sadim-hover);
     --text-color: var(--sadim-text);
     --text-color-deemphasized: var(--sadim-text-muted);
-    /* No strong borders on tabs, buttons and highlightable items (owner, 2026-12-16): boxes, badges and buttons take
-       the soft line or none, so a control reads by its fill. The 3:1 line stays only where WCAG 1.4.11 needs an edge
-       to find the control: checkboxes, toggles and text fields (below), and the focus line. */
+    /* No strong borders on anything that highlights (owner, 2026-12-16), text fields included: boxes, badges, buttons
+       and fields take the soft line or none, so a control reads by its fill. The 3:1 line stays only on checkboxes and
+       toggles, where it is the control's shape, and the focus line. */
     --border-color: var(--sadim-line);
     --border-color-deemphasized: var(--sadim-line);
     --border-color-interactive: var(--sadim-line);
@@ -201,10 +201,11 @@
     --button-border-color-primary: transparent;
 
     /* Inputs, cards, panels and menus */
-    --input-text-background-color: var(--sadim-raised);
+    /* A text field is a soft fill with no line at rest; Firefox's focus outline marks it while it has focus */
+    --input-text-background-color: var(--sadim-muted);
     --input-text-color: var(--sadim-text);
-    --input-border-color: var(--sadim-line-strong);
-    --input-text-border-color: var(--sadim-line-strong);
+    --input-border-color: transparent;
+    --input-text-border-color: transparent;
     --card-background-color: var(--sadim-raised);
     --card-border-color: var(--sadim-line);
     --panel-background-color: var(--sadim-raised);

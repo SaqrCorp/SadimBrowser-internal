@@ -207,22 +207,31 @@ def contrast(a, b):
 class Critique(unittest.TestCase):
     """The owner's critique of 2026-12-11, rows I17 to I25 of docs/design/IDENTITY.md."""
 
-    def test_soft_lines_on_what_highlights_strong_lines_on_fields(self):
-        # No strong border on tabs, buttons and highlightable items (owner, 2026-12-16): the address bar rests on the
-        # soft line and its focus is the steel line; the strong line stays on checkboxes, toggles and text fields.
+    def test_no_strong_lines_on_what_highlights(self):
+        # No strong border on anything that highlights, text fields included (owner, 2026-12-16): the address field
+        # and text fields are soft fills with no line at rest, and the steel focus line shows only while focused; the
+        # 3:1 line stays on checkboxes and toggles, where it is the control's shape.
         css = (REPO / "theme/browser/themes/shared/sadim/browser.css").read_text(encoding="utf-8")
         self.assertNotIn("--sadim-control-line", css)
-        self.assertIn("--urlbar-background-border: 1px solid var(--sadim-line);", css)
+        self.assertIn("--urlbar-background-border: 1px solid transparent;", css)
+        self.assertIn("--urlbar-background-background-color: var(--sadim-raised);", css)
         self.assertIn("--urlbar-background-border-breakout: 1px solid var(--sadim-line);", css)
         self.assertIn("--tab-selected-outline-color: transparent;", css)
         self.assertRegex(css, r"#urlbar\[focused\][^{]*\{\s*border-color: var\(--sadim-focus\);")
         tokens = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
-        for name in ("--checkbox-border-color", "--toggle-border-color", "--input-text-border-color"):
+        for name in ("--checkbox-border-color", "--toggle-border-color"):
             self.assertIn(f"{name}: var(--sadim-line-strong);", tokens)
+        for name in ("--input-border-color", "--input-text-border-color"):
+            self.assertIn(f"{name}: transparent;", tokens)
+        self.assertIn("--input-text-background-color: var(--sadim-muted);", tokens)
         for name in ("--border-color", "--border-color-interactive"):
             self.assertIn(f"{name}: var(--sadim-line);", tokens)
+        self.assertEqual(tokens.count("var(--sadim-line-strong)"), 2)
         for scheme, (edge, page) in enumerate(zip(token("--sadim-line-strong"), token("--sadim-page"))):
             self.assertGreaterEqual(contrast(edge, page), 3, scheme)
+        # The new tab's and the private window's search boxes rest with no line
+        content = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
+        self.assertNotRegex(content, r"unfocused-border-color: (?!transparent)")
 
     def test_settings_selection_has_a_soft_edge(self):
         # The chosen section: Sadim's fill inside the soft line, no strong border (owner, 2026-12-16); Firefox's accent

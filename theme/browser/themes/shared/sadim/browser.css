@@ -50,10 +50,11 @@
     --tab-block-margin: 4px;
   }
 
-  /* The address field on the raised tone with the soft line, no strong edge at rest (row I6; owner, 2026-12-16: no
-     strong borders on tabs, buttons and highlightable items). The steel focus line below marks it only while focused. */
+  /* The address field is a soft fill, the raised tone, with no line at rest (row I6; owner, 2026-12-16: no strong
+     borders on anything that highlights, text fields included). The steel focus line below shows only while the field
+     has focus, that is while the user types in it; the line's width stays, transparent, so nothing moves. */
   :root:not([lwtheme]) #urlbar {
-    --urlbar-background-border: 1px solid var(--sadim-line);
+    --urlbar-background-border: 1px solid transparent;
     --urlbar-background-border-radius: 6px;
     --urlbar-background-background-color: var(--sadim-raised);
     /* Focus is the same 1 px line in steel blue, no 2 px ring and no glow (owner, 2026-12-11; row I10): 5.84:1 on

@@ -499,8 +499,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - Ideas, never copies (owner, 2026-12-16): take an idea from another browser, change it into Sadim's own and improve
   it; a screen that could pass for a competitor with the name swapped is redone. A pull request that borrows lists
   each idea, its source and what Sadim improved.
-- No strong borders on tabs, buttons and highlightable items (owner, 2026-12-16): they use the soft `--sadim-line` or
-  none; `--sadim-line-strong` (3:1) stays only on checkbox, toggle and text field edges, and the focus line is steel. The mark is the plain one-colour mark, never a tile or a
+- No strong borders on tabs, buttons and highlightable items, text fields included (owner, 2026-12-16): they use the
+  soft `--sadim-line` or none; the address field and search boxes are soft fills with no line at rest, the steel focus
+  line only while focused; `--sadim-line-strong` (3:1) stays only on checkbox and toggle edges. The mark is the plain one-colour mark, never a tile or a
   gradient. The weather is one request to Nour, never a third party,
   never a geolocation prompt, never in a private or Tor window. One type scale, a 4 px grid, no shadows, pills or gradients
   (`homepage/lib/home.css`, checked by `homepage/tests/repo.test.mjs`). No prompt, nag, upsell or assistant on the new

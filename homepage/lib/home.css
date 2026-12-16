@@ -52,9 +52,8 @@
   --sadim-card-tint: rgb(10 11 14 / 0.7);
   --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
   --sadim-glass-edge: rgb(255 255 255 / 0.22);
-  /* The search box on the glass: a faint white fill and a 3:1 edge, as a text field keeps (SadimHomeRules.mjs GLASS_FIELD) */
+  /* The search box on the glass: a faint white fill and no line at rest (SadimHomeRules.mjs GLASS_FIELD) */
   --sadim-glass-field: rgb(255 255 255 / 0.08);
-  --sadim-glass-field-edge: rgb(255 255 255 / 0.6);
   --sadim-glass-blur: 24px;
   --sadim-line: light-dark(#e2e2e8, #2e2f35);
   --sadim-surface: light-dark(#ffffff, #1b1c20);
@@ -196,15 +195,15 @@ body.sadim-image :is(.sadim-gear, .sadim-credit-button):hover {
   background: color-mix(in srgb, #ffffff 12%, var(--sadim-card-tint));
 }
 /*
- * On the picture the search box sits in the panel's glass (owner, 2026-12-16): a faint white fill, a light edge 3:1
- * against the field and the glass over a white or a black picture, white text, no shadow and no blur of its own. Its
- * focus is a 1 px line in steel mixed toward white (GLASS_FOCUS in SadimHomeRules.mjs), no ring or glow.
+ * On the picture the search box sits in the panel's glass (owner, 2026-12-16): a faint white fill with no line at rest,
+ * white text, no shadow and no blur of its own. Only while it has focus, as the user types, a 1 px line in steel mixed
+ * toward white shows (GLASS_FOCUS in SadimHomeRules.mjs, 3:1 or more against the fill), no ring or glow.
  */
 :root body.activity-stream.sadim-image .search-wrapper content-search-handoff-ui {
   /* The engine's icon follows the box, not the page: the light mark on the dark glass */
   color-scheme: dark;
   --content-search-handoff-ui-background-color: var(--sadim-glass-field);
-  --content-search-handoff-ui-unfocused-border-color: var(--sadim-glass-field-edge);
+  --content-search-handoff-ui-unfocused-border-color: transparent;
   --content-search-handoff-ui-fakefocus-border-color: #a9b8c6;
   --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
   --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;

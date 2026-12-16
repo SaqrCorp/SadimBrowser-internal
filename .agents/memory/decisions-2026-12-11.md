@@ -16,10 +16,11 @@ were combined into one. Do not reopen them without a new owner decision.
 - **`--line-strong`** is `#6f7682` light and `#7d8390` dark (`theme/toolkit/themes/shared/sadim/tokens.css`), so
   control edges reach 3:1 on every surface. **Narrowed 2026-12-16** (owner: "why do the tabs or anything highlightable
   have a strong border highlight?"): no strong borders on tabs, buttons and highlightable items. The selected tab is
-  its raised fill and the medium weight, with no outline; the address field sits on its raised fill with the soft
-  `--sadim-line`, and the steel 1 px focus line shows only while it is focused; `--border-color` and
-  `--border-color-interactive` are the soft line, so buttons are fills, not boxes. The 3:1 line stays only where
-  WCAG 1.4.11 needs an edge to find the control: checkboxes, toggles and text fields, and the focus line.
+  its raised fill and the medium weight, with no outline; the address field and every text field, the new tab's search
+  box included, are soft fills with no line at rest (owner, same day: a text field highlights too), and the steel
+  1 px focus line shows only while one is focused; `--border-color` and `--border-color-interactive` are the soft
+  line, so buttons are fills, not boxes. The 3:1 line stays only on checkboxes and toggles, where it is the
+  control's shape, and the focus line.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
 - **The blocker stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
   no shield. **Superseded later on 2026-12-11** by the next entry for the blocker itself; the two "no" parts stand.

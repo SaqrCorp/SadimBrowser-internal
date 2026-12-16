@@ -78,17 +78,18 @@
 
   /*
    * The search box: 52 px high, Firefox's 6 px radius and no pill (owner, 2026-12-16: Sadim's own shapes, not a copy
-   * of another browser's round box), a 1 px line, the raised fill, no shadow. It sits 6 px inside the hero's panel
-   * (homepage/lib/home.css). Focus turns the same 1 px line steel blue, with no ring or glow (owner, 2026-12-11):
-   * 7.18:1 against the light box, 5.55:1 against the dark one. The resting line stays 3:1 or more against the page and
-   * the box in both schemes, as a text field's edge keeps (WCAG 2.2 1.4.11; docs/design/IDENTITY.md row I26).
+   * of another browser's round box), a soft fill one step off the panel and no line at rest: no strong border on
+   * anything that highlights, text fields included (owner, 2026-12-16). It sits 6 px inside the hero's panel
+   * (homepage/lib/home.css). Focused, while the user types (Firefox hands the typing to the address bar and keeps the
+   * box in its fake focus), a 1 px steel line shows, with no ring or glow (owner, 2026-12-11): 6.38:1 against the
+   * light fill, 5.00:1 against the dark one (docs/design/IDENTITY.md row I26).
    */
   :root body.activity-stream .search-wrapper content-search-handoff-ui {
     --box-shadow-level-3: none;
     --content-search-handoff-ui-border-radius: 6px;
     --content-search-handoff-ui-border-width: 1px;
-    --content-search-handoff-ui-background-color: light-dark(#ffffff, #222328);
-    --content-search-handoff-ui-unfocused-border-color: light-dark(#7d848e, #747986);
+    --content-search-handoff-ui-background-color: light-dark(#f1f1f5, #2a2b30);
+    --content-search-handoff-ui-unfocused-border-color: transparent;
     --content-search-handoff-ui-fakefocus-border-color: light-dark(#3a5a7a, #899caf);
     --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
     --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
@@ -215,9 +216,9 @@
  * A private window's page, about:privatebrowsing (owner, 2026-12-11; docs/design/IDENTITY.md row I30): like the new
  * tab, flat. One private tone, #2b203d (the mark's violet #6c4f98 at its hue and saturation, lightness 18%), in both
  * schemes as Firefox's own page is; no gradient, no boxed card and no wordmark; the plain mark in white (15.25:1).
- * The search box is the new tab's: 52 px, Firefox's 6 px radius, a 1 px line (#9279b9, the violet at 60%: 4.11:1 on
- * the page and 3.48:1 on the box's #392a51, the violet at 24%), the steel focus line (#899caf: 5.40:1 and 4.58:1), no glow. The
- * note under it is plain text in #c9bcdc (the violet at 80%: 8.51:1). aboutPrivateBrowsing.css loads after this
+ * The search box is the new tab's: 52 px, Firefox's 6 px radius, a soft fill and no line at rest (owner, 2026-12-16):
+ * #392a51, the violet at 24%, on the page; the steel focus line (#899caf: 5.40:1 on the page, 4.58:1 on the box)
+ * only while focused, no glow. The note under it is plain text in #c9bcdc (the violet at 80%: 8.51:1). aboutPrivateBrowsing.css loads after this
  * file, so each rule starts with ":root.private" to outrank its "html.private" and class rules.
  */
 @media not ((forced-colors) or (prefers-contrast)) {
@@ -246,7 +247,7 @@
     --content-search-handoff-ui-color: #ececee;
     --content-search-handoff-ui-fill: #ececee;
     --content-search-handoff-ui-caret-color: #ececee;
-    --content-search-handoff-ui-unfocused-border-color: #9279b9;
+    --content-search-handoff-ui-unfocused-border-color: transparent;
     --content-search-handoff-ui-fakefocus-border-color: #899caf;
     --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
     --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;

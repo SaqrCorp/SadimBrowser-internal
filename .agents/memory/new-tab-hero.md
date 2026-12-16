@@ -9,9 +9,10 @@ description: The new tab is Sadim's own (owner, 2026-12-16): the picture of the 
 one panel shaped like a small Sadim window (owner, 2026-12-16). The panel's head is the window's toolbar: the
 greeting by the hour and the date at the inline start, the weather ("17°C Partly cloudy, Cairo") and the time at the
 inline end, Ramadan's times on a line of their own when that switch is on. Its body is the page: Firefox's search box,
-set in by the frame's 6 px inset. Radius 8 outside, Firefox's 6 px on the box, no pill, no shadow, a soft line; on
-the picture the panel is glass (the dark card tint over the blurred picture, a thin light line, white text) and the
-box inside it a faint white fill with a 3:1 edge (`homepage/lib/home.css`, `docs/design/SYSTEM.md` section 1.4).
+set in by the frame's 6 px inset. Radius 8 outside, Firefox's 6 px on the box, no pill, no shadow, a soft line round
+the panel; the box is a soft fill with no line at rest, the steel focus line only while typing (owner, 2026-12-16);
+on the picture the panel is glass (the dark card tint over the blurred picture, a thin light line, white text) and
+the box inside it a faint white fill (`homepage/lib/home.css`, `docs/design/SYSTEM.md` section 1.4).
 Arabic mirrors it. The page's one control on first sight is the customise button at the top inline end; the
 picture's credit sits behind an info button at the bottom inline end, in both languages, and Sadim's own picture has
 a credit too. The shortcuts and the news are off, each one switch in the customise panel. There are no default or

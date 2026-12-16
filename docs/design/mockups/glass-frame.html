@@ -40,7 +40,6 @@
     --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
     --sadim-glass-edge: rgb(255 255 255 / 0.22);
     --sadim-glass-field: rgb(255 255 255 / 0.08);
-    --sadim-glass-field-edge: rgb(255 255 255 / 0.6);
     --sadim-home-blur: 24px;
     --sadim-search: 600px;
     --sadim-type-title: 16px;
@@ -82,11 +81,11 @@
   }
   .tb[disabled] { opacity: 0.4; }
   .spring { flex: 1; }
-  /* browser.css row I6: the raised field in the soft line, 6 px radius; the steel line only while focused */
+  /* browser.css row I6: the raised fill with no line at rest, 6 px radius; the steel line only while focused */
   .urlbar {
     display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden;
     flex: 0 1 640px; block-size: 32px; padding-inline: 10px;
-    border: 1px solid var(--sadim-line); border-radius: 6px;
+    border: 1px solid transparent; border-radius: 6px;
     background: var(--sadim-raised);
     color: var(--sadim-glass-text-muted);
   }
@@ -169,11 +168,11 @@
     border-block-start: 0;
     border-end-start-radius: 8px; border-end-end-radius: 8px;
   }
-  /* content.css: 52 px, Firefox's 6 px radius, no pill; on glass a faint fill and a 3:1 edge (GLASS_FIELD) */
+  /* content.css: 52 px, Firefox's 6 px radius, no pill; on glass a faint fill with no line at rest (GLASS_FIELD) */
   .search {
     display: flex; align-items: center; gap: 12px;
     block-size: 52px; padding-inline: 16px;
-    border: 1px solid var(--sadim-glass-field-edge); border-radius: 6px;
+    border: 1px solid transparent; border-radius: 6px;
     background: var(--sadim-glass-field);
     color: var(--sadim-card-text-secondary);
     font-size: 15px;
