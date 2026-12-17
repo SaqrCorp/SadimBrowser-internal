@@ -1,9 +1,26 @@
 ---
 name: new-tab-hero
-description: The new tab is Sadim's own (owner, 2026-12-16): the picture of the day, the plain mark, and one glass panel shaped like a small Sadim window with the greeting, the date, Nour's weather and the time on its head and the search box set into it; no default tiles.
+description: The new tab is Sadim's own. Since 2026-12-17 (owner) the middle holds only the plain mark and the search box, and everything else is a row of quiet glass cards at the bottom (Today, SShield, Where you left off, Headlines from Nour off), each one switch in Customise; no sponsored card, no upsell, no default tiles. The 2026-12-16 one-panel design below is what the code ships until homepage/ follows.
 ---
 
 # The new tab: picture, mark, and one panel in Sadim's shape
+
+**Update, owner 2026-12-17.** The owner found the middle panel messy and asked for it to be reorganised. The middle
+now holds only the plain mark with its wordmark and the search box. Everything else moves to one row of quiet cards at
+the bottom of the page, on the same glass (`docs/design/mockups/everywhere.html?screen=newtab`):
+
+- **Today**: the time, the date and Nour's weather (the same one request below); with Regional on, the next prayer
+  time and the Hijri date join it (`sadim.regional.*`, off by default).
+- **SShield**: what SShield blocked this week on this device, by category, with "How we count". Measured counts only:
+  no time saved (UNVERIFIED in `docs/research/protection-benchmark.md`, none in `docs/SHIELD.md` section 1) and no
+  data saved figure. The card shows nothing until SShield has a signed list (`PINNED_KEYS`).
+- **Where you left off**: Read later items and recently closed tabs; never in a private or Tor window.
+- **Headlines from Nour**: off; the card offers one inline switch and says Sadim sends Nour only the language.
+
+Each card is one switch in the customise panel, which also says "No sponsored cards". No upsell, no sponsored card, no
+nag modal, no card that fades in on load (`docs/design/SYSTEM.md` section 5.3). The customise button stays at the top
+inline end and the picture's credit at the bottom inline end. Until `homepage/` changes, the code and its tests below
+describe the 2026-12-16 panel; the change that builds the cards updates them.
 
 **Rule.** By default the new tab shows the picture of the day, the plain Sadim mark and its wordmark, and under them
 one panel shaped like a small Sadim window (owner, 2026-12-16). The panel's head is the window's toolbar: the

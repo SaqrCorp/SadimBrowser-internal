@@ -170,6 +170,7 @@ Apple's documents or say not checked.
 | `--ease-enter` | `cubic-bezier(0, 0, 0, 1)` | Material 3 `standard.decelerate`, the same curve as Fluent `curveDecelerateMid` |
 | `--ease-exit` | `cubic-bezier(0.3, 0, 1, 1)` | Material 3 `standard.accelerate` |
 | `--ease-move` | `cubic-bezier(0.2, 0, 0, 1)` | Material 3 `standard` (Wasl's `--ease-standard` has the same value) |
+| `--dur-menu` | 150ms, proposed `[CONFIRM]` | Menus and toolbar panels on open (owner asked for smooth motion, 2026-12-17); Material 3 `short3` |
 
 With reduced motion every duration is 0 ms. Values: Material 3 from Google's token file
 (`material-components/material-web`, `tokens/versions/latest/sass/_md-sys-motion.scss` at `4370a22`), Fluent 2 from
@@ -208,17 +209,27 @@ This is the whole list. Anything not here does not move.
 | Toolbars in fullscreen | Pointer at the top edge | 200 ms (Firefox: 0.8 s) | ease-out | Comes from the top edge | macOS fullscreen |
 | Link status panel | Hover a link | Firefox's 120 ms in, 200 ms out | ease-out | Appears with the pointer | Chrome 120 and 200 ms (Chromium `status_bubble_views.cc:83-84`) |
 | Notice ("Moved to Later", "Link copied") | An action that has an undo | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Appears where the undo is, away from the pointer | Fluent 2, Enter and exit `[CONFIRM]`: not checked against a product |
+| Focus mode on (added 2026-12-17) | Ctrl+Shift+F, the sidebar button, a menu, F2 | Frame out in 150 ms, position only; then the page takes the space once | `--ease-exit` | The sidebar leaves to its own edge, the toolbar (and the tab strip in the horizontal layout) to the top | No width animation: the page is laid out once, not every frame (section 5.7). `docs/research/2026-12-17-compact-focus-mode.md` section 4.14; mockup `mockups/everywhere.html?screen=focus` |
+| Focus mode off (added 2026-12-17) | The same paths | The page gives the space back once, then the frame in over 200 ms, position only | `--ease-enter` | The frame comes back from the edges it left by | Same |
+| Focus mode edge reveal (added 2026-12-17) | Pointer rests 200 ms in the 4 px edge strip; a swipe from the edge; Ctrl+Alt+Z | 200 ms in, 150 ms out after 300 ms away, position only, over the page | `--ease-enter`, `--ease-exit` | Comes from the edge the pointer is at; the page under it does not move. Replaces compact mode's sidebar reveal (`tabs/tabs.css`) | The dwell and hide delays are timing, not motion, and stay under reduced motion. Zen #14163 and #520 for why the strip is 4 px with a dwell |
+| Address peek in focus mode (added 2026-12-17) | Ctrl+L, Alt+D, F6, Ctrl+K, a password field | 200 ms in, 150 ms out, opacity and 4 px from the top | `--ease-enter`, `--ease-exit` | The address field alone opens where it always sits | The Notice row's values |
+| Focus mode first-use hint (added 2026-12-17) | Focus mode turned on the first time in a profile | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Appears at the top inline start of the page and waits for the user | The Notice row; no timer |
+| Customise panel on the new tab (added 2026-12-17) | The customise button | 200 ms in, 150 ms out, position and opacity | `--ease-enter`, `--ease-exit` | Opens from the inline end, over the page; the cards do not move | Mockup `mockups/everywhere.html?screen=customise` |
+| Quick window (added 2026-12-17) | A link's "Open link in a quick window", the app menu | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Opens over the page, closes back into it; no scale | `docs/research/2026-12-17-killer-features.md` row 3 (Peek); users praise Peek's motion because it shows where the page went |
+| Split view open (added 2026-12-17) | "Open link beside this tab", drag a tab to the page's inline edge | 200 ms, position only, the new panel from the inline end | `--ease-enter` | The new page arrives from the side it will sit on; the first page narrows once, at the end | Same rule as the Wasl panel |
+| Menus and toolbar panels, proposed `[CONFIRM]` (2026-12-17) | Open | 150 ms (`--dur-menu`), opacity and 4 px from the anchor; closing is instant | `--ease-enter` | The owner asked for smooth motion; 150 ms is the floor of section 5.1 and a quarter of Firefox's 70 px move | Until the owner confirms, the row below ("No motion, by decision") stands |
 
 No motion, by decision:
 
 | Element | Why | Reference |
 | --- | --- | --- |
 | Switching tabs | The page changes in place; nothing comes or goes | Chrome and Edge swap in one frame (measured); Firefox the same |
-| Menus and toolbar panels (app menu, context menus, downloads, site information), and the app menu's subviews | A menu is read the moment it opens; Firefox slides and fades its panels (180 ms, a 70 px move, `popup.css:116-190`) | Chrome's and Edge's app menus and context menus open and close in one or two frames (measured with software rendering; a GPU machine may differ). Sadim sets the panels' transitions to none in its theme, tested in a build: Firefox's `panel.js` already handles panels that do not animate (`animate="false"`) |
+| Menus and toolbar panels (app menu, context menus, downloads, site information), and the app menu's subviews (a 150 ms open is proposed above, `[CONFIRM]`) | A menu is read the moment it opens; Firefox slides and fades its panels (180 ms, a 70 px move, `popup.css:116-190`) | Chrome's and Edge's app menus and context menus open and close in one or two frames (measured with software rendering; a GPU machine may differ). Sadim sets the panels' transitions to none in its theme, tested in a build: Firefox's `panel.js` already handles panels that do not animate (`animate="false"`) |
 | A row opening or closing in vertical tabs, including a tab moved to Later | Firefox ESR skips its tab motion in vertical tabs (`tabbrowser.js`); moving to Later is a close, so it is the same | Measured: ESR 153.9 opens and closes the row in one frame. Firefox 162 now animates it (184 ms open, 150 ms close, ease-out) `[CONFIRM]` whether Sadim follows at the next rebase |
 | The address bar results list and the F2 actions list | Typed results change with every key; Firefox opens the list with no animation | Chrome opens its list on the first key and replaces it per key. Vivaldi fades its Quick Commands in over 183 ms; Sadim does not |
 | First run step changes | Content to read | PR #18 turns Firefox's staggered transitions off |
 | Nour results | Results replace the page at once, with no fade and no layout shift; a still placeholder only past 300 ms | Section 5.6 |
+| New tab cards (2026-12-17) | Cards are there when the page paints; a card turned on in the customise panel appears at once | Page-load entrances and staggered lists are banned (section 5.1) |
 
 ### 5.4 Firefox motion Sadim removes
 

@@ -1,0 +1,321 @@
+/*
+ * Sadim everywhere (owner, 2026-12-17): one style for every screen and feature, in the glass sidebar layout and the
+ * horizontal layout, plus compact focus. Values are copied from the files that ship them:
+ * theme/toolkit/themes/shared/sadim/tokens.css (--sadim-*), theme/browser/themes/shared/sadim/browser.css (rows I2 to
+ * I6), tabs/tabs.css (Glass), homepage/lib/home.css (the new tab) and docs/design/SYSTEM.md section 5 (motion).
+ * Rules kept: the address bar in the top toolbar, soft fills and no strong borders (3:1 lines only on checkboxes,
+ * toggles and radios), the steel focus line only for the keyboard, no small labels above headings, no Saqr gold,
+ * Firefox's radii (6 controls, 8 panels), no pills, no gradients, no Sadim shadows.
+ */
+@font-face { font-family: "Sora"; font-weight: 400; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-400-normal.woff2"); }
+@font-face { font-family: "Sora"; font-weight: 500; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-500-normal.woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600 700; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/sora-latin-600-normal.woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600 700; src: url("../../../theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; size-adjust: 130%; ascent-override: 75%; descent-override: 22%; line-gap-override: 0%; }
+
+:root {
+  color-scheme: light;
+  /* tokens.css */
+  --sadim-text: light-dark(#14151b, #ececee);
+  --sadim-text-muted: light-dark(#535b68, #a8adb6);
+  --sadim-page: light-dark(#ffffff, #18191c);
+  --sadim-frame: light-dark(#e7e7ee, #11111b);
+  --sadim-raised: light-dark(#ffffff, #222328);
+  --sadim-muted: light-dark(#f1f1f5, #2a2b30);
+  --sadim-line: light-dark(#e2e2e8, #2e2f35);
+  --sadim-line-strong: light-dark(#6f7682, #7d8390);
+  --sadim-hover: light-dark(rgb(20 21 27 / 0.05), rgb(255 255 255 / 0.06));
+  --sadim-focus: light-dark(#3a5a7a, #899caf);
+  --sadim-accent: light-dark(#6c4f98, #a795c1);
+  --sadim-on-accent: light-dark(#ffffff, #14151b);
+  --sadim-steel: light-dark(#3a5a7a, #899caf);
+  --sadim-glass: light-dark(rgb(246 246 250 / 0.65), rgb(17 17 27 / 0.74));
+  --sadim-glass-line: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.14));
+  --sadim-glass-text-muted: light-dark(#33373f, #c3c7ce);
+  --sadim-glass-blur: 32px;
+  /* Firefox's own panel shadow, kept (Sadim adds none) */
+  --panel-shadow: 0 2px 14px light-dark(rgb(58 57 68 / 0.2), rgb(0 0 0 / 0.5));
+  /* browser.css */
+  --sadim-inset: 6px;
+  --sadim-panel-radius: 8px;
+  /* home.css */
+  --sadim-card-tint: rgb(10 11 14 / 0.7);
+  --sadim-card-text-secondary: rgb(255 255 255 / 0.86);
+  --sadim-glass-edge: rgb(255 255 255 / 0.22);
+  --sadim-glass-field: rgb(255 255 255 / 0.08);
+  --sadim-home-blur: 24px;
+  /* SYSTEM.md 5.2 motion tokens; reduced motion sets every duration to 0 */
+  --dur-colour: 100ms;
+  --dur-open: 200ms;
+  --dur-close: 150ms;
+  --dur-move: 200ms;
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ease-move: cubic-bezier(0.2, 0, 0, 1);
+  /* Proposed (owner asked for smooth motion, 2026-12-17) [CONFIRM]: menus and toolbar panels open with 150 ms of
+     opacity and 4 px from their anchor and close at once; today they have no motion by decision (SYSTEM.md 5.3) */
+  --dur-menu: 150ms;
+  --sidebar: 248px;
+  --picture: url("assets/images/potd-nilgiris.jpg");
+  font: 13px/18px "Sora", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  color: var(--sadim-text);
+}
+:root.dark { color-scheme: dark; }
+:root.reduced, :root.reduced * { --dur-colour: 0ms; --dur-open: 0ms; --dur-close: 0ms; --dur-move: 0ms; --dur-menu: 0ms; }
+@media (prefers-reduced-motion: reduce) { :root { --dur-colour: 0ms; --dur-open: 0ms; --dur-close: 0ms; --dur-move: 0ms; --dur-menu: 0ms; } }
+:root:dir(rtl) { font-size: 13px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; block-size: 100%; overflow: hidden; }
+body { position: relative; contain: paint; background: var(--sadim-frame); }
+button { font: inherit; color: inherit; }
+bdi { unicode-bidi: isolate; }
+.ic { inline-size: 16px; block-size: 16px; flex: none; }
+.flip:dir(rtl) { transform: scaleX(-1); }
+.fav { inline-size: 16px; block-size: 16px; border-radius: 3px; flex: none; }
+.muted { color: var(--sadim-text-muted); }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* tabs.css, Glass: the frame's tone over the picture, blurred once; the sidebar layout only. The horizontal layout keeps
+   the flat frame (.agents/memory/two-tab-layouts.md) */
+.frame-picture {
+  position: absolute; inset: calc(-2 * var(--sadim-glass-blur)); z-index: -1;
+  background-image: linear-gradient(var(--sadim-glass), var(--sadim-glass)), var(--picture);
+  background-position: center; background-size: auto, cover;
+  filter: blur(var(--sadim-glass-blur)) saturate(1.5);
+}
+/* Private and Tor windows: one flat tone, no picture (content.css, row I30) */
+:root.private body { background: #1f1830; color-scheme: dark; --sadim-text: #ececee; --sadim-text-muted: #c9bcdc; --sadim-raised: #392a51; --sadim-muted: #392a51; --sadim-hover: rgb(255 255 255 / 0.07); --sadim-glass-text-muted: #c9bcdc; --sadim-line: #3d2f55; color: #ececee; }
+:root.private .frame-picture, .horizontal .frame-picture { display: none; }
+.horizontal { --sadim-glass-text-muted: var(--sadim-text-muted); --sadim-glass-line: var(--sadim-line); }
+
+.window { display: flex; flex-direction: column; block-size: 100%; }
+.toolbar { display: flex; align-items: center; gap: 2px; block-size: 44px; padding-inline: 8px; flex: none; }
+.tb { position: relative; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 0; border-radius: 6px; background: none; padding: 0; color: inherit; }
+.tb.on { background: var(--sadim-hover); }
+.tb.pressed { background: var(--sadim-raised); }
+.tb[disabled] { opacity: 0.4; }
+.tb img { inline-size: 16px; block-size: 16px; }
+.spring { flex: 1; }
+/* Row I6: a raised fill with no line at rest, 6 px radius; the steel line only while focused */
+.urlbar {
+  display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden;
+  flex: 0 1 640px; block-size: 32px; padding-inline: 4px 10px;
+  border: 1px solid transparent; border-radius: 6px; background: var(--sadim-raised); color: var(--sadim-text);
+}
+.urlbar .id { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: 4px; color: var(--sadim-text-muted); }
+.urlbar .id.open { background: var(--sadim-hover); }
+.urlbar .host { color: var(--sadim-text); }
+.urlbar .path { color: var(--sadim-text-muted); overflow: hidden; text-overflow: ellipsis; }
+.urlbar .ph { color: var(--sadim-glass-text-muted); }
+.urlbar.typing { border-color: var(--sadim-focus); }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; background: var(--sadim-hover); color: var(--sadim-text-muted); font-size: 12px; }
+
+.below { display: flex; flex: 1; min-block-size: 0; }
+.sidebar { inline-size: var(--sidebar); flex: none; display: flex; flex-direction: column; padding: 0 8px 8px; gap: 4px; }
+.pins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-block-end: 4px; }
+.pin { display: grid; place-items: center; block-size: 40px; border-radius: 6px; background: var(--sadim-hover); }
+.pin .fav { inline-size: 18px; block-size: 18px; }
+.tabs { display: flex; flex-direction: column; gap: 2px; flex: 1; min-block-size: 0; }
+.tab { display: flex; align-items: center; gap: 8px; block-size: 32px; padding-inline: 8px; border-radius: 6px; white-space: nowrap; overflow: hidden; }
+.tab .t { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.tab.sel { background: var(--sadim-raised); font-weight: 500; }
+.tab .x { visibility: hidden; display: grid; }
+.tab.sel .x { visibility: visible; }
+/* components/sadimperformance/content/performance.css: an unloaded tab is quieter, still readable */
+.tab.unloaded .fav, .tab.unloaded .t { opacity: 0.55; }
+.tab .pair { display: flex; gap: 2px; }
+.group { display: flex; align-items: center; gap: 8px; block-size: 28px; padding-inline: 8px; color: var(--sadim-glass-text-muted); font-weight: 500; }
+.newtab { inline-size: 32px; color: var(--sadim-glass-text-muted); }
+.foot { display: flex; align-items: center; gap: 2px; padding-block-start: 6px; }
+.space { display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 6px; }
+.space.on { background: var(--sadim-raised); }
+.dot { inline-size: 10px; block-size: 10px; border-radius: 50%; }
+
+/* The horizontal layout: tabs above the toolbar, the same glass, the same raised selected tab */
+.strip { display: flex; align-items: center; gap: 2px; block-size: 40px; padding: 4px 8px 0; flex: none; }
+.strip .pin { inline-size: 36px; block-size: 32px; background: none; }
+.strip .tab { inline-size: 200px; flex: 0 1 200px; }
+.strip .pin.tab { inline-size: 36px; flex: none; justify-content: center; padding: 0; }
+.strip .sep { inline-size: 1px; block-size: 16px; background: var(--sadim-line); margin-inline: 4px; }
+.strip .space { margin-inline-start: auto; }
+
+/* Row I2: the page is a panel set into the frame, 6 px in, 8 px radius, the glass's light line */
+.page { position: relative; flex: 1; min-inline-size: 0; margin-block: 0 var(--sadim-inset); margin-inline: 0 var(--sadim-inset); border-radius: var(--sadim-panel-radius); outline: 1px solid var(--sadim-glass-line); overflow: clip; background: var(--sadim-page); color: var(--sadim-text); }
+.horizontal .page { margin-inline: var(--sadim-inset); }
+.page.split { display: flex; gap: var(--sadim-inset); background: none; outline: 0; overflow: visible; }
+.page.split > .pane { position: relative; flex: 1; border-radius: var(--sadim-panel-radius); outline: 1px solid var(--sadim-glass-line); overflow: clip; background: var(--sadim-page); }
+.page.split > .pane.active { outline: 2px solid var(--sadim-glass-line); }
+.pane .pane-bar { display: flex; align-items: center; gap: 8px; block-size: 28px; padding-inline: 10px; background: var(--sadim-muted); color: var(--sadim-text-muted); font-size: 12px; }
+.pane.active .pane-bar { background: var(--sadim-raised); color: var(--sadim-text); }
+.toolpanel { inline-size: 320px; flex: none; margin-block-end: var(--sadim-inset); margin-inline-end: var(--sadim-inset); border-radius: var(--sadim-panel-radius); outline: 1px solid var(--sadim-glass-line); background: var(--sadim-raised); overflow: clip; display: flex; flex-direction: column; }
+.toolpanel.end { order: 9; inline-size: 360px; }
+
+/* Popups: Sadim's raised surface, 8 px radius, the soft line, Firefox's shadow (row I11) */
+.pop { position: absolute; z-index: 20; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); border-radius: 8px; box-shadow: var(--panel-shadow); padding: 4px; }
+.pop hr, .pop .rule { border: 0; block-size: 1px; background: var(--sadim-line); margin: 4px 8px; }
+.row { display: flex; align-items: center; gap: 10px; min-block-size: 32px; padding: 6px 8px; border-radius: 4px; }
+.row .grow { flex: 1; min-inline-size: 0; }
+.row .k { color: var(--sadim-text-muted); font-size: 12px; direction: ltr; unicode-bidi: isolate; }
+.row.hover { background: var(--sadim-hover); }
+.row .sub { display: block; color: var(--sadim-text-muted); font-size: 12px; line-height: 16px; }
+:root:dir(rtl) .row .sub { font-size: 13px; line-height: 20px; }
+.chev { color: var(--sadim-text-muted); }
+
+/* Controls: soft fills, 6 px; the accent only for the one primary action; 3:1 lines only on toggles, boxes and radios */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; block-size: 32px; padding-inline: 12px; border: 0; border-radius: 6px; background: var(--sadim-muted); color: var(--sadim-text); font-weight: 500; white-space: nowrap; }
+.btn.primary { background: var(--sadim-accent); color: var(--sadim-on-accent); }
+.btn.plain { background: none; color: var(--sadim-accent); padding-inline: 8px; }
+.btn.small { block-size: 28px; padding-inline: 10px; font-size: 12px; }
+.field { display: flex; align-items: center; gap: 8px; block-size: 32px; padding-inline: 10px; border: 1px solid transparent; border-radius: 6px; background: var(--sadim-muted); color: var(--sadim-text); }
+.field .ph { color: var(--sadim-text-muted); }
+.select { display: inline-flex; align-items: center; gap: 8px; block-size: 32px; padding-inline: 10px 8px; border-radius: 6px; background: var(--sadim-muted); white-space: nowrap; }
+.toggle { position: relative; flex: none; inline-size: 32px; block-size: 18px; border-radius: 9px; border: 1px solid var(--sadim-line-strong); background: transparent; }
+.toggle::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--sadim-line-strong); transition: inset-inline-start var(--dur-colour) var(--ease-move); }
+.toggle.on { background: var(--sadim-accent); border-color: var(--sadim-accent); }
+.toggle.on::after { inset-inline-start: 17px; background: var(--sadim-on-accent); }
+.box { flex: none; inline-size: 16px; block-size: 16px; border-radius: 3px; border: 1px solid var(--sadim-line-strong); display: grid; place-items: center; }
+.box.on { background: var(--sadim-accent); border-color: var(--sadim-accent); color: var(--sadim-on-accent); }
+.box.on .ic { inline-size: 12px; block-size: 12px; stroke-width: 2.5; }
+.radio { flex: none; inline-size: 16px; block-size: 16px; border-radius: 50%; border: 1px solid var(--sadim-line-strong); }
+.radio.on { border: 5px solid var(--sadim-accent); }
+.bar { block-size: 4px; border-radius: 2px; background: var(--sadim-muted); overflow: hidden; }
+.bar > i { display: block; block-size: 100%; background: var(--sadim-steel); }
+
+/* A page's own text */
+.doc { position: absolute; inset: 0; overflow: hidden; padding: 40px 56px; }
+.doc h1 { font: 600 28px/36px "Sora", "IBM Plex Sans Arabic", sans-serif; margin: 0 0 16px; }
+.doc p { font-size: 15px; line-height: 26px; margin: 0 0 14px; max-inline-size: 70ch; }
+:root:dir(rtl) .doc p { font-size: 16px; line-height: 30px; }
+.doc mark { background: light-dark(#f3e7a8, #5a4f1c); color: inherit; border-radius: 2px; }
+.doc mark.cur { background: light-dark(#a9d2b3, #2f6b46); }
+
+/* Settings, in Sadim's look: a soft-filled selected section, groups on a soft card, rows split by the soft line */
+.settings { position: absolute; inset: 0; display: grid; grid-template-columns: 248px 1fr; overflow: hidden; }
+.settings nav { padding: 28px 12px; display: flex; flex-direction: column; gap: 2px; }
+.settings nav h2 { display: flex; align-items: center; gap: 10px; font: 600 20px/28px "Sora", "IBM Plex Sans Arabic", sans-serif; margin: 0 8px 16px; }
+.settings nav h2 img { inline-size: 22px; block-size: 34px; }
+.settings nav a { display: flex; align-items: center; gap: 10px; block-size: 34px; padding-inline: 10px; border-radius: 6px; color: inherit; text-decoration: none; }
+.settings nav a.sel { background: var(--sadim-muted); color: var(--sadim-accent); font-weight: 600; }
+.settings nav .sep { block-size: 1px; background: var(--sadim-line); margin: 8px 10px; }
+.settings main { padding: 28px 40px 28px 16px; overflow: hidden; }
+.settings main .find { inline-size: min(100%, 680px); margin-block-end: 20px; }
+.settings h1 { font: 600 22px/30px "Sora", "IBM Plex Sans Arabic", sans-serif; margin: 0 0 16px; }
+.card { inline-size: min(100%, 680px); background: var(--sadim-muted); border-radius: 8px; margin-block-end: 16px; }
+.card > h3 { font: 600 15px/22px "Sora", "IBM Plex Sans Arabic", sans-serif; margin: 0; padding: 14px 16px 4px; }
+.card > p.lead { margin: 0; padding: 0 16px 8px; color: var(--sadim-text-muted); }
+.srow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-block-start: 1px solid var(--sadim-line); }
+.card > h3 + .srow, .card > p.lead + .srow { border-block-start: 0; }
+.srow .grow { flex: 1; min-inline-size: 0; }
+.srow .sub { display: block; color: var(--sadim-text-muted); font-size: 12px; line-height: 17px; margin-block-start: 2px; }
+:root:dir(rtl) .srow .sub { font-size: 13px; line-height: 20px; }
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--sadim-page); }
+.seg span { padding: 4px 10px; border-radius: 4px; }
+.seg span.on { background: var(--sadim-accent); color: var(--sadim-on-accent); }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 16px 14px; }
+.level { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px; background: var(--sadim-page); }
+.level.on { box-shadow: inset 0 0 0 2px var(--sadim-accent); }
+.level b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.level span { color: var(--sadim-text-muted); font-size: 12px; line-height: 17px; }
+:root:dir(rtl) .level span { font-size: 13px; line-height: 20px; }
+
+/* New tab (home.css), reorganised (owner, 2026-12-17): the mark and the search box in the middle, nothing else;
+   everything else is a quiet card in one row at the bottom */
+.home { position: absolute; inset: 0; background: #191929 var(--picture) center / cover no-repeat; color: #fff; }
+.home .center { position: absolute; inset-inline: 0; inset-block-start: 17%; display: grid; justify-items: center; gap: 22px; padding-inline: 24px; }
+.home .brand { display: flex; align-items: center; gap: 12px; }
+.home .mark { inline-size: 36px; block-size: 56px; }
+.home .word { font: 600 36px/56px "Sora", "IBM Plex Sans Arabic", sans-serif; }
+:root:dir(rtl) .home .word { font-weight: 700; }
+.home .searchwrap { inline-size: min(620px, 100%); padding: 6px; border-radius: 8px; border: 1px solid var(--sadim-glass-edge); background: var(--sadim-card-tint); backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.4); }
+.home .search { display: flex; align-items: center; gap: 12px; block-size: 52px; padding-inline: 16px; border-radius: 6px; background: var(--sadim-glass-field); color: var(--sadim-card-text-secondary); font-size: 15px; }
+.home .search img { inline-size: 20px; block-size: 20px; }
+.home .search .k { margin-inline-start: auto; font-size: 12px; color: rgb(255 255 255 / 0.7); }
+.corner { position: absolute; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border: 0; border-radius: 6px; padding: 0; background: var(--sadim-card-tint); color: #fff; }
+.corner .ic { inline-size: 18px; block-size: 18px; }
+.home .corners { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; display: flex; gap: 8px; }
+.home .credit { inset-block-end: 20px; inset-inline-end: 16px; }
+.home .corners .corner { position: static; }
+.cards { position: absolute; inset-inline: 24px; inset-block-end: 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; max-inline-size: 960px; margin-inline: auto; }
+.hcard { display: flex; flex-direction: column; gap: 8px; min-block-size: 168px; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--sadim-glass-edge); background: var(--sadim-card-tint); backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.4); color: #fff; }
+.hcard h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 14px/20px "Sora", "IBM Plex Sans Arabic", sans-serif; }
+:root:dir(rtl) .hcard h3 { font-size: 15px; }
+.hcard h3 .ic { inline-size: 16px; block-size: 16px; }
+.hcard h3 .more { margin-inline-start: auto; color: var(--sadim-card-text-secondary); display: grid; }
+.hcard .big { font: 600 30px/36px "Sora", "IBM Plex Sans Arabic", sans-serif; font-variant-numeric: tabular-nums; }
+.hcard .big small { font-size: 15px; font-weight: 500; }
+.hcard .sec { color: var(--sadim-card-text-secondary); font-size: 12px; line-height: 17px; }
+:root:dir(rtl) .hcard .sec { font-size: 13px; line-height: 20px; }
+.hcard .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; }
+.hcard .kv b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hcard .item { display: flex; align-items: center; gap: 8px; min-block-size: 24px; }
+.hcard .item .t { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcard .item .when { color: var(--sadim-card-text-secondary); font-size: 12px; white-space: nowrap; }
+.hcard .foot { margin-block-start: auto; padding: 0; color: var(--sadim-card-text-secondary); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.hcard .foot a { color: #fff; }
+.hcard .toggle { border-color: rgb(255 255 255 / 0.75); }
+.hcard .toggle::after { background: rgb(255 255 255 / 0.75); }
+.hcard.offer { justify-content: flex-start; }
+.hcard .switchline { display: flex; align-items: center; gap: 10px; margin-block-start: auto; padding: 8px 10px; border-radius: 6px; background: var(--sadim-glass-field); }
+.hcard .switchline > span:first-child { flex: 1; }
+
+/* The customise panel: from the inline end, over the page (SYSTEM.md 5.3) */
+.drawer { position: absolute; z-index: 15; inset-block: 8px; inset-inline-end: 8px; inline-size: 340px; padding: 16px; border-radius: 8px; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.drawer h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font: 600 16px/24px "Sora", "IBM Plex Sans Arabic", sans-serif; }
+.drawer h3 { margin: 10px 0 2px; font: 600 13px/20px "Sora", "IBM Plex Sans Arabic", sans-serif; }
+.thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.thumbs div { block-size: 56px; border-radius: 6px; background: var(--sadim-muted) center / cover; }
+.thumbs div.on { box-shadow: inset 0 0 0 2px var(--sadim-accent); }
+
+/* Compact focus (owner, 2026-12-17) */
+.focus .window .toolbar { margin-block-start: -44px; opacity: 0; }
+.focus .window .strip { display: none; }
+.focus .sidebar { margin-inline-start: calc(-1 * var(--sidebar)); }
+.focus .page, .focus.horizontal .page { margin: var(--sadim-inset); }
+.edgebar { position: absolute; z-index: 18; inset-block: 10px; inset-inline-start: 10px; inline-size: var(--sidebar); padding: 8px; border-radius: 8px; border: 1px solid var(--sadim-glass-line); box-shadow: var(--panel-shadow); display: flex; flex-direction: column; gap: 4px; overflow: hidden; isolation: isolate; }
+.edgebar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
+.edgebar.top { inset-inline: 10px; inset-block: 10px auto; inline-size: auto; flex-direction: row; align-items: center; padding: 6px 8px; }
+.subrows.off { opacity: 0.55; }
+.subrows .srow { padding-inline-start: 32px; border-block-start: 0; padding-block: 8px; }
+/* The address peek: the address field alone, at its own place, over the page */
+.peek { position: absolute; z-index: 18; inset-block-start: 6px; inset-inline-start: 363px; inline-size: 640px; padding: 0; border-radius: 8px; background: var(--sadim-raised); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); overflow: hidden; }
+.peek .urlbar { border-radius: 6px; margin: 4px; }
+.peek-results { padding: 2px 4px 4px; }
+.topreveal { position: absolute; z-index: 18; inset-block-start: 0; inset-inline: 0; isolation: isolate; box-shadow: var(--panel-shadow); }
+.topreveal::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
+.topreveal.horizontal::before { background: var(--sadim-frame); backdrop-filter: none; }
+.minibar { position: absolute; z-index: 18; inset-block-start: 14px; inset-inline-start: 50%; transform: translateX(-50%); inline-size: 560px; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 8px; border: 1px solid var(--sadim-glass-line); box-shadow: var(--panel-shadow); isolation: isolate; }
+:root:dir(rtl) .minibar { transform: translateX(50%); }
+.minibar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 8px; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
+.minibar .urlbar { flex: 1; }
+.hint { position: absolute; z-index: 19; inset-block-start: 18px; inset-inline-start: 18px; max-inline-size: 640px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 8px; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); }
+:root:dir(rtl) .hint { padding: 6px 14px 6px 6px; }
+.hint .grow { flex: 1; line-height: 20px; }
+kbd { font: 500 12px/18px "Sora", sans-serif; padding: 1px 6px; border-radius: 4px; background: var(--sadim-muted); color: var(--sadim-text); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.edgeglow { position: absolute; z-index: 17; inset-block: 0; inset-inline-start: 0; inline-size: 6px; background: var(--sadim-glass-line); }
+.pointer { position: absolute; z-index: 30; inline-size: 18px; block-size: 18px; }
+.callout { position: absolute; z-index: 31; padding: 4px 8px; border-radius: 4px; background: #14151b; color: #fff; font-size: 12px; white-space: nowrap; }
+
+/* Motion (docs/design/SYSTEM.md 5.3, rows added 2026-12-17). Only opening and closing move, by opacity and position;
+   the page never animates its size: it takes or gives the space once, before the frame moves in or after it moved out
+   (SYSTEM.md 5.7). Every duration is 0 under reduced motion. */
+.window .toolbar, .window .sidebar, .window .strip { transition: transform var(--dur-close) var(--ease-exit), opacity var(--dur-close) var(--ease-exit); }
+.out .window .toolbar, .out .window .strip { transform: translateY(-100%); opacity: 0; }
+.out .window .sidebar { transform: translateX(-100%); opacity: 0; }
+:root:dir(rtl) .out .window .sidebar { transform: translateX(100%); }
+.in .window .toolbar, .in .window .sidebar, .in .window .strip { transition-duration: var(--dur-open); transition-timing-function: var(--ease-enter); }
+/* Edge reveal: 200 ms in after a 200 ms dwell, 150 ms out after 300 ms away; over the page, which does not move */
+.edgebar, .topreveal { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.edgebar.hide { transform: translateX(calc(-100% - 16px)); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+:root:dir(rtl) .edgebar.hide { transform: translateX(calc(100% + 16px)); }
+.topreveal.hide { transform: translateY(-100%); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+/* Address peek and the first-use hint: the Notice row, 200 ms in, 150 ms out, opacity and 4 px */
+.peek, .hint { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.peek.hide, .hint.hide { transform: translateY(-4px); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+/* Menus and panels [CONFIRM]: 150 ms opacity and 4 px from the anchor on open; closing is instant */
+.pop { transition: transform var(--dur-menu) var(--ease-enter), opacity var(--dur-menu) var(--ease-enter); }
+.pop.hide { transform: translateY(-4px); opacity: 0; transition: none; }
+/* The customise panel: from the inline end, 200 ms in, 150 ms out */
+.drawer { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.drawer.hide { transform: translateX(calc(100% + 16px)); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+:root:dir(rtl) .drawer.hide { transform: translateX(calc(-100% - 16px)); }

@@ -15,6 +15,14 @@ built into Sadim or Nour.
   on glass over the picture of the day and the focused new tab. Its values are copied from `tokens.css`, `browser.css`,
   `tabs/tabs.css` and `homepage/lib/home.css`, each named in the page; its picture is `assets/images/potd-nilgiris.jpg`
   (credited in `assets/images/CREDITS.md`). Render it at 1366x768 with `?lang=en|ar&theme=light|dark`.
+- `everywhere.html` with `everywhere.css` and `everywhere.js` (owner, 2026-12-17) is one style across every screen:
+  `?screen=<name>&lang=en|ar&theme=light|dark&layout=vertical|horizontal`. Screens: `newtab`, `newtab-on`,
+  `newtab-horizontal`, `customise`, `settings-general`, `settings-privacy`, `performance`, `menu`, `tabmenu`,
+  `pagemenu`, `sitepanel`, `downloads`, `history`, `find`, `private`, `tor`, `firstrun-1` to `firstrun-3`, `wasl`,
+  `error`, `vpn`, `arcimport`, `splitview`, `tabsearch`, `reader`, `horizontal`, `quickwindow`, and focus mode's
+  `focus`, `focus-hint`, `focus-reveal`, `focus-peek`, `focus-horizontal`. Glass only on the sidebar layout and the
+  new tab; the horizontal layout is flat. `window.EV` exposes `addressPeek`, `focusHint` and `edgeSidebar` to play the
+  focus mode motion (`docs/design/SYSTEM.md` section 5.3). Render at 1366x768.
 
 To render again (Playwright 1.61.1 and Pillow; do not commit `node_modules`):
 
