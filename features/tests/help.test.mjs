@@ -44,3 +44,9 @@ test("settings/prefs.js sends help to Community, not Mozilla", () => {
   const prefs = readFileSync(new URL("../../settings/prefs.js", import.meta.url), "utf8");
   assert.match(prefs, /pref\("app\.support\.baseURL", "https:\/\/community\.saqrcorp\.tech\/en\/\?topic="\);/);
 });
+
+test("Settings, About's feedback link is a support page, so it goes to Community too", () => {
+  const patch = readFileSync(new URL("../../patches/0040-about-dialog-links.patch", import.meta.url), "utf8");
+  assert.match(patch, /^-\s+href: "https:\/\/connect\.mozilla\.org\/",$/m);
+  assert.match(patch, /^\+\s+supportPage: "feedback",$/m);
+});

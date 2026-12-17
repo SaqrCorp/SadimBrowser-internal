@@ -265,7 +265,6 @@
     inline-size: fit-content;
     max-inline-size: 50%;
     align-items: center;
-    gap: var(--space-xsmall);
     padding-block: 0;
     padding-inline: var(--space-small);
     border: none;
@@ -290,7 +289,7 @@
       opacity: 0.7;
     }
 
-    &:not([shield]) > .sadim-focus-shield {
+    &:not([shield]) .sadim-focus-shield {
       display: none;
     }
   }
@@ -303,7 +302,7 @@
     fill: currentColor;
     fill-opacity: 0.7;
 
-    #sadim-focus-host[blocked] > & {
+    #sadim-focus-host[blocked] & {
       fill: var(--sadim-accent);
       fill-opacity: 1;
     }
@@ -316,12 +315,24 @@
 
     > span {
       grid-area: 1 / 1;
+      justify-self: center;
       min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-align: center;
+      max-inline-size: 100%;
     }
+  }
+
+  .sadim-focus-site {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xsmall);
+  }
+
+  .sadim-focus-name,
+  .sadim-focus-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Latin left to right in both languages, isolated so an Arabic window centres it the same way */
@@ -338,7 +349,7 @@
       opacity: 1;
     }
 
-    .sadim-focus-name {
+    .sadim-focus-site {
       opacity: 0;
     }
   }

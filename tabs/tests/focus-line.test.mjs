@@ -45,6 +45,8 @@ test('a load is a 1 px accent line along the bottom edge, in place of reload and
   assert.match(section, /#sadim-focus-load \{[^}]*inset-block-end: 0;\s*block-size: 1px;\s*background-color: var\(--sadim-accent\);/);
   assert.match(section, /&\[sadim-focus-loading\] #stop-reload-button \{\s*display: none;/);
   assert.match(focus, /root\.style\.setProperty\("--sadim-focus-load", String\(fraction\)\)/);
+  // A remote tab's progress comes with no webProgress, so the line must not ask for one
+  assert.match(focus, /onProgressChange\(webProgress, request, curSelf, maxSelf, curTotal, maxTotal\) \{\s*if \(root\.hasAttribute\("sadim-focus-loading"\)\) \{/);
 });
 
 test('the field unfolds from the host in 150 ms, by clip only, and not at all under reduced motion', () => {
@@ -76,4 +78,10 @@ test('every motion in focus mode is gated on reduced motion', () => {
   assert.match(section, /transition: opacity 150ms cubic-bezier\(0\.3, 0, 1, 1\), translate 150ms/);
   assert.doesNotMatch(section, /transition: [^;]*(max-inline-size|inline-size|block-size|width|height)/);
   assert.doesNotMatch(rest, /transition/);
+});
+
+test('the shield sits in the host group, beside the host whatever the title, and gives way with it', () => {
+  assert.match(focus, /site\.append\(shield, name\);/);
+  assert.match(focus, /words\.append\(site, title\);/);
+  assert.match(css, /&\[sadim-focus-title\] \{[^}]*\.sadim-focus-title \{\s*opacity: 1;\s*\}\s*\.sadim-focus-site \{\s*opacity: 0;/);
 });

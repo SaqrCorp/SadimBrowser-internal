@@ -441,15 +441,19 @@ export const SadimFocus = {
     const shield = doc.createElementNS(HTML, "img");
     shield.className = "sadim-focus-shield";
     shield.alt = "";
+    // The shield goes with the host, so it sits beside it whatever the title's width and gives way with it.
     const words = doc.createElementNS(HTML, "span");
     words.className = "sadim-focus-words";
+    const site = doc.createElementNS(HTML, "span");
+    site.className = "sadim-focus-site";
     const name = doc.createElementNS(HTML, "span");
     name.className = "sadim-focus-name";
+    site.append(shield, name);
     const title = doc.createElementNS(HTML, "span");
     title.className = "sadim-focus-title";
     title.dir = "auto";
-    words.append(name, title);
-    host.append(shield, words);
+    words.append(site, title);
+    host.append(words);
     const load = doc.createElementNS(HTML, "div");
     load.id = "sadim-focus-load";
     navBar.append(host, load);
@@ -551,8 +555,9 @@ export const SadimFocus = {
           showTitle();
         }
       },
+      // The selected tab's whole page: for a remote tab Firefox passes no webProgress here (real build, 2026-12-17).
       onProgressChange(webProgress, request, curSelf, maxSelf, curTotal, maxTotal) {
-        if (webProgress?.isTopLevel && root.hasAttribute("sadim-focus-loading")) {
+        if (root.hasAttribute("sadim-focus-loading")) {
           fraction = loadFraction(fraction, curTotal, maxTotal);
           drawLoad();
         }
