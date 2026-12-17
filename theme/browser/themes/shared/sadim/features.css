@@ -144,3 +144,12 @@
 .urlbarView-action-btn[data-action="sadim-sidebar-tabs"]:dir(rtl) > img {
   transform: scaleX(-1);
 }
+
+/* Read later's item in the page's context menu (features/SadimReadLater.sys.mjs), for the icon column a context menu
+   row draws from --sadim-menu-icon. This branch's browser.css has no such column yet, so the item shows as text only
+   until it does. */
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root:not([lwtheme]) #context-sadim-read-later {
+    --sadim-menu-icon: url("chrome://browser/skin/sadim/icons/bookmark-plus.svg");
+  }
+}

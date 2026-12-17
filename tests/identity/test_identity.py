@@ -94,6 +94,17 @@ class NoSaqrColours(unittest.TestCase):
         board = (REPO / "scripts/make-branding-art.py").read_text(encoding="utf-8")
         self.assertIn('INDIGO, PURPLE = "#3A5A7A", "#6C4F98"', board)
 
+    def test_menus_open_in_150ms_and_close_at_once(self):
+        # Owner, 2026-12-17 ("Yes, animate menus"): 150 ms and 4 px on open, nothing on close, instant under reduced
+        # motion (docs/design/SYSTEM.md section 5.3).
+        tokens = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
+        self.assertIn("--sadim-dur-menu: 150ms;", tokens)
+        self.assertRegex(tokens, r"prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{\s*--sadim-dur-menu: 0ms;")
+        self.assertRegex(tokens, r'&\[animate="open"\]\s*\{\s*transition-duration: var\(--sadim-dur-menu\);')
+        self.assertRegex(tokens, r'&\[animate="cancel"\]\s*\{\s*transition-duration: 0ms;')
+        self.assertIn("translateY(-4px)", tokens)
+        self.assertNotIn("70px", tokens)
+
 
 class Faces(unittest.TestCase):
     """Sora and IBM Plex Sans Arabic, bundled and loaded from chrome://, never from the network."""

@@ -279,3 +279,41 @@
     }
   }
 }
+
+/*
+ * Menus and toolbar panels open in 150 ms and close at once (owner, 2026-12-17: "Yes, animate menus";
+ * docs/design/SYSTEM.md section 5.3, .agents/memory/decisions-2026-12-17.md). Firefox's popup.css moves its animated
+ * popups 70 px and fades them in and out over 180 ms; Sadim keeps Firefox's state machine (the popup manager's
+ * animate="open" and animate="cancel") and changes only the distance, the time and the close: 4 px from the anchor
+ * with --ease-enter on open, nothing on close. Reduced motion makes both instant. macOS keeps its native menus.
+ */
+:root {
+  --sadim-dur-menu: 150ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sadim-dur-menu: 0ms;
+  }
+}
+@media not (-moz-platform: macos) {
+  :root :is(.animatable-menupopup, panel[type="arrow"]):not([animate="false"]) {
+    transition-duration: 0ms;
+    transition-timing-function: cubic-bezier(0, 0, 0, 1);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-4px);
+      &:where([side="bottom"]) {
+        transform: translateY(4px);
+      }
+      @media not (-moz-panel-animations) {
+        transform: none;
+      }
+    }
+    &[animate="open"] {
+      transition-duration: var(--sadim-dur-menu);
+      transform: none;
+    }
+    &[animate="cancel"] {
+      transition-duration: 0ms;
+    }
+  }
+}

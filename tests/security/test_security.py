@@ -159,6 +159,10 @@ class AssistantBoundary(unittest.TestCase):
         ("components/sadimshield/SadimShield.sys.mjs", "registerWindowActor"):
             "SShield's actor: its parent answers only its own child, read-only, for the frame's own document address, "
             "names clipped to 1,000 (docs/SECURITY.md R8.4)",
+        ("features/SadimReadLater.sys.mjs", "registerWindowActor"):
+            "Read later: the parent has no receiveMessage and answers nothing; only the browser asks, when the user "
+            "picks Save, and checks the article again with cleanArticle under the address it reads itself "
+            "(docs/SECURITY.md R2.7)",
     }
     # Sadim's own code copied into the tree by scripts/apply.sh, beside the patches.
     CODE = ("arcimport", "components", "extensions", "features", "homepage", "international", "privacy",
@@ -190,6 +194,21 @@ class AssistantBoundary(unittest.TestCase):
                             seen.add((rel, pattern))
         stale = {k for k in self.ALLOWED if not k[0].endswith(".patch")} - seen
         self.assertEqual(stale, set(), "ALLOWED names a use that is gone; remove it")
+
+    def test_read_later_actor_answers_no_page(self):
+        # R2.7: the page can send the browser side nothing it acts on; the
+        # browser checks the article again and uses its own address for it.
+        parent = (REPO / "features/SadimReadLaterParent.sys.mjs").read_text(encoding="utf-8")
+        child = (REPO / "features/SadimReadLaterChild.sys.mjs").read_text(encoding="utf-8")
+        module = (REPO / "features/SadimReadLater.sys.mjs").read_text(encoding="utf-8")
+        patch = (REPO / "patches/0097-sadim-read-later.patch").read_text(encoding="utf-8")
+        self.assertNotIn("receiveMessage", parent)
+        self.assertNotIn("sendAsyncMessage", child)
+        self.assertNotIn("sendQuery", child)
+        self.assertIn("return cleanArticle(reply?.article, url);", module)
+        self.assertIn("actor.manager?.documentURI?.spec", module)
+        self.assertIn("isPrivate(win)", module)
+        self.assertIn("lazy.SadimReadLater.articleFor(this)", patch)
 
     def test_wasl_provider_is_https_and_matches_prefs(self):
         patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")

@@ -18,6 +18,8 @@
  *
  * - a check, when the address bar gets focus, of whether the page has selected
  *   text, so Wasl's selection actions show only then.
+ * - "Save page to read later" in the page's context menu, after "Save page
+ *   as" (SadimReadLater.sys.mjs).
  *
  * Nothing here listens to web pages: the key belongs to the window, and the
  * actions run only when the user picks one.
@@ -30,6 +32,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   SadimQuickActions:
     "moz-src:///browser/components/sadimfeatures/SadimQuickActions.sys.mjs",
+  SadimReadLater: "moz-src:///browser/components/sadimfeatures/SadimReadLater.sys.mjs",
 });
 
 export const ACTIONS_KEY = "VK_F2";
@@ -47,6 +50,7 @@ export const SadimFeatures = {
     win.gURLBar.inputField.addEventListener("focus", () =>
       lazy.SadimQuickActions.checkSelection(win)
     );
+    lazy.SadimReadLater.init(win);
     // Actions offered by other features appear once their window hook exists.
     lazy.SadimQuickActions.refresh();
   },

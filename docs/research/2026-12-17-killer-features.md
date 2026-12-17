@@ -99,6 +99,11 @@ equal, motion only to show where something came from or went (150 to 250 ms, ins
 
 ### Sadim's design
 
+> Superseded on 2026-12-17 by the owner's rule that the address bar stays at the top: the design below hid the
+> whole frame and revealed it from the window's edges. The current design, the reading line, is
+> `docs/research/2026-12-17-compact-focus-mode.md` section 4 and `.agents/memory/focus-mode.md`. This section is kept
+> as the first proposal.
+
 **What hides.** In the window, not the screen: the toolbar with the address bar, the tab strip (horizontal) or the
 sidebar with its launcher (vertical), and the bookmarks toolbar. The page loses its 6 px inset and radius, as
 `docs/research/browser-ux-feedback.md` "Changes implied" item 2 already asks for full screen.
@@ -182,7 +187,7 @@ ship, because nothing outside that table moves.
 | Compact sidebar reveal and hide | 200 ms in, 150 ms out | `--ease-enter`, `--ease-exit` | Position only (`tabs/tabs.css:176-184`) | In `tabs.css`; add to 5.3 |
 | Focus mode enter (chrome leaves) | 150 ms | `--ease-exit` | Toolbar up, sidebar to its edge, position only | New |
 | Focus mode exit (chrome returns) | 200 ms | `--ease-enter` | Position only | New |
-| Focus mode edge reveal and hide | 200 ms in, 150 ms out, after the 300 ms hide delay | `--ease-enter`, `--ease-exit` | Position only, over the page | New; same as "Toolbars in fullscreen" (5.3) |
+| Focus line grows and hides (was the edge reveal) | 200 ms in, 150 ms out, after the 300 ms hide delay | `--ease-enter`, `--ease-exit` | Opacity and 4 px, over the page | In 5.3 as "Focus line grows" |
 | Exit hint | 200 ms in, 150 ms out | `--ease-enter`, `--ease-exit` | Opacity and 4 px, as the Notice row | Notice row in 5.3 |
 | New tab card reveal | None. Cards are there when the page paints; a card turned on in the customise panel appears at once | | Nothing | Page-load entrances and staggered lists are banned (5.1) |
 | Hover, focus, press | Instant or 100 ms (`--dur-colour`) | linear | Colour only | In 5.3 |

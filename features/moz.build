@@ -12,6 +12,10 @@ MOZ_SRC_FILES += [
     "SadimDates.sys.mjs",
     "SadimFeatures.sys.mjs",
     "SadimQuickActions.sys.mjs",
+    "SadimReadLater.sys.mjs",
+    "SadimReadLaterChild.sys.mjs",
+    "SadimReadLaterParent.sys.mjs",
+    "SadimReadLaterRules.sys.mjs",
 ]
 
 with Files("**"):

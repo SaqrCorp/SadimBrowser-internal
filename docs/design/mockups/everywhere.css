@@ -45,6 +45,13 @@
   --sadim-glass-edge: rgb(255 255 255 / 0.22);
   --sadim-glass-field: rgb(255 255 255 / 0.08);
   --sadim-home-blur: 24px;
+  /* The bottom cards (owner, 2026-12-17: lighter, larger text, softer contrast): a light frosted fill in light,
+     a soft dark one in dark, no edge line. Text is off-black and off-white, not #000 on #fff; every pair keeps 4.5:1
+     or more over a white or a black picture (fill at 86% / 84% over the worst picture: secondary text 5.1:1 and 5.2:1) */
+  --hcard-bg: light-dark(rgb(248 248 251 / 0.86), rgb(32 33 40 / 0.84));
+  --hcard-text: light-dark(#2b2e35, #e8e9ec);
+  --hcard-text-2: light-dark(#50555e, #b9bdc4);
+  --hcard-field: light-dark(rgb(20 21 27 / 0.05), rgb(255 255 255 / 0.07));
   /* SYSTEM.md 5.2 motion tokens; reduced motion sets every duration to 0 */
   --dur-colour: 100ms;
   --dur-open: 200ms;
@@ -53,8 +60,8 @@
   --ease-enter: cubic-bezier(0, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
   --ease-move: cubic-bezier(0.2, 0, 0, 1);
-  /* Proposed (owner asked for smooth motion, 2026-12-17) [CONFIRM]: menus and toolbar panels open with 150 ms of
-     opacity and 4 px from their anchor and close at once; today they have no motion by decision (SYSTEM.md 5.3) */
+  /* Owner, 2026-12-17 ("Yes, animate menus"): menus and toolbar panels open with 150 ms of opacity and 4 px from
+     their anchor and close at once (SYSTEM.md 5.3; --sadim-dur-menu in tokens.css) */
   --dur-menu: 150ms;
   --sidebar: 248px;
   --picture: url("assets/images/potd-nilgiris.jpg");
@@ -214,7 +221,7 @@ bdi { unicode-bidi: isolate; }
 .seg span.on { background: var(--sadim-accent); color: var(--sadim-on-accent); }
 .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 16px 14px; }
 .level { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px; background: var(--sadim-page); }
-.level.on { box-shadow: inset 0 0 0 2px var(--sadim-accent); }
+.level.on { background: color-mix(in srgb, var(--sadim-accent) 12%, var(--sadim-muted)); }
 .level b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .level span { color: var(--sadim-text-muted); font-size: 12px; line-height: 17px; }
 :root:dir(rtl) .level span { font-size: 13px; line-height: 20px; }
@@ -236,28 +243,31 @@ bdi { unicode-bidi: isolate; }
 .home .corners { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; display: flex; gap: 8px; }
 .home .credit { inset-block-end: 20px; inset-inline-end: 16px; }
 .home .corners .corner { position: static; }
-.cards { position: absolute; inset-inline: 24px; inset-block-end: 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; max-inline-size: 960px; margin-inline: auto; }
-.hcard { display: flex; flex-direction: column; gap: 8px; min-block-size: 168px; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--sadim-glass-edge); background: var(--sadim-card-tint); backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.4); color: #fff; }
-.hcard h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 14px/20px "Sora", "IBM Plex Sans Arabic", sans-serif; }
-:root:dir(rtl) .hcard h3 { font-size: 15px; }
-.hcard h3 .ic { inline-size: 16px; block-size: 16px; }
-.hcard h3 .more { margin-inline-start: auto; color: var(--sadim-card-text-secondary); display: grid; }
-.hcard .big { font: 600 30px/36px "Sora", "IBM Plex Sans Arabic", sans-serif; font-variant-numeric: tabular-nums; }
-.hcard .big small { font-size: 15px; font-weight: 500; }
-.hcard .sec { color: var(--sadim-card-text-secondary); font-size: 12px; line-height: 17px; }
-:root:dir(rtl) .hcard .sec { font-size: 13px; line-height: 20px; }
-.hcard .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 13px; }
+.cards { position: absolute; inset-inline: 24px; inset-block-end: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.7fr); gap: 12px; max-inline-size: 1000px; margin-inline: auto; }
+/* Headlines is the narrow last card (owner, 2026-12-17): the other three keep equal widths */
+.hcard { display: flex; flex-direction: column; gap: 8px; min-block-size: 176px; padding: 16px 18px; border-radius: 8px; background: var(--hcard-bg); backdrop-filter: blur(var(--sadim-home-blur)) saturate(1.2); color: var(--hcard-text); font-size: 14px; line-height: 20px; }
+:root:dir(rtl) .hcard { font-size: 15px; line-height: 22px; }
+.hcard h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 16px/22px "Sora", "IBM Plex Sans Arabic", sans-serif; }
+:root:dir(rtl) .hcard h3 { font-size: 17px; line-height: 24px; }
+.hcard h3 .ic { inline-size: 18px; block-size: 18px; color: var(--hcard-text-2); }
+.hcard h3 .more { margin-inline-start: auto; color: var(--hcard-text-2); display: grid; }
+.hcard .big { font: 600 34px/40px "Sora", "IBM Plex Sans Arabic", sans-serif; font-variant-numeric: tabular-nums; }
+.hcard .big small { font-size: 16px; font-weight: 500; }
+.hcard .sec { color: var(--hcard-text-2); font-size: 13px; line-height: 19px; }
+:root:dir(rtl) .hcard .sec { font-size: 14px; line-height: 21px; }
+.hcard .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
 .hcard .kv b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.hcard .item { display: flex; align-items: center; gap: 8px; min-block-size: 24px; }
+.hcard .item { display: flex; align-items: center; gap: 8px; min-block-size: 26px; }
 .hcard .item .t { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hcard .item .when { color: var(--sadim-card-text-secondary); font-size: 12px; white-space: nowrap; }
-.hcard .foot { margin-block-start: auto; padding: 0; color: var(--sadim-card-text-secondary); font-size: 12px; display: flex; align-items: center; gap: 6px; }
-.hcard .foot a { color: #fff; }
-.hcard .toggle { border-color: rgb(255 255 255 / 0.75); }
-.hcard .toggle::after { background: rgb(255 255 255 / 0.75); }
+.hcard .item .when { color: var(--hcard-text-2); font-size: 13px; white-space: nowrap; }
+.hcard .foot { margin-block-start: auto; padding: 0; color: var(--hcard-text-2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.hcard .foot a { color: var(--hcard-text); }
 .hcard.offer { justify-content: flex-start; }
-.hcard .switchline { display: flex; align-items: center; gap: 10px; margin-block-start: auto; padding: 8px 10px; border-radius: 6px; background: var(--sadim-glass-field); }
+.hcard.offer .sec { font-size: 13px; }
+.hcard .switchline { display: flex; align-items: center; gap: 10px; margin-block-start: auto; padding: 8px 10px; border-radius: 6px; background: var(--hcard-field); }
 .hcard .switchline > span:first-child { flex: 1; }
+/* With Headlines on, its headlines wrap to two lines in the narrow card */
+.hcard.news .item .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* The customise panel: from the inline end, over the page (SYSTEM.md 5.3) */
 .drawer { position: absolute; z-index: 15; inset-block: 8px; inset-inline-end: 8px; inline-size: 340px; padding: 16px; border-radius: 8px; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
@@ -265,34 +275,41 @@ bdi { unicode-bidi: isolate; }
 .drawer h3 { margin: 10px 0 2px; font: 600 13px/20px "Sora", "IBM Plex Sans Arabic", sans-serif; }
 .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .thumbs div { block-size: 56px; border-radius: 6px; background: var(--sadim-muted) center / cover; }
-.thumbs div.on { box-shadow: inset 0 0 0 2px var(--sadim-accent); }
+.thumbs div { position: relative; }
+/* The chosen picture: a check on it, not a line round it (soft fills, no strong borders) */
+.thumbs div.on::after { content: ""; position: absolute; inset-block-start: 6px; inset-inline-end: 6px; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--sadim-accent) center / 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E"); }
 
-/* Compact focus (owner, 2026-12-17) */
-.focus .window .toolbar { margin-block-start: -44px; opacity: 0; }
-.focus .window .strip { display: none; }
-.focus .sidebar { margin-inline-start: calc(-1 * var(--sidebar)); }
-.focus .page, .focus.horizontal .page { margin: var(--sadim-inset); }
-.edgebar { position: absolute; z-index: 18; inset-block: 10px; inset-inline-start: 10px; inline-size: var(--sidebar); padding: 8px; border-radius: 8px; border: 1px solid var(--sadim-glass-line); box-shadow: var(--panel-shadow); display: flex; flex-direction: column; gap: 4px; overflow: hidden; isolation: isolate; }
-.edgebar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
-.edgebar.top { inset-inline: 10px; inset-block: 10px auto; inline-size: auto; flex-direction: row; align-items: center; padding: 6px 8px; }
-.subrows.off { opacity: 0.55; }
-.subrows .srow { padding-inline-start: 32px; border-block-start: 0; padding-block: 8px; }
-/* The address peek: the address field alone, at its own place, over the page */
-.peek { position: absolute; z-index: 18; inset-block-start: 6px; inset-inline-start: 363px; inline-size: 640px; padding: 0; border-radius: 8px; background: var(--sadim-raised); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); overflow: hidden; }
-.peek .urlbar { border-radius: 6px; margin: 4px; }
-.peek-results { padding: 2px 4px 4px; }
-.topreveal { position: absolute; z-index: 18; inset-block-start: 0; inset-inline: 0; isolation: isolate; box-shadow: var(--panel-shadow); }
-.topreveal::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
-.topreveal.horizontal::before { background: var(--sadim-frame); backdrop-filter: none; }
-.minibar { position: absolute; z-index: 18; inset-block-start: 14px; inset-inline-start: 50%; transform: translateX(-50%); inline-size: 560px; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 8px; border: 1px solid var(--sadim-glass-line); box-shadow: var(--panel-shadow); isolation: isolate; }
-:root:dir(rtl) .minibar { transform: translateX(50%); }
-.minibar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 8px; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
-.minibar .urlbar { flex: 1; }
-.hint { position: absolute; z-index: 19; inset-block-start: 18px; inset-inline-start: 18px; max-inline-size: 640px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 8px; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); }
+/* Focus mode: the reading line (owner, 2026-12-17: the address bar stays at the top in both layouts and in Arabic;
+   nothing like Zen's or Arc's hidden sidebar). The toolbar thins to one 32 px line; the page keeps the rest */
+.readline { display: none; }
+.focus .readline { display: flex; align-items: center; gap: 2px; block-size: 32px; padding-inline: 6px; flex: none; transition: opacity var(--dur-open) var(--ease-enter); }
+.focus .window > .toolbar, .focus .window > .strip, .focus .sidebar { display: none; }
+.focus .page, .focus.horizontal .page { margin: 0 var(--sadim-inset) var(--sadim-inset); }
+.readline .tb { inline-size: 28px; block-size: 26px; }
+.urlbar.slim { flex: 0 1 520px; block-size: 24px; font-size: 12px; padding-inline: 2px 10px; background: var(--sadim-muted); }
+.urlbar.slim .id { inline-size: 20px; block-size: 20px; }
+.urlbar.slim .ic { inline-size: 14px; block-size: 14px; }
+/* Tabs fold into a count on a soft violet fill: the one place the mark's violet shows in the line */
+.tabchip { display: inline-flex; align-items: center; gap: 6px; block-size: 24px; margin-inline-start: 4px; padding-inline: 6px 4px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--sadim-accent) 14%, transparent); color: var(--sadim-text); font-size: 12px; }
+.tabchip b { color: var(--sadim-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tabchip .ic { inline-size: 14px; block-size: 14px; color: var(--sadim-text-muted); }
+.tabchip.open { background: color-mix(in srgb, var(--sadim-accent) 24%, transparent); }
+/* The line grown: the full frame over the page; the page under it does not move */
+.grown { position: absolute; z-index: 18; inset-block-start: 0; inset-inline: 0; background: var(--sadim-frame); box-shadow: var(--panel-shadow); isolation: isolate; transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.grownside { position: absolute; z-index: 17; inset-block: 44px 0; inset-inline-start: 0; inline-size: var(--sidebar); display: flex; isolation: isolate; box-shadow: var(--panel-shadow); transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.grownside .sidebar { display: flex; padding-block-start: 8px; inline-size: 100%; }
+.glassy::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sadim-glass); backdrop-filter: blur(24px) saturate(1.5); }
+.grown.glassy { background: none; }
+.grown.hide, .grownside.hide { transform: translateY(-4px); opacity: 0; pointer-events: none; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+.shelf { inset-block-start: 34px; inset-inline-start: 62px; inline-size: 320px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.shelf-search { display: flex; align-items: center; gap: 8px; block-size: 30px; padding-inline: 8px; border-radius: 6px; background: var(--sadim-muted); color: var(--sadim-text-muted); }
+.shelf .pins { margin: 0; }
+.shelf .tabs { flex: none; }
+.lineresults { inset-block-start: 30px; inset-inline-start: calc(50% - 254px); inline-size: 520px; }
+.hint { position: absolute; z-index: 19; inset-block-start: 40px; inset-inline-start: 12px; max-inline-size: 640px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 8px; background: var(--sadim-raised); color: var(--sadim-text); border: 1px solid var(--sadim-line); box-shadow: var(--panel-shadow); }
 :root:dir(rtl) .hint { padding: 6px 14px 6px 6px; }
 .hint .grow { flex: 1; line-height: 20px; }
 kbd { font: 500 12px/18px "Sora", sans-serif; padding: 1px 6px; border-radius: 4px; background: var(--sadim-muted); color: var(--sadim-text); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
-.edgeglow { position: absolute; z-index: 17; inset-block: 0; inset-inline-start: 0; inline-size: 6px; background: var(--sadim-glass-line); }
 .pointer { position: absolute; z-index: 30; inline-size: 18px; block-size: 18px; }
 .callout { position: absolute; z-index: 31; padding: 4px 8px; border-radius: 4px; background: #14151b; color: #fff; font-size: 12px; white-space: nowrap; }
 
@@ -300,22 +317,24 @@ kbd { font: 500 12px/18px "Sora", sans-serif; padding: 1px 6px; border-radius: 4
    the page never animates its size: it takes or gives the space once, before the frame moves in or after it moved out
    (SYSTEM.md 5.7). Every duration is 0 under reduced motion. */
 .window .toolbar, .window .sidebar, .window .strip { transition: transform var(--dur-close) var(--ease-exit), opacity var(--dur-close) var(--ease-exit); }
-.out .window .toolbar, .out .window .strip { transform: translateY(-100%); opacity: 0; }
+.out .window .toolbar, .out .window .strip { transform: translateY(-50%); opacity: 0; }
 .out .window .sidebar { transform: translateX(-100%); opacity: 0; }
 :root:dir(rtl) .out .window .sidebar { transform: translateX(100%); }
 .in .window .toolbar, .in .window .sidebar, .in .window .strip { transition-duration: var(--dur-open); transition-timing-function: var(--ease-enter); }
-/* Edge reveal: 200 ms in after a 200 ms dwell, 150 ms out after 300 ms away; over the page, which does not move */
-.edgebar, .topreveal { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
-.edgebar.hide { transform: translateX(calc(-100% - 16px)); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
-:root:dir(rtl) .edgebar.hide { transform: translateX(calc(100% + 16px)); }
-.topreveal.hide { transform: translateY(-100%); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
-/* Address peek and the first-use hint: the Notice row, 200 ms in, 150 ms out, opacity and 4 px */
-.peek, .hint { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
-.peek.hide, .hint.hide { transform: translateY(-4px); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
-/* Menus and panels [CONFIRM]: 150 ms opacity and 4 px from the anchor on open; closing is instant */
+/* The grown line: 200 ms in after the pointer rests 200 ms on the line, 150 ms out after 300 ms away (rules above) */
+/* The first-use hint: the Notice row, 200 ms in, 150 ms out, opacity and 4 px */
+.hint { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
+.hint.hide { transform: translateY(-4px); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
+/* Menus and panels (owner, 2026-12-17): 150 ms opacity and 4 px from the anchor on open; closing is instant */
 .pop { transition: transform var(--dur-menu) var(--ease-enter), opacity var(--dur-menu) var(--ease-enter); }
 .pop.hide { transform: translateY(-4px); opacity: 0; transition: none; }
 /* The customise panel: from the inline end, 200 ms in, 150 ms out */
 .drawer { transition: transform var(--dur-open) var(--ease-enter), opacity var(--dur-open) var(--ease-enter); }
 .drawer.hide { transform: translateX(calc(100% + 16px)); opacity: 0; transition-duration: var(--dur-close); transition-timing-function: var(--ease-exit); }
 :root:dir(rtl) .drawer.hide { transform: translateX(calc(-100% - 16px)); }
+
+/* Where toolbar popups and the tab menu open: under the toolbar, which sits under the tab strip in the horizontal
+   layout (the default) and at the top of the window in the sidebar layout */
+body.vertical { --pop-top: 40px; --tabmenu-top: 118px; --tabmenu-x: 170px; }
+body.horizontal { --pop-top: 80px; --tabmenu-top: 36px; --tabmenu-x: 420px; }
+

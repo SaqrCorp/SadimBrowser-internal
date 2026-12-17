@@ -154,6 +154,8 @@ for (const name of [
   'app-window', // Address bar action: end split view; main menu: New window
   'book-open-text', // Address bar action: reader view
   'bookmark', // Main menu: Bookmarks
+  'bookmark-minus', // Address bar action: remove this page from Read later
+  'bookmark-plus', // Address bar action and page context menu: save this page to read later
   'calendar-days', // Address bar action: Hijri date settings
   'circle-question-mark', // Main menu: Help
   'clock', // Main menu: History
@@ -167,6 +169,7 @@ for (const name of [
   'key-round', // Main menu: Passwords
   'languages', // Address bar action: translate this page; main menu: Translate page
   'layers', // Main menu: Tab groups
+  'library-big', // Address bar action: open the Read later list
   'message-square-text', // Sidebar: the chatbot entry (Wasl's web app), set apart from the Wasl panel's mark (row I17)
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
   'panel-top', // Address bar action: tabs above the address bar

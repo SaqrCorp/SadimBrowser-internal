@@ -7,10 +7,10 @@ preferences are at the end of `settings/prefs.js`.
 
 ## 1. Decision
 
-- Since the owner's decision of 2026-12-16 a new profile starts with Firefox's vertical tabs laid out like Arc
-  (`sidebar.verticalTabs` true), on glass over the picture of the day, as Brave's and Zen's vertical tab windows
-  start focused on the page (`docs/design/SYSTEM.md` section 1.4). Until then tabs started above the address bar, as in
-  Firefox, Chrome, Edge and Safari; that layout stays one switch away.
+- Tabs start above the address bar (horizontal), as in Firefox, Chrome, Edge and Safari. A new profile has
+  `sidebar.verticalTabs` false. The sidebar default this branch tried on 2026-12-16 was withdrawn on 2026-12-17 to
+  match public `main` and `.agents/memory/two-tab-layouts.md`; the sidebar layout, on glass over the picture of the
+  day (`docs/design/SYSTEM.md` section 1.4), is one switch away.
 - The sidebar layout is Firefox's vertical tabs, laid out like Arc in the sidebar only: pinned tabs as a grid of icons,
   tab groups as folders, spaces at the bottom, and a compact mode that hides the sidebar until the pointer reaches the
   window's edge. The address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16:

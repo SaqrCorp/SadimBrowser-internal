@@ -36,28 +36,24 @@ class FreshProfile(unittest.TestCase):
     def setUpClass(cls):
         cls.prefs = final_prefs()
 
-    def test_sidebar_tabs(self):
-        # The Arc-style sidebar is the default (owner, 2026-12-16); the toolbar is given in the vertical shape, and
-        # the tab strip Firefox restores on the switch to tabs above the address bar is given too.
-        self.assertIs(self.prefs["sidebar.verticalTabs"], True)
+    def test_horizontal_tabs(self):
+        # Tabs above the address bar are the default, the Arc-style sidebar one switch away
+        # (.agents/memory/two-tab-layouts.md, 2026-12-17).
+        self.assertIs(self.prefs["sidebar.verticalTabs"], False)
         # The address bar stays in the toolbar at the top (owner, 2026-12-16): no setting moves it into the sidebar.
         self.assertNotIn("sadim.tabs.addressInSidebar", self.prefs)
-        self.assertIn("urlbar-container", json.loads(self.prefs["browser.uiCustomization.state"])["placements"]["nav-bar"])
         self.assertIs(self.prefs["sadim.tabs.compact"], False)
         placements = json.loads(self.prefs["browser.uiCustomization.state"])["placements"]
-        self.assertEqual(placements["vertical-tabs"], ["tabbrowser-tabs"])
-        self.assertEqual(placements["TabsToolbar"], [])
-        self.assertNotIn("new-tab-button", placements["nav-bar"])
-        strip = json.loads(self.prefs["browser.uiCustomization.horizontalTabstrip"])
-        self.assertEqual(strip[0], "tabbrowser-tabs")
-        self.assertIn("new-tab-button", strip)
+        self.assertIn("urlbar-container", placements["nav-bar"])
+        self.assertIn("tabbrowser-tabs", placements["TabsToolbar"])
+        self.assertEqual(placements["vertical-tabs"], [])
 
     def test_tab_layout_is_set_once(self):
         text = (REPO / "settings/prefs.js").read_text(encoding="utf-8")
-        for name in ("sidebar.verticalTabs", "browser.uiCustomization.state", "browser.uiCustomization.horizontalTabstrip"):
+        for name in ("sidebar.verticalTabs", "browser.uiCustomization.state"):
             self.assertEqual(text.count(f'pref("{name}"'), 1, name)
 
-    def test_first_run_preselects_sidebar_tabs(self):
+    def test_first_run_preselects_horizontal_tabs(self):
         for screen in json.loads((REPO / "settings/firstrun.json").read_text(encoding="utf-8")):
             for tile in screen.get("content", {}).get("tiles", []) or []:
                 if not isinstance(tile, dict):
@@ -65,10 +61,10 @@ class FreshProfile(unittest.TestCase):
                 choices = {d["id"]: d for d in tile.get("data", [])}
                 if "top" not in choices:
                     continue
-                self.assertEqual(tile["selected"], "side", screen["id"])
-                self.assertEqual(tile["data"][0]["id"], "side", screen["id"])
-                self.assertIs(choices["side"]["action"]["data"]["pref"]["value"], True)
+                self.assertEqual(tile["selected"], "top", screen["id"])
+                self.assertEqual(tile["data"][0]["id"], "top", screen["id"])
                 self.assertIs(choices["top"]["action"]["data"]["pref"]["value"], False)
+                self.assertIs(choices["side"]["action"]["data"]["pref"]["value"], True)
 
     def test_no_empty_bookmarks_toolbar(self):
         self.assertEqual(self.prefs["browser.toolbars.bookmarks.visibility"], "never")

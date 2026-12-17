@@ -1,6 +1,7 @@
 /*
  * Sadim everywhere (owner, 2026-12-17): every screen in one style. Each screen is a function returning the frame's
- * options; frame() draws the window in the sidebar layout (default) or the horizontal one (&layout=horizontal).
+ * options; frame() draws the window in the horizontal layout (default, tabs above the address bar) or the sidebar one
+ * (&layout=vertical), as .agents/memory/two-tab-layouts.md says.
  * Words are Sadim's own, in English and Arabic; icons are Saqr Icons (assets/icons.js).
  */
 (() => {
@@ -87,15 +88,16 @@
       ${o.private ? "" : `<span class="space on" title="${t("Main", "الرئيسية")}">${icon("house")}</span>`}</div>`;
   }
   function frame(o) {
-    const layout = q.get("layout") === "horizontal" || o.layout === "horizontal" ? "horizontal" : "sidebar";
+    const want = o.layout || q.get("layout") || "horizontal";
+    const layout = want === "vertical" || want === "sidebar" ? "sidebar" : "horizontal";
     o.layout = layout;
     document.body.className = [layout === "horizontal" ? "horizontal" : "vertical", o.focus ? "focus" : ""].join(" ");
     if (o.private) root.classList.add("private");
     const tool = o.toolpanel ? `<aside class="toolpanel ${o.toolEnd ? "end" : ""}">${o.toolpanel}</aside>` : "";
     const pageCls = o.split ? "page split" : "page";
     const body = layout === "horizontal"
-      ? `${strip(o)}${toolbar(o)}<div class="below">${o.toolEnd ? "" : tool}<main class="${pageCls}">${o.page}</main>${o.toolEnd ? tool : ""}</div>`
-      : `${toolbar(o)}<div class="below">${sidebar(o)}${o.toolEnd ? "" : tool}<main class="${pageCls}">${o.page}</main>${o.toolEnd ? tool : ""}</div>`;
+      ? `${readLine(o)}${strip(o)}${toolbar(o)}<div class="below">${o.toolEnd ? "" : tool}<main class="${pageCls}">${o.page}</main>${o.toolEnd ? tool : ""}</div>`
+      : `${readLine(o)}${toolbar(o)}<div class="below">${sidebar(o)}${o.toolEnd ? "" : tool}<main class="${pageCls}">${o.page}</main>${o.toolEnd ? tool : ""}</div>`;
     return `<div class="frame-picture" aria-hidden="true"></div><div class="window">${body}</div>${o.overlay || ""}`;
   }
 
@@ -126,7 +128,7 @@
       <div class="item">${fav("youtube")}<span class="t" dir="ltr">IBM Plex Sans Arabic: designing</span><span class="when">${t("closed 2 h ago", "أُغلق قبل ساعتين")}</span></div>
       <div class="foot">${icon("bookmark")}${t("Read later works offline", "اقرأ لاحقًا يعمل دون اتصال")}</div></section>`;
     const news = o.news
-      ? `<section class="hcard"><h3>${icon("newspaper")}${t("Headlines from Nour", "عناوين من نور")}<span class="more">${icon("ellipsis")}</span></h3>
+      ? `<section class="hcard news"><h3>${icon("newspaper")}${t("Headlines from Nour", "عناوين من نور")}<span class="more">${icon("ellipsis")}</span></h3>
         <div class="item"><span class="t">${t("Egypt opens Line 4's first stations to riders", "مصر تفتح أولى محطات الخط الرابع للركاب")}</span></div>
         <div class="sec">Reuters · ${t("1 h", "ساعة")}</div>
         <div class="item"><span class="t">${t("Arabic fonts get better hinting in browsers", "تحسين عرض الخطوط العربية في المتصفحات")}</span></div>
@@ -185,12 +187,12 @@
       <section class="card"><h3>${t("Start-up", "البدء")}</h3>
         ${srow(t("Open your tabs from last time", "افتح تبويبات المرة السابقة"), t("Spaces and pinned tabs always come back", "المساحات والتبويبات المثبّتة تعود دائمًا"), tog(true))}</section>
       <section class="card"><h3>${t("Browser layout", "تخطيط المتصفح")}</h3>
-        ${srow(t("Tabs", "التبويبات"), t("Change it any time from the tab menu too", "غيّره متى شئت من قائمة التبويب أيضًا"), `<span class="seg"><span class="on">${t("At the side", "على الجانب")}</span><span>${t("Across the top", "في الأعلى")}</span></span>`)}
-        ${srow(FOCUS.name, t("Hide the sidebar and toolbar until you need them. Off until you turn it on.", "أخفِ الشريط الجانبي وشريط الأدوات حتى تحتاجهما. مطفأ حتى تشغّله."), `${kbd(FOCUS.key)}${tog(false)}`)}
+        ${srow(t("Tabs", "التبويبات"), t("Change it any time from the tab menu too", "غيّره متى شئت من قائمة التبويب أيضًا"), `<span class="seg"><span class="on">${t("Across the top", "في الأعلى")}</span><span>${t("At the side", "على الجانب")}</span></span>`)}
+        ${srow(FOCUS.name, t("Thin the toolbar to one line with the address while you read. Off until you turn it on.", "اجعل شريط الأدوات سطرًا واحدًا فيه العنوان وأنت تقرأ. مطفأ حتى تشغّله."), `${kbd(FOCUS.key)}${tog(false)}`)}
         <div class="subrows off">
-        ${srow(t("Show them when the pointer rests at the edge", "أظهرهما حين يستقر المؤشر عند الحافة"), "", tog(true))}
-        ${srow(t("Show them with a swipe from the edge", "أظهرهما بالسحب من الحافة"), t("Two fingers on a trackpad, or one on a touch screen", "بإصبعين على لوحة اللمس أو بإصبع على شاشة اللمس"), tog(true))}
-        ${srow(t("Show them with a mouse gesture", "أظهرهما بإيماءة الفأرة"), t("Hold the right button and move up", "اضغط الزر الأيمن مطوّلًا وحرّك إلى أعلى"), tog(false))}</div></section>
+        ${srow(t("Show your tabs and tools when the pointer rests on the line", "أظهر التبويبات والأدوات حين يستقر المؤشر على السطر"), "", tog(true))}
+        ${srow(t("Show them with a swipe down from the top", "أظهرها بالسحب إلى أسفل من أعلى النافذة"), t("Two fingers on a trackpad, or one on a touch screen", "بإصبعين على لوحة اللمس أو بإصبع على شاشة اللمس"), tog(true))}
+        ${srow(t("Show the sidebar when the pointer rests at the window's edge", "أظهر الشريط الجانبي حين يستقر المؤشر عند حافة النافذة"), t("Tabs at the side only. The address stays at the top either way.", "للتبويبات على الجانب فقط. يبقى العنوان في الأعلى في الحالتين."), tog(false))}</div></section>
       <section class="card"><h3>${t("Bring your browser with you", "انقل متصفحك معك")}</h3>
         ${srow(t("Import from Arc, Chrome, Edge, Brave or Firefox", "استورد من Arc أو Chrome أو Edge أو Brave أو Firefox"), t("Bookmarks, history, passwords, and Arc's spaces", "العلامات والسجل وكلمات السر، ومساحات Arc"), `<span class="btn">${t("Import", "استورد")}</span>`)}</section>
       </main></div>`;
@@ -230,7 +232,7 @@
 
   const ROW = (ic, label, k = "", cls = "") => `<div class="row ${cls}">${ic ? (ic.startsWith("<") ? ic : icon(ic)) : `<span class="ic"></span>`}<span class="grow">${label}</span>${k ? `<span class="k">${k}</span>` : ""}</div>`;
   const SUB = (ic, label) => `<div class="row">${icon(ic)}<span class="grow">${label}</span><span class="chev">${icon("chevron-right")}</span></div>`;
-  const anchorEnd = (px) => `inset-block-start:40px;inset-inline-end:${px}px`;
+  const anchorEnd = (px) => `inset-block-start:var(--pop-top);inset-inline-end:${px}px`;
 
   /* The main menu: grouped, shortcuts beside, Sadim's own quick window and compact focus */
   function mainMenu() {
@@ -251,8 +253,7 @@
   }
   /* The tab menu: grouped by what you want to do with the tab, compact focus at the end */
   function tabMenu() {
-    const at = q.get("lang") === "ar" ? "inset-inline-start:170px" : "inset-inline-start:170px";
-    return `<div class="pop" style="inset-block-start:118px;${at};inline-size:340px">
+    return `<div class="pop" style="inset-block-start:var(--tabmenu-top);inset-inline-start:var(--tabmenu-x);inline-size:340px">
       ${ROW("plus", t("New tab after this one", "تبويب جديد بعد هذا"))}${ROW("copy", t("Duplicate", "كرّر"))}${ROW("rotate-cw", t("Reload", "أعد التحميل"), "Ctrl+R")}
       <div class="rule"></div>
       ${SUB("folder", t("Move to a tab group", "انقل إلى مجموعة تبويبات"))}${SUB("layers", t("Move to a space", "انقل إلى مساحة"))}${ROW("columns-2", t("Show beside this tab", "اعرضه بجوار هذا التبويب"))}${ROW("pin", t("Pin", "ثبّت"))}
@@ -280,7 +281,7 @@
 
   function sitePanel() {
     const cat = (k, v) => `<div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;background:var(--sadim-muted)"><span>${k}</span><b style="font-variant-numeric:tabular-nums">${n(v)}</b></div>`;
-    return `<div class="pop" style="inset-block-start:40px;inset-inline-start:363px;inline-size:360px;padding:8px">
+    return `<div class="pop" style="inset-block-start:var(--pop-top);inset-inline-start:363px;inline-size:360px;padding:8px">
       <div class="row" style="padding:8px">${fav("wikipedia")}<span class="grow"><b class="ltr">${t("en.wikipedia.org", "ar.wikipedia.org")}</b><span class="sub">${icon("lock")} ${t("Secure connection", "اتصال آمن")}</span></span><span class="chev">${icon("chevron-right")}</span></div>
       <div class="rule"></div>
       <div class="row">${icon("shield-check")}<span class="grow"><b>${t("SShield on this site", "SShield على هذا الموقع")}</b><span class="sub">${t("Standard: ads, trackers and harmful sites", "قياسي: الإعلانات والمتتبّعات والمواقع الضارة")}</span></span><span class="toggle on"></span></div>
@@ -355,12 +356,12 @@
 
   function firstRun(step) {
     const dots = `<span style="display:flex;gap:6px" aria-label="${t(`Step ${step} of 3`, `الخطوة ${step} من 3`)}">${[1, 2, 3].map((i) => `<i style="inline-size:${i === step ? 18 : 6}px;block-size:6px;border-radius:3px;background:${i === step ? "var(--sadim-accent)" : "var(--sadim-line-strong)"}"></i>`).join("")}</span>`;
-    const choice = (on, label, art = "") => `<div style="display:grid;gap:8px;padding:12px;border-radius:8px;background:var(--sadim-muted);${on ? "box-shadow:inset 0 0 0 2px var(--sadim-accent)" : ""}">${art}<span style="display:flex;align-items:center;gap:8px"><span class="radio ${on ? "on" : ""}"></span>${label}</span></div>`;
+    const choice = (on, label, art = "") => `<div style="display:grid;gap:8px;padding:12px;border-radius:8px;background:${on ? "color-mix(in srgb, var(--sadim-accent) 12%, var(--sadim-muted))" : "var(--sadim-muted)"}">${art}<span style="display:flex;align-items:center;gap:8px"><span class="radio ${on ? "on" : ""}"></span>${label}</span></div>`;
     const mini = (side) => `<div style="block-size:70px;border-radius:6px;background:var(--sadim-frame);display:grid;grid-template-columns:${side ? "34px 1fr" : "1fr"};grid-template-rows:${side ? "12px 1fr" : "10px 12px 1fr"};gap:3px;padding:4px">${side ? `<i style="grid-column:1/3;background:var(--sadim-raised);border-radius:3px"></i><i style="display:grid;gap:3px;background:none"><b style="background:var(--sadim-raised);border-radius:2px;block-size:7px"></b><b style="background:var(--sadim-hover);border-radius:2px;block-size:7px"></b><b style="background:var(--sadim-hover);border-radius:2px;block-size:7px"></b></i>` : `<i style="background:var(--sadim-raised);border-radius:2px;inline-size:40%"></i><i style="background:var(--sadim-raised);border-radius:3px"></i>`}<i style="background:var(--sadim-page);border-radius:4px"></i></div>`;
     let body = "";
     if (step === 1) body = `<h1>${t("Welcome to Sadim", "مرحبًا بك في سديم")}</h1><p class="muted">${t("Choose a language and where your tabs go. You can change both later.", "اختر لغة الواجهة ومكان التبويبات. يمكنك تغييرهما لاحقًا.")}</p>
       <b>${t("Language", "اللغة")}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${choice(q.get("lang") === "ar", "العربية")}${choice(q.get("lang") !== "ar", "English")}</div>
-      <b>${t("Tabs", "التبويبات")}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${choice(true, t("At the side", "على الجانب"), mini(true))}${choice(false, t("Across the top", "في الأعلى"), mini(false))}</div>
+      <b>${t("Tabs", "التبويبات")}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${choice(true, t("Across the top", "في الأعلى"), mini(false))}${choice(false, t("At the side", "على الجانب"), mini(true))}</div>
       <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--sadim-muted)">${icon("folder-open")}<span style="flex:1">${t("Arc is on this computer. Bring its spaces and pinned tabs?", "يوجد Arc على هذا الجهاز. أتنقل مساحاته وتبويباته المثبّتة؟")}</span><span class="btn small">${t("Import", "استورد")}</span></div>`;
     if (step === 2) body = `<h1>${t("Open links in Sadim?", "أتريد فتح الروابط في سديم؟")}</h1><p class="muted">${t("Links you open in other apps will open here, in your spaces, with SShield on.", "ستُفتح هنا الروابط التي تفتحها من التطبيقات الأخرى، في مساحاتك، وSShield يعمل.")}</p>
       <div style="display:grid;gap:8px;padding:14px;border-radius:8px;background:var(--sadim-muted)"><span style="display:flex;align-items:center;gap:10px">${icon("mail")}<span class="grow">${t("A link in your mail app", "رابط في تطبيق البريد")}</span>${icon("arrow-right")}${MARK}<span>${t("Sadim", "سديم")}</span></span></div>`;
@@ -424,7 +425,7 @@
 
   function tabSearch() {
     const g = (h) => `<div class="row muted" style="font-size:12px;min-block-size:24px;padding-block:2px">${h}</div>`;
-    return `<div class="pop" style="inset-block-start:40px;inset-inline-start:calc(50% - 300px);inline-size:640px;padding:6px">
+    return `<div class="pop" style="inset-block-start:var(--pop-top);inset-inline-start:calc(50% - 300px);inline-size:640px;padding:6px">
       ${g(t("Open tabs", "التبويبات المفتوحة"))}
       <div class="row hover">${fav("wikipedia")}<span class="grow">${t("Cairo Metro - Wikipedia", "مترو القاهرة - ويكيبيديا")}</span><span class="k">${t("Switch", "انتقل")}</span></div>
       <div class="row">${fav("aljazeera")}<span class="grow" dir="rtl">الجزيرة نت: آخر الأخبار</span><span class="k">${t("Work space", "مساحة العمل")}</span></div>
@@ -454,23 +455,48 @@
       <div style="flex:1;padding:20px 24px;background:var(--sadim-page)"><h3 style="margin:0 0 10px;font:600 20px/28px Sora,sans-serif" dir="ltr">margin-inline-start</h3><p dir="ltr" style="margin:0;line-height:22px">The margin-inline-start CSS property defines the logical inline start margin of an element, which maps to a physical margin depending on the element's writing mode, directionality, and text orientation.</p></div></div>`;
   }
 
-  /* ---------- compact focus ---------- */
+  /* ---------- focus mode: the reading line (owner, 2026-12-17: the address bar stays at the top, never like Zen or Arc) ----------
+   * The toolbar thins to one 32 px line at the top of the window: back, reload, the tab count, the address (host only),
+   * leave and the menu. Tabs fold into the count; it opens the tab shelf under it. Pointing at the line for 200 ms, a swipe
+   * down from the top or Ctrl+Alt+Z grows the full toolbar (and the tab strip or the sidebar) over the page. The address is
+   * always on screen and typing works in it without growing anything. */
+  const tabCount = (o) => (o.tabs || [NEWTAB, ...TABS.slice(0, 5)]).length + (o.private ? 0 : PINS.length);
+  function readLine(o) {
+    const tab = o.tab || {};
+    const chip = `<button class="tabchip ${o.shelf ? "open" : ""}" title="${t(`${tabCount(o)} tabs: show them`, `${tabCount(o)} تبويبات: اعرضها`)}">${tab.newtab ? MARK : tab.about ? MARK : fav(tab.site || "wikipedia")}<b>${n(tabCount(o))}</b>${icon("chevron-down")}</button>`;
+    const url = o.typing != null
+      ? `<div class="urlbar slim typing"><span class="id">${icon("search")}</span><span>${o.typing}</span></div>`
+      : tab.newtab || !tab.host
+        ? `<div class="urlbar slim"><span class="id">${icon("search")}</span><span class="ph">${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}</span></div>`
+        : `<div class="urlbar slim"><span class="id">${icon("lock")}</span><span class="host ltr">${tab.host}</span></div>`;
+    return `<div class="readline">${tb("arrow-left", t("Back", "رجوع"))}${tb("rotate-cw", t("Reload", "أعد التحميل"))}${chip}
+      <span class="spring"></span>${url}<span class="spring"></span>
+      ${o.downloadsOpen ? tb("download", t("Downloads", "التنزيلات")) : ""}${tb("minimize-2", `${FOCUS.leave} (${FOCUS.key})`)}${tb("menu", t("Menu", "القائمة"))}</div>`;
+  }
   function focusHint() {
-    return `<div class="hint">${icon("maximize")}<span class="grow">${t(`Focus mode is on. Move to the edge of the window to see your tabs, or press ${kbd(FOCUS.key)} to leave.`, `وضع التركيز مُفعَّل. حرّك المؤشر إلى حافة النافذة لترى تبويباتك، أو اضغط ${kbd(FOCUS.key)} للخروج.`)}</span><span class="btn small">${FOCUS.leave}</span>${tb("x", t("Close", "أغلق"))}</div>`;
+    return `<div class="hint">${icon("fold-vertical")}<span class="grow">${t(`Focus mode is on. The address stays here. Point at this line to see your tabs and tools, or press ${kbd(FOCUS.key)} to leave.`, `وضع التركيز مُفعَّل. يبقى العنوان هنا. أشِر إلى هذا السطر لترى تبويباتك وأدواتك، أو اضغط ${kbd(FOCUS.key)} للخروج.`)}</span><span class="btn small">${FOCUS.leave}</span>${tb("x", t("Close", "أغلق"))}</div>`;
   }
-  function edgeSidebar() {
+  /* The line grown: the full frame over the page, the page under it does not move */
+  function grown(o) {
+    const g = { ...o, focus: false };
+    return o.layout === "horizontal"
+      ? `<div class="grown">${strip(g)}${toolbar(g)}</div>`
+      : `<div class="grown glassy">${toolbar(g)}</div><div class="grownside glassy">${sidebar(g)}</div>`;
+  }
+  /* The tab shelf: the count opens it, like a menu (150 ms in, closes at once) */
+  function tabShelf(o) {
     const pins = PINS.map((s) => `<div class="pin">${fav(s)}</div>`).join("");
-    return `<div class="edgebar"><div style="display:flex;align-items:center;gap:2px;margin-block-end:4px">${tb("arrow-left", t("Back", "رجوع"))}${tb("rotate-cw", t("Reload", "أعد التحميل"))}<span class="spring"></span>${tb("maximize", FOCUS.leave, "pressed")}</div>
-      <div class="urlbar" style="flex:none;margin-block-end:6px"><span class="id">${icon("lock")}</span><span class="host ltr">${t("en.wikipedia.org", "ar.wikipedia.org")}</span></div>
-      <div class="pins">${pins}</div><div class="tabs">${[NEWTAB, ...TABS.slice(0, 5)].map((tab, i) => tabRow(tab, i === 1)).join("")}</div>${sideFoot({})}</div>`;
+    return `<div class="pop shelf"><div class="shelf-search">${icon("search")}<span class="ph">${t("Search tabs", "ابحث في التبويبات")}</span></div>
+      <div class="pins">${pins}</div>
+      <div class="tabs">${(o.tabs || [NEWTAB, ...TABS.slice(0, 5)]).map((tab, i) => tabRow(tab, i === (o.sel ?? 0))).join("")}</div>
+      <div class="rule"></div><div class="row">${icon("plus")}<span class="grow">${t("New tab", "تبويب جديد")}</span><span class="k">Ctrl+T</span></div></div>`;
   }
-  /* The address peek (Ctrl+L, Alt+D, F6, Ctrl+K): the address field alone, over the page where it always sits */
-  function addressPeek() {
-    const res = (ic, label, k) => `<div class="row">${ic}<span class="grow">${label}</span>${k ? `<span class="k">${k}</span>` : ""}</div>`;
-    return `<div class="peek"><div class="urlbar typing"><span class="id">${icon("search")}</span><span>${t("cairo metro line 4", "الخط الرابع مترو القاهرة")}</span></div>
-      <div class="peek-results">${res(`<img class="fav" src="assets/sites/nour.png" alt="">`, t("cairo metro line 4 <span class='muted'>· Search with Nour</span>", "الخط الرابع مترو القاهرة <span class='muted'>· ابحث في نور</span>"))}
+  /* Typing in the line: results open under it, the line does not grow */
+  function lineResults() {
+    const res = (ic, label) => `<div class="row">${ic}<span class="grow">${label}</span></div>`;
+    return `<div class="pop lineresults">${res(`<img class="fav" src="assets/sites/nour.png" alt="">`, t("cairo metro line 4 <span class='muted'>· Search with Nour</span>", "الخط الرابع مترو القاهرة <span class='muted'>· ابحث في نور</span>"))}
       ${res(fav("wikipedia"), t("Cairo Metro Line 4 - Wikipedia", "الخط الرابع لمترو القاهرة - ويكيبيديا"))}
-      ${res(icon("clock"), t("cairo metro map", "خريطة مترو القاهرة"))}</div></div>`;
+      ${res(icon("clock"), t("cairo metro map", "خريطة مترو القاهرة"))}</div>`;
   }
   const pointerAt = (x, y, label) => `<svg class="pointer" style="inset-block-start:${y}px;inset-inline-start:${x}px" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-8L20 10z" fill="#fff" stroke="#14151b" stroke-width="1.5"/></svg>${label ? `<span class="callout" style="inset-block-start:${y + 20}px;inset-inline-start:${x + 14}px">${label}</span>` : ""}`;
 
@@ -478,7 +504,7 @@
   const SCREENS = {
     newtab: () => frame({ tab: NEWTAB, page: home() }),
     "newtab-on": () => frame({ tab: NEWTAB, page: home({ news: true, regional: true }) }),
-    "newtab-horizontal": () => frame({ layout: "horizontal", tab: NEWTAB, page: home() }),
+    "newtab-sidebar": () => frame({ layout: "vertical", tab: NEWTAB, page: home() }),
     customise: () => frame({ tab: NEWTAB, page: home() + customise() }),
     "settings-general": () => frame({ tab: { about: "about:settings" }, tabs: [{ mark: MARK, title: t("Settings", "الإعدادات") }, ...TABS.slice(0, 5)], page: settingsGeneral() }),
     "settings-privacy": () => frame({ tab: { about: "about:settings#privacy" }, tabs: [{ mark: MARK, title: t("Settings", "الإعدادات") }, ...TABS.slice(0, 5)], page: settingsPrivacy() }),
@@ -487,7 +513,7 @@
     tabmenu: () => frame({ tab: wiki, sel: 1, hoverTab: 1, page: article(), overlay: tabMenu() }),
     sitepanel: () => frame({ tab: wiki, sel: 1, idOpen: true, page: article(), overlay: sitePanel() }),
     downloads: () => frame({ tab: wiki, sel: 1, page: article(), downloadsOpen: true, overlay: downloadsPanel() }),
-    history: () => frame({ tab: wiki, panel: "history", sidebarHtml: historyPanel(), page: article() }),
+    history: () => frame({ layout: "vertical", tab: wiki, panel: "history", sidebarHtml: historyPanel(), page: article() }),
     find: () => frame({ tab: wiki, sel: 1, page: article(true) + findBar() }),
     private: () => frame({ private: true, tab: NEWTAB, tabs: [{ newtab: true, mark: `<img class="fav" src="../../../brand/sadim/sadim-mark-white.svg" alt="">`, title: t("New private tab", "تبويب خاص جديد") }], page: privatePage(false) }),
     tor: () => frame({ private: true, tor: true, tab: { about: "about:sadim-tor" }, tabs: [{ mark: icon("globe-lock"), title: t("Private window with Tor", "نافذة خاصة عبر تور") }], page: privatePage(true) }),
@@ -502,18 +528,20 @@
       page: `<div class="pane active"><div class="pane-bar">${fav("wikipedia")}<span class="ltr">${t("en.wikipedia.org", "ar.wikipedia.org")}</span><span class="spring"></span>${icon("x")}</div><div style="position:relative;block-size:100%">${article()}</div></div><div class="pane"><div class="pane-bar">${fav("mdn")}<span class="ltr">developer.mozilla.org</span><span class="spring"></span>${icon("x")}</div><div class="doc" dir="ltr" style="inset-block-start:28px"><h1>CSS logical properties</h1><p>Logical properties and values provide the ability to control layout through logical, rather than physical, direction and dimension mappings.</p><p>margin-inline-start, padding-block-end and inset-inline mirror on their own in right-to-left text.</p></div></div>` }),
     tabsearch: () => frame({ tab: wiki, sel: 1, typing: ">", page: article(), overlay: tabSearch() }),
     reader: () => frame({ tab: { host: t("en.wikipedia.org", "ar.wikipedia.org"), path: "", about: null }, sel: 1, page: readerPage() }),
-    horizontal: () => frame({ layout: "horizontal", tab: wiki, sel: 1, page: article() }),
+    sidebar: () => frame({ layout: "vertical", tab: wiki, sel: 1, page: article() }),
     quickwindow: () => frame({ tab: wiki, sel: 1, page: article() + `<div style="position:absolute;inset:0;background:rgb(0 0 0 / 0.08)"></div>`, overlay: quickWindow() }),
     focus: () => frame({ focus: true, tab: wiki, sel: 1, page: article() }),
     "focus-hint": () => frame({ focus: true, tab: wiki, sel: 1, page: article(), overlay: focusHint() }),
-    "focus-reveal": () => frame({ focus: true, tab: wiki, sel: 1, page: article(), overlay: edgeSidebar() + pointerAt(q.get("lang") === "ar" ? 1340 : 4, 300) }),
-    "focus-peek": () => frame({ focus: true, tab: wiki, sel: 1, page: article(), overlay: addressPeek() }),
-    "focus-horizontal": () => { const o = { layout: "horizontal", focus: true, tab: wiki, sel: 1, page: article() }; const html = frame(o); return html + `<div class="topreveal horizontal">${strip(o)}${toolbar(o)}</div>` + pointerAt(683, 2); },
+    "focus-grow": () => { const o = { layout: "horizontal", focus: true, tab: wiki, sel: 1, page: article() }; const html = frame(o); return html + grown(o) + pointerAt(700, 14); },
+    "focus-tabs": () => frame({ focus: true, shelf: true, tab: wiki, sel: 1, page: article(), overlay: tabShelf({ sel: 1 }) }),
+    "focus-typing": () => frame({ focus: true, tab: wiki, sel: 1, typing: t("cairo metro line 4", "الخط الرابع مترو القاهرة"), page: article(), overlay: lineResults() }),
+    "focus-sidebar": () => frame({ layout: "vertical", focus: true, tab: wiki, sel: 1, page: article() }),
+    "focus-sidebar-grow": () => { const o = { layout: "vertical", focus: true, tab: wiki, sel: 1, page: article() }; const html = frame(o); return html + grown(o) + pointerAt(700, 14); },
     pagemenu: () => frame({ tab: wiki, sel: 1, page: article(), overlay: pageMenu() }),
   };
   if (!SCREENS[screen]) throw new Error(`no screen "${screen}"`);
   Mock.render(SCREENS[screen]());
   window.SCREEN_NAMES = Object.keys(SCREENS);
   // For the motion recordings (tools/record-motion.mjs): pieces a script can add to the page
-  window.EV = { addressPeek, focusHint, edgeSidebar, FOCUS };
+  window.EV = { focusHint, grown, tabShelf, FOCUS, wiki };
 })();

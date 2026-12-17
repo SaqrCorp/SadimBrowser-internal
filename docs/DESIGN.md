@@ -38,10 +38,11 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
 
 - **One toolbar row** on desktop: the sidebar button, back, forward, reload, the address bar between Firefox's two
   springs, downloads (once there is one), extensions, the menu (`browser.uiCustomization.state` in
-  `settings/prefs.js`). Settings opens from the main menu only. Since the owner's decision of 2026-12-16 tabs start
-  in Firefox's sidebar at the inline start, laid out like Arc (the address field on top, pinned tabs as a grid, the
-  tab list, history, bookmarks and Wasl, then spaces at the bottom); one switch puts them above the address bar
-  (owner, 2026-12-11 for both layouts; `docs/research/tab-layouts.md`). Tab groups in the sidebar show the folder
+  `settings/prefs.js`). Settings opens from the main menu only. Tabs start above the address bar (2026-12-17,
+  back in line with public `main` and `.agents/memory/two-tab-layouts.md`); one switch moves them into Firefox's
+  sidebar at the inline start, laid out like Arc (pinned tabs as a grid, the tab list, history, bookmarks and Wasl,
+  then spaces at the bottom), with the address field still in the top toolbar (owner, 2026-12-11 for both layouts;
+  `docs/research/tab-layouts.md`). Tab groups in the sidebar show the folder
   icon (owner, 2026-12-11).
 - **Glass in the sidebar layout** (owner, 2026-12-16): the frame round the page is one sheet of glass over the new
   tab's picture of the day, blurred, with the page as a panel inset 6 px and a thin light line round it, no shadow.
@@ -89,7 +90,7 @@ What Sadim's own code does now: on hover or focus a new tab shortcut only takes 
 does not grow, lift or gain a shadow (Firefox's hover shadow and Nova growth are removed), and its menu button
 and pin appear at once instead of Firefox's delayed fade. The new tab's customise panel opens with a 150 ms opacity
 change and a 4 px move, only when reduced motion is off, and closes at once; nothing else on the new tab moves. The
-Wasl panel has no motion (its loading icon is still, beside the words). Firefox's panels and menus open as Firefox opens them.
+Wasl panel has no motion (its loading icon is still, beside the words). Menus and toolbar panels open in 150 ms with a 4 px move from the button and close at once; reduced motion makes both instant (owner, 2026-12-17, `docs/design/SYSTEM.md` section 5.3).
 
 ## Address bar
 

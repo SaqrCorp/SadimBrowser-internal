@@ -11,18 +11,20 @@ built into Sadim or Nour.
   `tools/build-icons.py` bundles them into `assets/icons.js`). Site icons in `assets/sites/` are the sites' own, used
   to show real tabs. Photos in `assets/images/` are from Wikimedia Commons, credited in `assets/images/CREDITS.md`.
 - Headlines, snippets and article text are sample text written for the mockups, not quotes.
-- `glass-frame.html` (2026-12-16) is the default window since the owner's decision of that day: the Arc-style sidebar
-  on glass over the picture of the day and the focused new tab. Its values are copied from `tokens.css`, `browser.css`,
-  `tabs/tabs.css` and `homepage/lib/home.css`, each named in the page; its picture is `assets/images/potd-nilgiris.jpg`
-  (credited in `assets/images/CREDITS.md`). Render it at 1366x768 with `?lang=en|ar&theme=light|dark`.
+- `glass-frame.html` (2026-12-16) shows the Arc-style sidebar on glass over the picture of the day and the focused
+  new tab; the sidebar was the default window from 2026-12-16 until the owner put tabs back on top on 2026-12-17
+  (`.agents/memory/decisions-2026-12-17.md`). Its values are copied from `tokens.css`, `browser.css`, `tabs/tabs.css`
+  and `homepage/lib/home.css`, each named in the page; its picture is `assets/images/potd-nilgiris.jpg` (credited in
+  `assets/images/CREDITS.md`). Render it at 1366x768 with `?lang=en|ar&theme=light|dark`.
 - `everywhere.html` with `everywhere.css` and `everywhere.js` (owner, 2026-12-17) is one style across every screen:
-  `?screen=<name>&lang=en|ar&theme=light|dark&layout=vertical|horizontal`. Screens: `newtab`, `newtab-on`,
-  `newtab-horizontal`, `customise`, `settings-general`, `settings-privacy`, `performance`, `menu`, `tabmenu`,
-  `pagemenu`, `sitepanel`, `downloads`, `history`, `find`, `private`, `tor`, `firstrun-1` to `firstrun-3`, `wasl`,
-  `error`, `vpn`, `arcimport`, `splitview`, `tabsearch`, `reader`, `horizontal`, `quickwindow`, and focus mode's
-  `focus`, `focus-hint`, `focus-reveal`, `focus-peek`, `focus-horizontal`. Glass only on the sidebar layout and the
-  new tab; the horizontal layout is flat. `window.EV` exposes `addressPeek`, `focusHint` and `edgeSidebar` to play the
-  focus mode motion (`docs/design/SYSTEM.md` section 5.3). Render at 1366x768.
+  `?screen=<name>&lang=en|ar&theme=light|dark&layout=vertical|horizontal`; the layout is horizontal (tabs on top)
+  unless a screen or `layout=vertical` asks for the sidebar. Screens: `newtab`, `newtab-on`, `newtab-sidebar`,
+  `customise`, `settings-general`, `settings-privacy`, `performance`, `menu`, `tabmenu`, `pagemenu`, `sitepanel`,
+  `downloads`, `history`, `find`, `private`, `tor`, `firstrun-1` to `firstrun-3`, `wasl`, `error`, `vpn`,
+  `arcimport`, `splitview`, `tabsearch`, `reader`, `sidebar`, `quickwindow`, and focus mode's reading line: `focus`,
+  `focus-hint`, `focus-grow`, `focus-tabs`, `focus-typing`, `focus-sidebar`, `focus-sidebar-grow`. Glass only on the
+  sidebar layout and the new tab; the horizontal layout is flat. `window.EV` exposes `focusHint`, `grown` and
+  `tabShelf` to play the focus mode motion (`docs/design/SYSTEM.md` section 5.3). Render at 1366x768.
 
 To render again (Playwright 1.61.1 and Pillow; do not commit `node_modules`):
 
