@@ -465,7 +465,16 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - No animation by default: something moves only to show where it came from or went (opening and closing, 150 to
   250 ms); hover, focus and press change colour only; reduced motion makes every change instant (`docs/DESIGN.md`,
   Motion; owner rule, 2026-12-11). Decided exception: horizontal tabs keep Firefox's 100 ms open and close, and
-  vertical tab rows are instant (`.agents/memory/decisions-2026-12-11.md`).
+  vertical tab rows are instant (`.agents/memory/decisions-2026-12-11.md`). The website (`site/` in the public
+  SaqrCorp/SadimBrowser) has one motion system of three kinds (owner, 2026-12-17, SadimBrowser #120), on the tokens
+  of SaqrCorp/saqrcorp.github.io's motion references note
+  (https://github.com/SaqrCorp/saqrcorp.github.io/blob/main/docs/research/2026-12-17-motion-references.md): arrive
+  (fade plus a 1rem rise, 500 ms on `cubic-bezier(0.215, 0.61, 0.355, 1)`, siblings 80 ms apart, once, hidden first
+  only under `.js`, never tied to the scroll position); show the product working (a drawing's beats play once when
+  60% is in view, rest on the last frame and end within 5 s, replaying only after leaving the screen; clips play once
+  and rest on their last frame); respond (menus in 150 ms, hover colour only). Opacity and transform only, all under
+  `prefers-reduced-motion: no-preference`, whole without script, mirrored in Arabic; no loops, floats, breathing,
+  backdrop motion or hover tilts.
 - Sadim changes colours, not Firefox's shapes: buttons, toggles, cards, menus and panels keep Firefox's radii and
   shadows; no pills, Sadim shadows or gradients (`docs/DESIGN.md`, Frame). Dated exception (owner, 2026-12-16): glass, a
   translucent surface with a backdrop blur over the picture of the day and a thin light line, no shadow, on the
