@@ -16,6 +16,8 @@ exits 1 when a run is below AA. The clock is fixed at 2026-12-16 09:41 in Cairo.
   Where you left off has nothing to list, so neither card shows: the SShield card never says zero.
 - `sample`: SShield's weekly count (1,240 ads and trackers, 2 dangerous pages) and Where you left off (one Read
   later page, two closed tabs) with sample data, beside Today and the Headlines offer.
+- `total`: `sample` with the SShield card counting all time (18,472 ads and trackers, 9 dangerous pages), as
+  when the customise panel's Count is All time.
 - `full`: `sample` with Headlines on, showing two stories.
 
 The regional lines (Hijri date, prayer, Ramadan) stay off in every state.

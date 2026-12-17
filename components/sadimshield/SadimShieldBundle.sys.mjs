@@ -169,9 +169,12 @@ export class SadimShieldUpdater {
     }
   }
 
-  /** Download the files of a manifest that are not saved yet. */
+  /**
+   * Download the files of a manifest that are not saved yet. Dangerous lists
+   * are left on the server: no level compiles them (SadimShieldRules.sys.mjs).
+   */
   async #downloadFiles(manifest) {
-    const files = [...manifest.lists];
+    const files = manifest.lists.filter(l => l.category != "dangerous");
     if (manifest.resources) {
       files.push(manifest.resources);
     }

@@ -51,7 +51,7 @@ MOZ_SRC_FILES += [
     "SadimShieldProcedural.sys.mjs",
     "SadimShieldRules.sys.mjs",
     "SadimShieldStore.sys.mjs",
-    "SadimShieldWeek.sys.mjs",
+    "SadimShieldCount.sys.mjs",
 ]
 
 EXTRA_COMPONENTS += [

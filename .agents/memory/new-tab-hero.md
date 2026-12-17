@@ -11,9 +11,10 @@ the bottom of the page, on the same glass (`docs/design/mockups/everywhere.html?
 
 - **Today**: the time, the date and Nour's weather (the same one request below); with Regional on, the next prayer
   time and the Hijri date join it (`sadim.regional.*`, off by default).
-- **SShield**: what SShield blocked this week on this device, by category, with "How we count". Measured counts only:
+- **SShield**: what SShield blocked this week on this device, or in total (Count: This week or All time; owner,
+  2026-12-17), by category, with "How we count"; clearing history clears it unless the user unticks its box. Measured counts only:
   no time saved (UNVERIFIED in `docs/research/protection-benchmark.md`, none in `docs/SHIELD.md` section 1) and no
-  data saved figure. The card shows nothing until SShield has a signed list (`PINNED_KEYS`).
+  data saved figure. The card shows once SShield has blocked something; the key is pinned and the lists are live.
 - **Where you left off**: Read later items and recently closed tabs; never in a private or Tor window.
 - **Headlines from Nour**: off; the card offers one inline switch and says "Today's news in your language." («أخبار اليوم بلغتك.»).
 

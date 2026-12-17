@@ -297,6 +297,12 @@ pref("doh-rollout.provider-list", "[{\"uri\":\"https://dns.quad9.net/dns-query\"
 // with network.trr.mode 0 above. DoHConfig reads this pref before the remote
 // record, so DNS over HTTPS starts only from Settings (docs/AUDIT-2026-12.md S7).
 pref("doh-rollout.enabled", false);
+// SShield's blocked count (the new tab's SShield card) is its own item in
+// Clear browsing data and in the clear history when closed settings, ticked,
+// so clearing history clears it; unticked keeps it; clearing only the cache
+// never touches it (owner, 2026-12-17; patches/0163, docs/SHIELD.md 7.1).
+pref("privacy.clearHistory.sadimShieldCount", true);
+pref("privacy.clearOnShutdown_v2.sadimShieldCount", true);
 // --- end of privacy ------------------------------------------------------------
 
 // Sadim's features (features/, docs/research/unique-features.md).
@@ -315,13 +321,14 @@ pref("sadim.regional.hijri.enabled", false);
 // SShield, the content blocker (docs/SHIELD.md). On by default; Standard
 // blocks ads, trackers and harmful sites, Strict adds annoyance lists. The
 // lists come as a signed bundle from the server below, checked every
-// checkHours, with the emergency rules every emergencyMinutes; until the
-// owner pins a signing key nothing verifies and nothing is fetched.
+// checkHours, with the emergency rules every emergencyMinutes; a bundle
+// verifies only with the key pinned in SadimShieldRules.sys.mjs, the one
+// that signs the lists on sadim-shield.sqr.workers.dev.
 // lists.disabled is a comma-separated list of list ids turned off. testKey
 // accepts bundles signed with the public TEST key: test profiles only.
 pref("sadim.shield.enabled", true);
 pref("sadim.shield.level", "standard");
-pref("sadim.shield.server", "https://sadimbrowser.sqr.workers.dev/shield/");
+pref("sadim.shield.server", "https://sadim-shield.sqr.workers.dev/");
 pref("sadim.shield.checkHours", 6);
 pref("sadim.shield.emergencyMinutes", 30);
 pref("sadim.shield.lists.disabled", "");
@@ -392,6 +399,8 @@ pref("browser.newtabpage.activity-stream.hideLogo", false);
 pref("browser.newtabpage.activity-stream.feeds.topsites", false);
 pref("sadim.home.clock", true);
 pref("sadim.home.shield", true);
+// The SShield card counts this week ("week") or all time ("all"); the customise panel and Settings, Home choose.
+pref("sadim.home.shield.period", "week");
 pref("sadim.home.weather", true);
 pref("sadim.home.weather.units", "c");
 pref("sadim.home.news", false);

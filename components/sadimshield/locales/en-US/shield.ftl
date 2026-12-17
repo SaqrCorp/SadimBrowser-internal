@@ -123,3 +123,9 @@ sadim-shield-exceptions =
 sadim-shield-exceptions-window =
     .title = Sites where { -sshield-brand } is off
 sadim-shield-exceptions-desc = { -sshield-brand } blocks nothing on these sites. Sites you paused for an hour are on the list until the hour ends.
+
+## Clear browsing data and the clear history when closed settings (patches/0163)
+
+sadim-shield-sanitize-count =
+    .label = { -sshield-brand }’s blocked count
+sadim-shield-sanitize-count-description = The number on the new tab’s { -sshield-brand } card, kept on this device only

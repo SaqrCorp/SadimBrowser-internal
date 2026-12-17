@@ -21,7 +21,7 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | The browser's privileged code | The parent process, the omni jar, `browser/branding/sadim/pref/` | Runs with the user's full rights; a page must never reach it (R2) |
 | Add-on integrity | Mozilla's signature on every add-on | An add-on can read every site it has permission for (R3) |
 | The build and its inputs | Mozilla's source tarball, toolchains, this repository, CI caches | Everything users run comes from here (R5, R6) |
-| SShield's signing key | Offline, with the owner (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what SShield blocks and which scriptlets run in every page (R8) |
+| SShield's signing key | SadimBrowser's `shield` environment, read only by `shield-publish.yml` (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what SShield blocks and which scriptlets run in every page (R8) |
 | The release and update keys (M2) | GitHub secrets, an offline key | Whoever holds them can ship code to every user (updater work, `docs/ARCHITECTURE.md` section 12) |
 | The update files and releases | The `updates` prerelease and each version's release on this repository; `updates/channels.json` | Whoever can write releases can stop updates or offer a MAR, but the updater applies only MARs signed with Sadim's key (R4.3) |
 | A crash summary the user chose to send | The Worker `sadimbrowser`, its D1 database, the public `crash-data` branch | Holds frames from the crashed process; never the dump, page address or an identifier (R4.5) |
@@ -156,7 +156,7 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | R8.3 | The browser fetches lists only from `sadim.shield.server` over HTTPS, with no cookies and nothing about the user; list hosts are fetched by Sadim's server job, never by the browser | `SadimShieldBundle.sys.mjs` refuses a non-HTTPS server; `docs/NETWORK.md` row |
 | R8.4 | SShield's window actor answers no page: trusted events only, cosmetic rules for the frame's own document address, list inputs from the child clipped to 1,000 names | Review; `SadimShieldParent.sys.mjs` |
 | R8.5 | A page load is stopped only by a harmful-sites rule or an emergency rule, with Firefox's warning page and its "continue" | `smoke.py` |
-| R8.6 | The new tab's weekly count keeps four numbers per week for this week and last week, in the profile only: no address, site, rule or time; nothing from a private or Tor window; never sent or put in a crash report (`docs/SHIELD.md` section 7.1) | `tests/shield/week.test.mjs`; `homepage/tests/repo.test.mjs` |
+| R8.6 | The new tab's count keeps four numbers per week for this week and last week and four for the running total, in the profile only, cleared with history unless the user unticks it (`patches/0163`): no address, site, rule or time; nothing from a private or Tor window; never sent or put in a crash report (`docs/SHIELD.md` section 7.1) | `tests/shield/count.test.mjs`; `homepage/tests/repo.test.mjs` |
 
 ## 5. Locked defaults
 

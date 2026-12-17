@@ -254,8 +254,9 @@ function todayCard() {
 }
 
 /**
- * SShield (owner, 2026-12-17): what SShield blocked this week, counted on the device by SShield itself
- * (components/sadimshield/SadimShieldWeek.sys.mjs). The number of ads and trackers large, a plain line under it, the
+ * SShield (owner, 2026-12-17): what SShield blocked this week or, by the customise panel's choice, in total, counted
+ * on the device by SShield itself
+ * (components/sadimshield/SadimShieldCount.sys.mjs). The number of ads and trackers large, a plain line under it, the
  * dangerous pages it stopped when there were any, and a link to SShield's settings. No zero: with nothing blocked this
  * week the feed sends null and the card does not show. Never in a private or Tor window.
  */
@@ -270,7 +271,9 @@ function shieldCard() {
     t("sadim-home-shield-title"),
     "shield-check",
     week.blocked > 0 ? el("p", { class: "sadim-figure" }, el("bdi", { text: figure(week.blocked) })) : null,
-    week.blocked > 0 ? el("p", { class: "sadim-note", text: t("sadim-home-shield-blocked") }) : null,
+    week.blocked > 0
+      ? el("p", { class: "sadim-note", text: t(week.period === "all" ? "sadim-home-shield-blocked-total" : "sadim-home-shield-blocked") })
+      : null,
     week.harmful > 0
       ? el("p", { class: "sadim-note" }, el("bdi", { text: t("sadim-home-shield-harmful", { figure: figure(week.harmful) }) }))
       : null,
@@ -627,6 +630,15 @@ function renderPanel() {
       : null,
     toggle("sadim-toggle-clock", t("sadim-home-clock"), s.clock, v => set("clock", v)),
     toggle("sadim-toggle-shield", t("sadim-home-shield"), s.shield, v => set("shield", v), t("sadim-home-shield-description")),
+    s.shield
+      ? select(
+          "sadim-shield-period",
+          t("sadim-home-shield-period"),
+          s.shieldPeriod,
+          [["week", t("sadim-home-shield-period-week")], ["all", t("sadim-home-shield-period-all")]],
+          v => set("shieldPeriod", v)
+        )
+      : null,
     toggle("sadim-toggle-weather", t("sadim-home-weather"), s.weather, v => set("weather", v), t("sadim-home-weather-description")),
     s.weather
       ? select("sadim-units", t("sadim-home-units"), s.units, [["c", t("sadim-home-units-c")], ["f", t("sadim-home-units-f")]], v =>
@@ -792,6 +804,7 @@ const STRING_IDS = [
   "sadim-home-resume",
   "sadim-home-resume-description",
   "sadim-home-shield-blocked",
+  "sadim-home-shield-blocked-total",
   "sadim-home-shield-harmful",
   "sadim-home-shield-open",
   "sadim-home-weather-title",
@@ -840,6 +853,9 @@ const STRING_IDS = [
   "sadim-home-clock",
   "sadim-home-shield",
   "sadim-home-shield-description",
+  "sadim-home-shield-period",
+  "sadim-home-shield-period-week",
+  "sadim-home-shield-period-all",
   "sadim-home-weather",
   "sadim-home-weather-description",
   "sadim-home-units",

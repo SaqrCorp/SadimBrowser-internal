@@ -28,7 +28,7 @@ were combined into one. Do not reopen them without a new owner decision.
   request): a content blocker inside the browser, not an add-on, on the adblock crate Firefox already vendors, with
   signed list bundles that update without an app update or restart, an emergency rule channel, a "SShield updates"
   feed, a section in the site panel and a Settings group (`docs/SHIELD.md`). Still no bundled uBlock Origin, no
-  address-bar shield and no count badge. No lists ship until the owner makes the signing key.
+  address-bar shield and no count badge. The signing key exists and is pinned (SadimBrowser 2026-12-12, here 2026-12-17).
 - **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
   the first one-off button elsewhere, without Mozilla's partner code.
 - **Horizontal tabs are preselected on first run** (`settings/firstrun.json`), matching `two-tab-layouts.md`; the

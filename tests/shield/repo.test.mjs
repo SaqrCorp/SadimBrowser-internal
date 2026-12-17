@@ -63,6 +63,8 @@ test("every string is used, and every string the code asks for exists", () => {
     "components/sadimshield/SadimShield.sys.mjs",
     // The exceptions dialog's entry is in the patch to permissions.js.
     "patches/0160-sadim-shield.patch",
+    // The Clear browsing data dialog's item is in the patch to sanitize_v2.xhtml.
+    "patches/0163-sadim-shield-sanitize.patch",
   ]
     .map(read)
     .join("\n");
@@ -94,7 +96,7 @@ test("SShield is on at Standard and talks only to Sadim's server", () => {
   const p = prefs();
   assert.equal(p["sadim.shield.enabled"], true);
   assert.equal(p["sadim.shield.level"], "standard");
-  assert.equal(p["sadim.shield.server"], "https://sadimbrowser.sqr.workers.dev/shield/");
+  assert.equal(p["sadim.shield.server"], "https://sadim-shield.sqr.workers.dev/");
   assert.equal(p["sadim.shield.testKey"], false, "the TEST key is for test profiles only");
   assert.ok(p["sadim.shield.checkHours"] >= 1);
   assert.ok(p["sadim.shield.emergencyMinutes"] >= 15);
@@ -111,11 +113,21 @@ test("the module's preference names match prefs.js", () => {
   }
 });
 
-test("no build ships a pinned key it was not given", () => {
+test("the pinned key is the one that signs the live lists, never the TEST key", () => {
   const rules = read("components/sadimshield/SadimShieldRules.sys.mjs");
-  // The owner pins the production key (docs/SHIELD.md 6.2); until then a
-  // build verifies nothing, so it fetches nothing.
-  assert.match(rules, /export const PINNED_KEYS = Object\.freeze\(\[\]\);/);
+  // The same key SadimBrowser pins; shield-publish signs sadim-shield.sqr.workers.dev's lists with it
+  // (docs/SHIELD.md 6.2).
+  assert.match(rules, /^export const PINNED_KEYS = Object\.freeze\(\["myqBM2PFZZqmMxoXoJkGwJt2v\+AqPxOT6gKuCO8Cdb8="\]\);$/m);
+  assert.doesNotMatch(rules, /PINNED_KEYS = [^\n]*Jq5bbT4UQggbxInh9o9xWz0iO5UWAo0Ag5HTbXzKmKo=/);
+});
+
+test("the live bundle's dangerous lists are accepted, never downloaded or compiled", async () => {
+  const R = await import("../../components/sadimshield/SadimShieldRules.sys.mjs");
+  assert.ok(R.CATEGORIES.includes("dangerous"));
+  for (const level of Object.values(R.LEVELS)) {
+    assert.ok(!level.includes("dangerous"));
+  }
+  assert.match(read("components/sadimshield/SadimShieldBundle.sys.mjs"), /const files = manifest\.lists\.filter\(l => l\.category != "dangerous"\);/);
 });
 
 test("a release build never accepts the TEST key", () => {

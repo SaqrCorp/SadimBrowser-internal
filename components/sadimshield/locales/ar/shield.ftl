@@ -132,3 +132,9 @@ sadim-shield-exceptions =
 sadim-shield-exceptions-window =
     .title = المواقع التي أوقفت فيها { -sshield-brand }
 sadim-shield-exceptions-desc = لا يحظر { -sshield-brand } شيئًا في هذه المواقع. تبقى المواقع التي أوقفته فيها لساعة في القائمة حتى تنتهي الساعة.
+
+## Clear browsing data and the clear history when closed settings (patches/0163)
+
+sadim-shield-sanitize-count =
+    .label = عدد ما أوقفه { -sshield-brand }
+sadim-shield-sanitize-count-description = الرقم في بطاقة { -sshield-brand } في التبويب الجديد، محفوظ على هذا الجهاز فقط

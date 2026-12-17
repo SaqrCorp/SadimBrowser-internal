@@ -25,6 +25,10 @@ export const CATEGORIES = Object.freeze([
   "harmful",
   "annoyances",
   "fixes",
+  // Phishing hosts and links, not filter rules. SadimBrowser's bundles carry
+  // them for its deceptive-site page (its docs/SHIELD.md section 12); this
+  // copy accepts the bundle and compiles none of them (no level lists it).
+  "dangerous",
 ]);
 
 // Which categories each level compiles. Off compiles nothing.
@@ -33,10 +37,13 @@ export const LEVELS = Object.freeze({
   strict: Object.freeze(["ads", "trackers", "harmful", "annoyances", "fixes"]),
 });
 
-// Ed25519 public keys (raw, base64) whose bundles Sadim accepts. Empty until
-// the owner makes the signing key (docs/SHIELD.md section 11): with no key
-// no bundle verifies, and SShield says it has no lists yet.
-export const PINNED_KEYS = Object.freeze([]);
+// List ids the browser makes itself, never a bundle's.
+export const RESERVED_IDS = Object.freeze(["emergency", "emergency-dangerous"]);
+
+// Ed25519 public keys (raw, base64) whose bundles Sadim accepts: the key that
+// signs the live lists, the same one SadimBrowser pins. Rotating a key:
+// docs/SHIELD.md section 11.
+export const PINNED_KEYS = Object.freeze(["myqBM2PFZZqmMxoXoJkGwJt2v+AqPxOT6gKuCO8Cdb8="]);
 
 // The TEST key. Its private half is SHA-256 of TEST_KEY_SEED, written here on
 // purpose so anyone can sign test bundles (shield/tools/sign.mjs test-key).
@@ -50,7 +57,10 @@ export const LIMITS = Object.freeze({
   emergencyBytes: 64 * 1024,
   listBytes: 8 * 1024 * 1024,
   resourcesBytes: 4 * 1024 * 1024,
-  bundleBytes: 24 * 1024 * 1024,
+  // A dangerous list: about 11 MB of hosts and 9.4 MB of link hashes on
+  // 2026-12-11. Downloaded with the bundle, never compiled here.
+  dangerousListBytes: 16 * 1024 * 1024,
+  bundleBytes: 48 * 1024 * 1024,
   lists: 40,
   canaries: 200,
   // A list that loses more than this share of its rules in one update is
@@ -283,8 +293,8 @@ export function parseManifest(m, { now = Date.now() } = {}) {
       fail("a list id is missing, malformed or repeated");
     }
     ids.add(list.id);
-    if (list.id == "emergency") {
-      fail("the id emergency is reserved");
+    if (RESERVED_IDS.includes(list.id)) {
+      fail(`the id ${list.id} is reserved`);
     }
     if (!CATEGORIES.includes(list.category)) {
       fail(`list ${list.id} has an unknown category`);
@@ -292,7 +302,11 @@ export function parseManifest(m, { now = Date.now() } = {}) {
     if (typeof list.trusted != "boolean") {
       fail(`list ${list.id} does not say whether it is trusted`);
     }
-    checkFile(list, `list ${list.id}`, LIMITS.listBytes);
+    checkFile(
+      list,
+      `list ${list.id}`,
+      list.category == "dangerous" ? LIMITS.dangerousListBytes : LIMITS.listBytes
+    );
     total += list.bytes;
     if (!Number.isInteger(list.rules) || list.rules <= 0) {
       fail(`list ${list.id} has no rule count`);
@@ -358,14 +372,34 @@ export function parseEmergency(e, { now = Date.now() } = {}) {
   if (typeof e.rules != "string" || e.rules.length > LIMITS.emergencyBytes) {
     fail("rules are missing or too long");
   }
-  // Every emergency rule carries its reason, so the update log can say why.
+  // Urgent dangerous sites, as SadimBrowser's emergency file carries them:
+  // checked so the file still verifies, never compiled here.
+  if (
+    e.dangerous !== undefined &&
+    (typeof e.dangerous != "string" || e.rules.length + e.dangerous.length > LIMITS.emergencyBytes)
+  ) {
+    fail("dangerous is not text or too long");
+  }
+  // Every emergency rule or dangerous site carries its reason, so the update
+  // log can say why.
   if (!Array.isArray(e.entries)) {
     fail("entries are missing");
   }
+  const has = (text, line) => (text ?? "").split("\n").some(l => l.trim() == line.trim());
   for (const entry of e.entries) {
-    checkText(entry?.rule, "an entry's rule", 1000);
-    if (!e.rules.split("\n").some(line => line.trim() == entry.rule.trim())) {
-      fail("an entry names a rule the file does not have");
+    if ((entry?.rule === undefined) == (entry?.dangerous === undefined)) {
+      fail("an entry needs a rule or a dangerous site, not both");
+    }
+    if (entry.rule !== undefined) {
+      checkText(entry.rule, "an entry's rule", 1000);
+      if (!has(e.rules, entry.rule)) {
+        fail("an entry names a rule the file does not have");
+      }
+    } else {
+      checkText(entry.dangerous, "an entry's dangerous site", 300);
+      if (!has(e.dangerous, entry.dangerous)) {
+        fail("an entry names a dangerous site the file does not have");
+      }
     }
     checkBilingual(entry.reason, "an entry's reason", 300);
   }
@@ -481,6 +515,7 @@ const NOTES = {
     both: (list, a, r) => `${list}: ${a} new, ${r} removed`,
     sites: sites => `Affects ${sites.join(", ")}`,
     emergency: "Urgent rule",
+    emergencyDangerous: "Urgent dangerous site",
     unchanged: "No rule changes; the file was signed again",
   },
   ar: {
@@ -489,6 +524,7 @@ const NOTES = {
     both: (list, a, r) => `${list}: ${a} جديدة، وحُذفت ${r}`,
     sites: sites => `تشمل ${sites.join("، ")}`,
     emergency: "قاعدة عاجلة",
+    emergencyDangerous: "موقع خطِر عاجل",
     unchanged: "لا تغيير في القواعد؛ وُقّع الملف من جديد",
   },
 };
@@ -565,5 +601,8 @@ export function updateNotes(manifest, lang, maxSites = 5) {
 /** The update log's lines for an emergency file, in one language. */
 export function emergencyNotes(emergency, lang) {
   const t = NOTES[lang] || NOTES.en;
-  return emergency.entries.map(entry => `${t.emergency}: ${entry.reason[lang] || entry.reason.en}`);
+  return emergency.entries.map(
+    entry =>
+      `${entry.dangerous === undefined ? t.emergency : t.emergencyDangerous}: ${entry.reason[lang] || entry.reason.en}`
+  );
 }

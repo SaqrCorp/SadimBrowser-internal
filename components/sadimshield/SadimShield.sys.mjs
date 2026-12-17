@@ -16,10 +16,12 @@
  * and no identifier; an ETag makes an unchanged file a 304. Lists download
  * only when a new bundle names them.
  *
- * What it keeps: the weekly count for the new tab's SShield card, four numbers
- * per ISO week for this week and last, in WEEK_FILE in the profile; counted in
- * memory and written about once a minute and at shutdown, never from a
- * private or Tor window (SadimShieldWeek.sys.mjs). It never leaves the device.
+ * What it keeps: the blocked count for the new tab's SShield card, four
+ * numbers per ISO week for this week and last and the same four for all time,
+ * in COUNT_FILE in the profile; counted in memory and written about once a
+ * minute and at shutdown, never from a private or Tor window
+ * (SadimShieldCount.sys.mjs). Clearing history clears it (clearCount, called by
+ * Firefox's Sanitizer, patches/0163). It never leaves the device.
  */
 
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
@@ -28,16 +30,17 @@ import { SadimShieldStore } from "moz-src:///browser/components/sadimshield/Sadi
 import { SadimShieldUpdater } from "moz-src:///browser/components/sadimshield/SadimShieldBundle.sys.mjs";
 import {
   FLUSH_MS,
-  WEEK_FILE,
+  COUNT_FILE,
   addCount,
   countable,
-  emptyWeeks,
+  clearRange,
+  emptyRecord as emptyCount,
   isoWeek,
   keepWeeks,
-  mergeWeeks,
-  parseWeeks,
-  weekTotals,
-} from "moz-src:///browser/components/sadimshield/SadimShieldWeek.sys.mjs";
+  mergeCounts,
+  parseRecord,
+  totals,
+} from "moz-src:///browser/components/sadimshield/SadimShieldCount.sys.mjs";
 import {
   CATEGORIES,
   LEVELS,
@@ -129,10 +132,13 @@ class Shield {
   // browserId -> record of the page in that tab.
   #tabs = new Map();
   #actorRegistered = false;
-  // The weekly count: what is saved, read once, and what was counted since the last write.
-  #weeksRead = null;
-  #pending = emptyWeeks();
+  // The blocked count: what is saved, read once, what was counted since the
+  // last write, and the writes in order, so a clear is never overwritten by an
+  // older write.
+  #countRead = null;
+  #pending = emptyCount();
   #flushTimer = null;
+  #writes = Promise.resolve();
 
   get updater() {
     return this.#updater;
@@ -161,7 +167,7 @@ class Shield {
     this.#updater
       .loadSaved()
       .catch(e => console.warn("SShield: saved rules not loaded:", e.message));
-    this.#flushTimer = lazy.setInterval(() => this.flushWeek(), FLUSH_MS);
+    this.#flushTimer = lazy.setInterval(() => this.flushCount(), FLUSH_MS);
   }
 
   /** Called when the browser is idle after startup: start checking. */
@@ -181,41 +187,69 @@ class Shield {
       this.#flushTimer = null;
     }
     // IOUtils finishes a write it has started before the profile goes away.
-    this.flushWeek();
+    this.flushCount();
   }
 
-  get #weekPath() {
-    return PathUtils.join(PathUtils.profileDir, WEEK_FILE);
+  get #countPath() {
+    return PathUtils.join(PathUtils.profileDir, COUNT_FILE);
   }
 
-  /** The saved weekly count, read once. */
-  #readWeeks() {
-    this.#weeksRead ??= IOUtils.readUTF8(this.#weekPath).then(parseWeeks, () => emptyWeeks());
-    return this.#weeksRead;
+  /** The saved count, read once; later writes change this object in place. */
+  #readCount() {
+    this.#countRead ??= IOUtils.readUTF8(this.#countPath).then(parseRecord, () => emptyCount());
+    return this.#countRead;
   }
 
-  /** Writes what was counted since the last write, with only this week and last week kept. */
-  async flushWeek() {
+  /** Runs one change to the saved count after the ones before it, then writes the file. */
+  #write(change) {
+    this.#writes = this.#writes.then(async () => {
+      try {
+        const saved = await this.#readCount();
+        change(saved);
+        keepWeeks(saved, Date.now());
+        await IOUtils.writeJSON(this.#countPath, saved, { tmpPath: `${this.#countPath}.tmp` });
+      } catch (e) {
+        console.warn("SShield: blocked count not saved:", e.message);
+      }
+    });
+    return this.#writes;
+  }
+
+  /** Writes what was counted since the last write: this week and last week, and the total. */
+  flushCount() {
     if (!Object.keys(this.#pending.weeks).length) {
-      return;
+      return this.#writes;
     }
-    try {
-      // Read first, then move the pending counts into the saved record in one
-      // step, so week() never sees them in neither place.
-      const saved = await this.#readWeeks();
-      const weeks = keepWeeks(mergeWeeks(saved, this.#pending), Date.now());
-      this.#pending = emptyWeeks();
-      await IOUtils.writeJSON(this.#weekPath, weeks, { tmpPath: `${this.#weekPath}.tmp` });
-    } catch (e) {
-      console.warn("SShield: weekly count not saved:", e.message);
-    }
+    // The pending counts move into the saved record in the same step, so
+    // count() never sees them in neither place.
+    return this.#write(saved => {
+      mergeCounts(saved, this.#pending);
+      this.#pending = emptyCount();
+    });
   }
 
-  /** This week's count for the new tab: { blocked, harmful }, or null when SShield blocked nothing. */
-  async week() {
-    const saved = await this.#readWeeks();
+  /**
+   * Clears the count for Firefox's clear history (Sanitizer item
+   * sadimShieldCount, patches/0163): range is [start, end] in microseconds, or
+   * null for everything (SadimShieldCount.sys.mjs clearRange).
+   */
+  clearCount(range = null) {
+    return this.#write(saved => {
+      const now = Date.now();
+      mergeCounts(saved, this.#pending);
+      this.#pending = emptyCount();
+      clearRange(saved, range, now);
+    });
+  }
+
+  /**
+   * The count for the new tab: { blocked, harmful, period } for this week
+   * ("week") or all time ("all"), or null when SShield blocked nothing then.
+   */
+  async count(period = "week") {
+    const saved = await this.#readCount();
     const now = Date.now();
-    return weekTotals(keepWeeks(mergeWeeks(mergeWeeks(emptyWeeks(), saved), this.#pending), now), now);
+    return totals(keepWeeks(mergeCounts(mergeCounts(emptyCount(), saved), this.#pending), now), now, period);
   }
 
   #applyEnabled() {
@@ -265,7 +299,7 @@ class Shield {
   /** One scheduled check: the emergency file always, the bundle when due. */
   async #tick() {
     const { enabled, server } = prefs();
-    // No signing key yet means nothing could verify: fetch nothing.
+    // With no key to verify against, nothing could install: fetch nothing.
     if (!enabled || !server || !this.#updater.canVerify) {
       return;
     }
@@ -478,7 +512,8 @@ class Shield {
       issued: installed?.manifest.issued ?? "",
       expired: installed ? Date.parse(installed.manifest.expires) < Date.now() : false,
       emergencySerial: installed?.emergency?.serial ?? 0,
-      lists: installed?.manifest.lists ?? [],
+      // Dangerous lists are not used here (SadimShieldRules.sys.mjs), so not counted.
+      lists: (installed?.manifest.lists ?? []).filter(l => l.category != "dangerous"),
       lastCheck: state.lastCheck,
       lastError: state.lastError,
       stats,

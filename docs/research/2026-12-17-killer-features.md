@@ -200,4 +200,4 @@ ship, because nothing outside that table moves.
 - Peek's trigger: context menu and long press only, or also a modifier click the user picks `[CONFIRM]`.
 - The new tab cards' defaults under each layout preset, and whether "Continue reading" may show recently closed tabs
   `[CONFIRM]`.
-- The SShield card and summary wait on the signing key (`PINNED_KEYS`); until then they should not show.
+- The SShield card and summary show once SShield has blocked something: the key is pinned and the live lists verify (2026-12-17).

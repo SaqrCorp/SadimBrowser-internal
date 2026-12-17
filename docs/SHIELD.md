@@ -7,9 +7,10 @@ what is still open. Claims are labelled **verified** (run or read in this reposi
 (someone else's number or statement, with its source) or **UNVERIFIED**.
 
 Status (2026-12-11): built on branch `iiGreenFOXYT/sadim-shield`, on top of the combined pull request #31. It builds and
-passes its end-to-end test on Linux x64 (verified, section 10). Windows is not compiled yet (UNVERIFIED). It ships no
-lists until the owner makes the signing key (section 11): with no pinned key, nothing verifies, so nothing is fetched
-and SShield says it has no lists yet.
+passes its end-to-end test on Linux x64 (verified, section 10). Windows is not compiled yet (UNVERIFIED). The signing key
+is pinned in `PINNED_KEYS` (section 6.2), the same key as SadimBrowser's, and SadimBrowser's `shield-publish.yml`
+publishes a signed bundle every six hours to `https://sadim-shield.sqr.workers.dev/manifest.json` (2026-12-17 05:55,
+serial 1797486936, checked with this copy's `SadimShieldRules.sys.mjs`: signature, format and every list's sha256).
 
 ## 1. What it does
 
@@ -76,7 +77,7 @@ tree by `scripts/apply.sh`:
 | `SadimShieldBundle.sys.mjs` | The updater (section 6) |
 | `SadimShieldRules.sys.mjs` | Formats, limits, checks and keys, with no browser API, so the tools and Node tests run the same file |
 | `SadimShieldStore.sys.mjs` | Files in the profile (`sadim-shield/`) |
-| `SadimShieldWeek.sys.mjs` | The weekly count for the new tab (section 7.1), with no browser API, so Node tests it |
+| `SadimShieldCount.sys.mjs` | The new tab's count, this week and all time, and what clearing history removes from it (section 7.1), with no browser API, so Node tests it |
 | `SadimShieldParent.sys.mjs`, `SadimShieldChild.sys.mjs`, `SadimShieldProcedural.sys.mjs` | The window actor: hiding and scriptlets in pages |
 | `content/panel.js`, `panel.css`, `settings.mjs` | Site panel section and Settings group |
 | `locales/{en-US,ar}/shield.ftl` | Strings, both written natively |
@@ -266,10 +267,12 @@ The job runs `fetch.mjs`, `build.mjs --previous <last output>`, signs on a machi
 <server>/updates.json
 ```
 
-`<server>` is `sadim.shield.server`, `https://sadimbrowser.sqr.workers.dev/shield/` by default. The browser accepts
+`<server>` is `sadim.shield.server`, `https://sadim-shield.sqr.workers.dev/` by default, as in SadimBrowser. The browser accepts
 only an `https` server, sends no cookies (`credentials: "omit"`), revalidates with `If-None-Match`, gives up after 60
 seconds and never reads more than the limit for the file. Files never change once written, so a new bundle shares
-unchanged lists with the old one. The deploy is not built (section 11).
+unchanged lists with the old one. The live bundle also carries SadimBrowser's `dangerous` lists (phishing hosts and
+links for its deceptive-site page): this copy accepts them so the signature and format check pass, but no level
+compiles them and the browser never downloads their files (`SadimShieldBundle.sys.mjs`, `#downloadFiles`).
 
 Schedule: the first check runs when the browser is idle after start-up; then every 30 minutes
 (`sadim.shield.emergencyMinutes`, at least 5) the emergency file is checked and, every 6 hours
@@ -277,9 +280,11 @@ Schedule: the first check runs when the browser is idle after start-up; then eve
 
 ### 6.2 Keys
 
-`PINNED_KEYS` in `SadimShieldRules.sys.mjs` lists the Ed25519 public keys Sadim accepts. It is empty until the owner
-makes the production key with `sign.mjs keygen` (section 11); the private half stays off this repository and off the
-server that serves the bundles.
+`PINNED_KEYS` in `SadimShieldRules.sys.mjs` lists the Ed25519 public keys Sadim accepts. It holds one key,
+`myqBM2PFZZqmMxoXoJkGwJt2v+AqPxOT6gKuCO8Cdb8=`, pinned in SadimBrowser on 2026-12-12 and here on 2026-12-17. Its
+private half lives only in SadimBrowser's `shield` environment as `SADIM_SHIELD_SIGNING_KEY`, read only by
+`shield-publish.yml`: never in this repository and never on the server that serves the bundles. Rotating it: add the
+new public key to `PINNED_KEYS` first, ship that, then switch the secret.
 
 The **TEST key** is public on purpose: its private half is SHA-256 of a seed written in the source, so anyone can sign
 test bundles (`sign.mjs sign --test`). Sadim accepts it only when `sadim.shield.testKey` is true, and a build on the `release` update channel
@@ -336,30 +341,39 @@ Arabic form is [CONFIRM] with the owner), and «التتبع» for tracking, and
 
 No shield in the address bar, no count badge, no animation beyond Firefox's own panel opening, Saqr Icons only.
 
-### 7.1 The new tab's weekly count
+### 7.1 The new tab's count
 
 The new tab's SShield card (owner, 2026-12-17; `homepage/`, `sadim.home.shield`, on) shows what SShield blocked this
-week: one number for ads and trackers, the line "ads and trackers blocked this week" («الإعلانات والمتتبعات المحظورة
-هذا الأسبوع»), "Dangerous pages stopped: N" only when there were any, and "SShield settings", which opens the group
+week, or in total: one number for ads and trackers, the line "ads and trackers blocked this week" («الإعلانات والمتتبعات
+المحظورة هذا الأسبوع») or "ads and trackers blocked in total" («الإعلانات والمتتبعات المحظورة حتى الآن»), "Dangerous pages stopped: N" only when there were any, and "SShield settings", which opens the group
 above. No upsell, no comparison, no zero: with nothing blocked this week the feed sends no count and the card does not
 show. It never shows in a private or Tor window. Its switch is in the new tab's customise panel and in Settings, Home
-(`patches/0122`). Digits are Western unless Settings, Regional's digits switch is on.
+(`patches/0122`), and so is the period, Count: This week or All time (`sadim.home.shield.period`, `week` by default;
+owner, 2026-12-17). Digits are Western unless Settings, Regional's digits switch is on.
 
-What is counted (`SadimShieldWeek.sys.mjs`, `countable`): each request SShield blocked or replaced with a stand-in,
+What is counted (`SadimShieldCount.sys.mjs`, `countable`): each request SShield blocked or replaced with a stand-in,
 by the list's category. Ads, trackers and harmful have their own numbers; annoyances and site fixes count as other,
 which the card does not show. A rewritten address or an allowed request does not count, and nothing from a private
 window (`privateBrowsingId` above 0) or the Tor window (`sadim.tor.window.instance`) is counted.
 
-What is kept: `sadim-shield-week.json` in the profile, `{version: 1, weeks: {"2026-W51": {ads, trackers, harmful,
-other}}}`, for this ISO week and last week only, on the device's calendar day. No address, site, rule, list or time of
-day; never sent, and not in a crash report. The count stays in memory and is written about once a minute
-(`FLUSH_MS`) and at shutdown, so a crash can lose up to a minute of it. The file is outside `sadim-shield/`, so
-"Reset SShield" and a new list do not clear it. Firefox's clear history does not know the file, so it does not clear
-it either (UNVERIFIED in a build); whether it should is `[CONFIRM]` with the owner. Turning the card off hides it. A file that fails its checks
-(`parseWeeks`) reads as empty.
+What is kept: `sadim-shield-count.json` in the profile, `{version: 1, weeks: {"2026-W51": {ads, trackers, harmful,
+other}}, total: {ads, trackers, harmful, other}}`: this ISO week and last week, on the device's calendar day, and one
+running total since the profile began or was last cleared. No address, site, rule, list or time of day; never sent,
+and not in a crash report. The count stays in memory and is written about once a minute (`FLUSH_MS`) and at
+shutdown, one write after another (`#write`), so a crash can lose up to a minute of it. A total lower than the kept
+weeks' sum is raised to it (`parseRecord`); a file that fails its checks reads as empty. The file is outside
+`sadim-shield/`, so "Reset SShield" and a new list do not clear it. Turning the card off hides it.
 
-Today `PINNED_KEYS` is empty, so SShield installs no list and blocks nothing, and the card stays hidden until the owner
-makes the key (section 6.2).
+Clearing history clears it (owner, 2026-12-17). Clear browsing data and Settings' "Delete history when Sadim closes"
+have a "SShield's blocked count" box («عدد ما أوقفه SShield»), ticked by default
+(`privacy.clearHistory.sadimShieldCount`, `privacy.clearOnShutdown_v2.sadimShieldCount`), so a user can keep the count
+by unticking it; clearing only site data and cache never touches it (`patches/0163`, Firefox's `Sanitizer` item
+`sadimShieldCount`). Everything clears the file's weeks and total; a time range (the last hour, today) clears this
+week, and last week too when the range starts before this Monday, and takes those weeks off the total, never below
+zero (`clearRange`), because the count keeps no time of day to clear more exactly. UNVERIFIED in a build.
+
+With the key pinned, a build installs the live lists at its first idle check and the card shows once SShield has
+blocked something (UNVERIFIED in a build of this copy).
 
 ## 8. "SShield updates" feed
 
@@ -469,17 +483,13 @@ does not build the browser on pull requests that only change SShield's tests.
 
 ## 11. Open, for the owner
 
-1. **Signing key.** Run `node shield/tools/sign.mjs keygen <file>` on a machine you control, keep the private key off
-   GitHub and off the server, and put the printed public key in `PINNED_KEYS`. Until then SShield ships no lists.
-2. **Server deploy.** A scheduled job (fetch, build, sign, upload) and the `/shield/` path on
-   `sadimbrowser.sqr.workers.dev`. Not built.
-3. **Lawyer review** of bundling GPL-3.0 and CC BY-SA lists and the GPL-3.0 uBlock Origin resources as data beside an
+1. **Lawyer review** of bundling GPL-3.0 and CC BY-SA lists and the GPL-3.0 uBlock Origin resources as data beside an
    MPL-2.0 browser.
-4. **Peter Lowe's list, OpenPhish and URLhaus**: ask for permission, or leave them out. URLhaus (abuse.ch) is out since
+2. **Peter Lowe's list, OpenPhish and URLhaus**: ask for permission, or leave them out. URLhaus (abuse.ch) is out since
    2026-12-11 (section 4.3); abuse.ch would have to grant commercial use before it returns.
-5. **Disconnect**: Firefox's tracking protection already uses it; adding it to SShield needs its licence for this use.
-6. **The website page** that shows the "SShield updates" feed: which repository.
-7. **Windows**: compile and run `smoke.py` there.
-8. Close the UNVERIFIED items above: CSP against `data:` stand-ins (5.2), origin attributes for containers (5.6),
+3. **Disconnect**: Firefox's tracking protection already uses it; adding it to SShield needs its licence for this use.
+4. **The website page** that shows the "SShield updates" feed: which repository.
+5. **Windows**: compile and run `smoke.py` there.
+6. Close the UNVERIFIED items above: CSP against `data:` stand-ins (5.2), origin attributes for containers (5.6),
    the scriptlet timing gap (5.5), isolated-world scriptlets (5.5), and the tracking protection exception side effect
    (5.1).

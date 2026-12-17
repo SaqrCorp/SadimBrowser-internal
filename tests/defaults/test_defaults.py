@@ -90,6 +90,12 @@ class FreshProfile(unittest.TestCase):
         self.assertIs(self.prefs["sadim.home.news"], False)
         self.assertIs(self.prefs["sadim.home.news.offer"], True)
         self.assertIs(self.prefs["sadim.home.resume"], True)
+        # SShield's card counts this week by default; clearing history clears the count unless unticked
+        # (owner, 2026-12-17; patches/0163).
+        self.assertEqual(self.prefs["sadim.home.shield.period"], "week")
+        self.assertIs(self.prefs["privacy.clearHistory.sadimShieldCount"], True)
+        self.assertIs(self.prefs["privacy.clearOnShutdown_v2.sadimShieldCount"], True)
+        self.assertEqual(self.prefs["sadim.shield.server"], "https://sadim-shield.sqr.workers.dev/")
         self.assertIs(self.prefs["sadim.home.shield"], True)
         self.assertNotIn("sadim.home.stats", self.prefs)
         self.assertEqual(self.prefs["sadim.home.city"], "")

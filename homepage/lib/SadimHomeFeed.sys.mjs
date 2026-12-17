@@ -250,7 +250,7 @@ export class SadimHomeFeed {
       out.image = this.image;
     }
     if (s.shield) {
-      out.shield = await this.shield();
+      out.shield = await this.shield(s.shieldPeriod);
     }
     const plan = this.weatherPlan(s, false);
     if (plan.show) {
@@ -399,10 +399,11 @@ export class SadimHomeFeed {
     }
   }
 
-  // SShield's count for this week, kept on the device by SShield (SadimShieldWeek.sys.mjs); null when it blocked nothing.
-  async shield() {
+  // SShield's count for this week or all time, kept on the device by SShield (SadimShieldCount.sys.mjs); null when it
+  // blocked nothing in that period.
+  async shield(period) {
     try {
-      return await lazy.SadimShield.week();
+      return await lazy.SadimShield.count(period);
     } catch (e) {
       console.error("Sadim home: SShield count", e);
       return null;

@@ -278,10 +278,16 @@ test("the design system: sizes and spaces from the tokens on a 4 px grid, one ty
   assert.doesNotMatch(css, /border-radius:\s*(999|100)\d*px/);
 });
 
-test("the SShield card: SShield's own weekly count, no zero, never in a private or Tor window, one card", () => {
+test("the SShield card: SShield's own count, this week or all time, no zero, never in a private or Tor window", () => {
   const feed = read("homepage/lib/SadimHomeFeed.sys.mjs");
   // The count comes from SShield, not Firefox's tracker log; the Firefox count card is gone
-  assert.match(feed, /return await lazy\.SadimShield\.week\(\);/);
+  assert.match(feed, /out\.shield = await this\.shield\(s\.shieldPeriod\);/);
+  assert.match(feed, /return await lazy\.SadimShield\.count\(period\);/);
+  // This week by default, or all time: the caption says which; the choice in the panel and Settings, Home
+  assert.match(page, /t\(week\.period === "all" \? "sadim-home-shield-blocked-total" : "sadim-home-shield-blocked"\)/);
+  assert.match(page, /select\(\s*"sadim-shield-period",[\s\S]*?\[\["week", t\("sadim-home-shield-period-week"\)\], \["all", t\("sadim-home-shield-period-all"\)\]\]/);
+  assert.match(read("patches/0122-sadim-home-settings.patch"), /id: "sadimShieldPeriod",\n\+          l10nId: "home-prefs-sadim-shield-period",\n\+          control: "moz-radio-group",/);
+  assert.match(read("settings/prefs.js"), /^pref\("sadim\.home\.shield\.period", "week"\);$/m);
   assert.doesNotMatch(feed + page, /TrackingDBService|tracking-db-service|statsCard|"protections"|about:protections/);
   assert.doesNotMatch(read("homepage/lib/SadimHomeRules.mjs"), /sadim\.home\.stats/);
   for (const locale of ["en-US", "ar"]) {
@@ -301,5 +307,6 @@ test("the SShield card: SShield's own weekly count, no zero, never in a private 
   // The words the owner chose: «حظر» and «المتتبعات»
   const ar = read("homepage/locales/ar/newtab.ftl");
   assert.match(ar, /^sadim-home-shield-blocked = .*المتتبعات.*المحظورة/m);
+  assert.match(ar, /^sadim-home-shield-blocked-total = .*المتتبعات المحظورة حتى الآن$/m);
   assert.match(ar, /^sadim-home-shield-description = ما حظره SShield/m);
 });

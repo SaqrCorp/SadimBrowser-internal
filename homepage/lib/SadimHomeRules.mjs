@@ -35,8 +35,10 @@ export const PRAYER_METHODS = [
 export const SETTINGS = {
   background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "daily" },
   clock: { pref: "sadim.home.clock", type: "boolean", default: true },
-  // The SShield card: what SShield blocked this week, counted on the device (components/sadimshield/SadimShieldWeek).
+  // The SShield card: what SShield blocked, counted on the device (components/sadimshield/SadimShieldCount), for this
+  // week (the default) or all time (owner, 2026-12-17).
   shield: { pref: "sadim.home.shield", type: "boolean", default: true },
+  shieldPeriod: { pref: "sadim.home.shield.period", type: "string", oneOf: ["week", "all"], default: "week" },
   weather: { pref: "sadim.home.weather", type: "boolean", default: true },
   units: { pref: "sadim.home.weather.units", type: "string", oneOf: ["c", "f"], default: "c" },
   news: { pref: "sadim.home.news", type: "boolean", default: false },
