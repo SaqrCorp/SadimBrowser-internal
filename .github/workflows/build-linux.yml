@@ -312,20 +312,27 @@ jobs:
 
       - name: About:license
         # patches/0162: about:license must list Sadim's additions. Reads the
-        # license page out of the built omni.ja and checks that Sadim's
-        # section, its link in the page's list and a notice text it includes
-        # are there, and that no preprocessor line was left in the page.
+        # license page the build preprocessed (under dist/bin/chrome: a test
+        # build has no dist/bin/omni.ja until ./mach package packs one) and
+        # checks that Sadim's section, its link in the page's list and a
+        # notice text it includes are there, and that no preprocessor line was
+        # left in the page.
         working-directory: engine
         run: |
+          page="$RUNNER_TEMP/license.html"
           omni=obj-sadim/dist/bin/omni.ja
-          entry="$(unzip -Z1 "$omni" | grep -m 1 -E '(^|/)license\.html$' || true)"
-          if [ -z "$entry" ]; then
-            echo "::error title=No license page::$omni holds no license.html, so about:license is missing."
+          if [ -f "$omni" ]; then
+            entry="$(unzip -Z1 "$omni" | grep -m 1 -E '(^|/)license\.html$' || true)"
+            # unzip warns about omni.ja's extra leading bytes and exits 1; the page is still written.
+            [ -z "$entry" ] || unzip -p "$omni" "$entry" > "$page" || [ -s "$page" ]
+          else
+            entry="$(find -L obj-sadim/dist/bin/chrome -path '*/content/global/license.html' -print -quit 2>/dev/null || true)"
+            [ -z "$entry" ] || cp -L "$entry" "$page"
+          fi
+          if [ -z "$entry" ] || [ ! -s "$page" ]; then
+            echo "::error title=No license page::the build has no license.html, so about:license is missing."
             exit 1
           fi
-          page="$RUNNER_TEMP/license.html"
-          # unzip warns about omni.ja's extra leading bytes and exits 1; the page is still written.
-          unzip -p "$omni" "$entry" > "$page" || [ -s "$page" ]
           fail=0
           for want in 'id="sadim-additions"' 'href="about:license#sadim-additions"' 'id="sadim-saqr-icons"' 'SIL OPEN FONT LICENSE' 'id="other-notices"'; do
             if ! grep -q -F "$want" "$page"; then
@@ -340,7 +347,7 @@ jobs:
           {
             echo "### about:license"
             echo
-            echo "\`$entry\` in \`omni.ja\`, $(wc -c < "$page") bytes."
+            echo "\`$entry\`, $(wc -c < "$page") bytes."
             echo
             echo "Sadim's sections: $(grep -o 'id="sadim-[a-z-]*"' "$page" | cut -d'"' -f2 | tr '\n' ' ')"
           } | tee -a "$GITHUB_STEP_SUMMARY"
