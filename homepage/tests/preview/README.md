@@ -12,7 +12,7 @@ It writes `<state>-<lang>-<theme>.png` at 1366 by 768, prints each page's lowest
 every text run with the glyphs hidden, by `docs/design/mockups/tools/check-contrast.mjs`) and the cards' sizes, and
 exits 1 when a run is below AA. The clock is fixed at 2026-12-16 09:41 in Cairo.
 
-- `default`: what a fresh profile shows: Today and the compact Headlines offer. SShield has blocked nothing yet and
+- `default`: what a fresh profile shows: Today and the Headlines offer. SShield has blocked nothing yet and
   Where you left off has nothing to list, so neither card shows: the SShield card never says zero.
 - `sample`: SShield's weekly count (1,240 ads and trackers, 2 dangerous pages) and Where you left off (one Read
   later page, two closed tabs) with sample data, beside Today and the Headlines offer.

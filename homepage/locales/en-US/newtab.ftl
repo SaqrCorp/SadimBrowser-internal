@@ -46,7 +46,7 @@ sadim-home-qibla = Qibla { $degrees }° from north
 sadim-home-news-title = Headlines from Nour
 sadim-home-news-empty = No headlines from Nour yet.
 # One short line under the title while the headlines are off: what Sadim sends Nour
-sadim-home-news-offer = Nour gets only your language.
+sadim-home-news-offer = Today’s news in your language.
 sadim-home-news-show = Show headlines
 sadim-home-news-hide = Hide this card
 sadim-home-city-label = City

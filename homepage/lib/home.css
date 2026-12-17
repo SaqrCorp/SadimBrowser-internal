@@ -54,10 +54,9 @@
   --sadim-control: 32px;
   /* The search box, in the owner's 560 to 600 (IDENTITY.md, New tab) */
   --sadim-search: 600px;
-  /* The bottom cards: one width, Headlines a step narrower (owner, 2026-12-17), one height in both languages */
+  /* The bottom cards: one width, Headlines a step narrower (owner, 2026-12-17); their height is the tallest card's */
   --sadim-card-inline: 272px;
   --sadim-card-narrow: 248px;
-  --sadim-card-block: 216px;
   /* The cards' row height while it sits at the window's bottom, written by SadimHome.mjs, so the page scrolls clear */
   --sadim-cards-block: 0px;
   /*
@@ -343,12 +342,12 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 }
 
 /*
- * The bottom cards (owner, 2026-12-17): Today, the privacy count, Where you left off, prayer times when Regional is on,
+ * The bottom cards (owner, 2026-12-17): Today, SShield, Where you left off, prayer times when Regional is on,
  * and Headlines from Nour, in one row. In a window with room the row sits at the bottom of the window and the page
  * scrolls clear of it; in a small one it follows the shortcuts. Each card is a soft fill with no line and Firefox's
- * 8 px radius, its text on the cards' own scale, so the English and the Arabic cards have the same height. The row
- * shares one bottom edge: the cards with content are --sadim-card-block high, and the Headlines offer, only as high as
- * its line and switch, sits on the same edge (owner, 2026-12-17). On the picture the fill is the neutral frost
+ * 8 px radius, its text on the cards' own scale. Every card in the row is as high as the tallest one's content, so
+ * the row has one top edge and one bottom edge and no fixed height leaves a card half empty (review of 8826661); a
+ * card's last line (a link, the Headlines switch) sits on its bottom edge. On the picture the fill is the neutral frost
  * (--sadim-home-card); on the plain page a step of tone.
  */
 .sadim-cards {
@@ -361,7 +360,7 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-end;
+  align-items: stretch;
   gap: var(--sadim-space-3);
   margin-block-start: var(--sadim-space-12);
 }
@@ -390,7 +389,6 @@ body.sadim-image .sadim-cards {
   gap: var(--sadim-space-2);
   flex: 0 1 var(--sadim-card-inline);
   min-inline-size: 0;
-  min-block-size: var(--sadim-card-block);
   padding: var(--sadim-space-4);
   border-radius: var(--sadim-radius-card);
   background: var(--sadim-card-fill);
@@ -423,9 +421,11 @@ body.sadim-image .sadim-card {
 .sadim-card p {
   margin: 0;
 }
-/* Secondary text: the card's near white or dark grey, never fainter, at the card's text size (owner, 2026-12-17) */
+/* Secondary text: the card's near white or dark grey, never fainter, at the card's text size (owner, 2026-12-17);
+   a line that wraps wraps to balanced lines, never one word alone */
 .sadim-card :is(.sadim-note, .sadim-dates) {
   color: var(--sadim-card-ink-secondary);
+  text-wrap: balance;
 }
 .sadim-card .sadim-link {
   color: inherit;
@@ -545,17 +545,13 @@ body.sadim-image .sadim-card {
 }
 
 /*
- * Headlines off: compact (owner, 2026-12-17): its heading with the hide button, one short line and its own switch,
- * no taller than they are. The switch's label wraps to at most two balanced lines; its outline and knob are the
- * secondary text colour, 3:1 or more on the card.
+ * Headlines off: its heading with the hide button, one short line and its own switch on the card's bottom edge, as
+ * high as the row. The switch's label wraps to at most two balanced lines; its outline and knob are the secondary
+ * text colour, 3:1 or more on the card.
  */
 .sadim-card-offer {
   /* The full card width, so the heading and its hide button stay on one line */
   flex-basis: var(--sadim-card-inline);
-  min-block-size: 0;
-}
-.sadim-card-offer .sadim-card-switch {
-  margin-block-start: var(--sadim-space-1);
 }
 .sadim-card-hide {
   display: grid;

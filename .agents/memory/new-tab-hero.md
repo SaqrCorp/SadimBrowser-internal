@@ -15,14 +15,15 @@ the bottom of the page, on the same glass (`docs/design/mockups/everywhere.html?
   no time saved (UNVERIFIED in `docs/research/protection-benchmark.md`, none in `docs/SHIELD.md` section 1) and no
   data saved figure. The card shows nothing until SShield has a signed list (`PINNED_KEYS`).
 - **Where you left off**: Read later items and recently closed tabs; never in a private or Tor window.
-- **Headlines from Nour**: off; the card offers one inline switch and says Sadim sends Nour only the language.
+- **Headlines from Nour**: off; the card offers one inline switch and says "Today's news in your language." («أخبار اليوم بلغتك.»).
 
 Each card is one switch in the customise panel, which also says "No sponsored cards". No upsell, no sponsored card, no
 nag modal, no card that fades in on load (`docs/design/SYSTEM.md` section 5.3). The customise button stays at the top
 inline end and the picture's credit at the bottom inline end.
 
 **Shipped, 2026-12-17.** `homepage/` now draws the middle and the cards: Today, SShield, Where you left
-off and Headlines from Nour, on one bottom edge. Headlines off is compact: its heading, one line and one switch, with
+off and Headlines from Nour, every card as high as the tallest one's content, one top edge and one bottom edge
+(review of 8826661). Headlines off: its heading, one line and its switch on the card's bottom edge, with
 a button that hides the card (`sadim.home.news.offer`, false in the Tor window); on, it shows two stories. Where you
 left off (`sadim.home.resume`, on) lists the newest three of the Read later pages and the tabs closed in normal
 windows, read on the device; with nothing to list (a fresh profile) it does not show, and never in a private or Tor

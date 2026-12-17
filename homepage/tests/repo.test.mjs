@@ -135,15 +135,19 @@ test("the bottom cards: the values the contrast test checks, a soft fill with no
   assert.match(rule, /background: var\(--sadim-card-fill\);/);
   assert.match(rule, /border-radius: var\(--sadim-radius-card\);/);
   assert.doesNotMatch(rule, /border:/);
-  // Secondary text at the card's text size, 14 px and 15 px in Arabic; one height in both languages
+  // Secondary text at the card's text size, 14 px and 15 px in Arabic
   assert.match(css, /--sadim-type-card: 14px;/);
   assert.match(css, /:root:dir\(rtl\) \{[^}]*--sadim-type-card: 15px;/);
-  assert.match(rule, /min-block-size: var\(--sadim-card-block\);/);
+  // No fixed height: every card is as high as the tallest one's content (review of 8826661)
+  assert.doesNotMatch(css, /--sadim-card-block|min-block-size/);
   // Headlines a step narrower (owner, 2026-12-17)
   assert.match(css, /\.sadim-card-news \{\s*flex-basis: var\(--sadim-card-narrow\);/);
-  // The row shares one bottom edge; the Headlines offer is only as high as its content (owner, 2026-12-17)
-  assert.match(css, /\.sadim-cards \{[^}]*align-items: flex-end;/);
-  assert.match(css, /\.sadim-card-offer \{[^}]*min-block-size: 0;/);
+  // One top edge and one bottom edge: the cards stretch to the row, the Headlines switch on its card's bottom edge
+  assert.match(css, /\.sadim-cards \{[^}]*align-items: stretch;/);
+  assert.match(css, /\.sadim-card-switch \{[^}]*margin-block-start: auto;/);
+  assert.doesNotMatch(css, /\.sadim-card-offer \.sadim-card-switch/);
+  // A wrapped secondary line is balanced, never one word alone
+  assert.match(css, /\.sadim-card :is\(\.sadim-note, \.sadim-dates\) \{[^}]*text-wrap: balance;/);
 });
 
 test("Where you left off: on the device, ids only, never in a private or Tor window, gone when empty", () => {
