@@ -324,3 +324,9 @@ test("the SShield card: SShield's own count, this week or all time, no zero, nev
   assert.match(ar, /^sadim-home-shield-blocked-total = .*المتتبعات المحظورة حتى الآن$/m);
   assert.match(ar, /^sadim-home-shield-description = ما حظره SShield/m);
 });
+
+test("the cards' row is measured again when the page's middle changes size, not only on a resize", () => {
+  const home = read("homepage/lib/SadimHome.mjs");
+  assert.match(home, /const sizes = new ResizeObserver\(measureCards\);\s*sizes\.observe\(cards\);/);
+  assert.match(home, /sizes\.observe\(content\);/);
+});

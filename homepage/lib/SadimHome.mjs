@@ -793,11 +793,31 @@ async function start() {
   render();
   openFromAddress();
 
-  new MutationObserver(() => state.settings && place()).observe(document.getElementById("root"), {
+  // The row is measured again when it or the page's middle changes size: the mark and the search box can settle after
+  // the first measure, and moved the search box under the row without a resize (first real build, 2026-12-17).
+  const sizes = new ResizeObserver(measureCards);
+  sizes.observe(cards);
+  let middle = null;
+  const watchMiddle = () => {
+    const content = document.querySelector("#root main.content");
+    if (content && content !== middle) {
+      if (middle) {
+        sizes.unobserve(middle);
+      }
+      sizes.observe(content);
+      middle = content;
+    }
+  };
+  watchMiddle();
+  new MutationObserver(() => {
+    watchMiddle();
+    if (state.settings) {
+      place();
+    }
+  }).observe(document.getElementById("root"), {
     childList: true,
     subtree: true,
   });
-  new ResizeObserver(measureCards).observe(cards);
   window.addEventListener("resize", measureCards);
   // The clock moves on the minute; the dates and prayer times follow.
   const tick = () => {
