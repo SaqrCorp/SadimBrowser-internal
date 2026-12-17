@@ -88,6 +88,9 @@ const ICONS = {
   'browser/themes/shared/migration/progress-mask.svg': 'clock', // Import wizard: the still icon while a resource imports (patches/0145)
   'layout/style/res/close-12.svg': 'x', // Close tab
   'toolkit/themes/shared/extensions/extension.svg': 'puzzle', // Extensions button
+  // Settings, Privacy and security: the status card's picture, a shield in a gradient, as a plain shield
+  'toolkit/themes/shared/illustrations/shield-alert.svg': 'shield-exclamation-point',
+  'toolkit/themes/shared/illustrations/shield-check.svg': 'shield-check',
   'toolkit/themes/shared/icons/arrow-down.svg': 'arrow-down', // Panel and list arrows
   'toolkit/themes/shared/icons/arrow-left.svg': 'arrow-left', // A panel's back arrow; mirrored right to left
   'toolkit/themes/shared/icons/arrow-right.svg': 'arrow-right', // Mirrored right to left
@@ -139,6 +142,8 @@ const FALLBACK = new Set([
   'toolkit/themes/shared/icons/performance.svg',
   'toolkit/themes/shared/icons/settings.svg',
   'toolkit/themes/shared/icons/warning.svg',
+  'toolkit/themes/shared/illustrations/shield-alert.svg',
+  'toolkit/themes/shared/illustrations/shield-check.svg',
 ]);
 
 /**
@@ -280,7 +285,8 @@ for (const entry of await readdir(OUTPUT, { recursive: true, withFileTypes: true
 await rm(resolve(OUTPUT, FEATURE_ICONS), { recursive: true, force: true });
 await rm(resolve(OUTPUT, TABS_ICONS), { recursive: true, force: true });
 for (const [path, name] of Object.entries(ICONS)) {
-  const size = Number(/-(12|16|20|24)\.svg$/.exec(path)?.[1] ?? 16);
+  // An illustration is drawn at its own size (64 px); an icon at the size its name ends in, else 16 px
+  const size = path.includes('/illustrations/') ? 64 : Number(/-(12|16|20|24)\.svg$/.exec(path)?.[1] ?? 16);
   const paint = FALLBACK.has(path) ? 'context-fill light-dark(black, white)' : 'context-fill';
   const fill = FILLED.has(path) ? paint : 'none';
   const own = path.startsWith(FEATURE_ICONS) || path.startsWith(TABS_ICONS);

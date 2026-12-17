@@ -173,30 +173,13 @@
 }
 
 /*
- * Settings' and the add-ons manager's section list: the chosen section is Sadim's selection fill inside a 1 px soft
- * line, like the chosen tab, with no bar at its edge (row I21). No strong border on anything that highlights (owner,
- * 2026-12-16): the strong line is kept for checkboxes, toggles, text fields and the focus line. The fill is 1.19:1
- * against the page, so the chosen section is also told by Firefox's accent text and semibold weight. The line's
- * variable is Sadim's (patches/0156); a rule on the element outranks the :host defaults in moz-page-nav-button.css.
- */
-@media not ((forced-colors) or (prefers-contrast)) {
-  moz-page-nav-button {
-    --page-nav-button-indicator-width: 0px;
-    --page-nav-button-background-color-selected: var(--sadim-selected);
-    --page-nav-button-border-color-selected: var(--sadim-line);
-  }
-}
-
-/*
- * The first run, about:welcome (owner, 2026-12-11; docs/design/IDENTITY.md row I29): no gradient. The page is the
- * frame's flat colour and the screen is the page's colour inside a thin muted line, with no shadow; the mark stays
- * the plain one-colour mark. Text is Sadim's faces, not system-ui. aboutwelcome.css loads after this file, so each
- * rule starts with ":root body" to outrank its ".onboardingContainer" rules; the page's backdrop is an inline style
- * built from the two variables set here.
+ * The first run, about:welcome (owner, 2026-12-11; docs/design/IDENTITY.md row I29): no gradient, Sadim's faces, no
+ * scrim. aboutwelcome.css loads after this file, so each rule starts with ":root body" to outrank its
+ * ".onboardingContainer" rules; the page's backdrop is an inline style built from the two variables set here. The
+ * page and screen tones are in "Firefox's own pages" below.
  */
 @media not ((forced-colors) or (prefers-contrast)) {
   :root body .onboardingContainer {
-    --mr-welcome-background-color: var(--sadim-frame);
     --mr-welcome-background-gradient: none;
     --mr-smart-window-background-gradient: none;
     font-family: var(--sadim-font);
@@ -204,11 +187,6 @@
   /* Firefox darkens a centred screen's page with a 50% scrim, which turned the flat page grey */
   :root body .onboardingContainer .screen[pos="center"] {
     background-color: transparent;
-  }
-  :root body .onboardingContainer .main-content {
-    background-color: var(--sadim-page);
-    border: 1px solid var(--sadim-line);
-    box-shadow: none;
   }
 }
 
@@ -289,4 +267,152 @@
  */
 :root body.activity-stream .personalizeButtonWrapper {
   display: none;
+}
+
+/*
+ * Firefox's own pages in the new tab's style (owner, 2026-12-17: "they must match the style u did at the home page and
+ * side bars"). Here in content.css, it reaches every page that loads Firefox's in-content tokens and the shadow roots
+ * that link them (the error card, the add-on cards). The home page on the plain page is the model
+ * (homepage/lib/home.css): the page in Sadim's page tone, each group a card one step of tone off the page with no
+ * line, a control on a card one step off the card, the chosen item in a list marked by tone, headings in the cards'
+ * size. Firefox's shapes stay: the card's and the field's radii, the rows, the controls. No shadow, pill or
+ * gradient; colours are tokens.css's (docs/design/SYSTEM.md section 1, docs/design/IDENTITY.md section 6).
+ *
+ * Light: page #ffffff, card #f1f1f5, control on a card #ffffff. Dark: page #18191c, card #222328, control on a card
+ * #2a2b30. The new tab (nova-tokens) and the private window's page (.private) keep their own rules in content.css.
+ */
+
+@media not ((forced-colors) or (prefers-contrast)) {
+  :root:not([lwtheme], .nova-tokens, .private) {
+    --sadim-card: light-dark(#f1f1f5, #222328);
+    --sadim-on-card: light-dark(#ffffff, #2a2b30);
+    --sadim-on-card-hover: light-dark(#f7f7fa, #313238);
+    --sadim-on-card-active: light-dark(#ebebef, #383940);
+    --card-background-color: var(--sadim-card);
+    --card-border-color: transparent;
+    --card-box-shadow: none;
+    --card-box-shadow-hover: none;
+    --background-color-box: var(--sadim-card);
+    /* A field or button on the page itself (Settings' and the add-ons manager's search, the error page's buttons) */
+    --input-text-background-color: var(--sadim-card);
+    --button-background-color: var(--sadim-card);
+    --button-background-color-hover: color-mix(in srgb, var(--sadim-card), currentColor 8%);
+    --button-background-color-active: color-mix(in srgb, var(--sadim-card), currentColor 14%);
+    /* The cards' heading size, from the home page's cards (home.css --sadim-type-cardhead) */
+    --sadim-card-head: 16px;
+    --sadim-card-head-line: 24px;
+  }
+  :root:not([lwtheme], .nova-tokens, .private):dir(rtl) {
+    --sadim-card-head: 17px;
+    --sadim-card-head-line: 28px;
+  }
+
+  /* Anything that sits on a card takes the control tone, one step off the card, so it still reads as a control */
+  :root:not([lwtheme], .nova-tokens, .private) :is(moz-card, .card, addon-card, .sadim-card-surface) {
+    --input-text-background-color: var(--sadim-on-card);
+    --button-background-color: var(--sadim-on-card);
+    --button-background-color-hover: var(--sadim-on-card-hover);
+    --button-background-color-active: var(--sadim-on-card-active);
+    --background-color-box: var(--sadim-on-card);
+  }
+
+  /* A box inside a card (Settings' default browser box): one step of tone off the card, no line */
+  :root:not([lwtheme], .nova-tokens, .private) moz-promo:not([type="vibrant"]) {
+    --promo-background-color: var(--sadim-on-card);
+    --promo-border-color: transparent;
+  }
+
+  /*
+   * The section list of Settings and the add-ons manager: the chosen one is the cards' tone inside the soft line of
+   * row I21 (the fill alone is 1.07:1 against the page, so the line and Firefox's accent text and semibold weight
+   * carry it), no bar. The hover is the frame's neutral hover.
+   */
+  moz-page-nav-button {
+    --page-nav-button-indicator-width: 0px;
+    --page-nav-button-background-color-hover: var(--sadim-hover);
+    --page-nav-button-background-color-selected: var(--sadim-card);
+    --page-nav-button-border-color-selected: var(--sadim-line);
+  }
+
+  /*
+   * Settings (about:preferences): the search field that reaches every setting is the home page's search box on the
+   * plain page: 40 px, the card's tone, no line at rest, the steel focus line only while focused. Each group is a card
+   * in the card tone without its line; its heading takes the home cards' heading size.
+   */
+  #preferences-root #searchInput,
+  :root:has(> body > #full) search-addons {
+    --input-text-background-color: var(--sadim-card);
+    --input-text-min-height: 40px;
+    /* Focused: the home page's 1 px steel line (#3a5a7a, #899caf; docs/design/IDENTITY.md row I26), no ring */
+    --focus-outline-color: light-dark(#3a5a7a, #899caf);
+    --focus-outline-width: 1px;
+  }
+  #preferences-root setting-group > moz-card,
+  #preferences-root .subcategory > moz-card {
+    --card-padding: var(--space-xlarge);
+  }
+  #preferences-root moz-fieldset {
+    --fieldset-font-size: var(--sadim-card-head);
+    --fieldset-font-weight: var(--font-weight-heading);
+  }
+
+  /*
+   * The add-ons manager (about:addons): every add-on is a card in the card tone, its buttons and menus one step off
+   * it; the sticky header keeps the page's tone so the cards pass under it.
+   */
+  :root:has(> body > #full) .addon.card {
+    background-color: var(--sadim-card);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+
+  /*
+   * Downloads in a tab (about:downloads): the list is one card on the page, its rows Firefox's, the chosen row a step
+   * off the card.
+   */
+  #contentAreaDownloadsView {
+    background-color: var(--sadim-page);
+  }
+  #contentAreaDownloadsView #downloadsListBox {
+    margin: var(--space-xlarge);
+    padding: var(--space-small);
+    border: 0;
+    border-radius: var(--border-radius-large);
+    background-color: var(--sadim-card);
+  }
+  #contentAreaDownloadsView #downloadsListBox > richlistitem {
+    border-radius: var(--border-radius-medium);
+  }
+  #contentAreaDownloadsView #downloadsListBox > richlistitem[selected] {
+    background-color: var(--sadim-on-card);
+  }
+
+  /*
+   * Error pages (about:neterror, about:certerror): no illustration. Mozilla's are a fox (owner, 2026-12-17: no fox);
+   * the page says what went wrong in its heading. The message sits on a card in the card tone, Firefox's card radius.
+   */
+  .felt-privacy-container > .img-container {
+    display: none;
+  }
+  .felt-privacy-container > .container {
+    padding: var(--space-xxlarge);
+    border-radius: var(--border-radius-large);
+    background-color: var(--sadim-card);
+    --button-background-color: var(--sadim-on-card);
+    --button-background-color-hover: var(--sadim-on-card-hover);
+    --button-background-color-active: var(--sadim-on-card-active);
+  }
+
+  /*
+   * The first run (about:welcome): the page in the page tone and the screen a card in the card tone, no line, as the
+   * home page's cards (replaces the frame-and-line look of row I29).
+   */
+  :root body .onboardingContainer {
+    --mr-welcome-background-color: var(--sadim-page);
+  }
+  :root body .onboardingContainer .main-content {
+    background-color: var(--sadim-card);
+    border-color: transparent;
+  }
 }

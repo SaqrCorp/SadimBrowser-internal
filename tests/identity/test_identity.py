@@ -255,6 +255,20 @@ class Critique(unittest.TestCase):
             "    box-shadow: inset 0 0 0 1px var(--page-nav-button-border-color-selected, transparent);", added
         )
 
+    def test_firefox_pages_follow_the_new_tab(self):
+        # Row I32 (owner, 2026-12-17): Firefox's pages as the home page: cards one step of tone off the page with no
+        # line or shadow, no fox on the error pages, a plain shield in Settings
+        css = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
+        for decl in ("--card-border-color: transparent;", "--card-box-shadow: none;", "--card-box-shadow-hover: none;",
+                     "--sadim-card: light-dark(#f1f1f5, #222328);", "--promo-border-color: transparent;"):
+            self.assertIn(decl, css)
+        self.assertRegex(css, r"\.felt-privacy-container > \.img-container \{\s*display: none;")
+        self.assertRegex(css, r"--focus-outline-color: light-dark\(#3a5a7a, #899caf\);\s*--focus-outline-width: 1px;")
+        for name in ("shield-check", "shield-alert"):
+            svg = (REPO / f"theme/toolkit/themes/shared/illustrations/{name}.svg").read_text(encoding="utf-8")
+            self.assertIn("Saqr Icons", svg)
+            self.assertIn('stroke="context-fill light-dark(black, white)"', svg)
+
     def test_token_reader_refuses_a_missing_token(self):
         with self.assertRaises(AssertionError):
             token("--sadim-no-such-token")
