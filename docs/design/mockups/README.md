@@ -33,4 +33,5 @@ cd docs/design/mockups/tools && npm install --no-save playwright@1.61.1
 node render.mjs newtab,states en-light,ar-dark        # writes ../<screen>-<variant>.webp
 node record-motion.mjs sidebar,menu                   # writes ../motion/<demo>-<variant>.webp
 DISPLAY=:91 node frame-times.mjs                      # needs a display, e.g. Xvfb :91
+node check-contrast.mjs newtab,newtab-on             # WCAG contrast of the new tab's text over the real picture
 ```

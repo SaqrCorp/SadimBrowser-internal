@@ -136,13 +136,13 @@
         <div class="foot">${icon("search")}<a href="#">${t("More on Nour", "المزيد في نور")}</a></div></section>`
       : `<section class="hcard offer"><h3>${icon("newspaper")}${t("Headlines from Nour", "عناوين من نور")}</h3>
         <div class="sec">${t("Top stories in your language, picked by Nour. Sadim sends Nour only the language.", "أهم الأخبار بلغتك، يختارها نور. لا يرسل سديم إلى نور سوى اللغة.")}</div>
-        <div class="switchline"><span>${t("Show headlines here", "اعرض العناوين هنا")}</span><span class="toggle"></span></div></section>`;
+        <div class="switchline"><span>${t("Show headlines", "اعرض العناوين")}</span><span class="toggle"></span></div></section>`;
     return `<div class="home">
       <div class="corners"><button class="corner" title="${t("Customise", "خصّص")}">${icon("sliders-horizontal")}</button></div>
       <button class="corner credit" title="${t("About this picture", "عن هذه الصورة")}">${icon("info")}</button>
       <div class="center">
         <div class="brand"><img class="mark" src="../../../brand/sadim/sadim-mark-white.svg" alt=""><span class="word">${t("Sadim", "سديم")}</span></div>
-        <div class="searchwrap"><div class="search"><img src="assets/sites/nour-mark-white.svg" alt="">${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}<span class="k ltr">/</span></div></div>
+        <div class="searchwrap"><div class="search"><img class="nour-on-dark" src="assets/sites/nour-mark-white.svg" alt=""><img class="nour-on-light" src="assets/sites/nour-mark-black.svg" alt="">${t("Search with Nour or enter an address", "ابحث في نور أو أدخل عنوانًا")}<span class="k ltr">/</span></div></div>
       </div>
       <div class="cards">${today}${shield}${reading}${news}</div>
     </div>`;
