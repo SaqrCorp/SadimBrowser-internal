@@ -13,7 +13,8 @@ every text run with the glyphs hidden, by `docs/design/mockups/tools/check-contr
 exits 1 when a run is below AA. The clock is fixed at 2026-12-16 09:41 in Cairo.
 
 - `default`: what a new profile shows (Today with the time, the date and the weather, Headlines' offer).
-- `full`: the Hijri date, Ramadan's times, the privacy stats and two headlines.
+- `full`: the privacy stats and Headlines on, with two stories. The regional lines (Hijri date, prayer, Ramadan) stay
+  off in both states.
 
 What the stand-in leaves out, so a build still has the last word:
 
