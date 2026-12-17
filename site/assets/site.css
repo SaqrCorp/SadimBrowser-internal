@@ -128,6 +128,19 @@ nav a:hover {
   color: var(--accent);
 }
 
+/* The language link: a globe before the other language's name */
+nav a.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+nav a.lang .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
 main {
   padding-block: calc(var(--space) * 6);
 }

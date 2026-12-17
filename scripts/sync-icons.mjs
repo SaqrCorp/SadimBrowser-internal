@@ -154,6 +154,8 @@ for (const name of [
   'app-window', // Address bar action: end split view; main menu: New window
   'book-open-text', // Address bar action: reader view
   'bookmark', // Main menu: Bookmarks
+  'bookmark-minus', // Address bar action: remove this page from Read later
+  'bookmark-plus', // Address bar action and page context menu: save this page to read later
   'calendar-days', // Address bar action: Hijri date settings
   'circle-question-mark', // Main menu: Help
   'clock', // Main menu: History
@@ -161,13 +163,16 @@ for (const name of [
   'copy-x', // Address bar action: close duplicate tabs
   'download', // Main menu: Downloads
   'flag', // Main menu: Report broken site
+  'focus', // Focus mode: the address bar action, the menus' item and the sidebar's button that turn it on
   'globe', // Address bar action: language settings; the Settings Regional group
   'globe-lock', // Main menu: New Tor window
   'house', // Address bar action: home settings
   'key-round', // Main menu: Passwords
   'languages', // Address bar action: translate this page; main menu: Translate page
   'layers', // Main menu: Tab groups
+  'library-big', // Address bar action: open the Read later list
   'message-square-text', // Sidebar: the chatbot entry (Wasl's web app), set apart from the Wasl panel's mark (row I17)
+  'minimize-2', // Focus mode: the reading line's leave button
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
   'panel-top', // Address bar action: tabs above the address bar
   'plus', // Main menu: New tab
@@ -188,10 +193,13 @@ for (const name of [
 
 /**
  * The home page's icons (homepage/, the new tab's blocks), in currentColor for CSS masks: the customise button, the
- * privacy card, the weather conditions, the picture's info button, the qibla needle and the Shortcuts and News
- * switches' chevron. Sorted by name.
+ * cards' headings (Today, privacy, Where you left off, Headlines), the weather conditions, the picture's info button, the qibla needle,
+ * the Headlines offer's hide button, the Shortcuts and News switches' chevron and the page icon Where you left off
+ * shows for a page with none. Sorted by name.
  */
 const HOME_ICONS = [
+  'book-open-text',
+  'calendar',
   'chevron-down',
   'cloud',
   'cloud-fog',
@@ -200,12 +208,15 @@ const HOME_ICONS = [
   'cloud-rain',
   'cloud-snow',
   'cloud-sun',
+  'globe',
   'info',
   'moon',
   'navigation-2',
+  'newspaper',
   'settings',
   'shield-check',
   'sun',
+  'x',
 ];
 
 

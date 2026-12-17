@@ -182,6 +182,10 @@ Off by default. When on, the new tab shows one line on Mondays, under the search
 notification, no badge, no email. It is the replacement for the home-page branch's privacy card `[CONFIRM]` which of
 the two ships.
 
+Decided 2026-12-17 (owner): a card ships instead of this line. The new tab's SShield card is on by default and shows
+this week's ads and trackers blocked and the dangerous pages stopped, counted on the device; no data saved figure,
+since that is UNVERIFIED (`docs/research/protection-benchmark.md`). See `docs/SHIELD.md` section 7.1.
+
 ## 8. Share card
 
 Brave added `brave://recap` with a share card for X and Reddit on 2026-11-20 because users already post their

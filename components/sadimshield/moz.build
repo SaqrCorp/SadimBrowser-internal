@@ -47,6 +47,7 @@ MOZ_SRC_FILES += [
     "SadimShield.sys.mjs",
     "SadimShieldBundle.sys.mjs",
     "SadimShieldChild.sys.mjs",
+    "SadimShieldCount.sys.mjs",
     "SadimShieldParent.sys.mjs",
     "SadimShieldProcedural.sys.mjs",
     "SadimShieldRules.sys.mjs",

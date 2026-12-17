@@ -20,5 +20,8 @@ company, and each product takes its colours from its own mark, so Sadim is not r
   Wasl files are its only exceptions. CI runs it (`.github/workflows/security.yml`).
 - A new accent, focus or surface colour starts from the mark's steel or violet and records its contrast in
   `docs/design/IDENTITY.md` section 6.
+- Glass (owner, 2026-12-16) adds no colour: the frame's glass is Sadim's own frame tone made translucent
+  (`--sadim-glass` in `tokens.css`) with a white line, and the new tab's glass is a neutral near-black tint. Its
+  muted text (`--sadim-glass-text-muted`) and the search box's focus line on glass are steel-family greys, never gold.
 - `SAQR_AGENT_INSTRUCTIONS.md`, the docs and old changelog rows may still name the colours: they describe Saqr Tech
   or history, not what Sadim draws.

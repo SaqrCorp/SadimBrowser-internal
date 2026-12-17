@@ -159,6 +159,10 @@ class AssistantBoundary(unittest.TestCase):
         ("components/sadimshield/SadimShield.sys.mjs", "registerWindowActor"):
             "SShield's actor: its parent answers only its own child, read-only, for the frame's own document address, "
             "names clipped to 1,000 (docs/SECURITY.md R8.4)",
+        ("features/SadimReadLater.sys.mjs", "registerWindowActor"):
+            "Read later: the parent has no receiveMessage and answers nothing; only the browser asks, when the user "
+            "picks Save, and checks the article again with cleanArticle under the address it reads itself "
+            "(docs/SECURITY.md R2.7)",
     }
     # Sadim's own code copied into the tree by scripts/apply.sh, beside the patches.
     CODE = ("arcimport", "components", "extensions", "features", "homepage", "international", "privacy",
@@ -190,6 +194,21 @@ class AssistantBoundary(unittest.TestCase):
                             seen.add((rel, pattern))
         stale = {k for k in self.ALLOWED if not k[0].endswith(".patch")} - seen
         self.assertEqual(stale, set(), "ALLOWED names a use that is gone; remove it")
+
+    def test_read_later_actor_answers_no_page(self):
+        # R2.7: the page can send the browser side nothing it acts on; the
+        # browser checks the article again and uses its own address for it.
+        parent = (REPO / "features/SadimReadLaterParent.sys.mjs").read_text(encoding="utf-8")
+        child = (REPO / "features/SadimReadLaterChild.sys.mjs").read_text(encoding="utf-8")
+        module = (REPO / "features/SadimReadLater.sys.mjs").read_text(encoding="utf-8")
+        patch = (REPO / "patches/0097-sadim-read-later.patch").read_text(encoding="utf-8")
+        self.assertNotIn("receiveMessage", parent)
+        self.assertNotIn("sendAsyncMessage", child)
+        self.assertNotIn("sendQuery", child)
+        self.assertIn("return cleanArticle(reply?.article, url);", module)
+        self.assertIn("actor.manager?.documentURI?.spec", module)
+        self.assertIn("isPrivate(win)", module)
+        self.assertIn("lazy.SadimReadLater.articleFor(this)", patch)
 
     def test_wasl_provider_is_https_and_matches_prefs(self):
         patch = (REPO / "patches/0003-wasl-provider.patch").read_text(encoding="utf-8")
@@ -461,14 +480,34 @@ class Workflows(unittest.TestCase):
         self.assertEqual(len(label_gate_problems(text.replace("-idle-", "-"))), 1)
 
     def test_cheap_checks_run_without_the_label(self):
-        # The branding art and Saqr Icons checks are their own 2 vCPU job, outside the gate.
+        # The branding art and Saqr Icons checks are their own small job, outside the gate.
         text = (REPO / ".github/workflows/build-windows.yml").read_text(encoding="utf-8")
         generated = text.split("\n  generated:\n", 1)[1].split("\n  build:\n", 1)[0]
-        self.assertIn("runs-on: ubuntu-24.04", generated)
+        self.assertIn("runs-on: blacksmith-4vcpu-ubuntu-2404", generated)
         self.assertNotIn("if:", generated)
         for step in ("- name: Branding art", "- name: Saqr Icons"):
             self.assertIn(step, generated)
         self.assertIn("    needs: generated\n", text)
+    def test_browser_builds_run_on_blacksmith(self):
+        # Owner, 2026-12-17: "Build here in blacksmith instead". GitHub's billing block stops every job on a
+        # GitHub-hosted runner in SaqrCorp/SadimBrowser-internal, so the builds, their drafts and release.yml's jobs
+        # run on Blacksmith, in both repositories, and actionlint knows the labels (.agents/memory/github-runners.md).
+        workflows = REPO / ".github/workflows"
+        for name in ("build-linux.yml", "build-windows.yml"):
+            text = (workflows / name).read_text(encoding="utf-8")
+            build = text.split("\n  build:\n", 1)[1].split("\n  publish:\n", 1)[0]
+            self.assertIn("    runs-on: blacksmith-8vcpu-ubuntu-2404\n", build, name)
+            self.assertNotIn("github.repository == 'SaqrCorp/SadimBrowser'", text, name)
+        for name in ("publish-draft.yml", "delete-draft.yml", "release.yml"):
+            text = (workflows / name).read_text(encoding="utf-8")
+            labels = re.findall(r"(?m)^    runs-on: (\S+)$", text)
+            self.assertTrue(labels, name)
+            self.assertTrue(all(l.startswith("blacksmith-") for l in labels), f"{name}: {labels}")
+        known = (REPO / ".github/actionlint.yaml").read_text(encoding="utf-8")
+        for wf in workflows.glob("*.yml"):
+            for label in re.findall(r"(?m)^\s+runs-on: (blacksmith-\S+)$", wf.read_text(encoding="utf-8")):
+                self.assertIn(f"    - {label}\n", known, wf.name)
+
     def test_safe_browsing_key_only_in_release(self):
         # H1: a repository secret is readable by any workflow that names it, so
         # only release.yml may, and pull request builds never get the key

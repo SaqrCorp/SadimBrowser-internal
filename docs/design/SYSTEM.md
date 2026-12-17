@@ -62,6 +62,51 @@ Rules:
 - Site icons are the sites' own. Dark icons (The New York Times' black "T") disappear on the dark frame; a favicon
   well (`--favicon-well`) behind dark icons is proposed `[CONFIRM]`. Chrome and Firefox show the icon as is.
 
+### 1.4 Glass (owner, 2026-12-16)
+
+Exception to "surfaces by tone" and to "no shadow, no gradient, no blur", decided by the owner on 2026-12-16: the
+sidebar layout and the new tab may use glass, a translucent surface with a backdrop blur over the picture of the day
+and a thin light line, with no shadow. It must be Sadim's own, not a copy of another browser. Nowhere else: menus,
+panels, Settings, the horizontal layout and Firefox's pages stay flat.
+
+| Where | Surface | Line | Blur | Text |
+| --- | --- | --- | --- | --- |
+| The frame round the page in the sidebar layout (`tabs/tabs.css`, Glass) | `--sadim-glass`: the frame tone at 65% light (`rgb(246 246 250 / 0.65)`), so the picture shows through, 74% dark (`rgb(17 17 27 / 0.74)`), over the new tab's picture | `--sadim-glass-line`, white at 60% light, 14% dark, round the page panel | 32 px, once, on the picture layer (`#sadim-frame-picture`); the toolbar and sidebar above it need none | `--sadim-text`; muted `--sadim-glass-text-muted` `#33373f` / `#c3c7ce` |
+| Focus mode's sidebar over the page | `--toolbox-background-color`, opaque | none | none: Gecko does not blur a page drawn by a content process, so glass let the page's text show through (real build, 2026-12-17); the glass frame stays out of focus mode, whose rule would otherwise make it transparent | as above |
+| The customise panel and the buttons on the picture (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
+| The new tab's bottom cards (owner, 2026-12-17; `homepage/lib/home.css` `--sadim-home-card`, `SadimHomeRules.mjs` `HOME_CARD`) | light `rgb(250 250 252 / 0.78)`; dark a light grey `rgb(106 108 116 / 0.85)` over the picture halved (`brightness(0.5)`), so the card reads mid grey on any picture | none | 24 px, `saturate(0)`, so the picture gives no colour cast | light `#1c1e24`, secondary `#3d424b`; dark white, secondary `#f6f7fa`; secondary 14 px (15 px Arabic), hierarchy by size and weight |
+| The new tab's centre search box (owner, 2026-12-17; `--sadim-home-search`, `SadimHomeRules.mjs` `SEARCH`) | neutral: light white at 92%, dark `rgb(34 35 41 / 0.86)` over the picture at 80% | none at rest; content.css's steel focus line only while focused | 24 px, `saturate(0)`: no colour from the picture | light `#3d424b`; dark white at 90% |
+
+Measured contrast (WCAG 2), worst picture of black or white under the glass:
+
+| Text | On | Over black | Over white |
+| --- | --- | --- | --- |
+| `#14151b` | frame glass, light | 6.97 | 17.35 |
+| `#33373f` | frame glass, light | 4.57 | 11.37 |
+| `#ececee` | frame glass, dark | 16.45 | 6.89 |
+| `#c3c7ce` | frame glass, dark | 11.44 | 4.80 |
+| white | new tab glass | 19.1 | 7.5 |
+| white at 86% | new tab glass | 13.9 | 6.1 |
+| focus line `#a9b8c6` | new tab glass | 9.90 | 3.72 |
+| white | bottom card, dark | 6.7 | 5.0 |
+| `#f6f7fa` | bottom card, dark | 6.25 | 4.7 |
+| `#1c1e24` | bottom card, light | 9.5 | 16.1 |
+| `#3d424b` | bottom card, light | 5.7 | 9.8 |
+| white at 90% | centre search box, dark | 13.6 | 9.5 |
+| `#3d424b` | centre search box, light | 8.4 | 10.1 |
+| focus line `#3a5a7a` | centre search box, light | 6.0 | 7.2 |
+| focus line `#899caf` | centre search box, dark | 5.9 | 4.0 |
+
+Over the real picture, `mockups/tools/check-contrast.mjs` reads every background pixel under every text run of the
+cards and the search box with the glyphs hidden and keeps the worst: on 2026-12-17 the lowest run was 5.62:1 (Arabic
+dark, sidebar layout) and every run in English and Arabic, light and dark, passed AA. The shipped code is checked the same way by `homepage/tests/preview/render.mjs`, which runs `homepage/lib/` on a
+stand-in of the new tab in Chromium (not a browser build): on 2026-12-17 the lowest run was 4.88:1 (Arabic dark, the
+Headlines switch) and every run passed AA.
+
+Rules: no shadow under or round glass; no gradient on it; the picture is never mirrored. A user theme, forced colours,
+`prefers-contrast` and `prefers-reduced-transparency` get the flat frame and an opaque card. A private window shows no
+picture behind the frame. `tabs/tests/glass.test.mjs` and `homepage/tests/` check every value above.
+
 ## 2. Type
 
 One family, IBM Plex Sans Arabic, which `tokens.css` already ships (Regular and Bold). Weights 400 and 700 only.
@@ -92,7 +137,10 @@ Arabic's smallest step is 13 px (`docs/DESIGN.md`, Checklist). No italics, no le
   collapsed rail 48 px. Firefox's own tab heights are 36 (regular), 29 (compact) and 32 px (vertical rows).
 - Horizontal tabs shrink to 112 px, then the strip scrolls (`browser.tabs.tabMinWidth`, Firefox's default is 76 px):
   at 76 px a title shows two or three letters, which is no help in Arabic.
-- Elevation: one shadow step, for menus, panels and toasts only. No hover shadows.
+- Elevation: one shadow step, for menus, panels and toasts only. No hover shadows. Glass (section 1.4, owner
+  2026-12-16) has no shadow at all; its edge is a thin light line.
+- The sidebar layout (one switch away; tabs above the address bar are the default): the page is a panel 6 px in from the window on every side, 8 px
+  radius, with the glass line; the sidebar 248 px; pinned tabs a grid of four 40 px tiles; spaces at the bottom.
 
 ## 4. Icons
 
@@ -136,6 +184,7 @@ Apple's documents or say not checked.
 | `--ease-enter` | `cubic-bezier(0, 0, 0, 1)` | Material 3 `standard.decelerate`, the same curve as Fluent `curveDecelerateMid` |
 | `--ease-exit` | `cubic-bezier(0.3, 0, 1, 1)` | Material 3 `standard.accelerate` |
 | `--ease-move` | `cubic-bezier(0.2, 0, 0, 1)` | Material 3 `standard` (Wasl's `--ease-standard` has the same value) |
+| `--dur-menu` | 150ms on open, 0 ms on close (`--sadim-dur-menu` in `tokens.css`) | Menus and toolbar panels; owner, 2026-12-17: "Yes, animate menus"; Material 3 `short3` |
 
 With reduced motion every duration is 0 ms. Values: Material 3 from Google's token file
 (`material-components/material-web`, `tokens/versions/latest/sass/_md-sys-motion.scss` at `4370a22`), Fluent 2 from
@@ -144,8 +193,8 @@ motion page says to add motion "purposefully", to "avoid adding motion to UI int
 to "let people cancel motion" (https://developer.apple.com/design/human-interface-guidelines/motion, read
 2026-12-11).
 
-`theme/toolkit/themes/shared/sadim/tokens.css` defines `--sadim-duration: 0ms` under reduced motion, and nothing
-uses it. Replace it with these tokens when the first Sadim motion lands, or delete it.
+`theme/toolkit/themes/shared/sadim/tokens.css` defines `--sadim-dur-menu` (150 ms, 0 ms under reduced motion), the
+first of these tokens in the theme; the others join it when their motion lands in code.
 
 Wasl's motion is not inherited. From Wasl's `tokens.css` and `motion.css` (Wasl `45d93e3`), only the 100, 150 and
 200 ms durations and the three curves fit these rules. Banned here: the spring (`--ease-spring` overshoots to 1.06),
@@ -174,17 +223,31 @@ This is the whole list. Anything not here does not move.
 | Toolbars in fullscreen | Pointer at the top edge | 200 ms (Firefox: 0.8 s) | ease-out | Comes from the top edge | macOS fullscreen |
 | Link status panel | Hover a link | Firefox's 120 ms in, 200 ms out | ease-out | Appears with the pointer | Chrome 120 and 200 ms (Chromium `status_bubble_views.cc:83-84`) |
 | Notice ("Moved to Later", "Link copied") | An action that has an undo | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Appears where the undo is, away from the pointer | Fluent 2, Enter and exit `[CONFIRM]`: not checked against a product |
+| Focus mode on (added 2026-12-17) | Ctrl+Shift+F, the leave button, the sidebar button, a menu, F2 | The frame thins to the 24 px line in 150 ms, position only; then the page takes the space once | `--ease-exit` | The tab strip or the sidebar leaves to its own edge, the toolbar folds up into the line; the address stays at the top (owner, 2026-12-17) | No height or width animation: the page is laid out once, not every frame (section 5.7). `docs/research/2026-12-17-compact-focus-mode.md` section 4.14; mockup `mockups/everywhere.html?screen=focus` |
+| Focus mode off (added 2026-12-17) | The same paths | The page gives the space back once, then the frame grows out of the line over 200 ms, position only | `--ease-enter` | The frame comes back from the edges it left by | Same |
+| Focus line grows (added 2026-12-17) | Pointer rests 200 ms on the reading line; a swipe down from the top; Ctrl+Alt+Z; with `sadim.focus.revealOnEdge` (sidebar layout, off by default) 200 ms in a 4 px strip at the sidebar's edge | 200 ms in, 150 ms out after 300 ms away, opacity and 4 px, over the page | `--ease-enter`, `--ease-exit` | The full frame (tab strip and toolbar, or toolbar and sidebar) opens over the line where it sits outside focus mode; the page under it does not move. Replaces compact mode's sidebar reveal (`tabs/tabs.css`) | The dwell and hide delays are timing, not motion, and stay under reduced motion. Zen #14163 and #520 for why an edge strip, when chosen, is 4 px with a dwell. Mockup `?screen=focus-grow` |
+| Focus line unfolds (added 2026-12-17, second round) | A click on the host, Ctrl+L, Alt+D, F6, or typing on the new tab | The field opens from where the host sits to the line's width in 150 ms, a clip only, the address selected; folds back at once on Escape, leaving it or going to a page | `--ease-enter` | The field comes out of the host it stood for | Instant. The field is laid out once at its full width; only its clip moves (section 5.7). `tabs/SadimFocus.sys.mjs` `initLine` |
+| Back and reload come in (added 2026-12-17, second round) | The pointer within 120 px of the line's start, or keyboard focus on them | 150 ms, opacity and 6 px from the line's start; their room opens at once | `--ease-enter`, `--ease-exit` | They come from the start of the line, where they sit outside focus mode | Opacity and position only. `tabs/tabs.css`, Focus mode |
+| Load line (added 2026-12-17, second round) | A page loading in the selected tab | A 1 px accent line along the line's bottom edge, drawn from its start as the load comes in, 200 ms per step; gone at the end | `--ease-enter` | Shows how far the load has come, in place of the stop and reload sprite | Each step is instant; the line still shows the progress |
+| Title after a load (added 2026-12-17, second round) | A page finishing its load | The page's title shows in the host's place for 2 s, then cross-fades back to the host over 200 ms | linear | Tells the reader which page arrived, then gets out of the way | Instant swap; the 2 s is timing and stays |
+| Tab shelf in focus mode (added 2026-12-17) | The tab-count chip on the reading line, or Enter or Space on it | The menu row: 150 ms in, opacity and 4 px from the chip; closes at once | `--ease-enter` | A menu under its anchor. Typing in the line's address drops results below it the same way and grows nothing | The menu row's values. Mockups `?screen=focus-tabs`, `?screen=focus-typing` |
+| Focus mode first-use hint (added 2026-12-17) | Focus mode turned on the first time in a profile | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Appears under the reading line at the inline start and waits for the user | The Notice row; no timer |
+| Customise panel on the new tab (added 2026-12-17) | The customise button | 200 ms in, 150 ms out, position and opacity | `--ease-enter`, `--ease-exit` | Opens from the inline end, over the page; the cards do not move | Mockup `mockups/everywhere.html?screen=customise` |
+| Quick window (added 2026-12-17) | A link's "Open link in a quick window", the app menu | 200 ms in, 150 ms out, opacity and 4 px | `--ease-enter`, `--ease-exit` | Opens over the page, closes back into it; no scale | `docs/research/2026-12-17-killer-features.md` row 3 (Peek); users praise Peek's motion because it shows where the page went |
+| Split view open (added 2026-12-17) | "Open link beside this tab", drag a tab to the page's inline edge | 200 ms, position only, the new panel from the inline end | `--ease-enter` | The new page arrives from the side it will sit on; the first page narrows once, at the end | Same rule as the Wasl panel |
+| Menus and toolbar panels: app menu and its subviews, downloads, site information, extensions, the bookmarks menu (owner, 2026-12-17: "Yes, animate menus") | Open | 150 ms (`--dur-menu`), opacity and 4 px from the anchor; closing is instant | `--ease-enter` | A menu comes from the button that opened it; it is read the moment it is there, so it never lingers on close | `tokens.css` keeps Firefox's popup state machine (`animate="open"`, `animate="cancel"`, `popup.css:116-190`) and changes its 180 ms and 70 px to 150 ms and 4 px, with no close fade. Context menus (page, tab, toolbar) follow it only where they carry Firefox's `animatable-menupopup` class; which ones do is to check in a build, and the rest get the class from `SadimFeatures.init`. Instant under reduced motion. Not yet checked in a build: Firefox's popup manager should hide a popup at once when its close has no transition |
 
 No motion, by decision:
 
 | Element | Why | Reference |
 | --- | --- | --- |
 | Switching tabs | The page changes in place; nothing comes or goes | Chrome and Edge swap in one frame (measured); Firefox the same |
-| Menus and toolbar panels (app menu, context menus, downloads, site information), and the app menu's subviews | A menu is read the moment it opens; Firefox slides and fades its panels (180 ms, a 70 px move, `popup.css:116-190`) | Chrome's and Edge's app menus and context menus open and close in one or two frames (measured with software rendering; a GPU machine may differ). Sadim sets the panels' transitions to none in its theme, tested in a build: Firefox's `panel.js` already handles panels that do not animate (`animate="false"`) |
+| Menu close | A closed menu is gone; nothing to watch leave. Opening animates (owner, 2026-12-17, row above) | Chrome's and Edge's menus close in one or two frames (measured with software rendering) |
 | A row opening or closing in vertical tabs, including a tab moved to Later | Firefox ESR skips its tab motion in vertical tabs (`tabbrowser.js`); moving to Later is a close, so it is the same | Measured: ESR 153.9 opens and closes the row in one frame. Firefox 162 now animates it (184 ms open, 150 ms close, ease-out) `[CONFIRM]` whether Sadim follows at the next rebase |
 | The address bar results list and the F2 actions list | Typed results change with every key; Firefox opens the list with no animation | Chrome opens its list on the first key and replaces it per key. Vivaldi fades its Quick Commands in over 183 ms; Sadim does not |
 | First run step changes | Content to read | PR #18 turns Firefox's staggered transitions off |
 | Nour results | Results replace the page at once, with no fade and no layout shift; a still placeholder only past 300 ms | Section 5.6 |
+| New tab cards (2026-12-17) | Cards are there when the page paints; a card turned on in the customise panel appears at once | Page-load entrances and staggered lists are banned (section 5.1) |
 
 ### 5.4 Firefox motion Sadim removes
 
@@ -388,6 +451,6 @@ snippets and article text in the mockups were written for them, not quoted; site
 - `[CONFIRM]` a favicon well behind dark site icons.
 - Decided 2026-12-11 (owner): horizontal tabs keep Firefox's 100 ms open and close, under the 150 ms floor;
   vertical tab rows stay instant, as Firefox ESR draws them.
-- `[CONFIRM]` menus and panels with no motion (Chrome and Edge measured; Safari and macOS not captured, so not checked).
+- Decided (owner, 2026-12-17): menus and panels open in 150 ms and close at once; macOS keeps its native menus.
 - `[CONFIRM]` the notice's 200 ms in and 150 ms out: no product was checked for it.
 - `[CONFIRM]` the tab loading indicator stays Firefox's loop (the one named exception) or becomes a determinate bar.

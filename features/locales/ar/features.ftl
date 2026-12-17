@@ -23,12 +23,24 @@ sadim-quickactions-sidebar-tabs = انقل التبويبات إلى الشري�
 sadim-quickactions-cmd-sidebar-tabs = التبويبات العمودية, تبويبات عمودية, الشريط الجانبي, vertical tabs, sidebar tabs, side tabs
 sadim-quickactions-top-tabs = انقل التبويبات فوق شريط العنوان
 sadim-quickactions-cmd-top-tabs = التبويبات الأفقية, تبويبات أفقية, التبويبات العمودية, horizontal tabs, top tabs, vertical tabs
+sadim-quickactions-focus-on = شغّل وضع التركيز
+sadim-quickactions-cmd-focus-on = تركيز, وضع التركيز, إخفاء التبويبات, إخفاء شريط الأدوات, الصفحة كاملة, focus, focus mode, hide tabs, hide toolbar, full page
+sadim-quickactions-focus-off = اخرج من وضع التركيز
+sadim-quickactions-cmd-focus-off = تركيز, وضع التركيز, إظهار التبويبات, إظهار شريط الأدوات, الخروج من التركيز, focus, focus mode, show tabs, show toolbar, leave focus
 sadim-quickactions-split = افتح عرضًا منقسمًا
 sadim-quickactions-cmd-split = منقسم, عرض منقسم, العرض المنقسم, جنبا إلى جنب, split, split view, side by side
 sadim-quickactions-unsplit = أنهِ العرض المنقسم
 sadim-quickactions-cmd-unsplit = أنه العرض المنقسم, إنهاء العرض المنقسم, العرض المنقسم, unsplit, end split view, split view
 sadim-quickactions-reader = افتح وضع القراءة أو أغلقه
 sadim-quickactions-cmd-reader = القراءة, قراءة, وضع القراءة, القارئ, منظور القارئ, reader, reader view, reading
+# للقراءة لاحقًا: مقال الصفحة محفوظ على هذا الجهاز، ومدرج في مجلد
+# «للقراءة لاحقًا» في قائمة العلامات (اسمها في واجهة Firefox العربية).
+sadim-quickactions-read-later = احفظ هذه الصفحة للقراءة لاحقًا
+sadim-quickactions-cmd-read-later = للقراءة لاحقا, اقرأ لاحقا, قراءة لاحقا, احفظ للقراءة, احفظ الصفحة, قائمة القراءة, بلا اتصال, لاحقا, read later, save for later, reading list, save page, offline, later
+sadim-quickactions-read-later-remove = أزِل هذه الصفحة من «للقراءة لاحقًا»
+sadim-quickactions-cmd-read-later-remove = أزل, إزالة, للقراءة لاحقا, قائمة القراءة, أزل من قائمة القراءة, remove, read later, reading list, remove from reading list
+sadim-quickactions-read-later-list = افتح قائمة «للقراءة لاحقًا»
+sadim-quickactions-cmd-read-later-list = للقراءة لاحقا, قائمة القراءة, الصفحات المحفوظة, بلا اتصال, لاحقا, read later, reading list, saved pages, offline pages, later
 sadim-quickactions-translate-page = ترجم هذه الصفحة
 sadim-quickactions-cmd-translate-page = ترجم, ترجمة, ترجم الصفحة, translate, translate page, translation
 sadim-quickactions-tor = افتح نافذة تور جديدة
@@ -41,6 +53,19 @@ sadim-quickactions-wasl-explain = اشرح النص المحدد مع وصل
 sadim-quickactions-cmd-wasl-explain = اشرح, شرح, اشرح التحديد, وصل, explain, explain selection, wasl
 sadim-quickactions-wasl-ask = اسأل وصل عن هذه الصفحة
 sadim-quickactions-cmd-wasl-ask = اسأل, اسأل وصل, سؤال, وصل, ask, ask wasl, wasl
+
+## ما فعله الإجراء، يظهر بضع ثوانٍ تحت شريط العنوان
+## (SadimQuickActions.sys.mjs، تلميح التأكيد في Firefox).
+
+# بعد «احفظ هذه الصفحة للقراءة لاحقًا».
+sadim-confirmation-hint-read-later-saved = حُفظت في «للقراءة لاحقًا»
+# تحت السطر السابق.
+sadim-confirmation-hint-read-later-saved-where = تجدها في قائمة العلامات، ويُفتح نصها دون اتصال أيضًا.
+sadim-confirmation-hint-read-later-removed = أُزيلت من «للقراءة لاحقًا»
+sadim-confirmation-hint-read-later-private = لا تُحفظ الصفحات من نافذة خاصة
+# لم يجد وضع القراءة مقالًا في الصفحة (صفحة رئيسية، بحث، تطبيق).
+sadim-confirmation-hint-read-later-none = لا مقال في هذه الصفحة لحفظه
+sadim-confirmation-hint-read-later-too-long = هذه الصفحة أطول من أن تُحفظ
 
 ## عناوين المجموعات في قائمة إجراءات شريط العنوان.
 
@@ -63,6 +88,15 @@ sadim-regional-header =
 sadim-regional-hijri =
     .label = اعرض التواريخ بالتقويم الهجري (أم القرى)
     .description = اليوم { $today }. يظهر في السجل والتنزيلات وتفاصيل الصفحة، ويعرض وضع القراءة التقويمين معًا.
+
+## للقراءة لاحقًا: العنصر بعد «احفظ الصفحة باسم» في قائمة الصفحة السياقية،
+## واسم المجلد في قائمة العلامات الذي يضم الصفحات المحفوظة. يبقى
+## للمجلد الاسم الذي أُنشئ به.
+
+sadim-read-later-context =
+    .label = احفظ الصفحة للقراءة لاحقًا
+    .accesskey = ق
+sadim-read-later-folder = للقراءة لاحقًا
 
 ## وضع القراءة: تاريخ نشر المقال
 

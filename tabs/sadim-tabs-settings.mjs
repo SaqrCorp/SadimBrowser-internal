@@ -4,13 +4,15 @@
 
 /**
  * Settings, General (and Tabs and browsing in the redesigned Settings): the
- * Arc-style options under Firefox's own choice of horizontal or vertical tabs
- * (the browserLayout group). They show only while vertical tabs are on:
+ * options under Firefox's own choice of horizontal or vertical tabs (the
+ * browserLayout group):
  *
- * - the address bar at the top of the sidebar (sadim.tabs.addressInSidebar);
- * - compact mode, the sidebar hidden until the pointer reaches the edge
- *   (sadim.tabs.compact), with its key, Ctrl+Alt+C;
- * - spaces at the bottom of the sidebar (sadim.spaces.enabled).
+ * - focus mode (sadim.focus.enabled, SadimFocus.sys.mjs), in both layouts,
+ *   with its key, Ctrl+Shift+F; while it is on, whether resting on the line
+ *   grows the frame (sadim.focus.revealOnLine) and, with vertical tabs,
+ *   whether the window's edge shows the sidebar (sadim.focus.revealOnEdge);
+ * - spaces at the bottom of the sidebar (sadim.spaces.enabled), with
+ *   vertical tabs only.
  *
  * Imported by Firefox's main.js after tabs-browsing.mjs, which registers the
  * group (patches/0150-sadim-tabs.patch).
@@ -29,8 +31,9 @@ const { TABS_FTL } = ChromeUtils.importESModule(
 document.l10n.addResourceIds([TABS_FTL]);
 
 Preferences.addAll([
-  { id: PREFS.addressInSidebar, type: "bool" },
-  { id: PREFS.compact, type: "bool" },
+  { id: PREFS.focus, type: "bool" },
+  { id: PREFS.focusRevealOnLine, type: "bool" },
+  { id: PREFS.focusRevealOnEdge, type: "bool" },
   { id: PREFS.spacesEnabled, type: "bool" },
 ]);
 
@@ -38,17 +41,20 @@ const vertical = ({ browserLayoutRadioGroup }) =>
   browserLayoutRadioGroup.value === "true";
 
 Preferences.addSetting({
-  id: "sadimTabsAddressInSidebar",
-  pref: PREFS.addressInSidebar,
-  deps: ["browserLayoutRadioGroup"],
-  visible: vertical,
+  id: "sadimFocus",
+  pref: PREFS.focus,
 });
 Preferences.addSetting({
-  id: "sadimTabsCompact",
-  pref: PREFS.compact,
-  deps: ["browserLayoutRadioGroup", "sadimTabsAddressInSidebar"],
-  visible: deps => vertical(deps),
-  disabled: ({ sadimTabsAddressInSidebar }) => !sadimTabsAddressInSidebar.value,
+  id: "sadimFocusRevealOnLine",
+  pref: PREFS.focusRevealOnLine,
+  deps: ["sadimFocus"],
+  visible: ({ sadimFocus }) => sadimFocus.value,
+});
+Preferences.addSetting({
+  id: "sadimFocusRevealOnEdge",
+  pref: PREFS.focusRevealOnEdge,
+  deps: ["sadimFocus", "browserLayoutRadioGroup"],
+  visible: deps => deps.sadimFocus.value && vertical(deps),
 });
 Preferences.addSetting({
   id: "sadimSpacesEnabled",
@@ -58,8 +64,15 @@ Preferences.addSetting({
 });
 
 const SADIM_ITEMS = [
-  { id: "sadimTabsAddressInSidebar", l10nId: "sadim-tabs-setting-address" },
-  { id: "sadimTabsCompact", l10nId: "sadim-tabs-setting-compact" },
+  {
+    id: "sadimFocus",
+    l10nId: "sadim-focus-setting",
+    // Nested under the checkbox, as Firefox nests link previews' options.
+    items: [
+      { id: "sadimFocusRevealOnLine", l10nId: "sadim-focus-setting-reveal-line" },
+      { id: "sadimFocusRevealOnEdge", l10nId: "sadim-focus-setting-reveal-edge" },
+    ],
+  },
   { id: "sadimSpacesEnabled", l10nId: "sadim-tabs-setting-spaces" },
 ];
 

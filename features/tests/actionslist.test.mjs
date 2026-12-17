@@ -90,13 +90,15 @@ test("actionShortcut shows the first enabled key Firefox defines for the action'
   assert.equal(actionShortcut('downloads', null), '');
 });
 
-test("shortcut keys are ids in Firefox's browser-sets.inc.xhtml", () => {
+test("shortcut keys are ids in Firefox's browser-sets.inc.xhtml or Sadim's own keys", () => {
   // The ids checked against Firefox ESR 153.9.0's browser/base/content/browser-sets.inc.xhtml.
   const known = new Set([
     'key_toggleReaderMode', 'key_addTabSplitView', 'key_separateTabSplitView', 'manBookmarkKb', 'key_sanitize',
     'key_sanitize_mac', 'key_openDownloads', 'key_openAddons', 'key_toggleMute', 'printKb', 'key_privatebrowsing',
     'key_screenshot', 'key_viewSource',
   ]);
+  // Focus mode's key, added to every window by tabs/SadimFocus.sys.mjs.
+  known.add(read('tabs/SadimFocus.sys.mjs').match(/FOCUS_KEY_ID = "([^"]+)"/)[1]);
   for (const [key, ids] of Object.entries(SHORTCUT_KEYS)) {
     assert.ok(GROUPS.some(([, keys]) => keys.includes(key)), `${key} is a listed action`);
     for (const id of ids) assert.ok(known.has(id), `${key}: ${id}`);

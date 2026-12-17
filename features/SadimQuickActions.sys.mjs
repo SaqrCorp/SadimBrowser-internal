@@ -25,6 +25,11 @@
  * Wasl's selection actions (explain, translate) show only when the page has
  * selected text, as Wasl's own menu does; a whole page is translated by the
  * translate-page action, which is Firefox Translations.
+ *
+ * Read later saves the page's article to this device, removes it, and opens
+ * the list (SadimReadLater.sys.mjs; the competitor research of 2026-12-15).
+ * Each says what it did in Firefox's confirmation hint under the address bar
+ * (showConfirmation).
  */
 
 import { FEATURES_FTL } from "./SadimDates.sys.mjs";
@@ -33,6 +38,7 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
+  SadimReadLater: "moz-src:///browser/components/sadimfeatures/SadimReadLater.sys.mjs",
 });
 
 ChromeUtils.defineLazyGetter(
@@ -80,6 +86,9 @@ const selectedBrowser = () => topWindow()?.gBrowser.selectedBrowser;
 const verticalTabs = () =>
   Services.prefs.getBoolPref("sidebar.verticalTabs", false);
 
+const FOCUS_PREF = "sadim.focus.enabled";
+const focusMode = () => Services.prefs.getBoolPref(FOCUS_PREF, false);
+
 /** Runs a <command> of the window that picked the action. */
 const command = id => (_queryContext, controller) => {
   controller.browserWindow.document.getElementById(id).doCommand();
@@ -117,6 +126,30 @@ export async function pageHasSelection(browser) {
 
 /** Whether each window's selected tab had a selection when last checked. */
 const selections = new WeakMap();
+
+/**
+ * Says what an action did in Firefox's confirmation hint, under the address
+ * bar, or over the page when the toolbar is hidden (full screen). No moving
+ * check mark: the words say it (docs/DESIGN.md, "Motion").
+ *
+ * @param {Window} win A browser window.
+ * @param {string} messageId A message of features.ftl, which every browser
+ *   window has (SadimFeatures.init).
+ * @param {object} [options] ConfirmationHint.show's options.
+ */
+export function showConfirmation(win, messageId, options = {}) {
+  let urlbar = win.gURLBar;
+  let onToolbar = !!urlbar?.checkVisibility?.();
+  // The field's box, not the address bar itself: a popup marks its anchor
+  // "open", which on the address bar opens its list under the hint.
+  let field = urlbar?.querySelector?.(".urlbar-input-container") ?? urlbar;
+  let anchor = onToolbar ? field : win.gBrowser.selectedBrowser;
+  win.ConfirmationHint?.show(anchor, messageId, {
+    hideCheckmark: true,
+    position: onToolbar ? "after_start" : "overlap",
+    ...options,
+  });
+}
 
 /** Asks Wasl to do something with the current page or its selection. */
 const wasl = (action, { selection = false } = {}) => ({
@@ -202,6 +235,23 @@ export const ACTIONS = {
       controller.browserWindow.SidebarController.toggleVerticalTabs();
     },
   },
+  // Focus mode (tabs/SadimFocus.sys.mjs): on and off by its pref, which every window follows.
+  "sadim-focus-on": {
+    name: "focus-on",
+    icon: ICONS + "focus.svg",
+    isVisible: () => !focusMode(),
+    onPick: () => {
+      Services.prefs.setBoolPref(FOCUS_PREF, true);
+    },
+  },
+  "sadim-focus-off": {
+    name: "focus-off",
+    icon: ICONS + "minimize-2.svg",
+    isVisible: () => focusMode(),
+    onPick: () => {
+      Services.prefs.setBoolPref(FOCUS_PREF, false);
+    },
+  },
   "sadim-split": {
     name: "split",
     icon: ICONS + "columns-2.svg",
@@ -238,6 +288,29 @@ export const ACTIONS = {
       );
     },
     onPick: command("View:ReaderView"),
+  },
+  "sadim-read-later": {
+    name: "read-later",
+    icon: ICONS + "bookmark-plus.svg",
+    isVisible: () => !!lazy.SadimReadLater?.canSave(topWindow()),
+    onPick: (_queryContext, controller) => {
+      lazy.SadimReadLater.save(controller.browserWindow);
+    },
+  },
+  "sadim-read-later-remove": {
+    name: "read-later-remove",
+    icon: ICONS + "bookmark-minus.svg",
+    isVisible: () => !!lazy.SadimReadLater?.isSaved(topWindow()),
+    onPick: (_queryContext, controller) => {
+      lazy.SadimReadLater.remove(controller.browserWindow);
+    },
+  },
+  "sadim-read-later-list": {
+    name: "read-later-list",
+    icon: ICONS + "library-big.svg",
+    onPick: (_queryContext, controller) => {
+      lazy.SadimReadLater.showList(controller.browserWindow);
+    },
   },
   "sadim-translate-page": {
     name: "translate-page",

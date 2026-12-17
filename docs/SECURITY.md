@@ -21,7 +21,7 @@ to the research", Security and correctness), [firefox-forks.md](research/firefox
 | The browser's privileged code | The parent process, the omni jar, `browser/branding/sadim/pref/` | Runs with the user's full rights; a page must never reach it (R2) |
 | Add-on integrity | Mozilla's signature on every add-on | An add-on can read every site it has permission for (R3) |
 | The build and its inputs | Mozilla's source tarball, toolchains, this repository, CI caches | Everything users run comes from here (R5, R6) |
-| SShield's signing key | Offline, with the owner (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what SShield blocks and which scriptlets run in every page (R8) |
+| SShield's signing key | SadimBrowser's `shield` environment, read only by `shield-publish.yml` (`docs/SHIELD.md` section 6.2); its public half in `PINNED_KEYS` | Whoever holds it chooses what SShield blocks and which scriptlets run in every page (R8) |
 | The release and update keys (M2) | GitHub secrets, an offline key | Whoever holds them can ship code to every user (updater work, `docs/ARCHITECTURE.md` section 12) |
 | The update files and releases | The `updates` prerelease and each version's release on this repository; `updates/channels.json` | Whoever can write releases can stop updates or offer a MAR, but the updater applies only MARs signed with Sadim's key (R4.3) |
 | A crash summary the user chose to send | The Worker `sadimbrowser`, its D1 database, the public `crash-data` branch | Holds frames from the crashed process; never the dump, page address or an identifier (R4.5) |
@@ -97,10 +97,11 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 
 | ID | Requirement | Check |
 | --- | --- | --- |
-| R2.1 | No Sadim patch or copied-in file adds a window actor, message listener, `contentaccessible` package, `exportFunction`, `wrappedJSObject`, Experiment API or `URI_SAFE_FOR_UNTRUSTED_CONTENT` `about:` page. One that needs it is listed in the test's allowlist with its reason; a window actor only when its parent answers only its own child, read-only, with bounded inputs and the address from the actor's manager (SShield's, R8.4) | `AssistantBoundary.test_patches_open_no_page_to_chrome_path`, `test_sadim_code_opens_no_page_to_chrome_path` |
+| R2.1 | No Sadim patch or copied-in file adds a window actor, message listener, `contentaccessible` package, `exportFunction`, `wrappedJSObject`, Experiment API or `URI_SAFE_FOR_UNTRUSTED_CONTENT` `about:` page. One that needs it is listed in the test's allowlist with its reason; a window actor only when its parent answers only its own child, read-only, with bounded inputs and the address from the actor's manager (SShield's, R8.4), or when its parent answers nothing (Read later, R2.7) | `AssistantBoundary.test_patches_open_no_page_to_chrome_path`, `test_sadim_code_opens_no_page_to_chrome_path` |
 | R2.2 | The assistant's address is HTTPS and is the one address in Sadim's provider list | `AssistantBoundary.test_wasl_provider_is_https_and_matches_prefs` |
 | R2.3 | (M4) The Wasl add-on has no `externally_connectable`, no `runtime.onMessageExternal`, and no content script that listens to page messages; its `runtime.onMessage` handler drops any sender with a `tab` or a `url` outside the add-on | Manifest test, and a unit test sending a message with a page sender |
 | R2.4 | (M4) The Wasl session token is sent only to the Wasl gateway's origin and never to a content script | Unit test on the fetch wrapper |
+| R2.7 | Read later (`features/SadimReadLater*.sys.mjs`, since 2026-12-15) answers no page: its parent has no `receiveMessage`; the child sends nothing on its own and answers only the browser's request after the user picks Save, top page only. The browser checks the reply again with `cleanArticle` (reader view's fields only, each clipped, content at most 2,000,000 characters or refused) and takes the page's address from the browser, never from the reply. A saved article reaches reader view only through `AboutReaderParent`'s cached article (`patches/0097`), found by the address the reader view itself loaded (`actor.manager.documentURI`), and is sanitized there like any article. Files are named by the SHA-256 of the address, so no page chooses a path. Nothing is saved from a private window. (R2.5 and R2.6 are SadimBrowser's Retype and Saqr ID rows, not in this repository; the number is kept so both repositories name Read later's row the same.) | `AssistantBoundary.test_read_later_actor_answers_no_page`; `features/tests/readlater.test.mjs` |
 
 ### R3. Add-ons: Mozilla's signature is required
 
@@ -155,6 +156,7 @@ Each requirement is testable; the "Check" column names the test. `tests/security
 | R8.3 | The browser fetches lists only from `sadim.shield.server` over HTTPS, with no cookies and nothing about the user; list hosts are fetched by Sadim's server job, never by the browser | `SadimShieldBundle.sys.mjs` refuses a non-HTTPS server; `docs/NETWORK.md` row |
 | R8.4 | SShield's window actor answers no page: trusted events only, cosmetic rules for the frame's own document address, list inputs from the child clipped to 1,000 names | Review; `SadimShieldParent.sys.mjs` |
 | R8.5 | A page load is stopped only by a harmful-sites rule or an emergency rule, with Firefox's warning page and its "continue" | `smoke.py` |
+| R8.6 | The new tab's count keeps four numbers per week for this week and last week and four for the running total, in the profile only, cleared with history unless the user unticks it (`patches/0163`): no address, site, rule or time; nothing from a private or Tor window; never sent or put in a crash report (`docs/SHIELD.md` section 7.1) | `tests/shield/count.test.mjs`; `homepage/tests/repo.test.mjs` |
 
 ## 5. Locked defaults
 

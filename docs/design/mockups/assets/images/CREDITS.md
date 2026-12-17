@@ -16,3 +16,9 @@ Photos of Petra from Wikimedia Commons, used only in the Nour image results mock
 | `petra-10.jpg` | Petra, Jordan -The Treasury.JPG | Davidchocron | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Petra,_Jordan_-The_Treasury.JPG |
 | `petra-11.jpg` | Petra Treasury (2007-06-105).jpg | Vyacheslav Argenberg | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Petra_Treasury_(2007-06-105).jpg |
 | `petra-12.jpg` | Petra Jordan trail to the Treasury overlook.jpg | Boris Debic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Petra_Jordan_trail_to_the_Treasury_overlook.jpg |
+
+The picture behind the glass frame and new tab mockup (`../../glass-frame.html`), Wikimedia Commons' picture of the day for 2026-12-10, downloaded 2026-12-16 at 1920 px and saved at 1366 px:
+
+| File | Title | Author | Licence | Source |
+| --- | --- | --- | --- | --- |
+| `potd-nilgiris.jpg` | Vegetables Tea Fields Nilgiris Nov25 A7CR 09820-4 HDR1.jpg | Timothy A. Gonsalves | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Vegetables_Tea_Fields_Nilgiris_Nov25_A7CR_09820-4_HDR1.jpg |

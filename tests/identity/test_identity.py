@@ -94,6 +94,17 @@ class NoSaqrColours(unittest.TestCase):
         board = (REPO / "scripts/make-branding-art.py").read_text(encoding="utf-8")
         self.assertIn('INDIGO, PURPLE = "#3A5A7A", "#6C4F98"', board)
 
+    def test_menus_open_in_150ms_and_close_at_once(self):
+        # Owner, 2026-12-17 ("Yes, animate menus"): 150 ms and 4 px on open, nothing on close, instant under reduced
+        # motion (docs/design/SYSTEM.md section 5.3).
+        tokens = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
+        self.assertIn("--sadim-dur-menu: 150ms;", tokens)
+        self.assertRegex(tokens, r"prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{\s*--sadim-dur-menu: 0ms;")
+        self.assertRegex(tokens, r'&\[animate="open"\]\s*\{\s*transition-duration: var\(--sadim-dur-menu\);')
+        self.assertRegex(tokens, r'&\[animate="cancel"\]\s*\{\s*transition-duration: 0ms;')
+        self.assertIn("translateY(-4px)", tokens)
+        self.assertNotIn("70px", tokens)
+
 
 class Faces(unittest.TestCase):
     """Sora and IBM Plex Sans Arabic, bundled and loaded from chrome://, never from the network."""
@@ -204,32 +215,45 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def mix(a, b, share):
-    return tuple(round(x * share + y * (1 - share)) for x, y in zip(a, b))
-
-
 class Critique(unittest.TestCase):
     """The owner's critique of 2026-12-11, rows I17 to I25 of docs/design/IDENTITY.md."""
 
-    def test_control_line_and_placeholder(self):
+    def test_no_strong_lines_on_what_highlights(self):
+        # No strong border on anything that highlights, text fields included (owner, 2026-12-16): the address field
+        # and text fields are soft fills with no line at rest, and the steel focus line shows only while focused; the
+        # 3:1 line stays on checkboxes and toggles, where it is the control's shape.
         css = (REPO / "theme/browser/themes/shared/sadim/browser.css").read_text(encoding="utf-8")
-        self.assertIn("--sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));", css)
-        self.assertIn("--urlbar-background-border-breakout: 1px solid var(--sadim-control-line);", css)
-        line = [mix(s, r, 0.9) for s, r in zip(token("--sadim-line-strong"), token("--sadim-raised"))]
-        for scheme, (edge, frame, raised) in enumerate(zip(line, token("--sadim-frame"), token("--sadim-raised"))):
-            self.assertGreaterEqual(contrast(edge, frame), 3, scheme)
-            self.assertGreaterEqual(contrast(edge, raised), 3, scheme)
+        self.assertNotIn("--sadim-control-line", css)
+        self.assertIn("--urlbar-background-border: 1px solid transparent;", css)
+        self.assertIn("--urlbar-background-background-color: var(--sadim-raised);", css)
+        self.assertIn("--urlbar-background-border-breakout: 1px solid var(--sadim-line);", css)
+        self.assertIn("--tab-selected-outline-color: transparent;", css)
+        self.assertRegex(css, r"#urlbar\[focused\][^{]*\{\s*border-color: var\(--sadim-focus\);")
+        tokens = (REPO / "theme/toolkit/themes/shared/sadim/tokens.css").read_text(encoding="utf-8")
+        for name in ("--checkbox-border-color", "--toggle-border-color"):
+            self.assertIn(f"{name}: var(--sadim-line-strong);", tokens)
+        for name in ("--input-border-color", "--input-text-border-color"):
+            self.assertIn(f"{name}: transparent;", tokens)
+        self.assertIn("--input-text-background-color: var(--sadim-muted);", tokens)
+        for name in ("--border-color", "--border-color-interactive"):
+            self.assertIn(f"{name}: var(--sadim-line);", tokens)
+        self.assertEqual(tokens.count("var(--sadim-line-strong)"), 2)
+        for scheme, (edge, page) in enumerate(zip(token("--sadim-line-strong"), token("--sadim-page"))):
+            self.assertGreaterEqual(contrast(edge, page), 3, scheme)
+        # The new tab's and the private window's search boxes rest with no line
+        content = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
+        self.assertNotRegex(content, r"unfocused-border-color: (?!transparent)")
 
-    def test_settings_selection_has_a_3_to_1_edge(self):
+    def test_settings_selection_has_a_soft_edge(self):
+        # The chosen section: Sadim's fill inside the soft line, no strong border (owner, 2026-12-16); Firefox's accent
+        # text and semibold weight still tell it apart.
         css = (REPO / "theme/toolkit/themes/shared/sadim/content.css").read_text(encoding="utf-8")
         self.assertIn("--page-nav-button-indicator-width: 0px;", css)
-        self.assertIn("--page-nav-button-border-color-selected: var(--sadim-line-strong);", css)
+        self.assertIn("--page-nav-button-border-color-selected: var(--sadim-line);", css)
         added = added_lines(REPO / "patches/0156-sadim-page-nav-selected-edge.patch")
         self.assertIn(
             "    box-shadow: inset 0 0 0 1px var(--page-nav-button-border-color-selected, transparent);", added
         )
-        for scheme, (edge, page) in enumerate(zip(token("--sadim-line-strong"), token("--sadim-page"))):
-            self.assertGreaterEqual(contrast(edge, page), 3, scheme)
 
     def test_token_reader_refuses_a_missing_token(self):
         with self.assertRaises(AssertionError):
@@ -247,6 +271,19 @@ class Critique(unittest.TestCase):
     def test_arabic_tab_hint(self):
         ftl = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
         self.assertIn("press-tab-label = اضغط على مفتاح Tab لتحديد:", ftl)
+
+    def test_arabic_search_wording_matches_the_new_tab(self):
+        newtab = (REPO / "l10n/ar/browser/browser/newtab/newtab.ftl").read_text(encoding="utf-8")
+        browser = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
+        private = (REPO / "l10n/ar/browser/browser/aboutPrivateBrowsing.ftl").read_text(encoding="utf-8")
+        named = "ابحث في { $engine } أو أدخل عنوانًا"
+        plain = "ابحث أو أدخل عنوانًا"
+        self.assertIn(f"newtab-search-box-handoff-text = {named}", newtab)
+        self.assertIn(f"newtab-search-box-handoff-text-no-engine = {plain}", newtab)
+        self.assertIn(f"urlbar-placeholder =\n    .placeholder = {plain}\n", browser)
+        self.assertIn("urlbar-placeholder-with-name =\n    .placeholder = " + named.replace("$engine", "$name"), browser)
+        self.assertIn(f"about-private-browsing-handoff-text = {named}", private)
+        self.assertIn(f"about-private-browsing-handoff-text-no-engine = {plain}", private)
 
 
 if __name__ == "__main__":

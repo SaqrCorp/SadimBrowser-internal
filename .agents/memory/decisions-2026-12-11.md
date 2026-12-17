@@ -14,7 +14,13 @@ were combined into one. Do not reopen them without a new owner decision.
 - **Tab motion.** Horizontal tabs keep Firefox's 100 ms open and close; vertical tab rows stay instant
   (`docs/design/SYSTEM.md` section 10).
 - **`--line-strong`** is `#6f7682` light and `#7d8390` dark (`theme/toolkit/themes/shared/sadim/tokens.css`), so
-  control edges reach 3:1 on every surface.
+  control edges reach 3:1 on every surface. **Narrowed 2026-12-16** (owner: "why do the tabs or anything highlightable
+  have a strong border highlight?"): no strong borders on tabs, buttons and highlightable items. The selected tab is
+  its raised fill and the medium weight, with no outline; the address field and every text field, the new tab's search
+  box included, are soft fills with no line at rest (owner, same day: a text field highlights too), and the steel
+  1 px focus line shows only while one is focused; `--border-color` and `--border-color-interactive` are the soft
+  line, so buttons are fills, not boxes. The 3:1 line stays only on checkboxes and toggles, where it is the
+  control's shape, and the focus line.
 - **The Arc importer comes first among the features** (`docs/ROADMAP.md`, rank 1; `arcimport/`).
 - **The blocker stays a design** (`docs/design/protection.md`): uBlock Origin is not bundled and the address bar gets
   no shield. **Superseded later on 2026-12-11** by the next entry for the blocker itself; the two "no" parts stand.
@@ -22,7 +28,7 @@ were combined into one. Do not reopen them without a new owner decision.
   request): a content blocker inside the browser, not an add-on, on the adblock crate Firefox already vendors, with
   signed list bundles that update without an app update or restart, an emergency rule channel, a "SShield updates"
   feed, a section in the site panel and a Settings group (`docs/SHIELD.md`). Still no bundled uBlock Origin, no
-  address-bar shield and no count badge. No lists ship until the owner makes the signing key.
+  address-bar shield and no count badge. The signing key exists and is pinned (SadimBrowser 2026-12-12, here 2026-12-17).
 - **DuckDuckGo is the second engine** (`search/nour.json`): the default for interface languages Nour does not serve,
   the first one-off button elsewhere, without Mozilla's partner code.
 - **Horizontal tabs are preselected on first run** (`settings/firstrun.json`), matching `two-tab-layouts.md`; the

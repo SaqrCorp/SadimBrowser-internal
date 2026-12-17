@@ -15,3 +15,12 @@ trustpanel-description-disabled = الحماية متوقفة في هذا الم
 # («مفتاح Tab»), where Mozilla's Arabic writes a bare Latin "tab" (IDENTITY.md
 # row I19). [CONFIRM] native review.
 press-tab-label = اضغط على مفتاح Tab لتحديد:
+
+# The address bar says what the new tab's search box says (the newtab/newtab.ftl
+# overlay, owner 2026-12-11): «ابحث في نور أو أدخل عنوانًا», with «في» for the
+# engine where Mozilla writes «بـ», and «عنوانًا» with its tanween (owner's
+# review on #74, 2026-12-17). [CONFIRM] native review.
+urlbar-placeholder =
+    .placeholder = ابحث أو أدخل عنوانًا
+urlbar-placeholder-with-name =
+    .placeholder = ابحث في { $name } أو أدخل عنوانًا

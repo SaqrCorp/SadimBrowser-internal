@@ -1,0 +1,9 @@
+# actionlint's settings (security.yml). The Blacksmith runner labels the
+# browser builds and their drafts run on (owner, 2026-12-17;
+# .agents/memory/github-runners.md), so actionlint knows them.
+self-hosted-runner:
+  labels:
+    - blacksmith-4vcpu-ubuntu-2404
+    - blacksmith-8vcpu-ubuntu-2404
+    - blacksmith-16vcpu-ubuntu-2404
+    - blacksmith-4vcpu-windows-2025

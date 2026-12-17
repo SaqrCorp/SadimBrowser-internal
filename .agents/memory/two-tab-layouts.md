@@ -1,21 +1,35 @@
 ---
 name: two-tab-layouts
-description: Sadim has two tab layouts, horizontal by default and an Arc-style sidebar one switch away; neither may be dropped.
+description: Sadim has two tab layouts, tabs above the address bar by default and the Arc-style sidebar one switch away (2026-12-11; the sidebar default tried on 2026-12-16 was withdrawn on 2026-12-17); neither may be dropped; the address bar stays at the top in both.
 ---
 
-# Two tab layouts: horizontal by default, Arc-style sidebar one switch away
+# Two tab layouts: horizontal by default, the Arc-style sidebar one switch away
 
-**Rule.** Sadim ships both tab layouts (owner, 2026-12-11): tabs above the address bar, the default for a new profile,
-and vertical tabs in the sidebar laid out like Arc (the address field at the top of the sidebar, pinned tabs as a
-grid, groups as folders, spaces at the bottom, compact mode). Switching keeps every tab, group, pin and space.
+**Rule.** Sadim ships both tab layouts (owner, 2026-12-11). A new profile starts with tabs above the address bar, as
+public `main` does. The Arc-style sidebar (pinned tabs as a grid, groups as folders, new tab as one + button, spaces at
+the bottom, focus mode, which replaced compact mode on 2026-12-17) on glass over the picture of the day is one switch away: Settings, Tabs and browsing; the
+tab context menu; the toolbar context menu; the first-run screen, which offers tabs on top first and preselected. The
+address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16: "keep the address bar
+at the top"); the sidebar holds tabs, pinned tabs and spaces only, and no setting moves the address field into it.
+Switching keeps every tab, group, pin and space.
 
-**Why.** The owner's words: "Make sure Sadim has both the normal tab placement and the vertical one like in that
-browser that will shut down (Arc)." Arc users need somewhere to go, and most people expect tabs on top.
+**Why.** The owner's words, 2026-12-11: "Make sure Sadim has both the normal tab placement and the vertical one like
+in that browser that will shut down (Arc)." On 2026-12-16 the owner called Sadim's interface bad and asked for it to be
+focused and glassy, and the redesign branch (SadimBrowser-internal #74) made the sidebar the default. On 2026-12-17
+that default was withdrawn so #74 matches public `main` and this file: horizontal by default, the sidebar one switch
+away. Glass stays with the sidebar layout and the new tab. Later that day the owner rejected a version that read as
+a copy of Brave and Zen ("This is an absolute copy"): Sadim keeps its own steel and violet, Sora and IBM Plex Sans
+Arabic, Firefox's shapes and the plain mark; glass is added to that look, not a replacement for it; ideas from other
+browsers are taken, never copied, and improved on.
 
 **How to apply.**
 
-- Keep `sidebar.verticalTabs` false in `settings/prefs.js` and the horizontal `browser.uiCustomization.state`
-  `[CONFIRM]` horizontal as the default.
-- A change to the frame, the toolbar or the sidebar is checked in both layouts, in English and Arabic.
+- `settings/prefs.js` sets `sidebar.verticalTabs` false and gives `browser.uiCustomization.state` in Firefox's
+  horizontal shape (the tab list, new tab and all tabs in `TabsToolbar`, an empty `vertical-tabs`). Each is set once
+  (`tests/defaults/test_defaults.py`); Firefox's CustomizableUI moves the tab list on the switch and back.
+- A change to the frame, the toolbar or the sidebar is checked in both layouts, in English and Arabic
+  (`tabs/tests/check_browser.py` on a build).
+- Glass belongs to the sidebar layout only (`tabs/tabs.css`, "Glass"; `docs/design/SYSTEM.md` section 1.4); the
+  horizontal layout keeps the flat frame.
 - Spaces are Firefox containers (`tabs/SadimSpaces.sys.mjs`); do not add a second tab-to-space store.
 - Details: `docs/research/tab-layouts.md`, `tabs/`.

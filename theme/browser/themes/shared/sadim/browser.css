@@ -42,10 +42,6 @@
     /* The page panel (row I2) */
     --sadim-inset: 6px;
     --sadim-panel-radius: 8px;
-    /* The line around the chosen tab and the address field, 3:1 or more against the frame it sits on (WCAG 1.4.11;
-       rows I24 and I25): 3.07:1 on the light frame and 3.77:1 on the raised fill, 4.31:1 and 3.60:1 in dark.
-       Half way, as before, it was 1.58:1 on the light frame (docs/design/IDENTITY.md section 6). */
-    --sadim-control-line: color-mix(in srgb, var(--sadim-line-strong) 90%, var(--sadim-raised));
   }
 
   /* Tabs 32 px tall at the default density, 4 px of frame above and below: a 40 px tab row (row I5) */
@@ -54,17 +50,18 @@
     --tab-block-margin: 4px;
   }
 
-  /* The address field on the raised tone inside a 1 px line (row I6) */
+  /* The address field is a soft fill, the raised tone, with no line at rest (row I6; owner, 2026-12-16: no strong
+     borders on anything that highlights, text fields included). The steel focus line below shows only while the field
+     has focus, that is while the user types in it; the line's width stays, transparent, so nothing moves. */
   :root:not([lwtheme]) #urlbar {
-    --urlbar-background-border: 1px solid var(--sadim-control-line);
+    --urlbar-background-border: 1px solid transparent;
     --urlbar-background-border-radius: 6px;
     --urlbar-background-background-color: var(--sadim-raised);
     /* Focus is the same 1 px line in steel blue, no 2 px ring and no glow (owner, 2026-12-11; row I10): 5.84:1 on
        the light frame and 7.18:1 on the field, 6.64:1 and 5.55:1 in dark (docs/design/IDENTITY.md section 6) */
     --urlbar-background-outline-focused: none;
-    /* Open, the field and its list are one panel inside the same line, not Firefox's panel border, 1.2:1 on the
-       page (row I25) */
-    --urlbar-background-border-breakout: 1px solid var(--sadim-control-line);
+    /* Open, the field and its list are one panel inside the panels' soft line (row I25) */
+    --urlbar-background-border-breakout: 1px solid var(--sadim-line);
   }
   /* The placeholder in the muted text colour, 6.85:1 on the light field and 6.96:1 on the dark one (row I25).
      Firefox fades the text colour to 69% instead. */
@@ -101,25 +98,15 @@
     border-radius: var(--sadim-panel-radius);
     outline: 1px solid var(--sadim-line);
     overflow: clip;
-
-    /* With the address bar in the sidebar no toolbar sits above the page, so it is inset at the top too */
-    @media -moz-pref("sidebar.verticalTabs") and -moz-pref("sadim.tabs.addressInSidebar") {
-      margin-block-start: var(--sadim-inset);
-    }
   }
 
-  /* The chosen tab is raised and outlined, so it stands apart from the frame in dark mode too (row I3), the line
-     at 3:1 or more against the strip (row I24) */
+  /* The chosen tab is marked by its raised fill and the medium weight below, with no outline, in both layouts (row I3;
+     owner, 2026-12-16: no strong borders on tabs, buttons and highlightable items) */
   :root:not([lwtheme]) .tab-background {
     --tab-selected-shadow: none;
-    --tab-selected-outline-color: var(--sadim-control-line);
+    --tab-selected-outline-color: transparent;
     /* On the element, so macOS's native-theme value on :root does not win */
     --tab-background-color-selected: var(--sadim-raised);
-
-    &:is([selected], [multiselected]) {
-      outline: 1px solid var(--tab-selected-outline-color);
-      outline-offset: -1px;
-    }
   }
 }
 

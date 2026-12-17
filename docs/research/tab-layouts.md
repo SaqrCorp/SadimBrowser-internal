@@ -8,10 +8,14 @@ preferences are at the end of `settings/prefs.js`.
 ## 1. Decision
 
 - Tabs start above the address bar (horizontal), as in Firefox, Chrome, Edge and Safari. A new profile has
-  `sidebar.verticalTabs` false.
-- The second layout is Firefox's vertical tabs, laid out like Arc: the toolbar with the address field at the top of
-  the sidebar, pinned tabs as a grid of icons, tab groups as folders, spaces at the bottom, and a compact mode that
-  hides the sidebar until the pointer reaches the window's edge.
+  `sidebar.verticalTabs` false. The sidebar default this branch tried on 2026-12-16 was withdrawn on 2026-12-17 to
+  match public `main` and `.agents/memory/two-tab-layouts.md`; the sidebar layout, on glass over the picture of the
+  day (`docs/design/SYSTEM.md` section 1.4), is one switch away.
+- The sidebar layout is Firefox's vertical tabs, laid out like Arc in the sidebar only: pinned tabs as a grid of icons,
+  tab groups as folders, spaces at the bottom, and a compact mode that hides the sidebar until the pointer reaches the
+  window's edge. The address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16:
+  "Keep the address bar at the top"), as in Firefox and every Sadim build before; the earlier option that moved it to
+  the top of the sidebar (`sadim.tabs.addressInSidebar`) is removed.
 - One switch moves between them and keeps every tab, group and pin: Settings, Tabs and browsing, "Browser layout";
   "Turn on vertical tabs" in the tab context menu; the same item in the toolbar context menu (Firefox's).
 - `[CONFIRM]` horizontal as the default. It replaces the vertical default of 2026-12-10 (`docs/DESIGN.md`, Frame) and
@@ -56,7 +60,7 @@ or hides; a set of tabs that shows in every space (Arc's Favorites, Zen's Essent
 
 ## 4. What Sadim does
 
-### Horizontal (default)
+### Horizontal
 
 Firefox's tab strip above the toolbar. A fresh profile gets the toolbar from `browser.uiCustomization.state` in
 `settings/prefs.js`: the tab list, new tab and list-all-tabs in `TabsToolbar`; sidebar, back, forward, reload, the
@@ -65,24 +69,27 @@ and its list clear of a tab column (#17's checklist row 70). The selected tab is
 
 ### Sidebar (Arc-style)
 
-- The toolbar sits at the top of the sidebar, as wide as it: the buttons on one row, the address field across the
-  next (`sadim.tabs.addressInSidebar`, on). The page starts at the top of the window. Opened, the address field and its
-  list move over the page, 16 px from the sidebar and up to 75 rem wide (Firefox's own width at 1440 px), clear of the
-  tab column, as Arc's and Zen's do; the springs are hidden, since the field has its own row. Collapsed to icons, customizing or in full screen, the toolbar goes back above the
-  page.
+- The toolbar stays at the top of the window, across it, with the address field between Firefox's two springs, as in
+  the horizontal layout (owner, 2026-12-16). The sidebar under it holds tabs, pinned tabs and spaces only. Firefox's
+  springs keep the opened address field and its list over the page, clear of the tab column.
+- New tab is one + button at the end of the tab list, its name in the tooltip, so an open new tab is the only row
+  that reads "New tab" (owner's review, 2026-12-16).
 - Pinned tabs: Firefox's grid of icons, with no fill until hovered; the selected one on the page's tone.
 - Tab groups read as folders: a folder icon (open or closed) in the group's colour, the name in bold, no filled label.
 - Spaces at the bottom of the sidebar, below Firefox's tools: one 32 px button per space with its icon in its colour,
   the selected one on the selected tab's tone, and a button for a new space. Right-click a space to edit it (Firefox's
   container dialog: name, colour, icon) or remove it; its tabs then show in main.
-- Compact mode (`sadim.tabs.compact`, off; Ctrl+Alt+C; Settings): the sidebar and toolbar leave the window and the
-  page fills it. They come back over the page when the pointer reaches the 4 px strip at the window's edge or focus
-  moves into them (Ctrl+L, F6), and leave 300 ms after the pointer and focus do, unless a menu opened from them is
-  still open.
-- Right to left: the sidebar is on the right in Arabic, the toolbar over it, everything mirrored by logical
+- Focus mode (`sadim.focus.enabled`, off; Ctrl+Shift+F; Settings; `tabs/SadimFocus.sys.mjs`; spec in
+  `.agents/memory/focus-mode.md`), in both layouts, replaced compact mode (`sadim.tabs.compact`, Ctrl+Alt+C) on
+  2026-12-17. The toolbar thins to a 32 px line that keeps back, reload, a tab-count chip, the address, downloads, a
+  leave button and the main menu; the tab strip or the sidebar leaves the window. Resting 200 ms on the line, Ctrl+Alt+Z
+  or focus moving into the frame (F6, Tab) grows the frame over the page, the tab strip under the line or the sidebar
+  from its edge; it hides 300 ms after the pointer and focus leave, unless a menu opened from it is still open. The
+  sidebar's edge grows it only with `sadim.focus.revealOnEdge`.
+- Right to left: the sidebar is on the right in Arabic, the toolbar above it, everything mirrored by logical
   properties.
-- Settings, Tabs and browsing, under "Browser layout", shown only with vertical tabs: "Address bar at the top of the
-  sidebar", "Compact mode", "Spaces".
+- Settings, Tabs and browsing, under "Browser layout": "Focus mode" with its two reveal options nested under it (the
+  edge one with vertical tabs only), and "Spaces" with vertical tabs only.
 
 ### Keys
 
@@ -138,7 +145,7 @@ Favorites map to main's pinned tabs.
 | --- | --- |
 | Motion: none by default; opening and closing 150 to 250 ms, position or opacity | Compact sidebar: in 200 ms `cubic-bezier(0, 0, 0, 1)` (`--ease-enter`), out 150 ms `cubic-bezier(0.3, 0, 1, 1)` (`--ease-exit`), `translate` only |
 | Colour changes 100 ms or instant | Space buttons and folder rows change colour at once (`transition: none` on the buttons; Firefox's group label has no colour transition) |
-| Reduced motion is instant | The compact transition is inside `prefers-reduced-motion: no-preference` |
+| Reduced motion is instant | Focus mode's transitions are inside `prefers-reduced-motion: no-preference` |
 | Menus and panels open instantly | The space menu is a plain `menupopup` (not `.animatable-menupopup`), which Firefox opens with no motion |
 | Vertical tab rows are instant | Switching spaces hides and shows tabs in one pass; Firefox ESR has no row motion in vertical tabs |
 | Weights 400 and 700 | Folder names are 700 (Firefox's group label is 600); nothing else sets a weight |
@@ -146,7 +153,7 @@ Favorites map to main's pinned tabs.
 | 4 px grid | 4, 8 and 32 px gaps, padding and sizes; 16 px icons |
 | Radius 8 px for buttons and rows | Space buttons and folder rows 8 px (`--border-radius-medium`) |
 | Selected by tone, gold only for focus | Selected space on `--tab-background-color-selected`; focus ring is Firefox's `--focus-outline` |
-| Surfaces by tone, not lines | No lines in the sidebar layout; the compact sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
+| Surfaces by tone, not lines | No lines in the sidebar layout; focus mode's sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
 | `--line-strong` #6f7682 / #7d8390 | Not used here; set in `tokens.css` (owner, 2026-12-11) |
 | Sidebar expand on hover 200 ms (SYSTEM.md 5.3; Firefox 400 ms, over the 250 ms cap) | `sidebar.animation.expand-on-hover.duration-ms` 200 in `settings/prefs.js`; the pref sets the Web Animations duration in `browser-sidebar.js:1259-1263` |
 
