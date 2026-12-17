@@ -43,7 +43,9 @@ clash. Details, sources and the full spec: `docs/research/2026-12-17-compact-foc
 `docs/research/2026-12-17-killer-features.md` section 3.
 
 **How to apply.** Designs: `docs/design/mockups/everywhere.html` (screens `focus`, `focus-hint`, `focus-grow`,
-`focus-tabs`, `focus-typing`, `focus-sidebar`, `focus-sidebar-grow`). Not built yet: `tabs/` still has compact mode
-(the sidebar leaves and the toolbar stays); the change that builds focus mode removes `sadim.tabs.compact` and
-Ctrl+Alt+C in the same commit (nothing is released, so nothing migrates) and checks both layouts in English and
-Arabic. Hiding the address bar, turning the mode on by default, a per-site rule or a nag needs the owner.
+`focus-tabs`, `focus-typing`, `focus-sidebar`, `focus-sidebar-grow`). Built on 2026-12-17 (SadimBrowser-internal
+#74): `tabs/SadimFocus.sys.mjs`, the "Focus mode" section of `tabs/tabs.css`, the Settings rows in
+`tabs/sadim-tabs-settings.mjs`, the F2 actions in `features/SadimQuickActions.sys.mjs`; `sadim.tabs.compact` and
+Ctrl+Alt+C are gone (nothing was released, so nothing migrates). The shelf is Firefox's list of all tabs. Not built
+yet: the address as its host only, downloads only while one runs, the swipe down, the sidebar's bottom-row button, the
+Customize palette button, a screen-reader announcement of the change and the window's controls on the line. Hiding the address bar, turning the mode on by default, a per-site rule or a nag needs the owner.

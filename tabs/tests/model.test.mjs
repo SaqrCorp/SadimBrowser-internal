@@ -10,10 +10,14 @@ import assert from 'node:assert/strict';
 import {
   HIDDEN_BY,
   MAIN_SPACE,
+  PREFS,
   SPACE_COLORS,
   SPACE_ICONS,
   BUILT_IN_PICTURE,
   atRevealEdge,
+  clampDelay,
+  focusActive,
+  FOCUS_DELAYS,
   framePictureOf,
   iconFor,
   layoutOf,
@@ -116,13 +120,34 @@ test('every Firefox container icon has a Saqr Icon', () => {
 });
 
 test('the layout follows the switches', () => {
-  assert.equal(layoutOf({ verticalTabs: false, compact: true }), 'horizontal');
+  assert.equal(layoutOf({ verticalTabs: false }), 'horizontal');
   assert.equal(layoutOf({ verticalTabs: true }), 'sidebar');
-  assert.equal(layoutOf({ verticalTabs: true, compact: true }), 'sidebar-compact');
   assert.equal(layoutOf({ verticalTabs: true, visibility: 'expand-on-hover' }), 'vertical');
+  // Compact mode is gone: focus mode replaced it (.agents/memory/focus-mode.md).
+  assert.equal(PREFS.compact, undefined);
 });
 
-test('the compact sidebar comes back from its own edge', () => {
+test('focus mode: on only by choice, in windows with a toolbar, never while customizing or in full screen', () => {
+  const on = { enabled: true, toolbar: true, customizing: false, fullscreen: false };
+  assert.equal(focusActive(on), true);
+  assert.equal(focusActive({ ...on, enabled: false }), false);
+  assert.equal(focusActive({ ...on, toolbar: false }), false);
+  assert.equal(focusActive({ ...on, customizing: true }), false);
+  assert.equal(focusActive({ ...on, fullscreen: true }), false);
+  assert.equal(PREFS.focus, 'sadim.focus.enabled');
+});
+
+test("focus mode's delays: Firefox's 200 ms hover and 300 ms hide, clamped to their ranges", () => {
+  assert.equal(clampDelay(undefined, FOCUS_DELAYS.reveal), 200);
+  assert.equal(clampDelay(NaN, FOCUS_DELAYS.hide), 300);
+  assert.equal(clampDelay(-5, FOCUS_DELAYS.reveal), 0);
+  assert.equal(clampDelay(9000, FOCUS_DELAYS.reveal), 500);
+  assert.equal(clampDelay(10, FOCUS_DELAYS.hide), 150);
+  assert.equal(clampDelay(5000, FOCUS_DELAYS.hide), 1000);
+  assert.equal(clampDelay(250, FOCUS_DELAYS.hide), 250);
+});
+
+test('the opt-in edge grows the sidebar from its own side', () => {
   // English, sidebar on the left.
   assert.equal(atRevealEdge(0, 1440, { rtl: false, positionEnd: false }), true);
   assert.equal(atRevealEdge(1439, 1440, { rtl: false, positionEnd: false }), false);

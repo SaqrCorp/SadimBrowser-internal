@@ -65,7 +65,7 @@ test('glass is translucent with a thin light line, and no shadow anywhere in the
   assert.doesNotMatch(tabs.replace('--tab-box-shadow: none;', ''), /box-shadow|text-shadow|gradient\(|@keyframes/);
 });
 
-test('the picture layer and the compact sidebar are the only blurs, and each goes flat without transparency', () => {
+test('the picture layer and the focus mode sidebar are the only blurs, and each goes flat without transparency', () => {
   const blurs = [...tabs.matchAll(/(backdrop-filter|filter): blur\(([^)]+)\)/g)].map((m) => `${m[1]} ${m[2]}`);
   assert.deepEqual(blurs, ['filter var(--sadim-glass-blur', 'backdrop-filter var(--sadim-glass-blur']);
   const guards = tabs.match(/@media not \(\(forced-colors\) or \(prefers-contrast\) or \(prefers-reduced-transparency: reduce\)\)/g) || [];

@@ -10,11 +10,8 @@
  *
  * - the sizes tabs.css lays the sidebar out with (--sadim-sidebar-width,
  *   --sadim-toolbox-height), kept up to date by a ResizeObserver;
- * - compact mode: the edge strip that shows the sidebar when the pointer
- *   reaches it, focus that shows it (F6, Tab), and hiding it again
- *   when the pointer and focus leave; the window's root gets
- *   [sadim-compact-shown] while it is out;
- * - the keys: Ctrl+Alt+C turns compact mode on and off, Ctrl+Alt+PageDown and
+ * - focus mode (SadimFocus.sys.mjs), which replaced compact mode;
+ * - the keys: Ctrl+Shift+F turns focus mode on and off, Ctrl+Alt+PageDown and
  *   Ctrl+Alt+PageUp go to the next and previous space;
  * - "Turn on vertical tabs" and "Turn off vertical tabs" in the tab context menu;
  * - spaces (SadimSpaces.sys.mjs);
@@ -29,16 +26,13 @@
 
 import {
   PREFS,
-  atRevealEdge,
   framePictureOf,
 } from "moz-src:///browser/components/sadimtabs/SadimTabsModel.sys.mjs";
+import { FOCUS_KEY_ID, SadimFocus } from "moz-src:///browser/components/sadimtabs/SadimFocus.sys.mjs";
 import { SadimSpaces } from "moz-src:///browser/components/sadimtabs/SadimSpaces.sys.mjs";
 import { PrivateBrowsingUtils } from "resource://gre/modules/PrivateBrowsingUtils.sys.mjs";
 
 export const TABS_FTL = "browser/sadim/tabs.ftl";
-
-/** How long the pointer may be away before the compact sidebar hides, in ms. */
-export const HIDE_DELAY = 300;
 
 export const SadimTabs = {
   init(win) {
@@ -50,7 +44,7 @@ export const SadimTabs = {
     this.trackSizes(win);
     this.addKeys(win);
     this.addContextMenuItem(win);
-    this.initCompact(win);
+    SadimFocus.init(win);
     this.initFramePicture(win);
     SadimSpaces.initWindow(win);
   },
@@ -98,14 +92,6 @@ export const SadimTabs = {
     Services.prefs.setBoolPref(PREFS.verticalTabs, on);
   },
 
-  /** Turns compact mode on or off; it applies only to the sidebar layout. */
-  toggleCompact() {
-    Services.prefs.setBoolPref(
-      PREFS.compact,
-      !Services.prefs.getBoolPref(PREFS.compact, false)
-    );
-  },
-
   trackSizes(win) {
     const doc = win.document;
     const root = doc.documentElement;
@@ -134,10 +120,11 @@ export const SadimTabs = {
     const doc = win.document;
     const keyset = doc.createXULElement("keyset");
     keyset.id = "sadimTabsKeyset";
+    const spaceKey = attrs => ({ ...attrs, modifiers: "accel,alt", reserved: "false" });
     const keys = [
-      ["key_sadimCompact", { key: "C" }, () => this.toggleCompact()],
-      ["key_sadimNextSpace", { keycode: "VK_PAGE_DOWN" }, () => SadimSpaces.step(win, 1)],
-      ["key_sadimPreviousSpace", { keycode: "VK_PAGE_UP" }, () => SadimSpaces.step(win, -1)],
+      [FOCUS_KEY_ID, SadimFocus.keyAttributes(), () => SadimFocus.toggle()],
+      ["key_sadimNextSpace", spaceKey({ keycode: "VK_PAGE_DOWN" }), () => SadimSpaces.step(win, 1)],
+      ["key_sadimPreviousSpace", spaceKey({ keycode: "VK_PAGE_UP" }), () => SadimSpaces.step(win, -1)],
     ];
     for (const [id, attrs, command] of keys) {
       const key = doc.createXULElement("key");
@@ -145,8 +132,6 @@ export const SadimTabs = {
       for (const [name, value] of Object.entries(attrs)) {
         key.setAttribute(name, value);
       }
-      key.setAttribute("modifiers", "accel,alt");
-      key.setAttribute("reserved", "false");
       key.addEventListener("command", command);
       keyset.append(key);
     }
@@ -189,140 +174,5 @@ export const SadimTabs = {
           : "sadim-tabs-context-vertical-on"
       );
     });
-  },
-
-  /** Whether the window is in the compact sidebar layout right now. */
-  compactActive(win) {
-    const doc = win.document;
-    const root = doc.documentElement;
-    const sidebar = doc.getElementById("sidebar-container");
-    return (
-      Services.prefs.getBoolPref(PREFS.verticalTabs, false) &&
-      Services.prefs.getBoolPref(PREFS.compact, false) &&
-      !!sidebar &&
-      !sidebar.hidden &&
-      sidebar.hasAttribute("sidebar-launcher-expanded") &&
-      !root.hasAttribute("customizing") &&
-      !root.hasAttribute("inFullscreen")
-    );
-  },
-
-  initCompact(win) {
-    const doc = win.document;
-    const root = doc.documentElement;
-    const sidebar = doc.getElementById("sidebar-container");
-    if (!sidebar) {
-      return;
-    }
-
-    // The strip at the window's edge. tabs.css shows it only in compact mode.
-    const edge = doc.createXULElement("box");
-    edge.id = "sadim-compact-edge";
-    doc.getElementById("browser").append(edge);
-
-    let hideTimer = null;
-    // Only the sidebar hides: the toolbar and its address field stay at the top.
-    const inside = node => !!node && sidebar.contains(node);
-    const popupOpen = () =>
-      [...doc.querySelectorAll("menupopup, panel")].some(
-        popup =>
-          (popup.state == "open" || popup.state == "showing") &&
-          inside(popup.anchorNode ?? popup.triggerNode)
-      );
-    const show = () => {
-      win.clearTimeout(hideTimer);
-      hideTimer = null;
-      if (this.compactActive(win)) {
-        root.setAttribute("sadim-compact-shown", "true");
-      }
-    };
-    const hideSoon = () => {
-      win.clearTimeout(hideTimer);
-      hideTimer = win.setTimeout(() => {
-        hideTimer = null;
-        if (
-          inside(doc.activeElement) ||
-          sidebar.matches(":hover") ||
-          popupOpen()
-        ) {
-          return;
-        }
-        root.removeAttribute("sadim-compact-shown");
-      }, HIDE_DELAY);
-    };
-
-    edge.addEventListener("mouseenter", show);
-    // Back to the page without passing over the sidebar.
-    edge.addEventListener("mouseleave", hideSoon);
-    sidebar.addEventListener("mouseenter", show);
-    sidebar.addEventListener("mouseleave", hideSoon);
-    // Keyboard: F6 or Tab into the sidebar shows it; leaving hides it.
-    sidebar.addEventListener("focusin", show);
-    sidebar.addEventListener("focusout", event => {
-      if (!inside(event.relatedTarget)) {
-        hideSoon();
-      }
-    });
-    // Escape in the sidebar puts focus back on the page, which hides it.
-    sidebar.addEventListener("keydown", event => {
-      if (event.key == "Escape" && this.compactActive(win) && !event.defaultPrevented) {
-        win.gBrowser.selectedBrowser.focus();
-      }
-    });
-    // Popups opened from the sidebar keep it out until they close.
-    doc.addEventListener("popuphidden", () => {
-      if (root.hasAttribute("sadim-compact-shown")) {
-        hideSoon();
-      }
-    });
-    // The pointer at the very edge of the window, also when a page fills it.
-    win.addEventListener(
-      "mousemove",
-      event => {
-        if (
-          !root.hasAttribute("sadim-compact-shown") &&
-          this.compactActive(win) &&
-          atRevealEdge(event.clientX, win.innerWidth, {
-            rtl: win.RTL_UI,
-            positionEnd: sidebar.hasAttribute("sidebar-positionend"),
-          })
-        ) {
-          show();
-        }
-      },
-      { capture: true, passive: true }
-    );
-
-    const update = () => {
-      edge.toggleAttribute(
-        "positionend",
-        sidebar.hasAttribute("sidebar-positionend")
-      );
-      if (!this.compactActive(win)) {
-        root.removeAttribute("sadim-compact-shown");
-      } else if (inside(doc.activeElement)) {
-        show();
-      }
-    };
-    const prefs = [PREFS.compact, PREFS.verticalTabs];
-    for (const pref of prefs) {
-      Services.prefs.addObserver(pref, update);
-    }
-    const attributes = new win.MutationObserver(update);
-    attributes.observe(sidebar, {
-      attributes: true,
-      attributeFilter: ["hidden", "sidebar-launcher-expanded", "sidebar-positionend"],
-    });
-    win.addEventListener(
-      "unload",
-      () => {
-        attributes.disconnect();
-        for (const pref of prefs) {
-          Services.prefs.removeObserver(pref, update);
-        }
-      },
-      { once: true }
-    );
-    update();
   },
 };

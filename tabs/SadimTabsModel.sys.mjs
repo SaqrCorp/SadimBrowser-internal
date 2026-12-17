@@ -28,7 +28,13 @@
 export const PREFS = Object.freeze({
   verticalTabs: "sidebar.verticalTabs",
   visibility: "sidebar.visibility",
-  compact: "sadim.tabs.compact",
+  // Focus mode (tabs/SadimFocus.sys.mjs, .agents/memory/focus-mode.md).
+  focus: "sadim.focus.enabled",
+  focusRevealDelay: "sadim.focus.revealDelay",
+  focusHideDelay: "sadim.focus.hideDelay",
+  focusRevealOnLine: "sadim.focus.revealOnLine",
+  focusRevealOnEdge: "sadim.focus.revealOnEdge",
+  focusHintShown: "sadim.focus.hintShown",
   spacesEnabled: "sadim.spaces.enabled",
   spaceIds: "sadim.spaces.ids",
   // The new tab's background and its saved picture of the day (homepage/lib/SadimHomeFeed.sys.mjs).
@@ -263,23 +269,52 @@ export function nextColor(used) {
  * own sidebar. The toolbar and its address field are at the top in every
  * layout (owner, 2026-12-16).
  *
- * @param {{verticalTabs: boolean, visibility?: string, compact?: boolean}} prefs
- * @returns {"horizontal"|"vertical"|"sidebar"|"sidebar-compact"}
+ * Focus mode works over any of them (focusActive).
+ *
+ * @param {{verticalTabs: boolean, visibility?: string}} prefs
+ * @returns {"horizontal"|"vertical"|"sidebar"}
  */
-export function layoutOf({ verticalTabs, visibility = "always-show", compact = false }) {
+export function layoutOf({ verticalTabs, visibility = "always-show" }) {
   if (!verticalTabs) {
     return "horizontal";
   }
-  if (visibility !== "always-show") {
-    return "vertical";
-  }
-  return compact ? "sidebar-compact" : "sidebar";
+  return visibility === "always-show" ? "sidebar" : "vertical";
 }
 
 /**
- * Whether a pointer at clientX is at the edge that brings the compact sidebar
- * back: the window's inline-start edge, or its inline-end edge when the
- * sidebar is on that side.
+ * Focus mode's two delays (docs/research/2026-12-17-compact-focus-mode.md section 4.3): how long the pointer rests on
+ * the reading line before the full frame grows, and how long after it leaves before the frame hides. Each pref is
+ * clamped to its range; a value that is not a number takes the default.
+ */
+export const FOCUS_DELAYS = Object.freeze({
+  reveal: Object.freeze({ fallback: 200, min: 0, max: 500 }),
+  hide: Object.freeze({ fallback: 300, min: 150, max: 1000 }),
+});
+
+/**
+ * @param {number} value The pref's value.
+ * @param {{fallback: number, min: number, max: number}} range
+ * @returns {number}
+ */
+export function clampDelay(value, { fallback, min, max }) {
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+}
+
+/**
+ * Whether a window shows focus mode now: the pref is on, the window has a toolbar (not a popup), and it is not being
+ * customized or in full screen, which hide the frame their own way. Normal and private windows alike.
+ *
+ * @param {{enabled: boolean, toolbar: boolean, customizing: boolean, fullscreen: boolean}} state
+ * @returns {boolean}
+ */
+export function focusActive({ enabled, toolbar, customizing, fullscreen }) {
+  return !!enabled && !!toolbar && !customizing && !fullscreen;
+}
+
+/**
+ * Whether a pointer at clientX is at the edge that grows the sidebar in focus
+ * mode, when the user turned that on (sadim.focus.revealOnEdge): the window's
+ * inline-start edge, or its inline-end edge when the sidebar is on that side.
  *
  * @param {number} clientX
  * @param {number} width The window's inner width.

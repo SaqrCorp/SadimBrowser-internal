@@ -79,13 +79,17 @@ and its list clear of a tab column (#17's checklist row 70). The selected tab is
 - Spaces at the bottom of the sidebar, below Firefox's tools: one 32 px button per space with its icon in its colour,
   the selected one on the selected tab's tone, and a button for a new space. Right-click a space to edit it (Firefox's
   container dialog: name, colour, icon) or remove it; its tabs then show in main.
-- Compact mode (`sadim.tabs.compact`, off; Ctrl+Alt+C; Settings): the sidebar leaves the window and the page takes its
-  width; the toolbar stays. The sidebar comes back over the page, under the toolbar, when the pointer reaches the 4 px
-  strip at the window's edge or focus moves into it (F6, Tab), and leaves 300 ms after the pointer and focus do,
-  unless a menu opened from it is still open.
+- Focus mode (`sadim.focus.enabled`, off; Ctrl+Shift+F; Settings; `tabs/SadimFocus.sys.mjs`; spec in
+  `.agents/memory/focus-mode.md`), in both layouts, replaced compact mode (`sadim.tabs.compact`, Ctrl+Alt+C) on
+  2026-12-17. The toolbar thins to a 32 px line that keeps back, reload, a tab-count chip, the address, downloads, a
+  leave button and the main menu; the tab strip or the sidebar leaves the window. Resting 200 ms on the line, Ctrl+Alt+Z
+  or focus moving into the frame (F6, Tab) grows the frame over the page, the tab strip under the line or the sidebar
+  from its edge; it hides 300 ms after the pointer and focus leave, unless a menu opened from it is still open. The
+  sidebar's edge grows it only with `sadim.focus.revealOnEdge`.
 - Right to left: the sidebar is on the right in Arabic, the toolbar above it, everything mirrored by logical
   properties.
-- Settings, Tabs and browsing, under "Browser layout", shown only with vertical tabs: "Compact mode", "Spaces".
+- Settings, Tabs and browsing, under "Browser layout": "Focus mode" with its two reveal options nested under it (the
+  edge one with vertical tabs only), and "Spaces" with vertical tabs only.
 
 ### Keys
 
@@ -141,7 +145,7 @@ Favorites map to main's pinned tabs.
 | --- | --- |
 | Motion: none by default; opening and closing 150 to 250 ms, position or opacity | Compact sidebar: in 200 ms `cubic-bezier(0, 0, 0, 1)` (`--ease-enter`), out 150 ms `cubic-bezier(0.3, 0, 1, 1)` (`--ease-exit`), `translate` only |
 | Colour changes 100 ms or instant | Space buttons and folder rows change colour at once (`transition: none` on the buttons; Firefox's group label has no colour transition) |
-| Reduced motion is instant | The compact transition is inside `prefers-reduced-motion: no-preference` |
+| Reduced motion is instant | Focus mode's transitions are inside `prefers-reduced-motion: no-preference` |
 | Menus and panels open instantly | The space menu is a plain `menupopup` (not `.animatable-menupopup`), which Firefox opens with no motion |
 | Vertical tab rows are instant | Switching spaces hides and shows tabs in one pass; Firefox ESR has no row motion in vertical tabs |
 | Weights 400 and 700 | Folder names are 700 (Firefox's group label is 600); nothing else sets a weight |
@@ -149,7 +153,7 @@ Favorites map to main's pinned tabs.
 | 4 px grid | 4, 8 and 32 px gaps, padding and sizes; 16 px icons |
 | Radius 8 px for buttons and rows | Space buttons and folder rows 8 px (`--border-radius-medium`) |
 | Selected by tone, gold only for focus | Selected space on `--tab-background-color-selected`; focus ring is Firefox's `--focus-outline` |
-| Surfaces by tone, not lines | No lines in the sidebar layout; the compact sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
+| Surfaces by tone, not lines | No lines in the sidebar layout; focus mode's sidebar over the page keeps Firefox's 1 px separator (`--chrome-content-separator-color`), as Firefox's expand-on-hover sidebar does |
 | `--line-strong` #6f7682 / #7d8390 | Not used here; set in `tokens.css` (owner, 2026-12-11) |
 | Sidebar expand on hover 200 ms (SYSTEM.md 5.3; Firefox 400 ms, over the 250 ms cap) | `sidebar.animation.expand-on-hover.duration-ms` 200 in `settings/prefs.js`; the pref sets the Web Animations duration in `browser-sidebar.js:1259-1263` |
 

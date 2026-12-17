@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 """
-Checks the tab layouts, the switches, spaces and compact mode in a running
+Checks the tab layouts, the switches, spaces and focus mode in a running
 Sadim build, through WebDriver with system access (geckodriver
 --allow-system-access). Each check prints PASS or FAIL; the exit code is the
 number of failures.
@@ -146,53 +146,51 @@ def run(d, spaces_module=SPACES_MODULE):
         wait(d, "return SadimSpaces.activeSpace(window)==0 && gBrowser.tabs.every(t=>!t.hidden)"),
     )
 
-    # 5. Compact mode: hidden, back at the edge or with focus, hidden again.
-    chrome(d, "Services.prefs.setBoolPref('sadim.tabs.compact', true); gBrowser.selectedBrowser.focus()")
+    # 5. Focus mode in the sidebar layout: the line thins, the sidebar leaves, focus or the key brings it back.
+    chrome(d, "Services.prefs.setBoolPref('sadim.focus.hintShown', true); Services.prefs.setBoolPref('sadim.focus.enabled', true); gBrowser.selectedBrowser.focus()")
+    check("focus: root marked", wait(d, "return document.documentElement.hasAttribute('sadim-focus')"))
     time.sleep(0.6)
     offscreen = chrome(
         d,
         """let s=document.getElementById('sidebar-container').getBoundingClientRect();
            let t=document.getElementById('tabbrowser-tabbox').getBoundingClientRect();
-           return {s:[s.left,s.right], t:[t.left,t.right], w: innerWidth,
+           let n=document.getElementById('nav-bar').getBoundingClientRect();
+           return {s:[s.left,s.right], t:[t.left,t.right], w: innerWidth, line: n.height,
                    inset: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sadim-inset')) || 0};""",
     )
     check(
-        "compact: sidebar out of the window",
+        "focus: sidebar out of the window",
         offscreen["s"][1] <= 1 or offscreen["s"][0] >= offscreen["w"] - 1,
         str(offscreen),
     )
     edge = offscreen["inset"] + 1
     check(
-        "compact: page fills the window",
+        "focus: page fills the window",
         offscreen["t"][0] <= edge and offscreen["t"][1] >= offscreen["w"] - edge,
         str(offscreen),
     )
+    check("focus: the line is about 32 px", offscreen["line"] <= 36, str(offscreen))
+    check(
+        "focus: the chip and leave button show",
+        chrome(d, "return ['sadim-focus-tabs','sadim-focus-leave'].every(id=>document.getElementById(id).getBoundingClientRect().width>0)"),
+    )
     chrome(d, "gURLBar.focus()")
     check(
-        "compact: the address field stays at the top and does not bring the sidebar",
-        wait(d, "return !document.documentElement.hasAttribute('sadim-compact-shown') && document.getElementById('urlbar-container').getBoundingClientRect().height > 0", 2),
+        "focus: the address field stays and does not grow the frame",
+        wait(d, "return !document.documentElement.hasAttribute('sadim-focus-grown') && document.getElementById('urlbar-container').getBoundingClientRect().height > 0", 2),
     )
     chrome(d, "gBrowser.selectedTab.focus()")
-    check("compact: focus in the sidebar shows it", wait(d, "return document.documentElement.hasAttribute('sadim-compact-shown')"))
+    check("focus: focus in the sidebar grows the frame", wait(d, "return document.documentElement.hasAttribute('sadim-focus-grown')"))
     chrome(d, "gBrowser.selectedBrowser.focus()")
     check(
-        "compact: focus back on the page hides it",
-        wait(d, "return !document.documentElement.hasAttribute('sadim-compact-shown')", 2),
+        "focus: focus back on the page hides it",
+        wait(d, "return !document.documentElement.hasAttribute('sadim-focus-grown')", 2),
     )
-    edge = chrome(
-        d,
-        """let e=document.getElementById('sadim-compact-edge').getBoundingClientRect();
-           return [e.left, e.width, e.height];""",
+    chrome(d, "Services.prefs.setBoolPref('sadim.focus.enabled', false)")
+    check(
+        "focus off: both attributes cleared",
+        wait(d, "let r=document.documentElement; return !r.hasAttribute('sadim-focus') && !r.hasAttribute('sadim-focus-grown')"),
     )
-    check("compact: edge strip at the window's edge", edge[1] > 0 and edge[2] > 0, str(edge))
-    chrome(
-        d,
-        """let e=document.getElementById('sadim-compact-edge');
-           e.dispatchEvent(new MouseEvent('mouseenter'));""",
-    )
-    check("compact: pointer at the edge shows it", wait(d, "return document.documentElement.hasAttribute('sadim-compact-shown')"))
-    chrome(d, "Services.prefs.setBoolPref('sadim.tabs.compact', false)")
-    check("compact off: shown attribute cleared", wait(d, "return !document.documentElement.hasAttribute('sadim-compact-shown')"))
 
     # 6. Back to horizontal: everything shows again.
     chrome(d, "Services.prefs.setBoolPref('sidebar.verticalTabs', false)")

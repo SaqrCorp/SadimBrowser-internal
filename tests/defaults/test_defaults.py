@@ -42,7 +42,14 @@ class FreshProfile(unittest.TestCase):
         self.assertIs(self.prefs["sidebar.verticalTabs"], False)
         # The address bar stays in the toolbar at the top (owner, 2026-12-16): no setting moves it into the sidebar.
         self.assertNotIn("sadim.tabs.addressInSidebar", self.prefs)
-        self.assertIs(self.prefs["sadim.tabs.compact"], False)
+        # Focus mode replaced compact mode (.agents/memory/focus-mode.md): off, with the spec's delays.
+        self.assertNotIn("sadim.tabs.compact", self.prefs)
+        self.assertIs(self.prefs["sadim.focus.enabled"], False)
+        self.assertEqual(self.prefs["sadim.focus.revealDelay"], 200)
+        self.assertEqual(self.prefs["sadim.focus.hideDelay"], 300)
+        self.assertIs(self.prefs["sadim.focus.revealOnLine"], True)
+        self.assertIs(self.prefs["sadim.focus.revealOnEdge"], False)
+        self.assertIs(self.prefs["sadim.focus.hintShown"], False)
         placements = json.loads(self.prefs["browser.uiCustomization.state"])["placements"]
         self.assertIn("urlbar-container", placements["nav-bar"])
         self.assertIn("tabbrowser-tabs", placements["TabsToolbar"])

@@ -163,6 +163,7 @@ for (const name of [
   'copy-x', // Address bar action: close duplicate tabs
   'download', // Main menu: Downloads
   'flag', // Main menu: Report broken site
+  'focus', // Focus mode: the address bar action, the menus' item and the sidebar's button that turn it on
   'globe', // Address bar action: language settings; the Settings Regional group
   'globe-lock', // Main menu: New Tor window
   'house', // Address bar action: home settings
@@ -171,6 +172,7 @@ for (const name of [
   'layers', // Main menu: Tab groups
   'library-big', // Address bar action: open the Read later list
   'message-square-text', // Sidebar: the chatbot entry (Wasl's web app), set apart from the Wasl panel's mark (row I17)
+  'minimize-2', // Focus mode: the reading line's leave button
   'panel-left', // Address bar actions: tabs in the sidebar; mirrored right to left
   'panel-top', // Address bar action: tabs above the address bar
   'plus', // Main menu: New tab

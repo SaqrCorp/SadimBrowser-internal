@@ -12,8 +12,8 @@
  * icons, tab groups read as folders, new tab is one + button at the end of the list (the open new tab is the only row
  * that says "New tab") and the spaces switcher sits at the bottom (SadimSpaces.sys.mjs). The page is a card inset
  * from the window's edges, and the frame round it, the toolbar and the sidebar, is glass over the new tab's picture
- * (below, "Glass"). In compact mode (sadim.tabs.compact) the sidebar leaves the window and comes back over the page
- * from its edge (SadimTabs.sys.mjs sets [sadim-compact-shown]); the toolbar stays. The sidebar is on the inline
+ * (below, "Glass"). In focus mode (sadim.focus.enabled, below) the toolbar thins to one line and the sidebar leaves the
+ * window, coming back over the page from its edge when the frame grows. The sidebar is on the inline
  * start: left in English, right in Arabic, because Firefox places it with logical order.
  *
  * Horizontal (one switch away, sidebar.verticalTabs false): Firefox's tab strip above the address bar, with the few
@@ -23,8 +23,8 @@
  * (Firefox's --space-*), the radii of docs/design/IDENTITY.md row I4, Firefox's own controls, no shadows, pills or
  * gradients, the selected item marked by tone, logical properties only. Glass is the one exception to flat surfaces
  * (owner, 2026-12-16; SYSTEM.md section 1.4): a translucent tone over the blurred picture and a thin light line, never
- * a shadow. The only motion is the compact sidebar opening from
- * its edge (200 ms, decelerating) and closing to it (150 ms, accelerating), position only, instant with reduced
+ * a shadow. The only motion is focus mode's frame growing (200 ms, decelerating) and hiding (150 ms, accelerating),
+ * opacity and position only, instant with reduced
  * motion; hover colours change at once, and switching spaces, menus and tab rows have no motion. High contrast and
  * user themes keep Firefox's colours: every colour here is a Firefox token, which those modes set.
  */
@@ -123,91 +123,222 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Compact mode: the sidebar leaves the window and the page takes its width; the toolbar and its address field stay at
- * the top. SadimTabs.sys.mjs shows the sidebar over the page, under the toolbar, when the pointer reaches the edge or
- * focus moves into it (F6, the keyboard shortcut), and hides it when the pointer and focus leave.
+ * Focus mode (SadimFocus.sys.mjs, .agents/memory/focus-mode.md): the page gets the window. The toolbar thins to the
+ * reading line, Firefox's compact density on the toolbar alone (about 32 px), keeping back, reload, the address
+ * between its springs, downloads, the tab-count chip, the leave button and the main menu; the tab strip or the sidebar
+ * hides. Growing ([sadim-focus-grown]) shows the rest of the toolbar and brings the tab strip or the sidebar over the
+ * page, never resizing it: the tab strip under the line, the sidebar from its edge. Motion (SYSTEM.md section 5.3):
+ * in 200 ms with --ease-enter, out 150 ms with --ease-exit, opacity and 4 px for the tab strip, position for the
+ * sidebar; instant with reduced motion.
  * ------------------------------------------------------------------------------------------------------------ */
 
-@media -moz-pref("sidebar.verticalTabs") and -moz-pref("sadim.tabs.compact") {
-  :root:not([customizing], [inFullscreen], [inDOMFullscreen], [chromehidden~="toolbar"]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden])) {
-    /* Set by SadimTabs.sys.mjs from the sidebar's and the toolbar's sizes; the fallbacks hold until it runs. */
-    --sadim-sidebar-inline-size: var(--sadim-sidebar-width, 248px);
-    --sadim-toolbox-block-size: var(--sadim-toolbox-height, 40px);
+#sadim-focus-tabs,
+#sadim-focus-leave {
+  display: none;
+}
 
-    #sidebar-container {
-      position: fixed;
-      inset-block: var(--sadim-toolbox-block-size) 0;
-      inset-inline-start: 0;
-      inline-size: var(--sadim-sidebar-inline-size);
-      z-index: var(--browser-area-z-index-sidebar-expand-on-hover, 3);
-      background-color: var(--toolbox-background-color);
-      border-inline-end: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
-      translate: calc(-100% - 1px) 0;
+:root[sadim-focus] {
+  /* Set by SadimTabs.sys.mjs from the sidebar's and the toolbar's sizes; the fallbacks hold until it runs. */
+  --sadim-sidebar-inline-size: var(--sadim-sidebar-width, 248px);
+  --sadim-toolbox-block-size: var(--sadim-toolbox-height, 32px);
 
-      &:-moz-locale-dir(rtl) {
-        translate: calc(100% + 1px) 0;
-      }
-    }
+  /* On the root, where Firefox works out the address bar's inner sizes from it (urlbar-searchbar.css) */
+  --urlbar-min-height: max(28px, 1.4em);
 
-    /* Over the page the sidebar is glass too, blurring the page under it. */
-    &[sadim-frame-picture]:not([lwtheme]) #sidebar-container {
-      @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
-        background-color: var(--sadim-glass);
-        backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.5);
-      }
-    }
+  #nav-bar {
+    --toolbarbutton-padding-inner: var(--toolbarbutton-padding-inner-compact);
+    --toolbarbutton-inner-padding: 6px;
+  }
 
-    &:has(#sidebar-container[sidebar-positionend]) #sidebar-container {
-      inset-inline-start: auto;
-      inset-inline-end: 0;
-      border-inline-end: none;
-      border-inline-start: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
-      translate: calc(100% + 1px) 0;
+  #urlbar-container {
+    padding-block: 2px;
+  }
 
-      &:-moz-locale-dir(rtl) {
-        translate: calc(-100% - 1px) 0;
-      }
-    }
+  #sadim-focus-tabs,
+  #sadim-focus-leave {
+    display: flex;
+  }
 
-    &[sadim-compact-shown] #sidebar-container {
-      translate: 0 0;
-    }
-
-    /* SYSTEM.md section 5: open 200 ms with --ease-enter, close 150 ms with --ease-exit, position only. A transition
-     * applies on the way to the state that names it. */
-    @media (prefers-reduced-motion: no-preference) {
-      #sidebar-container {
-        transition: translate 150ms cubic-bezier(0.3, 0, 1, 1);
-      }
-
-      &[sadim-compact-shown] #sidebar-container {
-        transition: translate 200ms cubic-bezier(0, 0, 0, 1);
-      }
-    }
-
-    #sidebar-launcher-splitter {
+  /* The line holds only these until it grows */
+  &:not([sadim-focus-grown]) {
+    #nav-bar-customization-target > :not(#back-button, #stop-reload-button, #urlbar-container, toolbarspring, #downloads-button) {
       display: none;
     }
 
-    #sadim-compact-edge {
+    #page-action-buttons {
+      display: none;
+    }
+  }
+
+  /* The tab-count chip: the selected tab's icon and the number of tabs, on a soft violet fill */
+  #sadim-focus-tabs {
+    appearance: none;
+    align-items: center;
+    gap: var(--space-small);
+    margin-inline: var(--space-xsmall);
+    padding-block: var(--space-xxsmall, 2px);
+    padding-inline: var(--space-small);
+    border-radius: var(--border-radius-medium);
+    background-color: color-mix(in srgb, var(--sadim-accent) 14%, transparent);
+    color: var(--toolbox-text-color);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--sadim-accent) 22%, transparent);
+    }
+
+    &[open] {
+      background-color: color-mix(in srgb, var(--sadim-accent) 30%, transparent);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-offset, 2px);
+    }
+
+    > .toolbarbutton-icon {
+      inline-size: 16px;
+      block-size: 16px;
+      padding: 0;
+      background: none;
+    }
+
+    > .toolbarbutton-text {
       display: block;
+      align-self: center;
+      min-block-size: 0;
+      margin: 0;
+      padding: 0;
+      line-height: 16px;
+      background: none;
+    }
+  }
+
+  #sadim-focus-leave {
+    list-style-image: url("chrome://browser/skin/sadim/icons/minimize-2.svg");
+  }
+
+  /* Over the page while it grows: the tab strip hangs under the line, and the address bar's results too */
+  #navigator-toolbox {
+    position: relative;
+    z-index: var(--browser-area-z-index-toolbox-while-animating);
+  }
+}
+
+/* The horizontal layout: the tab strip leaves the line and comes back under it, over the page */
+@media not -moz-pref("sidebar.verticalTabs") {
+  :root[sadim-focus] {
+    #TabsToolbar {
+      position: absolute;
+      inset-block-start: 100%;
+      inset-inline: 0;
+      background-color: var(--toolbox-background-color);
+      border-block-end: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
+      opacity: 0;
+      visibility: hidden;
+      translate: 0 -4px;
+    }
+
+    &[sadim-focus-grown] #TabsToolbar {
+      opacity: 1;
+      visibility: visible;
+      translate: 0 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #TabsToolbar {
+        transition: opacity 150ms cubic-bezier(0.3, 0, 1, 1), translate 150ms cubic-bezier(0.3, 0, 1, 1), visibility 0s 150ms;
+      }
+
+      &[sadim-focus-grown] #TabsToolbar {
+        transition: opacity 200ms cubic-bezier(0, 0, 0, 1), translate 200ms cubic-bezier(0, 0, 0, 1), visibility 0s;
+      }
     }
   }
 }
 
-/* The strip at the window's edge that brings the compact sidebar back. Shown only in compact mode, above the page. */
-#sadim-compact-edge {
-  display: none;
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: var(--space-xsmall);
-  z-index: var(--browser-area-z-index-sidebar-expand-on-hover, 3);
+/* The sidebar (the tabs in the sidebar layout, the launcher in the other) leaves the window and comes back from its
+ * edge, over the page, under the line */
+:root[sadim-focus]:has(#sidebar-container:not([hidden])) {
+  #sidebar-container {
+    position: fixed;
+    inset-block: var(--sadim-toolbox-block-size) 0;
+    inset-inline-start: 0;
+    /* Over the page, under the toolbox, so the tab strip hanging from the line covers the launcher's top */
+    z-index: var(--browser-area-z-index-sidebar-splitter);
+    background-color: var(--toolbox-background-color);
+    border-inline-end: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
+    translate: calc(-100% - 1px) 0;
 
-  &[positionend] {
+    &:-moz-locale-dir(rtl) {
+      translate: calc(100% + 1px) 0;
+    }
+
+    @media -moz-pref("sidebar.verticalTabs") {
+      inline-size: var(--sadim-sidebar-inline-size);
+    }
+
+    /* The launcher of the horizontal layout comes in under the tab strip hanging from the line (SadimFocus.sys.mjs) */
+    @media not -moz-pref("sidebar.verticalTabs") {
+      inset-block-start: calc(var(--sadim-toolbox-block-size) + var(--sadim-focus-strip-height, 0px));
+    }
+  }
+
+  /* Over the page the sidebar is glass too, blurring the page under it. */
+  &[sadim-frame-picture]:not([lwtheme]) #sidebar-container {
+    @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
+      background-color: var(--sadim-glass);
+      backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.5);
+    }
+  }
+
+  &:has(#sidebar-container[sidebar-positionend]) #sidebar-container {
     inset-inline-start: auto;
     inset-inline-end: 0;
+    border-inline-end: none;
+    border-inline-start: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
+    translate: calc(100% + 1px) 0;
+
+    &:-moz-locale-dir(rtl) {
+      translate: calc(-100% - 1px) 0;
+    }
   }
+
+  &[sadim-focus-grown] #sidebar-container {
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #sidebar-container {
+      transition: translate 150ms cubic-bezier(0.3, 0, 1, 1);
+    }
+
+    &[sadim-focus-grown] #sidebar-container {
+      transition: translate 200ms cubic-bezier(0, 0, 0, 1);
+    }
+  }
+
+  #sidebar-launcher-splitter {
+    display: none;
+  }
+}
+
+/* The first-use hint under the line */
+#sadim-focus-hint .sadim-focus-hint-box {
+  gap: var(--space-medium);
+  max-inline-size: 22em;
+  padding: var(--space-large);
+}
+
+#sadim-focus-hint .sadim-focus-hint-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+#sadim-focus-hint .sadim-focus-hint-buttons {
+  justify-content: flex-end;
+  gap: var(--space-small);
 }
 
 /* ---------------------------------------------------------------------------------------------------------------

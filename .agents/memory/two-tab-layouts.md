@@ -7,7 +7,7 @@ description: Sadim has two tab layouts, tabs above the address bar by default an
 
 **Rule.** Sadim ships both tab layouts (owner, 2026-12-11). A new profile starts with tabs above the address bar, as
 public `main` does. The Arc-style sidebar (pinned tabs as a grid, groups as folders, new tab as one + button, spaces at
-the bottom, compact mode) on glass over the picture of the day is one switch away: Settings, Tabs and browsing; the
+the bottom, focus mode, which replaced compact mode on 2026-12-17) on glass over the picture of the day is one switch away: Settings, Tabs and browsing; the
 tab context menu; the toolbar context menu; the first-run screen, which offers tabs on top first and preselected. The
 address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16: "keep the address bar
 at the top"); the sidebar holds tabs, pinned tabs and spaces only, and no setting moves the address field into it.
