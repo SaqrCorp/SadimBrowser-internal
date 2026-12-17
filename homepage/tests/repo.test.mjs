@@ -330,3 +330,7 @@ test("the cards' row is measured again when the page's middle changes size, not 
   assert.match(home, /const sizes = new ResizeObserver\(measureCards\);\s*sizes\.observe\(cards\);/);
   assert.match(home, /sizes\.observe\(content\);/);
 });
+
+test("Where you left off's time headings start with a capital, as Intl writes them in lower case", () => {
+  assert.match(read("homepage/lib/home.css"), /\.sadim-resume-when::first-letter \{\s*text-transform: uppercase;/);
+});

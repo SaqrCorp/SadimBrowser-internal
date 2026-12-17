@@ -537,6 +537,10 @@ body.sadim-image .sadim-card {
 .sadim-resume-when:first-child {
   margin-block-start: 0;
 }
+/* Intl's relative time is lower case in English ("this hour", "yesterday"); as a heading it starts with a capital */
+.sadim-resume-when::first-letter {
+  text-transform: uppercase;
+}
 .sadim-resume-icon {
   flex: none;
   inline-size: 16px;
