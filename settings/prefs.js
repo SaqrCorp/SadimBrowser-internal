@@ -377,11 +377,13 @@ pref("browser.sadim.kids.enabled", false);
 // Home page blocks (homepage/, docs/research/home-page.md, patches/0120 to
 // 0122, docs/design/IDENTITY.md "New tab"). The same defaults for everyone,
 // everywhere, Arabic included (.agents/memory/new-tab-hero.md): the picture
-// of the day, the Sadim mark, and one glass panel in Sadim's own shape: the
-// greeting, the date, the weather and the time on its head and the search box
-// set into it (owner, 2026-12-16). The shortcuts and the news are off, each
-// one switch in the customise panel behind the page's one gear button, and
-// stay as the user leaves them. Privacy stats and the regional blocks are off.
+// of the day, the Sadim mark and the search box in the middle, and a row of
+// quiet cards at the bottom (owner, 2026-12-17): Today with the time, the date
+// and the weather, and Headlines from Nour, off, offering its own switch
+// (sadim.home.news.offer; its hide button turns the offer off). The shortcuts
+// and the news are off, each one switch in the customise panel behind the
+// page's one gear button, and stay as the user leaves them. Privacy stats and
+// the regional blocks are off.
 pref("sadim.home.background", "daily");
 pref("browser.newtabpage.activity-stream.hideLogo", false);
 pref("browser.newtabpage.activity-stream.feeds.topsites", false);
@@ -390,6 +392,7 @@ pref("sadim.home.stats", false);
 pref("sadim.home.weather", true);
 pref("sadim.home.weather.units", "c");
 pref("sadim.home.news", false);
+pref("sadim.home.news.offer", true);
 pref("sadim.home.city", "");
 // The weather and the place come from Nour in one request, GET
 // /api/v1/here (SaqrCorp/NourSearch #49): Nour reads where the connection

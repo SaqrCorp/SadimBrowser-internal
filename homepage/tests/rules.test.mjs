@@ -9,9 +9,8 @@ import {
   keepFocus,
   LAYOUTS,
   CARD,
-  GLASS_FOCUS,
-  GLASS_FIELD,
-  greetingOf,
+  HOME_CARD,
+  SEARCH,
   SETTINGS,
   HERE_CACHE_MS,
   cleanWikimediaURL,
@@ -22,6 +21,7 @@ import {
   isValidSetting,
   layoutOf,
   over,
+  surfaceOver,
   parseHere,
   parsePotd,
   placeName,
@@ -74,30 +74,46 @@ test("only known settings and allowed values pass", () => {
   assert.ok(!isValidFirefoxSetting("browser.sadim.sponsored.listURL", "https://x"));
 });
 
-test("the search box's focus line on glass is 3:1 or more over a white and a black picture", () => {
-  for (const picture of [[255, 255, 255], [0, 0, 0]]) {
-    assert.ok(contrast(GLASS_FOCUS, over(CARD.color, CARD.alpha, picture)) >= 3, String(picture));
+const PICTURES = [
+  [255, 255, 255],
+  [0, 0, 0],
+];
+
+test("the bottom cards keep 4.5:1 for text and secondary text over a white and a black picture, in light and dark", () => {
+  for (const [scheme, card] of Object.entries(HOME_CARD)) {
+    for (const picture of PICTURES) {
+      const fill = surfaceOver(card, picture);
+      assert.ok(contrast(card.text, fill) >= 4.5, `text, ${scheme}, ${picture}`);
+      assert.ok(contrast(card.secondary, fill) >= 4.5, `secondary, ${scheme}, ${picture}`);
+    }
+  }
+  // The worst case, a pure white picture under the dark card: white 5.0:1, the secondary near white 4.7:1
+  const white = surfaceOver(HOME_CARD.dark, PICTURES[0]);
+  assert.equal(contrast(HOME_CARD.dark.text, white).toFixed(1), "5.0");
+  assert.equal(contrast(HOME_CARD.dark.secondary, white).toFixed(1), "4.7");
+});
+
+test("the dark card is a mid grey on any picture, not near black (owner, 2026-12-17)", () => {
+  const lightness = rgb => Math.round(rgb.reduce((a, b) => a + b) / 3);
+  // Black, a dark green, a mid green, white: the dark card stays between 90 and 114 of 255
+  for (const picture of [[0, 0, 0], [40, 70, 30], [110, 150, 80], [255, 255, 255]]) {
+    const l = lightness(surfaceOver(HOME_CARD.dark, picture));
+    assert.ok(l >= 90 && l <= 114, `${picture}: ${l}`);
   }
 });
 
-test("the search box in the glass panel: a soft fill, the focus line and its text, over a white and a black picture", () => {
-  for (const picture of [[255, 255, 255], [0, 0, 0]]) {
-    const glass = over(CARD.color, CARD.alpha, picture);
-    const field = over([255, 255, 255], GLASS_FIELD.fill, glass);
-    assert.ok(contrast(GLASS_FOCUS, field) >= 3, `focus, ${picture}`);
-    assert.ok(contrast(GLASS_FOCUS, glass) >= 3, `focus on the glass, ${picture}`);
-    assert.ok(contrast([255, 255, 255], field) >= 4.5, `text, ${picture}`);
+test("the centre search box: its text and its focus line over a white and a black picture", () => {
+  for (const [scheme, box] of Object.entries(SEARCH)) {
+    for (const picture of PICTURES) {
+      const fill = surfaceOver(box, picture);
+      const [r, g, b, a = 1] = box.text;
+      assert.ok(contrast(over([r, g, b], a, fill), fill) >= 4.5, `text, ${scheme}, ${picture}`);
+      assert.ok(contrast(box.focus, fill) >= 3, `focus, ${scheme}, ${picture}`);
+    }
   }
 });
 
-test("the greeting follows the hour: morning from 5, afternoon from 12, evening from 18", () => {
-  assert.deepEqual(
-    [0, 4, 5, 11, 12, 17, 18, 23].map(greetingOf),
-    ["evening", "evening", "morning", "morning", "afternoon", "afternoon", "evening", "evening"]
-  );
-});
-
-test("every block on the picture keeps 4.5:1 on a pure white picture, with no tint over the picture", () => {
+test("the small controls on the picture keep 4.5:1 on a pure white picture, with no tint over the picture", () => {
   const white = [255, 255, 255];
   const card = over(CARD.color, CARD.alpha, white);
   const muted = over(white, CARD.secondary, card);

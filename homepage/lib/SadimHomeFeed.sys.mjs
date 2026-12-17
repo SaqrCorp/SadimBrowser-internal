@@ -198,7 +198,15 @@ export class SadimHomeFeed {
     if (this.isPrivate(browser)) {
       // The clock only: every other block is off and nothing from the network is shown.
       const clockOnly = Object.fromEntries(Object.keys(SETTINGS).map(name => [name, readSetting(name)]));
-      Object.assign(clockOnly, { background: "plain", stats: false, weather: false, news: false, prayer: false, ramadan: false });
+      Object.assign(clockOnly, {
+        background: "plain",
+        stats: false,
+        weather: false,
+        news: false,
+        newsOffer: false,
+        prayer: false,
+        ramadan: false,
+      });
       return {
         settings: clockOnly,
         private: true,

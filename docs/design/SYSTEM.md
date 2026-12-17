@@ -73,10 +73,9 @@ panels, Settings, the horizontal layout and Firefox's pages stay flat.
 | --- | --- | --- | --- | --- |
 | The frame round the page in the sidebar layout (`tabs/tabs.css`, Glass) | `--sadim-glass`: the frame tone at 65% light (`rgb(246 246 250 / 0.65)`), so the picture shows through, 74% dark (`rgb(17 17 27 / 0.74)`), over the new tab's picture | `--sadim-glass-line`, white at 60% light, 14% dark, round the page panel | 32 px, once, on the picture layer (`#sadim-frame-picture`); the toolbar and sidebar above it need none | `--sadim-text`; muted `--sadim-glass-text-muted` `#33373f` / `#c3c7ce` |
 | The compact sidebar over the page | `--sadim-glass` | none | 32 px backdrop blur | as above |
-| The new tab's panel (its head and the search box's frame) and the customise panel (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
-| The search box inside the new tab's panel | white at 8% over the panel | none at rest (owner, 2026-12-16); the focus line `#a9b8c6` only while focused | none of its own | white |
-| The new tab's bottom cards (owner, 2026-12-17; designed in `mockups/everywhere.html`, not built) | light `rgb(250 250 252 / 0.78)`; dark a light grey `rgb(104 106 116 / 0.68)` over the picture halved (`brightness(0.5)`), so the card reads mid grey on any picture | none | 24 px, `saturate(0.5)`, so the picture gives no colour cast | light `#1c1e24`, secondary `#3d424b`; dark white, secondary `#f6f7fa`; secondary 14 px (15 px Arabic), hierarchy by size and weight |
-| The new tab's centre search box (owner, 2026-12-17; designed, not built) | neutral: light white at 92%, dark `rgb(34 35 41 / 0.86)` over the picture at 80% | none | 24 px, `saturate(0)`: no colour from the picture | light `#3d424b`; dark white at 90% |
+| The customise panel and the buttons on the picture (`homepage/lib/home.css`) | the card tint `rgb(10 11 14 / 0.7)` | `rgb(255 255 255 / 0.22)` | 24 px backdrop blur | white; secondary white at 86% |
+| The new tab's bottom cards (owner, 2026-12-17; `homepage/lib/home.css` `--sadim-home-card`, `SadimHomeRules.mjs` `HOME_CARD`) | light `rgb(250 250 252 / 0.78)`; dark a light grey `rgb(106 108 116 / 0.85)` over the picture halved (`brightness(0.5)`), so the card reads mid grey on any picture | none | 24 px, `saturate(0)`, so the picture gives no colour cast | light `#1c1e24`, secondary `#3d424b`; dark white, secondary `#f6f7fa`; secondary 14 px (15 px Arabic), hierarchy by size and weight |
+| The new tab's centre search box (owner, 2026-12-17; `--sadim-home-search`, `SadimHomeRules.mjs` `SEARCH`) | neutral: light white at 92%, dark `rgb(34 35 41 / 0.86)` over the picture at 80% | none at rest; content.css's steel focus line only while focused | 24 px, `saturate(0)`: no colour from the picture | light `#3d424b`; dark white at 90% |
 
 Measured contrast (WCAG 2), worst picture of black or white under the glass:
 
@@ -89,17 +88,20 @@ Measured contrast (WCAG 2), worst picture of black or white under the glass:
 | white | new tab glass | 19.1 | 7.5 |
 | white at 86% | new tab glass | 13.9 | 6.1 |
 | focus line `#a9b8c6` | new tab glass | 9.90 | 3.72 |
-| focus line `#a9b8c6` | the search box in the new tab panel | 8.45 | 3.01 |
-| white | bottom card, dark | 9.1 | 4.9 |
-| `#f6f7fa` | bottom card, dark | 8.5 | 4.55 |
+| white | bottom card, dark | 6.7 | 5.0 |
+| `#f6f7fa` | bottom card, dark | 6.25 | 4.7 |
 | `#1c1e24` | bottom card, light | 9.5 | 16.1 |
 | `#3d424b` | bottom card, light | 5.7 | 9.8 |
 | white at 90% | centre search box, dark | 13.6 | 9.5 |
 | `#3d424b` | centre search box, light | 8.4 | 10.1 |
+| focus line `#3a5a7a` | centre search box, light | 6.0 | 7.2 |
+| focus line `#899caf` | centre search box, dark | 5.9 | 4.0 |
 
 Over the real picture, `mockups/tools/check-contrast.mjs` reads every background pixel under every text run of the
 cards and the search box with the glyphs hidden and keeps the worst: on 2026-12-17 the lowest run was 5.62:1 (Arabic
-dark, sidebar layout) and every run in English and Arabic, light and dark, passed AA.
+dark, sidebar layout) and every run in English and Arabic, light and dark, passed AA. The shipped code is checked the same way by `homepage/tests/preview/render.mjs`, which runs `homepage/lib/` on a
+stand-in of the new tab in Chromium (not a browser build): on 2026-12-17 the lowest run was 4.88:1 (Arabic dark, the
+Headlines switch) and every run passed AA.
 
 Rules: no shadow under or round glass; no gradient on it; the picture is never mirrored. A user theme, forced colours,
 `prefers-contrast` and `prefers-reduced-transparency` get the flat frame and an opaque card. A private window shows no

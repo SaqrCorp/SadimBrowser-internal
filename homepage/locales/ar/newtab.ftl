@@ -3,8 +3,8 @@
 ## يُلحق scripts/apply.sh هذا الملف بـ browser/newtab/newtab.ftl.
 
 sadim-home-customise = خصّص التبويب الجديد
-sadim-home-clock-label = الوقت والتاريخ
 sadim-home-cards-label = بطاقاتك
+sadim-home-today-title = اليوم
 # $author (String) - المصوّر أو الفنان كما تسمّيه ويكيميديا كومنز
 sadim-home-credit-by = تصوير { $author }
 sadim-home-credit-separator = {"، "}
@@ -12,9 +12,6 @@ sadim-home-credit-unknown = مصوّر لم يُذكر اسمه
 sadim-home-credit-source = ويكيميديا كومنز
 sadim-home-credit-label = عن هذه الصورة
 sadim-home-credit-sadim = صورة سديم الخاصة، رُسمت له. تحلّ محلها صورة اليوم حين تُحمَّل.
-sadim-home-greeting-morning = صباح الخير
-sadim-home-greeting-afternoon = مساء الخير
-sadim-home-greeting-evening = مساء الخير
 # $time (String) - وقت من اليوم، مثل 5:42 م
 sadim-home-iftar = الإفطار { $time }
 sadim-home-suhoor = ينتهي السحور { $time }
@@ -43,7 +40,11 @@ sadim-home-prayer-maghrib = المغرب
 sadim-home-prayer-isha = العشاء
 # $degrees (String) - زاوية من الشمال الجغرافي
 sadim-home-qibla = القبلة { $degrees }° من الشمال
-sadim-home-news-title = أخبار من نور
+sadim-home-news-title = عناوين من نور
+sadim-home-news-empty = لا عناوين من نور بعد.
+sadim-home-news-offer = لا يعرف نور عنك سوى لغتك.
+sadim-home-news-show = اعرض العناوين
+sadim-home-news-hide = أخفِ هذه البطاقة
 sadim-home-city-label = المدينة
 sadim-home-city-placeholder = ابحث عن مدينة
 sadim-home-city-results = المدن

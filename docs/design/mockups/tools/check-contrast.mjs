@@ -3,25 +3,16 @@
 // For each text run on the new tab's cards and search box it renders the page once with every glyph hidden (the
 // fills, blur and picture stay), then reads every background pixel under the run and composites the run's own colour
 // over it. The worst pixel counts, not the average. Body text needs 4.5:1, large text (24 px, or 18.66 px bold) 3:1.
-// Needs playwright@1.61.1 (as render.mjs). Exit 1 on any failure.
-import { chromium } from 'playwright';
+// Needs playwright@1.61.1 (as render.mjs). Exit 1 on any failure. homepage/tests/preview/render.mjs imports measure()
+// to check the shipped new tab the same way.
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-const dir = process.env.MOCKUPS || fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
-const screens = (process.argv[2] || 'newtab,newtab-on,newtab-sidebar').split(',');
-const variants = (process.argv[3] || 'en-light,en-dark,ar-light,ar-dark').split(',');
-const SCOPE = '.home .hcard, .home .search';
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
-let failures = 0;
-for (const s of screens) for (const v of variants) {
-  const [lang, theme] = v.split('-');
-  await page.emulateMedia({ colorScheme: theme });
-  await page.goto(`file://${resolve(dir, 'everywhere.html')}?screen=${s}&lang=${lang}&theme=${theme}`);
-  await page.waitForSelector('html[data-ready]', { state: 'attached', timeout: 8000 });
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(200);
-  // Every text run: its boxes, colour and size
+
+/**
+ * The worst contrast of every text run inside `scope` on the page as it is now drawn. `hide` names the pictures and
+ * icons inside it to hide with the glyphs. Leaves the page with its glyphs hidden: reload it before the next capture.
+ */
+export async function measure(page, scope, hide) {
   const runs = await page.evaluate((scope) => {
     const out = [];
     for (const root of document.querySelectorAll(scope)) {
@@ -47,9 +38,9 @@ for (const s of screens) for (const v of variants) {
       }
     }
     return out;
-  }, SCOPE);
+  }, scope);
   // The same page with no glyphs: what each run actually sits on
-  await page.addStyleTag({ content: `${SCOPE.split(',').map((x) => x + ' *').join(',')}, ${SCOPE} { color: transparent !important; -webkit-text-fill-color: transparent !important; } .home .ic, .home .search img, .home .hcard img { visibility: hidden !important; }` });
+  await page.addStyleTag({ content: `${scope.split(',').map((x) => x + ' *').join(',')}, ${scope} { color: transparent !important; -webkit-text-fill-color: transparent !important; } ${hide} { visibility: hidden !important; }` });
   await page.waitForTimeout(100);
   const shot = (await page.screenshot()).toString('base64');
   const result = await page.evaluate(async ({ shot, runs }) => {
@@ -76,11 +67,37 @@ for (const s of screens) for (const v of variants) {
       return { ...run, worst: Math.round(worst * 100) / 100, need: large ? 3 : 4.5 };
     });
   }, { shot, runs });
-  const bad = result.filter((r) => r.worst < r.need);
-  failures += bad.length;
-  const min = result.reduce((m, r) => Math.min(m, r.worst), Infinity);
-  console.log(`${s} ${v}: ${result.length} runs, worst ${min.toFixed(2)}:1${bad.length ? `, ${bad.length} below AA` : ''}`);
-  for (const r of bad) console.log(`  FAIL ${r.worst}:1 < ${r.need} "${r.text}" (${r.size}px, ${r.color})`);
+  return result;
 }
-await browser.close();
-process.exit(failures ? 1 : 0);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { createRequire } = await import('node:module');
+  const { chromium } = createRequire(resolve(process.cwd(), 'noop.js'))('playwright');
+  const dir = process.env.MOCKUPS || fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+  const screens = (process.argv[2] || 'newtab,newtab-on,newtab-sidebar').split(',');
+  const variants = (process.argv[3] || 'en-light,en-dark,ar-light,ar-dark').split(',');
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 });
+  let failures = 0;
+  for (const s of screens) for (const v of variants) {
+    const [lang, theme] = v.split('-');
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto(`file://${resolve(dir, 'everywhere.html')}?screen=${s}&lang=${lang}&theme=${theme}`);
+    await page.waitForSelector('html[data-ready]', { state: 'attached', timeout: 8000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(200);
+    const result = await measure(page, '.home .hcard, .home .search', '.home .ic, .home .search img, .home .hcard img');
+    failures += report(`${s} ${v}`, result);
+  }
+  await browser.close();
+  process.exit(failures ? 1 : 0);
+}
+
+/** Prints one line per page and one per failing run; returns the number of failures. */
+export function report(name, result) {
+  const bad = result.filter((r) => r.worst < r.need);
+  const low = result.reduce((m, r) => (r.worst < m.worst ? r : m), { worst: Infinity, text: '' });
+  console.log(`${name}: ${result.length} runs, worst ${low.worst.toFixed(2)}:1 "${low.text}"${bad.length ? `, ${bad.length} below AA` : ''}`);
+  for (const r of bad) console.log(`  FAIL ${r.worst}:1 < ${r.need} "${r.text}" (${r.size}px, ${r.color})`);
+  return bad.length;
+}

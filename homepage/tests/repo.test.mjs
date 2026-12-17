@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CARD, GLASS_FIELD, SETTINGS, contrast } from "../lib/SadimHomeRules.mjs";
+import { CARD, HOME_CARD, SEARCH, SETTINGS, contrast } from "../lib/SadimHomeRules.mjs";
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const ids = ftl => new Set([...ftl.matchAll(/^([a-zA-Z][a-zA-Z0-9_-]*) *=/gm)].map(m => m[1]));
@@ -44,7 +44,7 @@ test("settings/prefs.js sets every home pref to the rules' default", () => {
     const value = rule.type === "city" ? "" : rule.default;
     assert.equal(JSON.parse(match[1]), value, name);
   }
-  // Sadim's own hero (owner, 2026-12-16): the plain mark over the panel; the shortcuts are one switch away.
+  // Sadim's own new tab (owner, 2026-12-17): the plain mark over the search box; the shortcuts are one switch away.
   assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.hideLogo", false\);$/m);
   assert.match(prefs, /^pref\("browser\.newtabpage\.activity-stream\.feeds\.topsites", false\);$/m);
 });
@@ -52,6 +52,8 @@ test("settings/prefs.js sets every home pref to the rules' default", () => {
 test("every icon the page names is a generated Saqr Icon", () => {
   const names = new Set([
     ...[...page.matchAll(/icon\("([a-z0-9-]+)"/g)].map(m => m[1]),
+    // A card's heading icon, card(kind, title, "icon", ...)
+    ...[...page.matchAll(/card\(\s*"[a-z]+",\s*[^,]+,\s*"([a-z0-9-]+)"/g)].map(m => m[1]),
     ...[...page.matchAll(/\["([a-z0-9-]+)", "([a-z0-9-]+)"\]/g)].flatMap(m => [m[1], m[2]]),
     "navigation-2",
   ]);
@@ -97,48 +99,72 @@ test("the hello says whether the tab is visible, so a preloaded hidden tab never
   assert.match(read("components/tor/profile/tor-window-prefs.js"), /^user_pref\("sadim\.home\.weather", false\);$/m);
 });
 
-test("the hero's head: a greeting by the hour, the dates, the weather and the time; no shade, switches or tint over the picture", () => {
+test("the middle holds the mark and the search box only; every block is a card in the row at the bottom", () => {
   assert.doesNotMatch(css, /\.sadim-background::(before|after)/);
-  assert.doesNotMatch(css + page, /sadim-shade|sadim-switch/);
-  for (const part of ["morning", "afternoon", "evening"]) {
-    assert.ok(en.has(`sadim-home-greeting-${part}`), part);
-  }
-  assert.match(page, /el\("div", \{ class: "sadim-widgets" \}, lead, status, ramadan\)/);
-  // No link on the head: the city is chosen in the customise panel
-  assert.doesNotMatch(page, /sadim-home-weather-change/);
-});
-
-test("glass on the picture: the tints the contrast test checks, one blur, a thin light line, no shadow", () => {
-  assert.match(css, new RegExp(`--sadim-card-tint: rgb\\(${CARD.color.join(" ")} / ${CARD.alpha}\\);`));
-  assert.match(css, new RegExp(`--sadim-card-text-secondary: rgb\\(255 255 255 / ${CARD.secondary}\\);`));
-  assert.match(css, /--sadim-glass-edge: rgb\(255 255 255 \/ 0\.22\);/);
-  // Glass on every surface on the picture (owner, 2026-12-16): the hero's panel and the customise panel, one blur
-  const blurs = [...css.matchAll(/backdrop-filter: ([^;]+);/g)].map(m => m[1]);
-  assert.deepEqual(blurs, ["blur(var(--sadim-glass-blur)) saturate(1.4)", "blur(var(--sadim-glass-blur)) saturate(1.4)", "none"]);
-  for (const rule of [...css.matchAll(/\{[^{}]*backdrop-filter: blur[^{}]*\}/g)].map(m => m[0])) {
-    assert.match(rule, /background(-color)?: var\(--sadim-card-tint\);/);
-    assert.match(rule, /(border-color|unfocused-border-color): var\(--sadim-glass-edge\);/);
-  }
-  // Every glass surface goes flat in high contrast
-  assert.match(css, /@media \(forced-colors\)[\s\S]*backdrop-filter: none;/);
-  const page = read("homepage/lib/SadimHome.mjs");
-  // The head goes into Firefox's search wrapper right before the box, so the two are one panel
-  assert.match(page, /inner\.before\(widgets\)/);
+  assert.doesNotMatch(css + page, /sadim-shade|sadim-widgets|sadim-greeting|greetingOf/);
+  // Nothing of Sadim's goes into Firefox's search wrapper; the cards follow the shortcuts in the content column
+  assert.doesNotMatch(page, /inner\.before\(/);
+  assert.match(page, /after\.after\(cards\)/);
+  assert.match(page, /const list = \[todayCard\(\), s\.stats && statsCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/);
+  // In a window with room the row sits at the bottom, and the page keeps its height free so nothing hides under it
+  assert.match(css, /@media \(min-width: 960px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\] \.sadim-cards \{\s*position: fixed;/);
+  assert.match(css, /padding-block-end: calc\(var\(--sadim-cards-block\) \+ var\(--sadim-space-16\)\);/);
+  assert.match(page, /setProperty\("--sadim-cards-block"/);
   // One control on first sight: the gear
   assert.match(page, /topbar\.append\(gear\)/);
 });
 
-test("one panel in Sadim's shapes: the head and the box share its width, radius 8 outside, the box 6 px in, no pill", () => {
-  const head = css.slice(css.indexOf(".sadim-widgets {"), css.indexOf(".sadim-widgets p {"));
-  assert.match(head, /border-start-start-radius: var\(--sadim-radius\);/);
-  assert.match(head, /border-block-end: 0;/);
-  assert.match(head, /border: 1px solid var\(--sadim-line\);/);
-  assert.match(css, /:is\(\.sadim-widgets, \.search-inner-wrapper\) \{\s*box-sizing: border-box;\s*inline-size: min\(var\(--sadim-search\), 100%\);/);
-  assert.match(css, /\.search-inner-wrapper \{\s*block-size: auto;\s*padding: var\(--sadim-inset\);/);
-  assert.match(css, /--sadim-inset: 6px;/);
-  assert.match(css, /--sadim-radius: 8px;/);
-  assert.match(css, /--sadim-search: 600px;/);
-  assert.match(css, new RegExp(`--sadim-glass-field: rgb\\(255 255 255 / ${GLASS_FIELD.fill}\\);`));
+test("the bottom cards: the values the contrast test checks, a soft fill with no line, the picture greyed behind", () => {
+  const hex = c => `#${c.slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("")}`;
+  const { light, dark } = HOME_CARD;
+  assert.match(
+    css,
+    new RegExp(`--sadim-home-card: light-dark\\(rgb\\(${light.fill.join(" ")} / ${light.alpha}\\), rgb\\(${dark.fill.join(" ")} / ${dark.alpha}\\)\\);`)
+  );
+  assert.match(css, new RegExp(`--sadim-home-card-text: light-dark\\(${hex(light.text)}, ${hex(dark.text)}\\);`));
+  assert.match(css, new RegExp(`--sadim-home-card-text-secondary: light-dark\\(${hex(light.secondary)}, ${hex(dark.secondary)}\\);`));
+  assert.match(css, /body\.sadim-image \.sadim-card \{\s*backdrop-filter: blur\(var\(--sadim-glass-blur\)\) saturate\(0\);/);
+  assert.match(
+    css,
+    new RegExp(`:root\\[lwt-newtab-brighttext\\] body\\.sadim-image \\.sadim-card \\{\\s*backdrop-filter: blur\\(var\\(--sadim-glass-blur\\)\\) saturate\\(0\\) brightness\\(${dark.brightness}\\);`)
+  );
+  const rule = css.slice(css.indexOf(".sadim-card {"), css.indexOf(".sadim-card-news {"));
+  assert.match(rule, /background: var\(--sadim-card-fill\);/);
+  assert.match(rule, /border-radius: var\(--sadim-radius-card\);/);
+  assert.doesNotMatch(rule, /border:/);
+  // Secondary text at the card's text size, 14 px and 15 px in Arabic; one height in both languages
+  assert.match(css, /--sadim-type-card: 14px;/);
+  assert.match(css, /:root:dir\(rtl\) \{[^}]*--sadim-type-card: 15px;/);
+  assert.match(rule, /min-block-size: var\(--sadim-card-block\);/);
+  // Headlines a step narrower (owner, 2026-12-17)
+  assert.match(css, /\.sadim-card-news \{\s*flex-basis: var\(--sadim-card-narrow\);/);
+});
+
+test("the small controls and the customise panel keep the dark tint, a thin light line, no shadow", () => {
+  assert.match(css, new RegExp(`--sadim-card-tint: rgb\\(${CARD.color.join(" ")} / ${CARD.alpha}\\);`));
+  assert.match(css, new RegExp(`--sadim-card-text-secondary: rgb\\(255 255 255 / ${CARD.secondary}\\);`));
+  assert.match(css, /--sadim-glass-edge: rgb\(255 255 255 \/ 0\.22\);/);
+  const panel = css.slice(css.indexOf("body.sadim-image .sadim-panel {"));
+  assert.match(panel, /background: var\(--sadim-card-tint\);/);
+  assert.match(panel, /border-color: var\(--sadim-glass-edge\);/);
+  // Every surface on the picture goes flat in high contrast
+  assert.match(css, /@media \(forced-colors\)[\s\S]*backdrop-filter: none;/);
+});
+
+test("the centre search box on the picture: neutral, white in light and dark grey in dark, the picture greyed behind", () => {
+  const { light, dark } = SEARCH;
+  assert.match(
+    css,
+    new RegExp(`--sadim-home-search: light-dark\\(rgb\\(${light.fill.join(" ")} / ${light.alpha}\\), rgb\\(${dark.fill.join(" ")} / ${dark.alpha}\\)\\);`)
+  );
+  assert.match(css, /--sadim-home-search-text: light-dark\(#3d424b, rgb\(255 255 255 \/ 0\.9\)\);/);
+  const box = css.slice(css.indexOf(":root body.activity-stream.sadim-image .search-wrapper content-search-handoff-ui {"));
+  assert.match(box, /--content-search-handoff-ui-background-color: var\(--sadim-home-search\);/);
+  assert.match(box, /backdrop-filter: blur\(var\(--sadim-glass-blur\)\) saturate\(0\);/);
+  assert.match(css, new RegExp(`saturate\\(0\\) brightness\\(${dark.brightness}\\);\\s*\\}`));
+  // Nour's mark and the focus line follow the page's scheme: no forced dark scheme, no focus colour of its own
+  assert.doesNotMatch(box.slice(0, box.indexOf("}")), /color-scheme|fakefocus-border-color/);
+  assert.doesNotMatch(css, /--sadim-glass-field/);
 });
 
 test("the search box: 52 px, Firefox's 6 px radius, focus a 1 px steel line with no ring", () => {
@@ -149,7 +175,6 @@ test("the search box: 52 px, Firefox's 6 px radius, focus a 1 px steel line with
   assert.match(content, /--content-search-handoff-ui-border-width: 1px;/);
   assert.match(content, /--content-search-handoff-ui-fakefocus-border-color: light-dark\(#3a5a7a, #899caf\);/);
   assert.match(content, /--content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;/);
-  assert.match(css, /--content-search-handoff-ui-fakefocus-border-color: #a9b8c6;/);
 });
 
 test("the search box is a soft fill with no line at rest; the steel line shows only while focused, 3:1 or more", () => {
@@ -193,12 +218,23 @@ test("the Arabic search box says «ابحث في نور أو أدخل عنوان
   assert.doesNotMatch(ftl, /ابحث بـ/);
 });
 
-test("Shortcuts and News switch on from the customise panel, not from the page", () => {
+test("Shortcuts and News switch on from the customise panel; the Headlines card offers its own switch", () => {
   const page = read("homepage/lib/SadimHome.mjs");
   assert.match(page, /toggle\("sadim-toggle-shortcuts"/);
   assert.match(page, /toggle\("sadim-toggle-news"/);
-  assert.match(page, /const news = el\("section", \{ class: "sadim-news", id: "sadim-news" \}\);/);
-  assert.doesNotMatch(page, /aria-pressed/);
+  assert.doesNotMatch(page, /sadim-news"|aria-pressed/);
+  // A real switch with its label beside it, its hide button, never in a private window or the Focused layout
+  assert.match(page, /role: "switch",\s*"aria-checked": "false",/);
+  assert.match(page, /set\("news", true\)/);
+  assert.match(page, /onclick: \(\) => set\("newsOffer", false\)/);
+  assert.match(page, /if \(!s\.newsOffer \|\| state\.private \|\| layoutOf\(s\) === "focused"\)/);
+  // The label wraps to balanced lines, never squeezed into a third
+  assert.match(css, /\.sadim-card-switch-label \{\s*flex: 1;\s*min-inline-size: 0;\s*text-wrap: balance;/);
+  // The offer is one short line in both languages (owner, 2026-12-17)
+  for (const locale of ["en-US", "ar"]) {
+    const line = read(`homepage/locales/${locale}/newtab.ftl`).match(/^sadim-home-news-offer = (.+)$/m)[1];
+    assert.ok(line.length <= 32 && !/[.!?؟].+[.!?؟]/.test(line), `${locale}: ${line}`);
+  }
 });
 
 test("the design system: sizes and spaces from the tokens on a 4 px grid, one type scale, no pills", () => {

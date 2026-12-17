@@ -4,13 +4,12 @@
 
 /**
  * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab).
- * By default (.agents/memory/new-tab-hero.md): the picture of the day behind everything, the Sadim mark, and one
- * glass panel shaped like Sadim's own window: a head with the greeting and the date at the inline start and the
- * weather and the time at the inline end, over Firefox's search box set into it as the page is set into the frame
- * (owner, 2026-12-16: Sadim's own style, glass added to it). Everything else waits behind the one customise button at
- * the top inline end: the cards (privacy stats, prayer times and qibla), the news list and the shortcuts. The
- * picture's credit sits behind an info button. Firefox's React page keeps the Sadim mark, the search box and the
- * shortcuts; this module adds its own elements beside them and never edits Firefox's.
+ * By default (.agents/memory/new-tab-hero.md, owner 2026-12-17): the picture of the day behind everything, and only
+ * the Sadim mark and Firefox's search box in the middle. Every block is a quiet card in one row at the bottom: Today
+ * (the time, the date and the weather), the privacy count, prayer times when Regional is on, and Headlines from Nour,
+ * which is off and offers its own switch. Each card is one switch behind the customise button at the top inline end,
+ * where the shortcuts are too. The picture's credit sits behind an info button. Firefox's React page keeps the Sadim
+ * mark, the search box and the shortcuts; this module adds its own elements beside them and never edits Firefox's.
  *
  * It runs in the new tab's content process and only talks to SadimHomeFeed in the parent, through the page's own
  * activity-stream channel. Nothing here fetches from the network.
@@ -19,7 +18,7 @@
  * and 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, greetingOf, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -109,16 +108,6 @@ function cityName(city) {
 const root = el("div", { id: "sadim-home" });
 const background = el("div", { class: "sadim-background", "aria-hidden": "true" });
 const topbar = el("header", { class: "sadim-topbar" });
-// The panel's head, on the search box's glass: the greeting and the date at the inline start, the weather and the
-// time at the inline end, Ramadan's times on a line of their own (IDENTITY.md, New tab).
-const greeting = el("p", { class: "sadim-greeting" });
-const dates = el("p", { class: "sadim-dates" });
-const lead = el("div", { class: "sadim-lead" }, greeting, dates);
-const weather = el("p", { class: "sadim-weather" });
-const clock = el("p", { class: "sadim-clock", role: "group" });
-const status = el("div", { class: "sadim-status" }, weather, clock);
-const ramadan = el("p", { class: "sadim-ramadan" });
-const widgets = el("div", { class: "sadim-widgets" }, lead, status, ramadan);
 const gear = el("button", {
   class: "sadim-gear",
   type: "button",
@@ -127,7 +116,6 @@ const gear = el("button", {
   onclick: () => openPanel(),
 });
 const cards = el("section", { class: "sadim-cards" });
-const news = el("section", { class: "sadim-news", id: "sadim-news" });
 const creditButton = el("button", {
   class: "sadim-credit-button",
   type: "button",
@@ -180,28 +168,39 @@ function toggleCredit(open = creditButton.getAttribute("aria-expanded") !== "tru
   creditButton.setAttribute("aria-expanded", String(open));
 }
 
-// The panel's head: the greeting, the dates, the time and Ramadan's times, each isolated so its digits keep their order.
+// The cards in the row at the bottom, each with its icon and title.
+
+function card(kind, title, iconName, ...body) {
+  return el(
+    "article",
+    { class: `sadim-card sadim-card-${kind}`, "aria-label": title },
+    el("h2", {}, icon(iconName), title),
+    ...body
+  );
+}
 
 function prayerSettings() {
   return { method: state.settings.method, madhab: state.settings.madhab };
 }
 
-function renderClock() {
+/**
+ * Today: the time large, the dates under it, the weather ("17°C Partly cloudy, Cairo") and Ramadan's times, each
+ * isolated so its digits keep their order. The weather is drawn only with a reading; a failed call, a null weather,
+ * the Weather switch off or a private or Tor window leaves the card without it, and the card goes when it is empty.
+ */
+function todayCard() {
   const s = state.settings;
   const now = new Date();
   const city = s.city || null;
-  // The greeting by the hour on this device; none in a private or Tor window.
-  greeting.textContent = state.private ? "" : t(`sadim-home-greeting-${greetingOf(now.getHours())}`);
-  greeting.hidden = !!state.private;
+  const parts = [];
   const day = [];
-  clock.replaceChildren();
   if (s.clock) {
-    // The figures left to right, isolated, then the day period at the head's size («3:32 ص», "3:32 AM")
+    // The figures left to right, isolated, then the day period at the heading's size («9:41 ص», "9:41 AM")
     const { time, period } = formatTimeParts(now, locale, digits());
-    clock.append(
+    parts.push(
       el(
         "time",
-        { class: "sadim-time", datetime: now.toISOString() },
+        { class: "sadim-figure sadim-time", datetime: now.toISOString() },
         el("bdi", { dir: "ltr", text: time }),
         period ? el("span", { class: "sadim-ampm", text: period }) : null
       )
@@ -211,12 +210,29 @@ function renderClock() {
   if (s.hijri) {
     day.push(el("bdi", { class: "sadim-hijri", text: formatHijri(now, locale, digits()) }));
   }
-  dates.replaceChildren(...day.flatMap((d, i) => (i ? [" · ", d] : [d])));
-  dates.hidden = !day.length;
-  clock.hidden = !s.clock;
-  clock.setAttribute("aria-label", t("sadim-home-clock-label"));
-  ramadan.replaceChildren();
+  if (day.length) {
+    parts.push(el("p", { class: "sadim-dates" }, day.flatMap((d, i) => (i ? [" · ", d] : [d]))));
+  }
+  const w = s.weather && !state.private ? state.weather : null;
+  if (w) {
+    const place = state.here?.name ?? "";
+    parts.push(
+      el(
+        "p",
+        { class: "sadim-weather", "aria-label": t("sadim-home-weather-title") },
+        icon(CONDITION_ICON[w.condition][w.night ? 1 : 0]),
+        el("bdi", {
+          text: t(place ? "sadim-home-weather-line" : "sadim-home-weather-line-noplace", {
+            temp: temperature(w.temp),
+            condition: t(`sadim-home-weather-${w.condition}`),
+            place,
+          }),
+        })
+      )
+    );
+  }
   if (s.ramadan && isRamadan(now, city?.tz)) {
+    const ramadan = el("p", { class: "sadim-ramadan" });
     if (city) {
       const today = prayerTimes(city, prayerSettings(), now);
       const tomorrow = prayerTimes(city, prayerSettings(), new Date(now.getTime() + 86400000));
@@ -228,22 +244,12 @@ function renderClock() {
       );
     } else {
       ramadan.append(
-        el("button", {
-          class: "sadim-link",
-          type: "button",
-          text: t("sadim-home-ramadan-city"),
-          onclick: () => openPanel("city"),
-        })
+        el("button", { class: "sadim-link", type: "button", text: t("sadim-home-ramadan-city"), onclick: () => openPanel("city") })
       );
     }
+    parts.push(ramadan);
   }
-  ramadan.hidden = !ramadan.childNodes.length;
-}
-
-// Cards under the shortcuts.
-
-function card(kind, title, ...body) {
-  return el("article", { class: `sadim-card sadim-card-${kind}`, "aria-label": title }, el("h2", { text: title }), ...body);
+  return parts.length ? card("today", t("sadim-home-today-title"), "calendar", ...parts) : null;
 }
 
 function statsCard() {
@@ -254,19 +260,19 @@ function statsCard() {
   return card(
     "stats",
     t("sadim-home-stats-title"),
+    "shield-check",
+    el("p", { class: "sadim-figure" }, el("bdi", { text: formatNumber(stats.blocked, locale, digits()) })),
+    el("p", { class: "sadim-note", text: t("sadim-home-stats-blocked") }),
     el(
       "p",
-      { class: "sadim-figure" },
-      icon("shield-check"),
-      el("span", { text: formatNumber(stats.blocked, locale, digits()) })
-    ),
-    el("p", { text: t("sadim-home-stats-blocked") }),
-    el("button", {
-      class: "sadim-link",
-      type: "button",
-      text: t("sadim-home-stats-open"),
-      onclick: () => send({ kind: "protections" }),
-    })
+      { class: "sadim-foot" },
+      el("button", {
+        class: "sadim-link",
+        type: "button",
+        text: t("sadim-home-stats-open"),
+        onclick: () => send({ kind: "protections" }),
+      })
+    )
   );
 }
 
@@ -291,36 +297,10 @@ function chooseCity() {
   return el("button", { class: "sadim-link", type: "button", text: t("sadim-home-choose-city"), onclick: () => openPanel("city") });
 }
 
-/**
- * The weather in the panel's head, one short line before the time: the sky's icon, the temperature, the sky and the
- * place ("17°C Partly cloudy, Cairo"). The city is changed in the customise panel. It is drawn only with a reading; a
- * failed call, a null weather, the Weather switch off or a private or Tor window leaves the head without it.
- */
-function renderWeather() {
-  const w = state.settings.weather && !state.private ? state.weather : null;
-  weather.replaceChildren();
-  weather.hidden = !w;
-  if (!w) {
-    return;
-  }
-  const place = state.here?.name ?? "";
-  weather.setAttribute("aria-label", t("sadim-home-weather-title"));
-  weather.append(
-    icon(CONDITION_ICON[w.condition][w.night ? 1 : 0]),
-    el("bdi", {
-      text: t(place ? "sadim-home-weather-line" : "sadim-home-weather-line-noplace", {
-        temp: temperature(w.temp),
-        condition: t(`sadim-home-weather-${w.condition}`),
-        place,
-      }),
-    })
-  );
-}
-
 function prayerCard() {
   const s = state.settings;
   if (!s.city) {
-    return card("prayer", t("sadim-home-prayer-title"), chooseCity());
+    return card("prayer", t("sadim-home-prayer-title"), "moon", chooseCity());
   }
   const now = new Date();
   const times = prayerTimes(s.city, prayerSettings(), now);
@@ -336,6 +316,7 @@ function prayerCard() {
   return card(
     "prayer",
     t("sadim-home-prayer-title"),
+    "moon",
     el("p", { class: "sadim-note", text: cityName(s.city) }),
     el("ol", { class: "sadim-prayers" }, rows),
     el(
@@ -348,61 +329,113 @@ function prayerCard() {
   );
 }
 
-function renderCards() {
+/**
+ * Headlines from Nour. On: its first two stories, each on at most two lines with its site, or a line saying Nour has
+ * none yet. Off: one short line and its own switch (owner, 2026-12-17), with a button that hides the offer; never in a
+ * private or Tor window or the Focused layout.
+ */
+function newsCard() {
   const s = state.settings;
-  const list = [s.stats && statsCard(), s.prayer && prayerCard()].filter(Boolean);
-  cards.replaceChildren(...list);
-  cards.hidden = !list.length;
-  // Nour's news: shown only when it has stories; an empty card is never drawn.
-  const stories = s.news ? state.news ?? [] : [];
-  news.replaceChildren();
-  if (stories.length) {
-    news.append(
-      el("h2", { text: t("sadim-home-news-title") }),
-      el(
-        "ul",
-        {},
-        stories.map(story =>
-          el(
-            "li",
-            {},
-            el("a", { href: story.url, rel: "noreferrer", text: story.title }),
-            el("span", { class: "sadim-note", text: story.site })
+  const title = t("sadim-home-news-title");
+  if (s.news) {
+    const stories = (state.news ?? []).slice(0, 2);
+    return card(
+      "news",
+      title,
+      "newspaper",
+      stories.length
+        ? el(
+            "ul",
+            { class: "sadim-headlines" },
+            stories.map(story =>
+              el(
+                "li",
+                {},
+                el("a", { href: story.url, rel: "noreferrer", text: story.title }),
+                el("span", { class: "sadim-note", text: story.site })
+              )
+            )
           )
-        )
-      )
+        : el("p", { class: "sadim-note", text: t("sadim-home-news-empty") })
     );
   }
-  news.hidden = !stories.length;
+  if (!s.newsOffer || state.private || layoutOf(s) === "focused") {
+    return null;
+  }
+  const offer = card(
+    "news",
+    title,
+    "newspaper",
+    el("p", { class: "sadim-note", text: t("sadim-home-news-offer") }),
+    el(
+      "button",
+      {
+        class: "sadim-card-switch",
+        type: "button",
+        role: "switch",
+        "aria-checked": "false",
+        onclick: e => {
+          e.currentTarget.setAttribute("aria-checked", "true");
+          set("news", true);
+        },
+      },
+      el("span", { class: "sadim-card-switch-label", text: t("sadim-home-news-show") }),
+      el("span", { class: "sadim-card-switch-track", "aria-hidden": "true" })
+    )
+  );
+  offer.classList.add("sadim-card-offer");
+  offer.querySelector("h2").append(
+    el(
+      "button",
+      {
+        class: "sadim-card-hide",
+        type: "button",
+        title: t("sadim-home-news-hide"),
+        "aria-label": t("sadim-home-news-hide"),
+        onclick: () => set("newsOffer", false),
+      },
+      icon("x")
+    )
+  );
+  return offer;
+}
+
+function renderCards() {
+  const s = state.settings;
+  const list = [todayCard(), s.stats && statsCard(), s.prayer && prayerCard(), newsCard()].filter(Boolean);
+  cards.replaceChildren(...list);
+  cards.hidden = !list.length;
 }
 
 /**
- * Keep the panel's head just above Firefox's search box, and the cards and news after the shortcuts, inside Firefox's
- * content column, whatever React re-renders.
+ * Keep the cards after the shortcuts inside Firefox's content column, whatever React re-renders. In a window with
+ * room home.css puts the row at the window's bottom; the page then keeps its height free at its end
+ * (--sadim-cards-block), so the shortcuts scroll clear of it.
  */
 function place() {
   const content = document.querySelector("#root main.content");
   if (!content) {
     if (cards.parentNode !== root) {
-      root.append(widgets, cards, news);
+      root.append(cards);
     }
     return;
   }
-  // Inside Firefox's .search-wrapper, after the mark and right before the box, so the head and the box make one panel
   const box = content.querySelector(":scope > .search-wrapper, :scope > div:has(.search-handoff-button, .search-inner-wrapper)");
-  const inner = box?.querySelector(".search-inner-wrapper") ?? box;
-  if (inner && inner.previousElementSibling !== widgets) {
-    inner.before(widgets);
-  }
   const anchor = content.querySelector(":scope > .top-sites, :scope > section.top-sites, :scope > div:has(> .top-sites)");
   const after = anchor ?? (box ?? content.lastElementChild);
-  if (after?.nextElementSibling !== cards || cards.nextElementSibling !== news) {
+  if (after?.nextElementSibling !== cards) {
     if (after) {
-      after.after(cards, news);
+      after.after(cards);
     } else {
-      content.append(cards, news);
+      content.append(cards);
     }
   }
+}
+
+function measureCards() {
+  const fixed = !cards.hidden && getComputedStyle(cards).position === "fixed";
+  const height = fixed ? Math.ceil(cards.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty("--sadim-cards-block", `${height}px`);
 }
 
 // The customise panel.
@@ -632,10 +665,6 @@ function render() {
   document.body.classList.toggle("sadim-private", !!state.private);
   gear.hidden = !!state.private;
   renderBackground();
-  renderClock();
-  renderWeather();
-  // The head goes when it has nothing to say (a private window with the clock off), and the box closes the panel alone
-  widgets.hidden = [greeting, dates, weather, clock, ramadan].every(node => node.hidden);
   renderCards();
   place();
 }
@@ -650,10 +679,7 @@ async function start() {
   gear.append(icon("settings"));
   panel.setAttribute("aria-labelledby", "sadim-panel-title");
   credit.hidden = true;
-  weather.hidden = true;
-  ramadan.hidden = true;
   cards.hidden = true;
-  news.hidden = true;
   cards.setAttribute("aria-label", t("sadim-home-cards-label"));
   creditButton.setAttribute("aria-label", t("sadim-home-credit-label"));
   creditButton.title = t("sadim-home-credit-label");
@@ -673,15 +699,14 @@ async function start() {
     childList: true,
     subtree: true,
   });
+  new ResizeObserver(measureCards).observe(cards);
+  window.addEventListener("resize", measureCards);
   // The clock moves on the minute; the dates and prayer times follow.
   const tick = () => {
     if (state.settings) {
-      keepFocus(document, [widgets, cards, news], () => {
-        renderClock();
-        if (state.settings.prayer) {
-          renderCards();
-          place();
-        }
+      keepFocus(document, [cards], () => {
+        renderCards();
+        place();
       });
     }
     setTimeout(tick, 60000 - (Date.now() % 60000) + 50);
@@ -696,8 +721,8 @@ async function start() {
 
 const STRING_IDS = [
   "sadim-home-customise",
-  "sadim-home-clock-label",
   "sadim-home-cards-label",
+  "sadim-home-today-title",
   "sadim-home-credit-by",
   "sadim-home-credit-separator",
   "sadim-home-credit-unknown",
@@ -718,9 +743,6 @@ const STRING_IDS = [
   "sadim-home-weather-thunder",
   "sadim-home-weather-line",
   "sadim-home-weather-line-noplace",
-  "sadim-home-greeting-morning",
-  "sadim-home-greeting-afternoon",
-  "sadim-home-greeting-evening",
   "sadim-home-credit-label",
   "sadim-home-credit-sadim",
   "sadim-home-choose-city",
@@ -728,6 +750,10 @@ const STRING_IDS = [
   ...PRAYERS.map(p => `sadim-home-prayer-${p}`),
   "sadim-home-qibla",
   "sadim-home-news-title",
+  "sadim-home-news-empty",
+  "sadim-home-news-offer",
+  "sadim-home-news-show",
+  "sadim-home-news-hide",
   "sadim-home-city-label",
   "sadim-home-city-placeholder",
   "sadim-home-city-results",

@@ -147,11 +147,13 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 
 ## New tab
 
-Sadim's own (owner, 2026-12-16; `.agents/memory/new-tab-hero.md`): the picture of the day, the plain mark, and one
-600 px panel shaped like a small Sadim window. Its head carries the greeting by the hour and the date at the inline
-start and the weather ("17°C Partly cloudy, Cairo") and the time at the inline end; its body is the search box (Nour,
-or the engine the user chose), set 6 px in as the page sits in the frame. On the picture the panel is glass: the dark
-card tint over the blurred picture, a thin light line, white text, no shadow (`docs/design/SYSTEM.md` section 1.4).
+Sadim's own (owner, 2026-12-17; `.agents/memory/new-tab-hero.md`): the picture of the day, and in the middle only
+the plain mark and the search box (Nour, or the engine the user chose). Everything else is one row of cards at the
+bottom of the window: Today (the time, the date and the weather, with the Hijri date and Ramadan's times when those
+switches are on), the privacy stats when on, and Headlines from Nour. Headlines is off: its card offers one switch,
+says Nour gets only the language, and has a button that hides the card (`sadim.home.news.offer`). On the picture the
+cards are soft fills with no line and no shadow, light in light and a mid grey in dark, and the search box is
+neutral, white in light and a dark grey in dark, over the picture greyed (`docs/design/SYSTEM.md` section 1.4).
 The one control on first sight is the customise button at the top inline end; the mark, Shortcuts and News are
 switches in its panel. Ideas are taken from other browsers, never copied, and improved (`docs/design/IDENTITY.md`
 row I31). No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
@@ -168,8 +170,8 @@ the same spec:
 | Part | Spec |
 | --- | --- |
 | Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel), above the panel. The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
-| Panel | 600 px wide (`--sadim-search`), radius 8, a soft 1 px line, no shadow. Head: 12 by 16 px inside, the greeting at the title size, weight 500; the date and the weather in the secondary colour; the time at the title size, weight 600, tabular figures; each figure isolated for Arabic. Body: the search box 6 px in (`--sadim-inset`). On the plain page the page-raised surface; on the picture glass (the card tint, 24 px blur, a `rgb(255 255 255 / 0.22)` line, white text). Without a head (a private window with the clock off) the box closes the panel alone |
-| Search box | 52 px, Firefox's 6 px radius, no pill. No line at rest: no strong border on anything that highlights, text fields included (owner, 2026-12-16). On the plain page: a soft fill one step off the panel (`#f1f1f5` / `#2a2b30`), no shadow. In the glass panel: white at 8% (`GLASS_FIELD`). Only while focused, as the user types, a 1 px steel line (`--sadim-focus`, `#a9b8c6` on glass); no ring or glow |
+| Cards | 272 px wide (Headlines 248 px), radius 8, every card the same height (216 px at least) in both languages; a 16 px Saqr Icons icon and a title at 16/24 (17 in Arabic), weight 600; lines at 14/20 (15/24 in Arabic); hierarchy by size and weight, not by fading. Light: `rgb(250 250 252 / 0.78)`, text `#1c1e24`, secondary `#3d424b`. Dark: `rgb(106 108 116 / 0.85)` over the picture halved, text white, secondary `#f6f7fa`. Fixed at the window's bottom when it is 960 by 640 px or larger, in the page's flow below that. No card fades in on load |
+| Search box | 52 px, Firefox's 6 px radius, no pill, no line at rest (owner, 2026-12-16). On the plain page: a soft fill one step off the page (`#f1f1f5` / `#2a2b30`), no shadow. On the picture (owner, 2026-12-17): white at 92% in light, `rgb(34 35 41 / 0.86)` in dark, over the picture blurred and greyed (`SEARCH`). Only while focused a 1 px steel line (`--sadim-focus`); no ring or glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Sora (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |
 | Hover and focus | The whole shortcut takes a flat tint (`rgb(20 21 27 / 0.05)` light, `rgb(255 255 255 / 0.06)` dark) at 8 px; keyboard focus is a 1 px steel outline (`--sadim-focus`) | The concept's nebula photo is not shipped: its licence is unknown and this document allows no gradients.

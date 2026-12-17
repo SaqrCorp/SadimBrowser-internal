@@ -1,0 +1,68 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/*
+ * A stand-in for what Firefox's activity-stream.css and its search component draw, so the preview has the same
+ * pieces in the same places: the content column, the mark beside the wordmark, and the search box reading the
+ * --content-search-handoff-ui-* properties content.css and home.css set. Nothing here is shipped.
+ */
+@font-face { font-family: "Sora"; font-weight: 400; src: url("/theme/toolkit/themes/shared/sadim/fonts/sora-latin-400-normal.woff2"); }
+@font-face { font-family: "Sora"; font-weight: 500; src: url("/theme/toolkit/themes/shared/sadim/fonts/sora-latin-500-normal.woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600 700; src: url("/theme/toolkit/themes/shared/sadim/fonts/sora-latin-600-normal.woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; src: url("/theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; src: url("/theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600 700; src: url("/theme/toolkit/themes/shared/sadim/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+
+/* Firefox sets color-scheme from the new tab theme's lwt-newtab-brighttext attribute */
+:root { color-scheme: light; }
+:root[lwt-newtab-brighttext] { color-scheme: dark; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 400 14px/1.4 "Sora", "IBM Plex Sans Arabic", sans-serif;
+}
+main.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline: 32px;
+}
+.search-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+}
+.logo-and-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 24px;
+}
+/* content.css draws the mark from the copy scripts/apply.sh puts beside tokens.css */
+:root body.activity-stream .logo-and-wordmark .logo {
+  mask-image: url("/brand/sadim/sadim-mark-white.svg");
+}
+.search-inner-wrapper {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+content-search-handoff-ui {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  block-size: 52px;
+  padding-inline: 16px;
+  border: var(--content-search-handoff-ui-border-width, 1px) solid var(--content-search-handoff-ui-unfocused-border-color, transparent);
+  border-radius: var(--content-search-handoff-ui-border-radius, 8px);
+  background-color: var(--content-search-handoff-ui-background-color);
+  color: var(--content-search-handoff-ui-color, var(--newtab-text-primary-color));
+  font-size: 15px;
+}
+content-search-handoff-ui .engine {
+  inline-size: 20px;
+  block-size: 20px;
+}

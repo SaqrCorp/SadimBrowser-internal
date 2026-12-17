@@ -26,9 +26,10 @@ export const PRAYER_METHODS = [
 
 /**
  * The settings the page may change: the pref behind each, its type and its allowed values. A value outside this list
- * never reaches a pref. Defaults (settings/prefs.js) are the same for everyone, everywhere (owner, 2026-12-11): the
- * picture of the day behind the Sadim mark, the search box, a greeting, the clock and the weather from Nour; the
- * shortcuts, the news and every other block are off. The regional ones share the sadim.regional. branch with Settings,
+ * never reaches a pref. Defaults (settings/prefs.js) are the same for everyone, everywhere (owner, 2026-12-11 and
+ * 2026-12-17): the picture of the day behind the Sadim mark and the search box, the Today card with the clock and the
+ * weather from Nour, and the Headlines card offering its own switch (newsOffer); the shortcuts, the news and every
+ * other block are off. The regional ones share the sadim.regional. branch with Settings,
  * Regional, so one switch is one pref wherever it is shown.
  */
 export const SETTINGS = {
@@ -38,6 +39,8 @@ export const SETTINGS = {
   weather: { pref: "sadim.home.weather", type: "boolean", default: true },
   units: { pref: "sadim.home.weather.units", type: "string", oneOf: ["c", "f"], default: "c" },
   news: { pref: "sadim.home.news", type: "boolean", default: false },
+  // The Headlines card's offer while the news is off; its hide button turns this off for good.
+  newsOffer: { pref: "sadim.home.news.offer", type: "boolean", default: true },
   city: { pref: "sadim.home.city", type: "city", default: "" },
   hijri: { pref: "sadim.regional.hijri.enabled", type: "boolean", default: false },
   prayer: { pref: "sadim.regional.prayer.enabled", type: "boolean", default: false },
@@ -390,14 +393,6 @@ export function placeName(city, here, locale, cities = []) {
   return here.city;
 }
 
-/** The greeting for an hour of the day, 0 to 23: morning from 5, afternoon from 12, evening from 18. */
-export function greetingOf(hour) {
-  if (hour >= 5 && hour < 12) {
-    return "morning";
-  }
-  return hour >= 12 && hour < 18 ? "afternoon" : "evening";
-}
-
 export function toFahrenheit(celsius) {
   return (celsius * 9) / 5 + 32;
 }
@@ -422,25 +417,39 @@ export function over(top, alpha, bottom) {
 }
 
 /**
- * Every glass surface on the picture (the search box, the clock and weather cards, after Nour's home cards at
- * SaqrCorp/NourSearch f594907, the buttons, the shortcuts, the blocks, the news and the panel) lays this dark ink
- * over the blurred picture under its white text, with
- * secondary text at `secondary` white. Darker than Nour's 0.62 because nothing else darkens the picture: over a pure
- * white picture the white text is 7.5:1 and the secondary text 6.1:1 (homepage/tests/rules.test.mjs).
+ * The dark tint of the small controls on the picture (the customise and info buttons, the credit), the shortcuts and
+ * the customise panel (home.css --sadim-card-tint), after Nour's home cards at SaqrCorp/NourSearch f594907, under
+ * white text with secondary text at `secondary` white: over a pure white picture 7.5:1 and 6.1:1
+ * (homepage/tests/rules.test.mjs).
  */
 export const CARD = { color: [10, 11, 14], alpha: 0.7, secondary: 0.86 };
 
 /**
- * The search box's 1 px focus line on glass: the mark's steel mixed toward white, 3:1 or more against the glass over a
- * white or a black picture (homepage/tests/rules.test.mjs). No Saqr Tech colour.
+ * The bottom cards on the picture (home.css --sadim-home-card, owner 2026-12-17), per colour scheme: the fill and its
+ * alpha, what the backdrop filter does to the picture behind (greyed, then times `brightness`), and the text and
+ * secondary text. In dark the fill is nearly opaque over a halved picture, so the card is the same mid grey on any
+ * picture and weighs about as much as the light one. Text and secondary text keep 4.5:1 over a pure white and a pure
+ * black picture (homepage/tests/rules.test.mjs); tests/preview/render.mjs checks the real picture.
  */
-export const GLASS_FOCUS = [169, 184, 198];
+export const HOME_CARD = {
+  light: { fill: [250, 250, 252], alpha: 0.78, brightness: 1, text: [28, 30, 36], secondary: [61, 66, 75] },
+  dark: { fill: [106, 108, 116], alpha: 0.85, brightness: 0.5, text: [255, 255, 255], secondary: [246, 247, 250] },
+};
 
 /**
- * The search box inside the glass panel (home.css --sadim-glass-field): white at this alpha over the panel's glass,
- * with no line at rest (owner, 2026-12-16). Kept low so the focus line still has 3:1 against it.
+ * The centre search box on the picture (home.css --sadim-home-search, owner 2026-12-17): neutral, white in light and a
+ * dark grey in dark, over the picture greyed (times `brightness` in dark), with its text and content.css's steel focus
+ * line, 3:1 or more against it (homepage/tests/rules.test.mjs).
  */
-export const GLASS_FIELD = { fill: 0.08 };
+export const SEARCH = {
+  light: { fill: [255, 255, 255], alpha: 0.92, brightness: 1, text: [61, 66, 75], focus: [58, 90, 122] },
+  dark: { fill: [34, 35, 41], alpha: 0.86, brightness: 0.8, text: [255, 255, 255, 0.9], focus: [137, 156, 175] },
+};
+
+/** What a surface in HOME_CARD or SEARCH looks like over a picture of one colour. */
+export function surfaceOver(surface, picture) {
+  return over(surface.fill, surface.alpha, picture.map(c => c * surface.brightness));
+}
 
 /** City search: case, Latin accents and Arabic letter forms folded, so "sao paulo" finds "São Paulo". */
 export function fold(text) {

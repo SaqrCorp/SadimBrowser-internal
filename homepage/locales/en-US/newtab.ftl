@@ -3,8 +3,8 @@
 ## scripts/apply.sh appends this file to browser/newtab/newtab.ftl.
 
 sadim-home-customise = Customize new tab
-sadim-home-clock-label = Time and date
 sadim-home-cards-label = Your cards
+sadim-home-today-title = Today
 # $author (String) - the photographer or artist, as Wikimedia Commons names them
 sadim-home-credit-by = by { $author }
 sadim-home-credit-separator = {", "}
@@ -12,9 +12,6 @@ sadim-home-credit-unknown = an unnamed author
 sadim-home-credit-source = Wikimedia Commons
 sadim-home-credit-label = About this picture
 sadim-home-credit-sadim = Sadim's own picture, drawn for Sadim. The picture of the day replaces it once it has loaded.
-sadim-home-greeting-morning = Good morning
-sadim-home-greeting-afternoon = Good afternoon
-sadim-home-greeting-evening = Good evening
 # $time (String) - a time of day, for example 5:42 PM
 sadim-home-iftar = Iftar { $time }
 sadim-home-suhoor = Suhoor ends { $time }
@@ -43,7 +40,12 @@ sadim-home-prayer-maghrib = Maghrib
 sadim-home-prayer-isha = Isha
 # $degrees (String) - a bearing from true north
 sadim-home-qibla = Qibla { $degrees }° from north
-sadim-home-news-title = News from Nour
+sadim-home-news-title = Headlines from Nour
+sadim-home-news-empty = No headlines from Nour yet.
+# One short line under the title while the headlines are off: what Sadim sends Nour
+sadim-home-news-offer = Nour gets only your language.
+sadim-home-news-show = Show headlines
+sadim-home-news-hide = Hide this card
 sadim-home-city-label = City
 sadim-home-city-placeholder = Search for a city
 sadim-home-city-results = Cities

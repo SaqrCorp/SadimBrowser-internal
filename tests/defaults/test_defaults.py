@@ -79,14 +79,15 @@ class FreshProfile(unittest.TestCase):
         self.assertFalse([s for s in sites if "aljazeera.net" in s["domains"]])
 
     def test_new_tab_hero(self):
-        # Sadim's own hero (owner, 2026-12-16): the picture of the day, the plain mark, and one panel with the
-        # greeting, the date, the weather, the time and the search box; shortcuts and news one switch away.
+        # Sadim's own new tab (owner, 2026-12-17): the picture of the day, the plain mark and the search box, and a row
+        # of cards at the bottom (Today with the time and the weather); shortcuts off, news off behind its card's offer.
         self.assertEqual(self.prefs["sadim.home.background"], "daily")
         self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], False)
         self.assertIs(self.prefs["sadim.home.clock"], True)
         self.assertIs(self.prefs["sadim.home.weather"], True)
         self.assertIs(self.prefs["browser.newtabpage.activity-stream.feeds.topsites"], False)
         self.assertIs(self.prefs["sadim.home.news"], False)
+        self.assertIs(self.prefs["sadim.home.news.offer"], True)
         self.assertEqual(self.prefs["sadim.home.city"], "")
 
     def test_dns_over_https_only_from_settings(self):
