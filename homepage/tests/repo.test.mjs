@@ -112,7 +112,9 @@ test("the middle holds the mark and the search box only; every block is a card i
   // In a window with room the row sits at the bottom, and the page keeps its height free so nothing hides under it
   assert.match(css, /@media \(min-width: 960px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\]:not\(\[sadim-cards-flow\]\) \.sadim-cards \{\s*position: fixed;/);
   // A window too short for the row to clear the search box keeps the row in the page (a real 1366 by 768 build).
-  assert.match(page, /if \(fixed && overlap\(\) > 0\) \{\s*html\.style\.setProperty\("--sadim-middle-lift", `\$\{Math\.ceil\(overlap\(\)\)\}px`\);\s*if \(overlap\(\) > 0\) \{[\s\S]*?html\.setAttribute\("sadim-cards-flow", ""\);/);
+  assert.match(page, /if \(fixed && \(overlap\(\) > 0 \|\| tooWide\(\)\)\) \{\s*if \(!tooWide\(\)\) \{\s*html\.style\.setProperty\("--sadim-middle-lift", `\$\{Math\.ceil\(overlap\(\)\)\}px`\);\s*\}\s*if \(tooWide\(\) \|\| overlap\(\) > 0\) \{[\s\S]*?html\.setAttribute\("sadim-cards-flow", ""\);/);
+  // One row at the bottom: the cards narrow to 200 px before the row moves into the page.
+  assert.match(css, /position: fixed;[^}]*flex-wrap: nowrap;\s*& > \.sadim-card \{\s*min-inline-size: 200px;/);
   assert.match(css, /padding-block-start: max\(var\(--sadim-space-12\), calc\(22vh - var\(--sadim-middle-lift, 0px\)\)\);/);
   assert.match(css, /padding-block-end: calc\(var\(--sadim-cards-block\) \+ var\(--sadim-space-16\)\);/);
   assert.match(page, /setProperty\("--sadim-cards-block"/);
@@ -160,6 +162,10 @@ test("Where you left off: on the device, ids only, never in a private or Tor win
   assert.doesNotMatch(page, /item\.url/);
   assert.match(feed, /return items\.map\(\(\{ source, \.\.\.item \}\) => item\);/);
   assert.match(feed, /const source = typeof id === "string" && this\.resumeSources\.get\(id\);/);
+  // The week's history fills the card: no page a window has open, opened in the new tab's own tab.
+  assert.match(feed, /const visited = await this\.recentlyVisited\(/);
+  assert.match(feed, /\.filter\(item => !open\.has\(item\.url\)\)/);
+  assert.match(feed, /source\.kind === "visited"\) \{\s*win\.openTrustedLinkIn\(source\.url, "current"\);/);
   // Closed tabs from normal windows only; nothing in a private or Tor window
   assert.match(feed, /getClosedTabData\(\{ private: false, closedTabsFromAllWindows: true \}\)/);
   assert.match(feed, /newsOffer: false,\s*resume: false,/);

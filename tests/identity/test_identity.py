@@ -272,6 +272,19 @@ class Critique(unittest.TestCase):
         ftl = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
         self.assertIn("press-tab-label = اضغط على مفتاح Tab لتحديد:", ftl)
 
+    def test_arabic_search_wording_matches_the_new_tab(self):
+        newtab = (REPO / "l10n/ar/browser/browser/newtab/newtab.ftl").read_text(encoding="utf-8")
+        browser = (REPO / "l10n/ar/browser/browser/browser.ftl").read_text(encoding="utf-8")
+        private = (REPO / "l10n/ar/browser/browser/aboutPrivateBrowsing.ftl").read_text(encoding="utf-8")
+        named = "ابحث في { $engine } أو أدخل عنوانًا"
+        plain = "ابحث أو أدخل عنوانًا"
+        self.assertIn(f"newtab-search-box-handoff-text = {named}", newtab)
+        self.assertIn(f"newtab-search-box-handoff-text-no-engine = {plain}", newtab)
+        self.assertIn(f"urlbar-placeholder =\n    .placeholder = {plain}\n", browser)
+        self.assertIn("urlbar-placeholder-with-name =\n    .placeholder = " + named.replace("$engine", "$name"), browser)
+        self.assertIn(f"about-private-browsing-handoff-text = {named}", private)
+        self.assertIn(f"about-private-browsing-handoff-text-no-engine = {plain}", private)
+
 
 if __name__ == "__main__":
     unittest.main()

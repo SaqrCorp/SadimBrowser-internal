@@ -152,7 +152,7 @@ the plain mark and the search box (Nour, or the engine the user chose). Everythi
 bottom of the window: Today (the time, the date and the weather, with the Hijri date and Ramadan's times when those
 switches are on), SShield (what it blocked this week, or in total when the user picks All time, counted on the device and cleared
 with history, shown once it has blocked something, never a zero), Where you left off (the newest three Read later pages and closed tabs,
-read on the device, shown once there is one), and Headlines from Nour. Headlines is off: its card offers one
+then the week's visited pages no tab has open, so it has three lines; read on the device, shown once there is one), and Headlines from Nour. Headlines is off: its card offers one
 switch, says "Today's news in your language.", and has a button that hides the card (`sadim.home.news.offer`). On the picture the
 cards are soft fills with no line and no shadow, light in light and a mid grey in dark, and the search box is
 neutral, white in light and a dark grey in dark, over the picture greyed (`docs/design/SYSTEM.md` section 1.4).

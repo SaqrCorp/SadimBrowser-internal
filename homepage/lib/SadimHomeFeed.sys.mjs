@@ -12,7 +12,8 @@
  * the picture is fetched at most once a day and kept in the profile, so opening a new tab sends nothing. The weather
  * is one request to Nour's GET /api/v1/here, only while a new tab is visible, cached 30 minutes in the profile, and
  * never in a private or Tor window (weatherPlan in SadimHomeRules.mjs). No geolocation, no other weather service.
- * Where you left off reads the Read later folder and SessionStore's closed tabs on the device and sends nothing.
+ * Where you left off reads the Read later folder, SessionStore's closed tabs and the week's history on the device and
+ * sends nothing.
  */
 
 import {
@@ -29,6 +30,8 @@ import {
   parsePotd,
   placeName,
   potdDates,
+  RESUME_MAX,
+  RESUME_VISITED_DAYS,
   resumeItems,
   potdWidth,
   potdQueryURL,
@@ -410,7 +413,7 @@ export class SadimHomeFeed {
     }
   }
 
-  // Where you left off: Read later and the tabs closed in normal windows, on the device.
+  // Where you left off: Read later, the tabs closed in normal windows and the week's history, on the device.
 
   async resume() {
     const later = [];
@@ -438,12 +441,47 @@ export class SadimHomeFeed {
     } catch (e) {
       console.error("Sadim home: closed tabs", e);
     }
-    const items = resumeItems({ later, closed });
+    const visited = await this.recentlyVisited(RESUME_MAX + later.length + closed.length).catch(e => {
+      console.error("Sadim home: history", e);
+      return [];
+    });
+    const items = resumeItems({ later, closed, visited });
     this.resumeSources = new Map(items.map(item => [item.id, item.source]));
     return items.map(({ source, ...item }) => item);
   }
 
-  /** Opens a listed item in the window the new tab is in: a closed tab back where it was, a saved page in reader view. */
+  /**
+   * The pages last visited in the past RESUME_VISITED_DAYS days that no window has open, newest first. Places keeps no
+   * visit from a private window, and resumeItems keeps only http and https pages.
+   */
+  async recentlyVisited(limit) {
+    const open = new Set();
+    for (const win of Services.wm.getEnumerator("navigator:browser")) {
+      for (const browser of win.gBrowser?.browsers ?? []) {
+        open.add(browser.currentURI?.spec);
+      }
+    }
+    const db = await lazy.PlacesUtils.promiseDBConnection();
+    const rows = await db.executeCached(
+      `SELECT url, title, last_visit_date FROM moz_places
+       WHERE hidden = 0 AND last_visit_date > :since AND (url BETWEEN 'http:' AND 'http;' OR url BETWEEN 'https:' AND 'https;')
+       ORDER BY last_visit_date DESC LIMIT :limit`,
+      { since: (Date.now() - RESUME_VISITED_DAYS * 86400000) * 1000, limit: limit + open.size }
+    );
+    return rows
+      .map(row => ({
+        url: row.getResultByName("url"),
+        title: row.getResultByName("title"),
+        // Places keeps visit times in microseconds.
+        at: Math.floor(row.getResultByName("last_visit_date") / 1000),
+      }))
+      .filter(item => !open.has(item.url));
+  }
+
+  /**
+   * Opens a listed item in the window the new tab is in: a closed tab back where it was, a saved page in reader view,
+   * a visited page in this tab.
+   */
   openResume(id, target) {
     const win = target?.window;
     const source = typeof id === "string" && this.resumeSources.get(id);
@@ -454,6 +492,8 @@ export class SadimHomeFeed {
       win.openTrustedLinkIn(source.bookmark, "current");
     } else if (Number.isInteger(source.closedId)) {
       lazy.SessionStore.undoCloseById(source.closedId, false, win);
+    } else if (source.kind === "visited") {
+      win.openTrustedLinkIn(source.url, "current");
     }
   }
 

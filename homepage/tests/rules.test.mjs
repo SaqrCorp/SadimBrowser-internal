@@ -22,6 +22,7 @@ import {
   isValidSetting,
   layoutOf,
   resumeItems,
+  RESUME_VISITED_DAYS,
   over,
   surfaceOver,
   parseHere,
@@ -90,6 +91,34 @@ test("Where you left off: newest first, at most three, web pages only, a saved p
   assert.equal(items[0].source.closedId, 4);
   assert.equal(items[1].source.bookmark, "about:reader?url=x");
   assert.deepEqual(resumeItems({}), []);
+});
+
+test("Where you left off fills its three lines from the pages visited this week", () => {
+  const later = [{ url: "https://a.example/", title: "A", at: 3000, bookmark: "about:reader?url=a" }];
+  const visited = [
+    { url: "https://a.example/", title: "A again", at: 9000 },
+    { url: "https://b.example/", title: "B", at: 8000 },
+    { url: "https://b.example/?check=1", title: "Just a moment...", at: 7000 },
+    { url: "about:addons", title: "Add-ons", at: 9900 },
+    { url: "https://c.example/", title: "", at: 6000 },
+    { url: "https://d.example/", title: "D", at: 5000 },
+  ];
+  const items = resumeItems({ later, visited });
+  assert.equal(RESUME_VISITED_DAYS, 7);
+  assert.deepEqual(
+    items.map(({ source, ...item }) => item),
+    [
+      { id: "later-0", kind: "later", title: "A", host: "a.example", at: 3000 },
+      { id: "visited-1", kind: "visited", title: "B", host: "b.example", at: 8000 },
+      { id: "visited-2", kind: "visited", title: "c.example", host: "c.example", at: 6000 },
+    ]
+  );
+  // Saved and closed pages come first even when a visit is newer.
+  const closed = [1, 2, 3].map(n => ({ url: `https://closed${n}.example/`, title: `C${n}`, at: n, closedId: n }));
+  assert.deepEqual(
+    resumeItems({ closed, visited }).map(item => item.kind),
+    ["closed", "closed", "closed"]
+  );
 });
 
 test("only known settings and allowed values pass", () => {

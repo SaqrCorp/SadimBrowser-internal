@@ -424,9 +424,9 @@ function ago(at) {
 }
 
 /**
- * Where you left off: the newest pages saved for Read later and tabs closed in normal windows, at most three, one
- * line each with when or "Read later" at its end. A click asks the feed to open the item it listed (a saved page in
- * reader view, a closed tab where it was). Nothing to list, a private or Tor window, or the Focused layout: no card.
+ * Where you left off: the newest pages saved for Read later and tabs closed in normal windows, then the week's
+ * visited pages no tab has open, three lines, each with when or "Read later" at its end. A click asks the feed to open
+ * the item it listed (a saved page in reader view, a closed tab where it was, a visited page in this tab). Nothing to list, a private or Tor window, or the Focused layout: no card.
  */
 function resumeCard() {
   const items = state.resume ?? [];
@@ -447,7 +447,7 @@ function resumeCard() {
           el(
             "button",
             { type: "button", onclick: () => send({ kind: "resume", id: item.id }) },
-            el("span", { class: "sadim-resume-title", text: item.title }),
+            el("span", { class: "sadim-resume-title", dir: "auto", text: item.title }),
             el("span", { class: "sadim-note", text: item.kind === "later" ? t("sadim-home-resume-later") : ago(item.at) })
           )
         )
@@ -506,9 +506,13 @@ function measureCards() {
   html.removeAttribute("sadim-cards-flow");
   html.style.setProperty("--sadim-middle-lift", "0px");
   let fixed = !cards.hidden && getComputedStyle(cards).position === "fixed";
-  if (fixed && overlap() > 0) {
-    html.style.setProperty("--sadim-middle-lift", `${Math.ceil(overlap())}px`);
-    if (overlap() > 0) {
+  // A row that does not fit the window's width even with its cards at their narrowest follows the page instead.
+  const tooWide = () => cards.scrollWidth > cards.clientWidth + 1;
+  if (fixed && (overlap() > 0 || tooWide())) {
+    if (!tooWide()) {
+      html.style.setProperty("--sadim-middle-lift", `${Math.ceil(overlap())}px`);
+    }
+    if (tooWide() || overlap() > 0) {
       html.style.setProperty("--sadim-middle-lift", "0px");
       html.setAttribute("sadim-cards-flow", "");
       fixed = false;

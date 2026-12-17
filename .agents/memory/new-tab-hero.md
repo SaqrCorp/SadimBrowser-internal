@@ -27,7 +27,8 @@ off and Headlines from Nour, every card as high as the tallest one's content, on
 (review of 8826661). Headlines off: its heading, one line and its switch on the card's bottom edge, with
 a button that hides the card (`sadim.home.news.offer`, false in the Tor window); on, it shows two stories. Where you
 left off (`sadim.home.resume`, on) lists the newest three of the Read later pages and the tabs closed in normal
-windows, read on the device; with nothing to list (a fresh profile) it does not show, and never in a private or Tor
+windows, then fills its three lines with the week's visited pages no tab has open (owner's review, 2026-12-17), read
+on the device; with nothing to list (a fresh profile) it does not show, and never in a private or Tor
 window. The SShield card (`sadim.home.shield`, on; owner, 2026-12-17) replaces the privacy card, which showed
 Firefox's own tracker count: SShield's weekly count kept on the device (`docs/SHIELD.md` section 7.1), ads and trackers
 in one number and dangerous pages on their own line, a link to SShield's settings; no upsell, no comparison, and no

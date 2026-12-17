@@ -454,15 +454,21 @@ export const SEARCH = {
 /** At most this many lines in the Where you left off card, so it keeps the other cards' height in both languages. */
 export const RESUME_MAX = 3;
 
+/** Recently visited pages fill the card only from this far back. */
+export const RESUME_VISITED_DAYS = 7;
+
 /**
  * Where you left off (owner, 2026-12-17): the newest of the pages saved for Read later and the tabs closed in normal
  * windows, at most RESUME_MAX, newest first. Each comes in as { url, title, at } (at in milliseconds) with a kind,
- * "later" or "closed"; only http and https pages are kept, and a page in both lists shows once, as Read later. The
+ * "later" or "closed"; only http and https pages are kept, and a page in both lists shows once, as Read later. When
+ * those leave room, the pages most recently visited in normal windows (`visited`, not open in a tab, the feed's
+ * history query), one per site and none from a site already listed, fill the rest, so the card is rarely one line in a card the others' height (review of the first
+ * real build, 2026-12-17). The
  * ids are what the page sends back to open one; the feed keeps each item's source (its closedId or bookmark) by id and
  * sends the page only { id, kind, title, host, at }, so a click opens what the feed listed, never an address from the
  * page.
  */
-export function resumeItems({ later = [], closed = [] }, max = RESUME_MAX) {
+export function resumeItems({ later = [], closed = [], visited = [] }, max = RESUME_MAX) {
   const web = item => {
     try {
       return ["http:", "https:"].includes(new URL(item.url).protocol);
@@ -476,7 +482,14 @@ export function resumeItems({ later = [], closed = [] }, max = RESUME_MAX) {
     ...closed.filter(item => web(item) && !saved.has(item.url)).map(item => ({ ...item, kind: "closed" })),
   ];
   all.sort((a, b) => (b.at || 0) - (a.at || 0));
-  return all.slice(0, max).map((item, i) => ({
+  // One line per site from history: a site's other pages, or a check page it showed first, are not more to resume.
+  const listed = new Set(all.map(item => new URL(item.url).hostname));
+  const recent = visited
+    .filter(web)
+    .sort((a, b) => (b.at || 0) - (a.at || 0))
+    .filter(item => !listed.has(new URL(item.url).hostname) && listed.add(new URL(item.url).hostname))
+    .map(item => ({ ...item, kind: "visited" }));
+  return [...all.slice(0, max), ...recent].slice(0, max).map((item, i) => ({
     id: `${item.kind}-${i}`,
     kind: item.kind,
     title: String(item.title || new URL(item.url).hostname).slice(0, 200),
