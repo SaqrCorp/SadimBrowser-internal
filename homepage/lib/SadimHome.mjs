@@ -6,7 +6,7 @@
  * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab).
  * By default (.agents/memory/new-tab-hero.md, owner 2026-12-17): the picture of the day behind everything, and only
  * the Sadim mark and Firefox's search box in the middle. Every block is a quiet card in one row at the bottom: Today
- * (the time, the date and the weather), the privacy count, Where you left off (Read later and closed tabs, shown once
+ * (the time, the date and the weather), SShield's weekly count, Where you left off (Read later and closed tabs, shown once
  * there is one), prayer times when Regional is on, and Headlines from Nour, which is off and offers its own switch. Each card is one switch behind the customise button at the top inline end,
  * where the shortcuts are too. The picture's credit sits behind an info button. Firefox's React page keeps the Sadim
  * mark, the search box and the shortcuts; this module adds its own elements beside them and never edits Firefox's.
@@ -40,7 +40,7 @@ const state = {
   settings: null,
   firefox: null,
   image: null,
-  stats: null,
+  shield: null,
   weather: null,
   here: null,
   news: null,
@@ -253,25 +253,35 @@ function todayCard() {
   return parts.length ? card("today", t("sadim-home-today-title"), "calendar", ...parts) : null;
 }
 
-function statsCard() {
-  const stats = state.stats;
-  if (!stats) {
+/**
+ * SShield (owner, 2026-12-17): what SShield blocked this week, counted on the device by SShield itself
+ * (components/sadimshield/SadimShieldWeek.sys.mjs). The number of ads and trackers large, a plain line under it, the
+ * dangerous pages it stopped when there were any, and a link to SShield's settings. No zero: with nothing blocked this
+ * week the feed sends null and the card does not show. Never in a private or Tor window.
+ */
+function shieldCard() {
+  const week = state.shield;
+  if (!week || state.private || !(week.blocked > 0 || week.harmful > 0)) {
     return null;
   }
+  const figure = n => formatNumber(n, locale, digits());
   return card(
-    "stats",
-    t("sadim-home-stats-title"),
+    "shield",
+    t("sadim-home-shield-title"),
     "shield-check",
-    el("p", { class: "sadim-figure" }, el("bdi", { text: formatNumber(stats.blocked, locale, digits()) })),
-    el("p", { class: "sadim-note", text: t("sadim-home-stats-blocked") }),
+    week.blocked > 0 ? el("p", { class: "sadim-figure" }, el("bdi", { text: figure(week.blocked) })) : null,
+    week.blocked > 0 ? el("p", { class: "sadim-note", text: t("sadim-home-shield-blocked") }) : null,
+    week.harmful > 0
+      ? el("p", { class: "sadim-note" }, el("bdi", { text: t("sadim-home-shield-harmful", { figure: figure(week.harmful) }) }))
+      : null,
     el(
       "p",
       { class: "sadim-foot" },
       el("button", {
         class: "sadim-link",
         type: "button",
-        text: t("sadim-home-stats-open"),
-        onclick: () => send({ kind: "protections" }),
+        text: t("sadim-home-shield-open"),
+        onclick: () => send({ kind: "shield" }),
       })
     )
   );
@@ -445,7 +455,7 @@ function resumeCard() {
 
 function renderCards() {
   const s = state.settings;
-  const list = [todayCard(), s.stats && statsCard(), s.resume && resumeCard(), s.prayer && prayerCard(), newsCard()].filter(
+  const list = [todayCard(), s.shield && shieldCard(), s.resume && resumeCard(), s.prayer && prayerCard(), newsCard()].filter(
     Boolean
   );
   cards.replaceChildren(...list);
@@ -616,7 +626,7 @@ function renderPanel() {
         )
       : null,
     toggle("sadim-toggle-clock", t("sadim-home-clock"), s.clock, v => set("clock", v)),
-    toggle("sadim-toggle-stats", t("sadim-home-stats"), s.stats, v => set("stats", v), t("sadim-home-stats-description")),
+    toggle("sadim-toggle-shield", t("sadim-home-shield"), s.shield, v => set("shield", v), t("sadim-home-shield-description")),
     toggle("sadim-toggle-weather", t("sadim-home-weather"), s.weather, v => set("weather", v), t("sadim-home-weather-description")),
     s.weather
       ? select("sadim-units", t("sadim-home-units"), s.units, [["c", t("sadim-home-units-c")], ["f", t("sadim-home-units-f")]], v =>
@@ -776,13 +786,14 @@ const STRING_IDS = [
   "sadim-home-iftar",
   "sadim-home-suhoor",
   "sadim-home-ramadan-city",
-  "sadim-home-stats-title",
+  "sadim-home-shield-title",
   "sadim-home-resume-title",
   "sadim-home-resume-later",
   "sadim-home-resume",
   "sadim-home-resume-description",
-  "sadim-home-stats-blocked",
-  "sadim-home-stats-open",
+  "sadim-home-shield-blocked",
+  "sadim-home-shield-harmful",
+  "sadim-home-shield-open",
   "sadim-home-weather-title",
   "sadim-home-weather-clear",
   "sadim-home-weather-partly",
@@ -827,8 +838,8 @@ const STRING_IDS = [
   "sadim-home-shortcuts-rows",
   "sadim-home-sponsored",
   "sadim-home-clock",
-  "sadim-home-stats",
-  "sadim-home-stats-description",
+  "sadim-home-shield",
+  "sadim-home-shield-description",
   "sadim-home-weather",
   "sadim-home-weather-description",
   "sadim-home-units",

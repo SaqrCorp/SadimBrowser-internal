@@ -150,7 +150,8 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 Sadim's own (owner, 2026-12-17; `.agents/memory/new-tab-hero.md`): the picture of the day, and in the middle only
 the plain mark and the search box (Nour, or the engine the user chose). Everything else is one row of cards at the
 bottom of the window: Today (the time, the date and the weather, with the Hijri date and Ramadan's times when those
-switches are on), the privacy stats when on, Where you left off (the newest three Read later pages and closed tabs,
+switches are on), SShield (what it blocked this week, counted on the device, shown once it has blocked something,
+never a zero), Where you left off (the newest three Read later pages and closed tabs,
 read on the device, shown once there is one), and Headlines from Nour. Headlines is off: its compact card offers one
 switch, says Nour gets only the language, and has a button that hides the card (`sadim.home.news.offer`). On the picture the
 cards are soft fills with no line and no shadow, light in light and a mid grey in dark, and the search box is
@@ -158,7 +159,7 @@ neutral, white in light and a dark grey in dark, over the picture greyed (`docs/
 The one control on first sight is the customise button at the top inline end; the mark, Shortcuts and News are
 switches in its panel. Ideas are taken from other browsers, never copied, and improved (`docs/design/IDENTITY.md`
 row I31). No default or pinned tiles: the shortcuts, once on, are the sites the user visits most, ranked by Firefox's frecency
-(`browser.newtabpage.activity-stream.default.sites` is empty). Privacy and the regional blocks are off; each is one
+(`browser.newtabpage.activity-stream.default.sites` is empty). The regional blocks are off; each is one
 click in the customise panel (Home page blocks, below). No search shortcut tiles. At most one sponsored shortcut,
 after the user's own, labelled «إعلان» / "Sponsored" as plain muted text on its own line under the name (Firefox's
 own label, in Saqr slate), never gold and never animated; built and off until the owner publishes a list

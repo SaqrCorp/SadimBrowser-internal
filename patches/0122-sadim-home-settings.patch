@@ -11,7 +11,7 @@
 +      [
 +        ["sadim.home.background", "string"],
 +        ["sadim.home.clock", "bool"],
-+        ["sadim.home.stats", "bool"],
++        ["sadim.home.shield", "bool"],
 +        ["sadim.home.weather", "bool"],
 +        ["sadim.home.news", "bool"],
 +        ["sadim.regional.hijri.enabled", "bool"],
@@ -44,7 +44,7 @@
 +    for (const [id, pref] of [
 +      ["sadimBackground", "sadim.home.background"],
 +      ["sadimClock", "sadim.home.clock"],
-+      ["sadimStats", "sadim.home.stats"],
++      ["sadimShield", "sadim.home.shield"],
 +      ["sadimWeather", "sadim.home.weather"],
 +      ["sadimNews", "sadim.home.news"],
 +      ["sadimHijri", "sadim.regional.hijri.enabled"],
@@ -86,7 +86,7 @@
 +          ],
 +        },
 +        { id: "sadimClock", l10nId: "home-prefs-sadim-clock", control: "moz-toggle" },
-+        { id: "sadimStats", l10nId: "home-prefs-sadim-stats", control: "moz-toggle" },
++        { id: "sadimShield", l10nId: "home-prefs-sadim-shield", control: "moz-toggle" },
 +        { id: "sadimWeather", l10nId: "home-prefs-sadim-weather", control: "moz-toggle" },
 +        { id: "sadimNews", l10nId: "home-prefs-sadim-news", control: "moz-toggle" },
 +        { id: "sadimHijri", l10nId: "home-prefs-sadim-hijri", control: "moz-toggle" },

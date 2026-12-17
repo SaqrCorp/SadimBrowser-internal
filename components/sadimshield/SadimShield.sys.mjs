@@ -15,12 +15,29 @@
  * file every half hour, to sadim.shield.server, with no cookies, no referrer
  * and no identifier; an ETag makes an unchanged file a 304. Lists download
  * only when a new bundle names them.
+ *
+ * What it keeps: the weekly count for the new tab's SShield card, four numbers
+ * per ISO week for this week and last, in WEEK_FILE in the profile; counted in
+ * memory and written about once a minute and at shutdown, never from a
+ * private or Tor window (SadimShieldWeek.sys.mjs). It never leaves the device.
  */
 
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { SadimShieldStore } from "moz-src:///browser/components/sadimshield/SadimShieldStore.sys.mjs";
 import { SadimShieldUpdater } from "moz-src:///browser/components/sadimshield/SadimShieldBundle.sys.mjs";
+import {
+  FLUSH_MS,
+  WEEK_FILE,
+  addCount,
+  countable,
+  emptyWeeks,
+  isoWeek,
+  keepWeeks,
+  mergeWeeks,
+  parseWeeks,
+  weekTotals,
+} from "moz-src:///browser/components/sadimshield/SadimShieldWeek.sys.mjs";
 import {
   CATEGORIES,
   LEVELS,
@@ -57,6 +74,8 @@ export const PAUSE_MS = 60 * 60 * 1000;
 
 const ACTOR = "SadimShield";
 const RECENT_MAX = 50;
+// The Tor window's own profile sets this (components/tor/profile/tor-window-prefs.js).
+const TOR_PREF = "sadim.tor.window.instance";
 
 function prefs() {
   const level = Services.prefs.getStringPref(PREFS.level, "standard");
@@ -110,6 +129,10 @@ class Shield {
   // browserId -> record of the page in that tab.
   #tabs = new Map();
   #actorRegistered = false;
+  // The weekly count: what is saved, read once, and what was counted since the last write.
+  #weeksRead = null;
+  #pending = emptyWeeks();
+  #flushTimer = null;
 
   get updater() {
     return this.#updater;
@@ -138,6 +161,7 @@ class Shield {
     this.#updater
       .loadSaved()
       .catch(e => console.warn("SShield: saved rules not loaded:", e.message));
+    this.#flushTimer = lazy.setInterval(() => this.flushWeek(), FLUSH_MS);
   }
 
   /** Called when the browser is idle after startup: start checking. */
@@ -152,6 +176,46 @@ class Shield {
       lazy.clearInterval(this.#timer);
       this.#timer = null;
     }
+    if (this.#flushTimer) {
+      lazy.clearInterval(this.#flushTimer);
+      this.#flushTimer = null;
+    }
+    // IOUtils finishes a write it has started before the profile goes away.
+    this.flushWeek();
+  }
+
+  get #weekPath() {
+    return PathUtils.join(PathUtils.profileDir, WEEK_FILE);
+  }
+
+  /** The saved weekly count, read once. */
+  #readWeeks() {
+    this.#weeksRead ??= IOUtils.readUTF8(this.#weekPath).then(parseWeeks, () => emptyWeeks());
+    return this.#weeksRead;
+  }
+
+  /** Writes what was counted since the last write, with only this week and last week kept. */
+  async flushWeek() {
+    if (!Object.keys(this.#pending.weeks).length) {
+      return;
+    }
+    try {
+      // Read first, then move the pending counts into the saved record in one
+      // step, so week() never sees them in neither place.
+      const saved = await this.#readWeeks();
+      const weeks = keepWeeks(mergeWeeks(saved, this.#pending), Date.now());
+      this.#pending = emptyWeeks();
+      await IOUtils.writeJSON(this.#weekPath, weeks, { tmpPath: `${this.#weekPath}.tmp` });
+    } catch (e) {
+      console.warn("SShield: weekly count not saved:", e.message);
+    }
+  }
+
+  /** This week's count for the new tab: { blocked, harmful }, or null when SShield blocked nothing. */
+  async week() {
+    const saved = await this.#readWeeks();
+    const now = Date.now();
+    return weekTotals(keepWeeks(mergeWeeks(mergeWeeks(emptyWeeks(), saved), this.#pending), now), now);
   }
 
   #applyEnabled() {
@@ -282,6 +346,12 @@ class Shield {
       record.counts[note.category]++;
     } else {
       record.other++;
+    }
+    // The weekly count: in memory until the next write, never from a private or Tor window.
+    const isPrivate = channel.loadInfo.originAttributes.privateBrowsingId > 0;
+    const isTor = Services.prefs.getBoolPref(TOR_PREF, false);
+    if (countable(note, { isPrivate, isTor })) {
+      addCount(this.#pending, isoWeek(Date.now()), note.category);
     }
     const host = channel.URI.host;
     record.hosts.set(host, (record.hosts.get(host) ?? 0) + 1);

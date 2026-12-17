@@ -35,7 +35,8 @@ export const PRAYER_METHODS = [
 export const SETTINGS = {
   background: { pref: "sadim.home.background", type: "string", oneOf: ["daily", "plain", "sadim"], default: "daily" },
   clock: { pref: "sadim.home.clock", type: "boolean", default: true },
-  stats: { pref: "sadim.home.stats", type: "boolean", default: false },
+  // The SShield card: what SShield blocked this week, counted on the device (components/sadimshield/SadimShieldWeek).
+  shield: { pref: "sadim.home.shield", type: "boolean", default: true },
   weather: { pref: "sadim.home.weather", type: "boolean", default: true },
   units: { pref: "sadim.home.weather.units", type: "string", oneOf: ["c", "f"], default: "c" },
   news: { pref: "sadim.home.news", type: "boolean", default: false },
@@ -69,9 +70,9 @@ export function isValidFirefoxSetting(name, value) {
 
 /** The three layouts, as values of the settings they set; a mix of them is "custom". The default is "inspirational". */
 export const LAYOUTS = {
-  focused: { background: "plain", clock: false, stats: false, weather: false, news: false, resume: false },
-  inspirational: { background: "daily", clock: true, stats: false, weather: true, news: false, resume: true },
-  informational: { background: "daily", clock: true, stats: true, weather: true, news: true, resume: true },
+  focused: { background: "plain", clock: false, shield: false, weather: false, news: false, resume: false },
+  inspirational: { background: "daily", clock: true, shield: true, weather: true, news: false, resume: true },
+  informational: { background: "daily", clock: true, shield: true, weather: true, news: true, resume: true },
 };
 
 export function layoutOf(values) {

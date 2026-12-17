@@ -21,13 +21,15 @@ Each card is one switch in the customise panel, which also says "No sponsored ca
 nag modal, no card that fades in on load (`docs/design/SYSTEM.md` section 5.3). The customise button stays at the top
 inline end and the picture's credit at the bottom inline end.
 
-**Shipped, 2026-12-17.** `homepage/` now draws the middle and the cards: Today, the privacy stats, Where you left
+**Shipped, 2026-12-17.** `homepage/` now draws the middle and the cards: Today, SShield, Where you left
 off and Headlines from Nour, on one bottom edge. Headlines off is compact: its heading, one line and one switch, with
 a button that hides the card (`sadim.home.news.offer`, false in the Tor window); on, it shows two stories. Where you
 left off (`sadim.home.resume`, on) lists the newest three of the Read later pages and the tabs closed in normal
 windows, read on the device; with nothing to list (a fresh profile) it does not show, and never in a private or Tor
-window. The privacy card is Firefox's own tracker count from about:protections, off by default; the SShield card
-with counts by category is not built, because SShield keeps counts per tab only. Where you left off has no row in
+window. The SShield card (`sadim.home.shield`, on; owner, 2026-12-17) replaces the privacy card, which showed
+Firefox's own tracker count: SShield's weekly count kept on the device (`docs/SHIELD.md` section 7.1), ads and trackers
+in one number and dangerous pages on their own line, a link to SShield's settings; no upsell, no comparison, and no
+zero (nothing blocked, no card); never in a private or Tor window. Where you left off has no row in
 Settings, Home yet (`patches/0122`), only its switch in the customise panel. The greeting is gone. The panel described
 under Rule below is how the page looked from 2026-12-16 to 2026-12-17.
 

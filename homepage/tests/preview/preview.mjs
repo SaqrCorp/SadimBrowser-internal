@@ -5,8 +5,9 @@
 // Stands in for what Firefox gives SadimHome.mjs: document.l10n with the strings from homepage/locales/, the
 // RPMSendAsyncMessage and RPMAddMessageListener channel, and SadimHomeFeed's answer, here a fixed state from the
 // address: ?lang=en|ar&theme=light|dark&state=default|sample|full.
-//   default: what a fresh profile shows: Today and the Headlines offer (no stats, nothing to resume yet).
-//   sample: the privacy stats and Where you left off with sample data, and the Headlines offer.
+//   default: what a fresh profile shows: Today and the Headlines offer. SShield has blocked nothing yet, so the feed
+//   sends no count and its card does not show (it never says zero); there is nothing to resume yet.
+//   sample: SShield's weekly count and Where you left off with sample data, and the Headlines offer.
 //   full: the same with Headlines on.
 
 const query = new URLSearchParams(location.search);
@@ -77,7 +78,7 @@ const state = {
   settings: {
     background: "daily",
     clock: true,
-    stats: sample,
+    shield: true,
     weather: true,
     units: "c",
     news: full,
@@ -93,7 +94,8 @@ const state = {
   },
   firefox: { mark: true, topsites: false, rows: 1, sponsored: false, sponsoredAvailable: false },
   image: picture,
-  stats: sample ? { blocked: 1284 } : null,
+  // As SadimShield.week() sends it: ads and trackers together, dangerous pages apart; null with nothing blocked.
+  shield: sample ? { blocked: 1240, harmful: 2 } : null,
   weather: { temp: 17, condition: "partly", night: false },
   here: { name: ar ? "القاهرة" : "Cairo", picked: false },
   news: full ? stories : null,

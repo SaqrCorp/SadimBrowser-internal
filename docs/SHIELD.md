@@ -76,6 +76,7 @@ tree by `scripts/apply.sh`:
 | `SadimShieldBundle.sys.mjs` | The updater (section 6) |
 | `SadimShieldRules.sys.mjs` | Formats, limits, checks and keys, with no browser API, so the tools and Node tests run the same file |
 | `SadimShieldStore.sys.mjs` | Files in the profile (`sadim-shield/`) |
+| `SadimShieldWeek.sys.mjs` | The weekly count for the new tab (section 7.1), with no browser API, so Node tests it |
 | `SadimShieldParent.sys.mjs`, `SadimShieldChild.sys.mjs`, `SadimShieldProcedural.sys.mjs` | The window actor: hiding and scriptlets in pages |
 | `content/panel.js`, `panel.css`, `settings.mjs` | Site panel section and Settings group |
 | `locales/{en-US,ar}/shield.ftl` | Strings, both written natively |
@@ -335,6 +336,31 @@ Arabic form is [CONFIRM] with the owner), and «التتبع» for tracking, and
 
 No shield in the address bar, no count badge, no animation beyond Firefox's own panel opening, Saqr Icons only.
 
+### 7.1 The new tab's weekly count
+
+The new tab's SShield card (owner, 2026-12-17; `homepage/`, `sadim.home.shield`, on) shows what SShield blocked this
+week: one number for ads and trackers, the line "ads and trackers blocked this week" («الإعلانات والمتتبعات المحظورة
+هذا الأسبوع»), "Dangerous pages stopped: N" only when there were any, and "SShield settings", which opens the group
+above. No upsell, no comparison, no zero: with nothing blocked this week the feed sends no count and the card does not
+show. It never shows in a private or Tor window. Its switch is in the new tab's customise panel and in Settings, Home
+(`patches/0122`). Digits are Western unless Settings, Regional's digits switch is on.
+
+What is counted (`SadimShieldWeek.sys.mjs`, `countable`): each request SShield blocked or replaced with a stand-in,
+by the list's category. Ads, trackers and harmful have their own numbers; annoyances and site fixes count as other,
+which the card does not show. A rewritten address or an allowed request does not count, and nothing from a private
+window (`privateBrowsingId` above 0) or the Tor window (`sadim.tor.window.instance`) is counted.
+
+What is kept: `sadim-shield-week.json` in the profile, `{version: 1, weeks: {"2026-W51": {ads, trackers, harmful,
+other}}}`, for this ISO week and last week only, on the device's calendar day. No address, site, rule, list or time of
+day; never sent, and not in a crash report. The count stays in memory and is written about once a minute
+(`FLUSH_MS`) and at shutdown, so a crash can lose up to a minute of it. The file is outside `sadim-shield/`, so
+"Reset SShield" and a new list do not clear it. Firefox's clear history does not know the file, so it does not clear
+it either (UNVERIFIED in a build); whether it should is `[CONFIRM]` with the owner. Turning the card off hides it. A file that fails its checks
+(`parseWeeks`) reads as empty.
+
+Today `PINNED_KEYS` is empty, so SShield installs no list and blocks nothing, and the card stays hidden until the owner
+makes the key (section 6.2).
+
 ## 8. "SShield updates" feed
 
 `feed.mjs` writes `<server>/updates.json`: the newest 100 published bundles and emergency files, newest first, each
@@ -433,7 +459,7 @@ not committed (images stay out of git, `docs/GALLERY.md`).
 | --- | --- | --- |
 | `cargo test` in `rust/core` | CI (`shield-tests.yml`) and locally | 28 tests: blocking, exceptions, emergency precedence, page loads, stand-ins, `$removeparam` types, hiding, scriptlet scopes, list index, bad input |
 | `cargo fmt --check`, `rustfmt --check rust/ffi/src/lib.rs`, `cargo build --examples` | Same | Formatting, the measurement tools build |
-| `node --test tests/shield/*.test.mjs` | Same | 37 tests: envelopes and keys, every manifest and emergency check, limits, drop guard, canaries, rollout, notes, procedural selectors, the resources tool, repository rules (prefs, strings in both languages, no competitor names in strings, no pinned key, the TEST key off in releases) |
+| `node --test tests/shield/*.test.mjs` | Same | 47 tests: envelopes and keys, every manifest and emergency check, limits, drop guard, canaries, rollout, notes, procedural selectors, the resources tool, repository rules (prefs, strings in both languages, no competitor names in strings, no pinned key, the TEST key off in releases), the weekly count (what counts, private and Tor windows, ISO weeks across the year's end, only two weeks kept, no zero, the saved file's checks) |
 | `tests/shield/smoke.py` | Locally, against a built Sadim | End to end in a real build with a local web and a TEST-signed server: install with no restart, blocking, stand-ins, address cleaning, hiding, scriptlets, page loads, the panel, pause and "Keep off", bundle 2, emergency rules and their withdrawal, three refusals, the history, Settings |
 | `scripts/check-patches.py` and the patch dry run | CI (`upstream-check.yml`) and locally | 0160 applies on ESR 153.9.0 with the other patches |
 | `tests/bench/protection_bench.py --shield-bundle` | By hand | Section 9.2 |

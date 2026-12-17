@@ -80,8 +80,8 @@ class FreshProfile(unittest.TestCase):
 
     def test_new_tab_hero(self):
         # Sadim's own new tab (owner, 2026-12-17): the picture of the day, the plain mark and the search box, and a row
-        # of cards at the bottom (Today with the time and the weather, Where you left off once there is something to
-        # resume); shortcuts off, news off behind its card's offer.
+        # of cards at the bottom (Today with the time and the weather, SShield once it has blocked something this week,
+        # Where you left off once there is something to resume); shortcuts off, news off behind its card's offer.
         self.assertEqual(self.prefs["sadim.home.background"], "daily")
         self.assertIs(self.prefs["browser.newtabpage.activity-stream.hideLogo"], False)
         self.assertIs(self.prefs["sadim.home.clock"], True)
@@ -90,6 +90,8 @@ class FreshProfile(unittest.TestCase):
         self.assertIs(self.prefs["sadim.home.news"], False)
         self.assertIs(self.prefs["sadim.home.news.offer"], True)
         self.assertIs(self.prefs["sadim.home.resume"], True)
+        self.assertIs(self.prefs["sadim.home.shield"], True)
+        self.assertNotIn("sadim.home.stats", self.prefs)
         self.assertEqual(self.prefs["sadim.home.city"], "")
 
     def test_dns_over_https_only_from_settings(self):

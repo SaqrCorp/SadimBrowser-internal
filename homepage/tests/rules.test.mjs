@@ -37,13 +37,16 @@ import {
 
 const defaults = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.default]));
 
-test("defaults are the same everywhere: the picture, the clock, the weather and Where you left off on, nothing else", () => {
+test("defaults are the same everywhere: the picture, the clock, the weather, SShield and Where you left off on, nothing else", () => {
   assert.equal(defaults.background, "daily");
   assert.equal(defaults.clock, true);
   assert.equal(defaults.weather, true);
   // On, but empty on a fresh profile, so its card shows only once a tab is closed or a page saved
   assert.equal(defaults.resume, true);
-  for (const name of ["stats", "news", "hijri", "prayer", "ramadan"]) {
+  // On (owner, 2026-12-17), but with nothing blocked yet SShield sends no count, so the card shows no zero
+  assert.equal(defaults.shield, true);
+  assert.equal("stats" in SETTINGS, false);
+  for (const name of ["news", "hijri", "prayer", "ramadan"]) {
     assert.equal(defaults[name], false, name);
   }
   assert.equal(defaults.digits, false);

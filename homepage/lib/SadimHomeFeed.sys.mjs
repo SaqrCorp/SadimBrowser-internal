@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * Sadim's home page blocks, in the parent process: the picture of the day, the weather, the tracker count, the
+ * Sadim's home page blocks, in the parent process: the picture of the day, the weather, SShield's weekly count, the
  * news list and the city search. Registered as the activity-stream feed "sadimhome" (patches/0120); the page
  * (SadimHome.mjs) talks to it with SADIM_HOME actions and gets SADIM_HOME_STATE back.
  *
@@ -40,14 +40,12 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+  SadimShield: "moz-src:///browser/components/sadimshield/SadimShield.sys.mjs",
   SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
   originalURL: "moz-src:///browser/components/sadimfeatures/SadimReadLaterRules.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
-ChromeUtils.defineLazyGetter(lazy, "TrackingDBService", () =>
-  Cc["@mozilla.org/tracking-db-service;1"].getService(Ci.nsITrackingDBService)
-);
 
 const ACTION = "SADIM_HOME";
 const STATE = "SADIM_HOME_STATE";
@@ -65,7 +63,6 @@ const HERE_FIXTURE_PREF = "sadim.home.here.testFile";
 // The Tor window's own profile sets this (components/tor/profile/tor-window-prefs.js).
 const TOR_PREF = "sadim.tor.window.instance";
 const OBSERVED = [...new Set(Object.values(SETTINGS).map(rule => rule.pref))];
-const DAY = 86400000;
 const NEWS_MIN_INTERVAL = 30 * 60000;
 // After the browser starts, wait before the first daily fetch, so it never competes with the first window.
 const STARTUP_DELAY = 15000;
@@ -209,7 +206,7 @@ export class SadimHomeFeed {
       const clockOnly = Object.fromEntries(Object.keys(SETTINGS).map(name => [name, readSetting(name)]));
       Object.assign(clockOnly, {
         background: "plain",
-        stats: false,
+        shield: false,
         weather: false,
         news: false,
         newsOffer: false,
@@ -222,7 +219,7 @@ export class SadimHomeFeed {
         private: true,
         firefox: { mark: false, topsites: false, rows: 1, sponsored: false, sponsoredAvailable: false },
         image: null,
-        stats: null,
+        shield: null,
         weather: null,
         here: null,
         news: null,
@@ -243,7 +240,7 @@ export class SadimHomeFeed {
           !!Services.prefs.getStringPref("browser.sadim.sponsored.testFile", ""),
       },
       image: null,
-      stats: null,
+      shield: null,
       weather: null,
       here: null,
       news: null,
@@ -252,8 +249,8 @@ export class SadimHomeFeed {
     if (s.background === "daily") {
       out.image = this.image;
     }
-    if (s.stats) {
-      out.stats = await this.stats();
+    if (s.shield) {
+      out.shield = await this.shield();
     }
     const plan = this.weatherPlan(s, false);
     if (plan.show) {
@@ -402,19 +399,12 @@ export class SadimHomeFeed {
     }
   }
 
-  // Trackers blocked in the last seven days, from the log about:protections reads.
-
-  async stats() {
+  // SShield's count for this week, kept on the device by SShield (SadimShieldWeek.sys.mjs); null when it blocked nothing.
+  async shield() {
     try {
-      const to = Date.now();
-      const rows = await lazy.TrackingDBService.getEventsByDateRange(to - 7 * DAY, to);
-      let blocked = 0;
-      for (const row of rows) {
-        blocked += row.getResultByName("count");
-      }
-      return { blocked };
+      return await lazy.SadimShield.week();
     } catch (e) {
-      console.error("Sadim home: tracker count", e);
+      console.error("Sadim home: SShield count", e);
       return null;
     }
   }
@@ -542,8 +532,8 @@ export class SadimHomeFeed {
           );
         }
         break;
-      case "protections":
-        action._target?.window?.openTrustedLinkIn("about:protections", "tab");
+      case "shield":
+        action._target?.window?.openPreferences("privacy-sadimShield");
         break;
       case "resume":
         this.openResume(action.data.id, action._target);

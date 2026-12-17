@@ -107,7 +107,7 @@ test("the middle holds the mark and the search box only; every block is a card i
   assert.match(page, /after\.after\(cards\)/);
   assert.match(
     page,
-    /const list = \[todayCard\(\), s\.stats && statsCard\(\), s\.resume && resumeCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/
+    /const list = \[todayCard\(\), s\.shield && shieldCard\(\), s\.resume && resumeCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/
   );
   // In a window with room the row sits at the bottom, and the page keeps its height free so nothing hides under it
   assert.match(css, /@media \(min-width: 960px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\] \.sadim-cards \{\s*position: fixed;/);
@@ -272,4 +272,30 @@ test("the design system: sizes and spaces from the tokens on a 4 px grid, one ty
   // Outside the tokens, no font size, line height, gap, margin or padding is a raw length
   assert.doesNotMatch(rules, /(font-size|line-height|gap|margin[a-z-]*|padding[a-z-]*):[^;]*\d(px|rem|em)\b/);
   assert.doesNotMatch(css, /border-radius:\s*(999|100)\d*px/);
+});
+
+test("the SShield card: SShield's own weekly count, no zero, never in a private or Tor window, one card", () => {
+  const feed = read("homepage/lib/SadimHomeFeed.sys.mjs");
+  // The count comes from SShield, not Firefox's tracker log; the Firefox count card is gone
+  assert.match(feed, /return await lazy\.SadimShield\.week\(\);/);
+  assert.doesNotMatch(feed + page, /TrackingDBService|tracking-db-service|statsCard|"protections"|about:protections/);
+  assert.doesNotMatch(read("homepage/lib/SadimHomeRules.mjs"), /sadim\.home\.stats/);
+  for (const locale of ["en-US", "ar"]) {
+    assert.doesNotMatch(read(`homepage/locales/${locale}/newtab.ftl`), /sadim-home-stats|home-prefs-sadim-stats/);
+  }
+  // No zero: nothing blocked means no card; never in a private or Tor window
+  assert.match(page, /if \(!week \|\| state\.private \|\| !\(week\.blocked > 0 \|\| week\.harmful > 0\)\) \{\s*return null;/);
+  assert.match(feed, /newsOffer: false,\s*resume: false,/);
+  assert.match(feed, /shield: false,\s*weather: false,/);
+  assert.match(read("components/tor/profile/tor-window-prefs.js"), /^user_pref\("sadim\.home\.shield", false\);$/m);
+  // Western digits unless Regional's digits switch is on
+  assert.match(page, /const figure = n => formatNumber\(n, locale, digits\(\)\);/);
+  // Its switches: the customise panel and Settings, Home; its link opens SShield's settings
+  assert.match(page, /toggle\("sadim-toggle-shield"/);
+  assert.match(read("patches/0122-sadim-home-settings.patch"), /\{ id: "sadimShield", l10nId: "home-prefs-sadim-shield", control: "moz-toggle" \}/);
+  assert.match(feed, /openPreferences\("privacy-sadimShield"\)/);
+  // The words the owner chose: «حظر» and «المتتبعات»
+  const ar = read("homepage/locales/ar/newtab.ftl");
+  assert.match(ar, /^sadim-home-shield-blocked = .*المتتبعات.*المحظورة/m);
+  assert.match(ar, /^sadim-home-shield-description = ما حظره SShield/m);
 });
