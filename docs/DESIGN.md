@@ -57,8 +57,8 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
 - **Focus is a 1 px line** in `--sadim-focus` on the address bar and the new tab's box: no ring, no glow, no shadow,
   at least 3:1 against what is beside it (`docs/design/IDENTITY.md` section 8).
 - **Type:** Sora for Latin and IBM Plex Sans Arabic for Arabic on the whole chrome, bundled; one UI size (13 px), one
-  small size (12 px), weight 500 for the selected tab and headings; Plex Arabic is enlarged 130% so its letter body
-  matches Sora's x-height (`docs/design/IDENTITY.md` section 7).
+  small size (12 px), weight 500 for the selected tab and headings; Plex Arabic is drawn at 14 px (`size-adjust: 108%`) with its own
+  ascent and descent, so no hamza, dot or tanwin is clipped (`docs/design/IDENTITY.md` section 7).
 - **Firefox's shapes and spacing** (owner, 2026-12-11): buttons, toggles, checkboxes, cards, menus, panels and
   address bar rows keep Firefox's radii, padding, row heights, type sizes and shadows, so a Sadim surface beside a
   Firefox one shows no seam. Sadim changes their colours only; the accent tints the focused or selected item. No

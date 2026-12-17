@@ -499,6 +499,32 @@ export function resumeItems({ later = [], closed = [], visited = [] }, max = RES
   }));
 }
 
+/**
+ * Which group a page seen at `at` falls in, as Intl.RelativeTimeFormat's value and unit: this hour, then by calendar
+ * day on this device (today, yesterday, n days ago). Coarse on purpose, so a few rows share one heading.
+ */
+export function resumeWhen(at, now = Date.now()) {
+  if (now - at < 60 * 60 * 1000) {
+    return [0, "hour"];
+  }
+  const midnight = ms => new Date(ms).setHours(0, 0, 0, 0);
+  return [-Math.round((midnight(now) - midnight(at)) / 86400000), "day"];
+}
+
+/**
+ * Where you left off, grouped by when: each row's label (resumeWhen's group, or "Read later") shows only where it
+ * differs from the row above, as a line before the rows it heads, so a title has the row's whole width.
+ */
+export function resumeRows(items, labelOf) {
+  let last;
+  return items.map(item => {
+    const label = labelOf(item);
+    const row = { item, label: label === last ? null : label };
+    last = label;
+    return row;
+  });
+}
+
 /** What a surface in HOME_CARD or SEARCH looks like over a picture of one colour. */
 export function surfaceOver(surface, picture) {
   return over(surface.fill, surface.alpha, picture.map(c => c * surface.brightness));

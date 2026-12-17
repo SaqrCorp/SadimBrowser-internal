@@ -203,11 +203,14 @@ mixed ones too.
 | `--sadim-text-small` | 12 px | secondary lines, shortcuts in menus |
 | `--sadim-weight-medium` | 500 | the selected tab's title, headings |
 
-**Arabic at least as legible as Latin.** Sora's x-height is 534 units in 1,000; Plex Arabic's letter body (the height
-of «م», «س», «و» above the line) is about 410. At the same size Arabic would read about a quarter smaller, so the
-Plex Arabic faces carry `size-adjust: 130%`, with `ascent-override: 75%`, `descent-override: 22%` and
-`line-gap-override: 0%` so a mixed line keeps Sora's line box. At 13 px that is 534 x 13 / 1000 = 6.94 px for Latin and
-410 x 1.3 x 13 / 1000 = 6.93 px for Arabic. Measured in the built browser (5149801 with this pass packed in, canvas
+**Arabic at least as legible as Latin, every mark drawn.** Sora's x-height is 534 units in 1,000; Plex Arabic's
+letter body (the height of «م», «س», «و» above the line) is about 410. The Plex Arabic faces carry `size-adjust: 108%`,
+so the 13 px UI size draws Arabic at 14 px, with the font's own ascent and descent. Until 2026-12-17 they carried
+`size-adjust: 130%` with `ascent-override: 75%` and `descent-override: 22%` to keep Sora's line box, which evened the
+letter bodies (6.94 px Latin, 6.93 px Arabic) but clipped every label and field at that box: the hamza on alef read as a
+madda («آو آدخل», «آغلِق»), final yeh lost its dots («فى») and «حاوٍ» lost its tanwin. Compared on the first real build
+at 13 and 14 px with the line clipped as a label clips it, Plex at 14 px with its own metrics is the smallest size that
+keeps every mark; the line is 21 px. The earlier measurement: Measured in the built browser (5149801 with this pass packed in, canvas
 `measureText` at 13 px in the chrome window, whole pixels): Sora «x» 7 px, Plex Arabic «مسو» 7 px; the system Arabic
 face it replaces, 5 px. Fonts loaded in the window: Sora 400 and 500, IBM Plex Sans Arabic 400 and 500.
 

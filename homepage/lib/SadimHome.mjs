@@ -18,7 +18,7 @@
  * and 4 px move, and closes at once; instant with reduced motion.
  */
 
-import { LAYOUTS, PRAYER_METHODS, keepFocus, layoutOf, methodFor, toFahrenheit } from "./SadimHomeRules.mjs";
+import { LAYOUTS, PRAYER_METHODS, keepFocus, layoutOf, methodFor, resumeRows, resumeWhen, toFahrenheit } from "./SadimHomeRules.mjs";
 import {
   PRAYERS,
   formatGregorian,
@@ -414,19 +414,18 @@ function newsCard() {
   return offer;
 }
 
-/** "2h ago", «قبل ساعتين»: how long ago a tab was closed, in the page's language and digits. */
-function ago(at) {
-  const minutes = Math.max(1, Math.round((Date.now() - at) / 60000));
-  const [value, unit] =
-    minutes < 60 ? [minutes, "minute"] : minutes < 1440 ? [Math.round(minutes / 60), "hour"] : [Math.round(minutes / 1440), "day"];
-  const format = new Intl.RelativeTimeFormat(`${locale}-u-nu-${digits()}`, { numeric: "auto", style: "narrow" });
-  return format.format(-value, unit);
+/** Where you left off's group heading: this hour, today, yesterday, n days ago (resumeWhen), in the page's language. */
+function when(at) {
+  const format = new Intl.RelativeTimeFormat(`${locale}-u-nu-${digits()}`, { numeric: "auto" });
+  return format.format(...resumeWhen(at));
 }
 
 /**
  * Where you left off: the newest pages saved for Read later and tabs closed in normal windows, then the week's
- * visited pages no tab has open, three lines, each with when or "Read later" at its end. A click asks the feed to open
- * the item it listed (a saved page in reader view, a closed tab where it was, a visited page in this tab). Nothing to list, a private or Tor window, or the Focused layout: no card.
+ * visited pages no tab has open, three rows. Each row is the page's icon and its title across the row's width; when it
+ * was, or "Read later", is a line before the rows it heads, shown only where it changes (resumeRows). A click asks the
+ * feed to open the item it listed (a saved page in reader view, a closed tab where it was, a visited page in this tab).
+ * Nothing to list, a private or Tor window, or the Focused layout: no card.
  */
 function resumeCard() {
   const items = state.resume ?? [];
@@ -440,17 +439,22 @@ function resumeCard() {
     el(
       "ul",
       { class: "sadim-resume" },
-      items.map(item =>
-        el(
-          "li",
-          {},
+      resumeRows(items, item => (item.kind === "later" ? t("sadim-home-resume-later") : when(item.at))).flatMap(
+        ({ item, label }) => [
+          label && el("li", { class: "sadim-resume-when sadim-note", text: label }),
           el(
-            "button",
-            { type: "button", onclick: () => send({ kind: "resume", id: item.id }) },
-            el("span", { class: "sadim-resume-title", dir: "auto", text: item.title }),
-            el("span", { class: "sadim-note", text: item.kind === "later" ? t("sadim-home-resume-later") : ago(item.at) })
-          )
-        )
+            "li",
+            {},
+            el(
+              "button",
+              { type: "button", title: item.host, onclick: () => send({ kind: "resume", id: item.id }) },
+              item.icon
+                ? el("img", { class: "sadim-resume-icon", src: item.icon, alt: "" })
+                : icon("globe", "sadim-resume-icon"),
+              el("span", { class: "sadim-resume-title", dir: "auto", text: item.title })
+            )
+          ),
+        ].filter(Boolean)
       )
     )
   );

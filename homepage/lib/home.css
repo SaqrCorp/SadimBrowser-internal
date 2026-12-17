@@ -515,7 +515,10 @@ body.sadim-image .sadim-card {
 .sadim-headlines a:hover {
   text-decoration: underline;
 }
-/* Where you left off: one line per page, its title cut with an ellipsis and when, or "Read later", at its end */
+/*
+ * Where you left off: one row per page, its icon and its title across the row, cut with an ellipsis; when it was, or
+ * "Read later", heads the rows it applies to and shows only where it changes (resumeRows)
+ */
 .sadim-resume {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -525,9 +528,26 @@ body.sadim-image .sadim-card {
   padding: 0;
   list-style: none;
 }
+.sadim-resume-when {
+  margin-block-start: var(--sadim-space-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sadim-resume-when:first-child {
+  margin-block-start: 0;
+}
+.sadim-resume-icon {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  object-fit: contain;
+  /* The globe for a page with no icon of its own, in the secondary ink */
+  color: var(--sadim-card-ink-secondary);
+}
 .sadim-resume button {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--sadim-space-2);
   inline-size: 100%;
   margin-inline: calc(-1 * var(--sadim-space-2));
@@ -552,10 +572,6 @@ body.sadim-image .sadim-card {
   unicode-bidi: plaintext;
   /* dir="auto" puts an English title's ellipsis at its end in the Arabic page; the line keeps the row's side */
   text-align: match-parent;
-}
-.sadim-resume .sadim-note {
-  flex: none;
-  white-space: nowrap;
 }
 
 /*

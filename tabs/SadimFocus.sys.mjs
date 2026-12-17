@@ -7,10 +7,22 @@
  * docs/research/2026-12-17-compact-focus-mode.md section 4). It replaces
  * compact mode. While sadim.focus.enabled is true, every window with a
  * toolbar gives the page the window: the tab strip or the sidebar hides and
- * the toolbar thins to one 32 px reading line that keeps back, reload, the
- * address, the main menu, a tab-count chip and a leave button (tabs/tabs.css,
- * "Focus mode"). The window's root gets [sadim-focus] while it is on and
- * [sadim-focus-grown] while the full frame is out over the page.
+ * the toolbar thins to one 24 px line (tabs/tabs.css, "Focus mode"). The
+ * window's root gets [sadim-focus] while it is on and [sadim-focus-grown]
+ * while the full frame is out over the page.
+ *
+ * - The compact line (owner, 2026-12-17, second round; initLine): at rest no
+ *   field, only the page's host, 12 px and centred, with the shield beside it
+ *   in the accent colour when something was blocked; the tab-count chip at the
+ *   line's start and the main menu at its end. Back and reload come in at the
+ *   start while the pointer is within 120 px of it or keyboard focus reaches
+ *   them ([sadim-focus-near]). A load draws a 1 px line along the bottom edge
+ *   in place of reload and stop ([sadim-focus-loading]). The page's title
+ *   shows for 2 s after a load, then gives way to the host
+ *   ([sadim-focus-title]). A click on the host, Ctrl+L, Alt+D, F6 or typing on
+ *   the new tab unfolds the field from the host to the line's width in 150 ms
+ *   with the address selected ([sadim-focus-unfolded]); Escape, leaving it or
+ *   going to a page folds it back.
  *
  * - Grow: the pointer resting on the line's empty space or address
  *   (sadim.focus.revealDelay, 200 ms; off with sadim.focus.revealOnLine),
@@ -38,16 +50,25 @@
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import {
   FOCUS_DELAYS,
+  FOCUS_LINE,
   PREFS,
   atRevealEdge,
   clampDelay,
   focusActive,
+  focusHost,
+  loadFraction,
+  nearLineStart,
 } from "moz-src:///browser/components/sadimtabs/SadimTabsModel.sys.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  SadimShield: "moz-src:///browser/components/sadimshield/SadimShield.sys.mjs",
   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
 });
+
+const HTML = "http://www.w3.org/1999/xhtml";
+const SHIELD = "chrome://browser/skin/sadim/privacy/shield-check.svg";
+const SHIELD_OFF = "chrome://browser/skin/sadim/privacy/shield-off.svg";
 
 export const FOCUS_KEY_ID = "key_sadimFocus";
 
@@ -105,6 +126,7 @@ export const SadimFocus = {
     this.addLineButtons(win);
     this.addMenuItems(win);
     this.initGrow(win);
+    this.initLine(win);
   },
 
   /** The chip at the line's start and the leave button beside the main menu; tabs.css shows them only in focus mode. */
@@ -244,10 +266,16 @@ export const SadimFocus = {
 
     // Resting on the line: its empty space and the address count, its buttons do not.
     navBar.addEventListener("mousemove", event => {
-      if (!this.active(win) || grown() || held || !bool(PREFS.focusRevealOnLine, true)) {
+      if (
+        !this.active(win) ||
+        grown() ||
+        held ||
+        root.hasAttribute("sadim-focus-unfolded") ||
+        !bool(PREFS.focusRevealOnLine, true)
+      ) {
         return;
       }
-      if (event.target.closest?.("toolbarbutton, #stop-reload-button, #PanelUI-button")) {
+      if (event.target.closest?.("toolbarbutton, #stop-reload-button, #PanelUI-button, #sadim-focus-host")) {
         win.clearTimeout(revealTimer);
         revealTimer = null;
       } else if (!revealTimer) {
@@ -390,6 +418,294 @@ export const SadimFocus = {
       { once: true }
     );
     update();
+  },
+
+  /**
+   * The compact line: the host and its shield, the load line, the title after a load, back and reload within reach,
+   * and the field unfolding from the host (see the top of this file). Nothing here reads a page: the address, title
+   * and load progress are the ones Firefox's own toolbar shows.
+   */
+  initLine(win) {
+    const doc = win.document;
+    const root = doc.documentElement;
+    const { gBrowser, gURLBar } = win;
+    const navBar = doc.getElementById("nav-bar");
+    const chip = doc.getElementById("sadim-focus-tabs");
+    const protections = doc.getElementById("tracking-protection-icon-box");
+    const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const host = doc.createElementNS(HTML, "button");
+    host.id = "sadim-focus-host";
+    host.type = "button";
+    doc.l10n.setAttributes(host, "sadim-focus-host");
+    const shield = doc.createElementNS(HTML, "img");
+    shield.className = "sadim-focus-shield";
+    shield.alt = "";
+    const words = doc.createElementNS(HTML, "span");
+    words.className = "sadim-focus-words";
+    const name = doc.createElementNS(HTML, "span");
+    name.className = "sadim-focus-name";
+    const title = doc.createElementNS(HTML, "span");
+    title.className = "sadim-focus-title";
+    title.dir = "auto";
+    words.append(name, title);
+    host.append(shield, words);
+    const load = doc.createElementNS(HTML, "div");
+    load.id = "sadim-focus-load";
+    navBar.append(host, load);
+
+    const grown = () => root.hasAttribute("sadim-focus-grown");
+    const unfolded = () => root.hasAttribute("sadim-focus-unfolded");
+    const quiet = () => host.hasAttribute("quiet");
+
+    // The host, or the field's own placeholder on the new tab, and the tab's title
+    const paint = () => {
+      const uri = gBrowser.currentURI;
+      let display = "";
+      try {
+        display = uri.displayHost;
+      } catch {}
+      const text = focusHost({ spec: uri.spec, scheme: uri.scheme, host: display });
+      host.toggleAttribute("quiet", !text);
+      name.textContent = text || gURLBar.inputField.placeholder || "";
+      // A host is Latin left to right in both languages, centred, so it never jumps; the placeholder follows its words.
+      name.dir = text ? "ltr" : "auto";
+      title.textContent = text ? gBrowser.selectedTab.label : "";
+      paintShield();
+    };
+
+    // The shield: SShield's count for this page, or Firefox's tracking protection on it, in the accent colour when
+    // either blocked something; the crossed shield when the user turned them off on this site.
+    const paintShield = () => {
+      const uri = gBrowser.currentURI;
+      const web = uri.schemeIs("http") || uri.schemeIs("https");
+      host.toggleAttribute("shield", web);
+      if (!web) {
+        host.removeAttribute("blocked");
+        return;
+      }
+      let blocked = !!protections?.hasAttribute("active");
+      let off = !!protections?.hasAttribute("hasException");
+      try {
+        if (lazy.SadimShield.active) {
+          const { counts } = lazy.SadimShield.record(gBrowser.selectedBrowser);
+          blocked ||= Object.values(counts).some(count => count > 0);
+          off ||= lazy.SadimShield.siteState(gBrowser.contentPrincipal).off;
+        }
+      } catch {}
+      host.toggleAttribute("blocked", blocked && !off);
+      shield.src = off ? SHIELD_OFF : SHIELD;
+    };
+
+    // The title for a while after a load, then the host
+    let titleTimer = null;
+    const showTitle = () => {
+      win.clearTimeout(titleTimer);
+      if (quiet() || !title.textContent) {
+        root.removeAttribute("sadim-focus-title");
+        return;
+      }
+      root.setAttribute("sadim-focus-title", "true");
+      titleTimer = win.setTimeout(() => root.removeAttribute("sadim-focus-title"), FOCUS_LINE.TITLE);
+    };
+
+    // The load line: drawn as far as the load has come, full at its end, then gone
+    let fraction = 0;
+    let loadTimer = null;
+    const drawLoad = () => root.style.setProperty("--sadim-focus-load", String(fraction));
+    const startLoad = () => {
+      win.clearTimeout(loadTimer);
+      fraction = loadFraction(0, 0, -1);
+      root.setAttribute("sadim-focus-loading", "true");
+      drawLoad();
+    };
+    const stopLoad = (instant = false) => {
+      win.clearTimeout(loadTimer);
+      const end = () => {
+        root.removeAttribute("sadim-focus-loading");
+        fraction = 0;
+        drawLoad();
+      };
+      if (instant || !root.hasAttribute("sadim-focus-loading")) {
+        end();
+        return;
+      }
+      fraction = 1;
+      drawLoad();
+      loadTimer = win.setTimeout(end, 200);
+    };
+
+    const { STATE_START, STATE_STOP, STATE_IS_NETWORK, LOCATION_CHANGE_SAME_DOCUMENT } = Ci.nsIWebProgressListener;
+    const listener = {
+      QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
+      onStateChange(webProgress, request, flags) {
+        if (!webProgress?.isTopLevel || !(flags & STATE_IS_NETWORK)) {
+          return;
+        }
+        if (flags & STATE_START) {
+          root.removeAttribute("sadim-focus-title");
+          startLoad();
+        } else if (flags & STATE_STOP) {
+          stopLoad();
+          paint();
+          showTitle();
+        }
+      },
+      onProgressChange(webProgress, request, curSelf, maxSelf, curTotal, maxTotal) {
+        if (webProgress?.isTopLevel && root.hasAttribute("sadim-focus-loading")) {
+          fraction = loadFraction(fraction, curTotal, maxTotal);
+          drawLoad();
+        }
+      },
+      onLocationChange(webProgress, request, location, flags) {
+        if (!webProgress?.isTopLevel) {
+          return;
+        }
+        paint();
+        if (!(flags & LOCATION_CHANGE_SAME_DOCUMENT) && !gURLBar.focused) {
+          fold();
+        }
+      },
+      onContentBlockingEvent() {
+        paintShield();
+      },
+    };
+    gBrowser.addProgressListener(listener);
+
+    const onTab = event => {
+      if (event.type == "TabSelect") {
+        win.clearTimeout(titleTimer);
+        root.removeAttribute("sadim-focus-title");
+        if (gBrowser.selectedTab.hasAttribute("busy")) {
+          startLoad();
+        } else {
+          stopLoad(true);
+        }
+        paint();
+      } else if (event.target == gBrowser.selectedTab) {
+        title.textContent = quiet() ? "" : gBrowser.selectedTab.label;
+      }
+    };
+    gBrowser.tabContainer.addEventListener("TabSelect", onTab);
+    gBrowser.tabContainer.addEventListener("TabAttrModified", onTab);
+
+    const shieldCounted = (subject, topic, browserId) => {
+      if (browserId == String(gBrowser.selectedBrowser.browserId)) {
+        paintShield();
+      }
+    };
+    Services.obs.addObserver(shieldCounted, "sadim-shield-counted");
+    const protectionsChanged = new win.MutationObserver(paintShield);
+    if (protections) {
+      protectionsChanged.observe(protections, { attributes: true, attributeFilter: ["active", "hasException"] });
+    }
+
+    // Unfold: the field grows from where the host sits to the line's width, the address selected by whoever focused
+    // it. Clip only, so the field is laid out once at its full width (docs/design/SYSTEM.md section 5.7).
+    const unfold = () => {
+      if (!this.active(win) || grown() || unfolded()) {
+        return;
+      }
+      const from = host.getBoundingClientRect();
+      root.setAttribute("sadim-focus-unfolded", "opening");
+      win.requestAnimationFrame(() => {
+        if (!unfolded()) {
+          return;
+        }
+        root.setAttribute("sadim-focus-unfolded", "true");
+        if (reduced.matches || !from.width) {
+          return;
+        }
+        const to = doc.getElementById("urlbar-container").getBoundingClientRect();
+        const left = Math.max(0, from.left - to.left);
+        const right = Math.max(0, to.right - from.right);
+        gURLBar.animate(
+          [
+            { clipPath: `inset(0 ${right}px 0 ${left}px round 4px)` },
+            { clipPath: "inset(0 0 0 0 round 4px)" },
+          ],
+          { duration: FOCUS_LINE.UNFOLD, easing: "cubic-bezier(0, 0, 0, 1)" }
+        );
+      });
+    };
+    const fold = () => {
+      root.removeAttribute("sadim-focus-unfolded");
+    };
+
+    host.addEventListener("click", () => {
+      unfold();
+      gURLBar.focus();
+      gURLBar.select();
+    });
+    const input = gURLBar.inputField;
+    // Focus from a click or a key unfolds; the focus Firefox gives the field on a new tab waits for the first key.
+    input.addEventListener("focus", () => {
+      if (!quiet()) {
+        unfold();
+      }
+    });
+    input.addEventListener("input", unfold);
+    input.addEventListener("blur", fold);
+
+    win.addEventListener(
+      "keydown",
+      event => {
+        if (!this.active(win)) {
+          return;
+        }
+        const mac = AppConstants.platform == "macosx";
+        const accel = mac ? event.metaKey : event.ctrlKey;
+        const focusKey =
+          event.key == "F6" ||
+          (accel && !event.altKey && !event.shiftKey && event.code == "KeyL") ||
+          (!mac && event.altKey && !event.ctrlKey && !event.shiftKey && event.code == "KeyD");
+        if (focusKey) {
+          // After Firefox has focused and selected the field
+          win.setTimeout(() => gURLBar.focused && unfold(), 0);
+        } else if (event.key == "Escape" && unfolded()) {
+          win.setTimeout(() => {
+            if (unfolded()) {
+              gURLBar.handleRevert();
+              fold();
+              gBrowser.selectedBrowser.focus();
+            }
+          }, 0);
+        }
+      },
+      { capture: true }
+    );
+
+    // Back and reload within reach of the line's start
+    const near = value => root.toggleAttribute("sadim-focus-near", value);
+    win.addEventListener(
+      "mousemove",
+      event => {
+        if (!this.active(win) || grown()) {
+          return;
+        }
+        const box = win.windowUtils.getBoundsWithoutFlushing(chip);
+        near(nearLineStart({ x: event.clientX, y: event.clientY }, box));
+      },
+      { capture: true, passive: true }
+    );
+    doc.addEventListener("mouseout", event => {
+      if (!event.relatedTarget) {
+        near(false);
+      }
+    });
+
+    win.addEventListener(
+      "unload",
+      () => {
+        win.clearTimeout(titleTimer);
+        win.clearTimeout(loadTimer);
+        gBrowser.removeProgressListener(listener);
+        Services.obs.removeObserver(shieldCounted, "sadim-shield-counted");
+        protectionsChanged.disconnect();
+      },
+      { once: true }
+    );
+    paint();
   },
 
   /**

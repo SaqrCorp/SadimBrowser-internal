@@ -324,3 +324,66 @@ export function atRevealEdge(clientX, width, { rtl, positionEnd, edge = 4 }) {
   const atLeft = rtl === positionEnd;
   return atLeft ? clientX <= edge : clientX >= width - 1 - edge;
 }
+
+/**
+ * Focus mode's compact line (owner, 2026-12-17, second round; .agents/memory/focus-mode.md): 24 px high; back and
+ * reload come in when the pointer is within REACH px of the line's start; the field unfolds from the host in UNFOLD ms;
+ * the page's title shows for TITLE ms after a load, then gives way to the host.
+ */
+export const FOCUS_LINE = Object.freeze({ HEIGHT: 24, REACH: 120, UNFOLD: 150, TITLE: 2000 });
+
+/** Pages the resting line names by nothing: the new tab and blank pages, where it shows the field's placeholder. */
+const QUIET_PAGES = new Set(["about:blank", "about:home", "about:newtab", "about:privatebrowsing"]);
+
+/**
+ * What the resting line shows for a page: a web page's host without "www.", a file's name, an about: page without
+ * its query, or "" for the new tab and blank pages. The host is the display form Firefox already chose (IDN rules
+ * applied), passed in, so nothing here decodes a hostname.
+ *
+ * @param {{spec: string, scheme: string, host?: string}} uri
+ * @returns {string}
+ */
+export function focusHost({ spec, scheme, host = "" }) {
+  if (scheme == "http" || scheme == "https") {
+    return host.replace(/^www\./i, "");
+  }
+  const plain = spec.split(/[?#]/)[0];
+  if (scheme == "about") {
+    return QUIET_PAGES.has(plain.toLowerCase()) ? "" : plain;
+  }
+  if (scheme == "file") {
+    const name = plain.replace(/\/+$/, "").split("/").pop();
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      return name;
+    }
+  }
+  return host || plain;
+}
+
+/**
+ * Whether the pointer is within reach of the line's start, where back and reload come in: its distance to the box
+ * (the chip and the place they take) is at most reach px.
+ *
+ * @param {{x: number, y: number}} point
+ * @param {{left: number, right: number, top: number, bottom: number}} box
+ */
+export function nearLineStart({ x, y }, { left, right, top, bottom }, reach = FOCUS_LINE.REACH) {
+  const dx = Math.max(left - x, 0, x - right);
+  const dy = Math.max(top - y, 0, y - bottom);
+  return Math.hypot(dx, dy) <= reach;
+}
+
+/**
+ * How far the load line is drawn, 0 to 1: the share of the page's bytes Gecko has, never going back, a tenth at the
+ * start so the line shows at once, and short of the end until the load stops.
+ *
+ * @param {number} previous The fraction drawn so far.
+ * @param {number} current Bytes so far.
+ * @param {number} total Bytes expected, or 0 or less when unknown.
+ */
+export function loadFraction(previous, current, total) {
+  const share = total > 0 ? Math.min(current / total, 1) : 0;
+  return Math.min(0.9, Math.max(previous, 0.1, share * 0.9));
+}

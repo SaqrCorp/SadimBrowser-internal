@@ -62,39 +62,31 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 /*
- * IBM Plex Sans Arabic's letter body (ه, ص, م: 410 units) is 0.77 of Sora's x-height (534 units), so at one font
- * size Arabic would read a size smaller. size-adjust: 130% makes the two equal; the ascent and descent are set so
- * the line box stays Sora's (0.97 and 0.29 of the size, after the 130%), and rows keep their height in Arabic.
+ * IBM Plex Sans Arabic at 14 px where the frame's size is 13 px (size-adjust: 108%), with the font's own ascent and
+ * descent. The earlier 130% with the line box cut to Sora's (ascent 75%, descent 22%) clipped every label and field
+ * at the line box: the hamza on alef read as a madda («آو آدخل», «آغلِق») and the dots under final yeh and the
+ * tanwin under «حاوٍ» were cut (the first real build, 2026-12-17). Plex at 14 px keeps every mark in a 21 px line.
  */
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-weight: 400;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
-  size-adjust: 130%;
-  ascent-override: 75%;
-  descent-override: 22%;
-  line-gap-override: 0%;
+  size-adjust: 108%;
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-weight: 500;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
-  size-adjust: 130%;
-  ascent-override: 75%;
-  descent-override: 22%;
-  line-gap-override: 0%;
+  size-adjust: 108%;
 }
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-weight: 600 700;
   src: url("chrome://global/skin/sadim/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC;
-  size-adjust: 130%;
-  ascent-override: 75%;
-  descent-override: 22%;
-  line-gap-override: 0%;
+  size-adjust: 108%;
 }
 
 /* Type tokens, in every theme and contrast mode: the face is not a colour */

@@ -50,6 +50,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+// Where you left off's page icons: 32 px for a 16 px icon on a 2x screen, at most 24 KB each as a data: address.
+const RESUME_ICON_SIZE = 32;
+const RESUME_ICON_BYTES = 24 * 1024;
+
 const ACTION = "SADIM_HOME";
 const STATE = "SADIM_HOME_STATE";
 const CITIES_URL = "resource://newtab/data/sadim/cities.json";
@@ -447,7 +451,22 @@ export class SadimHomeFeed {
     });
     const items = resumeItems({ later, closed, visited });
     this.resumeSources = new Map(items.map(item => [item.id, item.source]));
-    return items.map(({ source, ...item }) => item);
+    const icons = await Promise.all(items.map(item => this.pageIcon(item.source.url)));
+    return items.map(({ source, ...item }, i) => ({ ...item, icon: icons[i] }));
+  }
+
+  /**
+   * A page's icon as Places keeps it, a data: address of at most RESUME_ICON_BYTES, or null. Read on the device from
+   * the icons Firefox saved when the page loaded; nothing is fetched.
+   */
+  async pageIcon(url) {
+    try {
+      const icon = await lazy.PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(url), RESUME_ICON_SIZE);
+      const data = icon?.dataURI?.spec;
+      return data && data.length <= RESUME_ICON_BYTES ? data : null;
+    } catch {
+      return null;
+    }
   }
 
   /**

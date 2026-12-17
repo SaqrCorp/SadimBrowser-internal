@@ -124,35 +124,44 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Focus mode (SadimFocus.sys.mjs, .agents/memory/focus-mode.md): the page gets the window. The toolbar thins to the
- * reading line, Firefox's compact density on the toolbar alone (about 32 px), keeping back, reload, the address
- * between its springs, downloads, the tab-count chip, the leave button and the main menu; the tab strip or the sidebar
- * hides. Growing ([sadim-focus-grown]) shows the rest of the toolbar and brings the tab strip or the sidebar over the
+ * Focus mode (SadimFocus.sys.mjs, .agents/memory/focus-mode.md): the page gets the window. The toolbar thins to one
+ * 24 px line; the tab strip or the sidebar hides. At rest the line has no field: the page's host, 12 px and centred,
+ * with its shield, the tab-count chip at the start, the leave button and the main menu at the end, downloads only
+ * while one runs; back and reload come in at the start when the pointer or keyboard focus is near
+ * ([sadim-focus-near]), a load is a 1 px accent line along the bottom edge, and the field unfolds from the host
+ * ([sadim-focus-unfolded]). Growing ([sadim-focus-grown]) shows the rest of the toolbar and brings the tab strip or the sidebar over the
  * page, never resizing it: the tab strip under the line, the sidebar from its edge. Motion (SYSTEM.md section 5.3):
  * in 200 ms with --ease-enter, out 150 ms with --ease-exit, opacity and 4 px for the tab strip, position for the
  * sidebar; instant with reduced motion.
  * ------------------------------------------------------------------------------------------------------------ */
 
 #sadim-focus-tabs,
-#sadim-focus-leave {
+#sadim-focus-leave,
+#sadim-focus-host,
+#sadim-focus-load {
   display: none;
 }
 
 :root[sadim-focus] {
   /* Set by SadimTabs.sys.mjs from the sidebar's and the toolbar's sizes; the fallbacks hold until it runs. */
   --sadim-sidebar-inline-size: var(--sadim-sidebar-width, 248px);
-  --sadim-toolbox-block-size: var(--sadim-toolbox-height, 32px);
+  --sadim-toolbox-block-size: var(--sadim-toolbox-height, 24px);
 
   /* On the root, where Firefox works out the address bar's inner sizes from it (urlbar-searchbar.css) */
-  --urlbar-min-height: max(28px, 1.4em);
+  --urlbar-min-height: 22px;
 
+  /* The 24 px line: 16 px icons with 4 px round them, the field 22 px */
   #nav-bar {
-    --toolbarbutton-padding-inner: var(--toolbarbutton-padding-inner-compact);
-    --toolbarbutton-inner-padding: 6px;
+    --toolbarbutton-padding-inner: 4px;
+    --toolbarbutton-padding-outer: 1px;
+    block-size: 24px;
+    min-block-size: 0;
+    padding-block: 0;
   }
 
   #urlbar-container {
-    padding-block: 2px;
+    min-block-size: 0;
+    padding-block: 1px;
   }
 
   #sadim-focus-tabs,
@@ -168,6 +177,202 @@
 
     #page-action-buttons {
       display: none;
+    }
+
+    /* Downloads only while one runs or has just finished */
+    #downloads-button:not([progress], [attention]) {
+      display: none;
+    }
+
+    /* Back and reload wait at the line's start, 1 px wide so the keyboard still reaches them, and come in near it */
+    :is(#back-button, #stop-reload-button) {
+      box-sizing: border-box;
+      max-inline-size: 1px;
+      margin-inline-end: -1px;
+      overflow: clip;
+      opacity: 0;
+      translate: -6px 0;
+      pointer-events: none;
+
+      &:-moz-locale-dir(rtl) {
+        translate: 6px 0;
+      }
+    }
+
+    &[sadim-focus-near],
+    #nav-bar:has(:is(#back-button, #reload-button, #stop-button):focus-visible) {
+      :is(#back-button, #stop-reload-button) {
+        max-inline-size: 48px;
+        margin-inline-end: 0;
+        opacity: 1;
+        translate: 0 0;
+        pointer-events: auto;
+      }
+    }
+
+    /* The load line takes the place of reload and stop while a page loads */
+    &[sadim-focus-loading] #stop-reload-button {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :is(#back-button, #stop-reload-button) {
+        /* Opacity and 6 px only: their room opens at once, so the line is laid out once, not every frame */
+        transition: opacity 150ms cubic-bezier(0.3, 0, 1, 1), translate 150ms cubic-bezier(0.3, 0, 1, 1);
+      }
+
+      &[sadim-focus-near] :is(#back-button, #stop-reload-button) {
+        transition-timing-function: cubic-bezier(0, 0, 0, 1);
+      }
+    }
+  }
+
+  /* At rest the field is out of sight and the host stands where it was; it unfolds from there */
+  &:not([sadim-focus-grown], [sadim-focus-unfolded]) {
+    #urlbar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #sadim-focus-host {
+      display: flex;
+    }
+  }
+
+  /* Unfolded, the field takes the line between the chip and the menu */
+  &[sadim-focus-unfolded]:not([sadim-focus-grown]) {
+    #nav-bar-customization-target > toolbarspring {
+      display: none;
+    }
+
+    #urlbar-container {
+      flex: 1;
+      max-inline-size: none;
+    }
+
+    &[sadim-focus-unfolded="opening"] #urlbar {
+      opacity: 0;
+    }
+  }
+
+  /* The host: no field, no border, a soft fill on hover */
+  #sadim-focus-host {
+    appearance: none;
+    position: absolute;
+    inset-block: 2px;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: fit-content;
+    max-inline-size: 50%;
+    align-items: center;
+    gap: var(--space-xsmall);
+    padding-block: 0;
+    padding-inline: var(--space-small);
+    border: none;
+    border-radius: var(--toolbarbutton-border-radius);
+    background: none;
+    color: var(--toolbar-color, var(--toolbox-text-color));
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+
+    &:hover {
+      background-color: var(--toolbarbutton-hover-background);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: var(--focus-outline-inset);
+    }
+
+    &[quiet] {
+      color: var(--toolbar-field-text-color, currentColor);
+      opacity: 0.7;
+    }
+
+    &:not([shield]) > .sadim-focus-shield {
+      display: none;
+    }
+  }
+
+  .sadim-focus-shield {
+    flex: none;
+    inline-size: 14px;
+    block-size: 14px;
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+    fill-opacity: 0.7;
+
+    #sadim-focus-host[blocked] > & {
+      fill: var(--sadim-accent);
+      fill-opacity: 1;
+    }
+  }
+
+  /* The host and the title in one place, the title for a while after a load (SadimFocus.sys.mjs) */
+  .sadim-focus-words {
+    display: grid;
+    min-inline-size: 0;
+
+    > span {
+      grid-area: 1 / 1;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+  }
+
+  /* Latin left to right in both languages, isolated so an Arabic window centres it the same way */
+  .sadim-focus-name {
+    unicode-bidi: isolate;
+  }
+
+  .sadim-focus-title {
+    opacity: 0;
+  }
+
+  &[sadim-focus-title] {
+    .sadim-focus-title {
+      opacity: 1;
+    }
+
+    .sadim-focus-name {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sadim-focus-words > span {
+      transition: opacity 200ms linear;
+    }
+  }
+
+  /* The load line: 1 px along the bottom edge in the accent, drawn from the line's start */
+  #sadim-focus-load {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 1px;
+    background-color: var(--sadim-accent);
+    transform-origin: left;
+    scale: var(--sadim-focus-load, 0) 1;
+    pointer-events: none;
+
+    &:-moz-locale-dir(rtl) {
+      transform-origin: right;
+    }
+  }
+
+  &[sadim-focus-loading]:not([sadim-focus-grown]) #sadim-focus-load {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #sadim-focus-load {
+      transition: scale 200ms cubic-bezier(0, 0, 0, 1);
     }
   }
 

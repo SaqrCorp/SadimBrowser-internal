@@ -160,7 +160,7 @@ test("Where you left off: on the device, ids only, never in a private or Tor win
   // The page sends back an id; the feed opens what it listed, never an address from the page
   assert.match(page, /send\(\{ kind: "resume", id: item\.id \}\)/);
   assert.doesNotMatch(page, /item\.url/);
-  assert.match(feed, /return items\.map\(\(\{ source, \.\.\.item \}\) => item\);/);
+  assert.match(feed, /return items\.map\(\(\{ source, \.\.\.item \}, i\) => \(\{ \.\.\.item, icon: icons\[i\] \}\)\);/);
   assert.match(feed, /const source = typeof id === "string" && this\.resumeSources\.get\(id\);/);
   // The week's history fills the card: no page a window has open, opened in the new tab's own tab.
   assert.match(feed, /const visited = await this\.recentlyVisited\(/);
@@ -173,6 +173,11 @@ test("Where you left off: on the device, ids only, never in a private or Tor win
   assert.match(page, /if \(!items\.length \|\| state\.private\) \{\s*return null;/);
   // One line per page, cut with an ellipsis, so the card keeps the row's height in both languages
   assert.match(css, /\.sadim-resume-title \{[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
+  // The title has the row's width: no time at its end, the page's icon before it, from Places on the device
+  assert.match(page, /resumeRows\(items, item =>/);
+  assert.match(page, /: when\(item\.at\)\)\)\.flatMap\(/);
+  assert.match(page, /el\("img", \{ class: "sadim-resume-icon", src: item\.icon, alt: "" \}\)/);
+  assert.match(feed, /PlacesUtils\.favicons\.getFaviconForPage\(/);
   assert.match(page, /toggle\("sadim-toggle-resume"/);
 });
 

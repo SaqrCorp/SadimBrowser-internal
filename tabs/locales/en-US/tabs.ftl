@@ -59,6 +59,9 @@ sadim-focus-hint-leave =
     .label = Leave focus mode
 sadim-focus-hint-close =
     .label = Close
+# The site's name on the focus line; a click shows the full address, selected, to edit.
+sadim-focus-host =
+    .title = Edit the address
 
 ## The spaces switcher at the bottom of the sidebar
 

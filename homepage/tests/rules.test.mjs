@@ -22,6 +22,8 @@ import {
   isValidSetting,
   layoutOf,
   resumeItems,
+  resumeRows,
+  resumeWhen,
   RESUME_VISITED_DAYS,
   over,
   surfaceOver,
@@ -348,4 +350,20 @@ test("the picture of the day is asked for at the screen's width, never wider tha
   }
   assert.equal(new URL(potdQueryURL("2026-12-11", potdWidth(1366))).searchParams.get("iiurlwidth"), "1280");
   assert.equal(new URL(potdQueryURL("2026-12-11")).searchParams.get("iiurlwidth"), "1920");
+});
+
+test("Where you left off shows when a row was only where it changes from the row above", () => {
+  const items = [{ at: 1 }, { at: 1 }, { at: 2 }, { at: 2 }];
+  const rows = resumeRows(items, item => `t${item.at}`);
+  assert.deepEqual(rows.map(row => row.label), ["t1", null, "t2", null]);
+  assert.deepEqual(rows.map(row => row.item), items);
+  assert.deepEqual(resumeRows([], () => "x"), []);
+});
+
+test("Where you left off groups by this hour, then by calendar day", () => {
+  const now = new Date(2026, 11, 17, 15, 0).getTime();
+  assert.deepEqual(resumeWhen(now - 59 * 60000, now), [0, "hour"]);
+  assert.deepEqual(resumeWhen(new Date(2026, 11, 17, 0, 5).getTime(), now), [-0, "day"]);
+  assert.deepEqual(resumeWhen(new Date(2026, 11, 16, 23, 59).getTime(), now), [-1, "day"]);
+  assert.deepEqual(resumeWhen(new Date(2026, 11, 14, 9, 0).getTime(), now), [-3, "day"]);
 });

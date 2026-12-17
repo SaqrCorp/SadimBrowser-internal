@@ -95,6 +95,11 @@ pref("browser.preferences.aiControls", false);
 // and the site answers in Arabic or English.
 pref("app.update.url.manual", "https://sadimbrowser.sqr.workers.dev/download/?lang=%LOCALE%");
 pref("app.update.url.details", "https://sadimbrowser.sqr.workers.dev/update-log/?lang=%LOCALE%");
+// Help links (Settings' "Sadim support", every "Learn more", the Help menu) go to
+// Saqr Tech's Community, not Mozilla's Firefox help: Sadim has no help pages yet.
+// Firefox adds the topic to this address. English here; SadimHelp.sys.mjs
+// (features/) puts the Arabic Community first for an Arabic interface.
+pref("app.support.baseURL", "https://community.saqrcorp.tech/en/?topic=");
 pref("app.update.interval", 21600);
 pref("app.update.promptWaitTime", 691200);
 pref("app.update.checkInstallTime.days", 63);

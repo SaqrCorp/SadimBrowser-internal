@@ -170,3 +170,31 @@ test('the glass frame shows the new tab picture, only one saved in the profile o
   assert.equal(framePictureOf({ background: 'sadim', image: saved }), BUILT_IN_PICTURE);
   assert.equal(framePictureOf({ background: 'plain', image: saved }), '');
 });
+
+test("focus mode's compact line: the host only, the reach of back and reload, the load line", async () => {
+  const { FOCUS_LINE, focusHost, nearLineStart, loadFraction } = await import('../SadimTabsModel.sys.mjs');
+  assert.deepEqual({ ...FOCUS_LINE }, { HEIGHT: 24, REACH: 120, UNFOLD: 150, TITLE: 2000 });
+
+  const web = (spec, host) => ({ spec, scheme: new URL(spec).protocol.slice(0, -1), host });
+  assert.equal(focusHost(web('https://www.example.com/a?b#c', 'www.example.com')), 'example.com');
+  assert.equal(focusHost(web('http://ar.wikipedia.org/wiki/x', 'ar.wikipedia.org')), 'ar.wikipedia.org');
+  assert.equal(focusHost(web('https://wwwfoo.org/', 'wwwfoo.org')), 'wwwfoo.org');
+  assert.equal(focusHost({ spec: 'about:newtab', scheme: 'about' }), '');
+  assert.equal(focusHost({ spec: 'about:home', scheme: 'about' }), '');
+  assert.equal(focusHost({ spec: 'about:preferences#general', scheme: 'about' }), 'about:preferences');
+  assert.equal(focusHost({ spec: 'file:///home/a/My%20notes.html', scheme: 'file' }), 'My notes.html');
+  assert.equal(focusHost({ spec: 'file:///home/a/bad%E0.html', scheme: 'file' }), 'bad%E0.html');
+
+  const chip = { left: 10, right: 60, top: 0, bottom: 24 };
+  assert.equal(nearLineStart({ x: 30, y: 12 }, chip), true);
+  assert.equal(nearLineStart({ x: 180, y: 12 }, chip), true);
+  assert.equal(nearLineStart({ x: 181, y: 12 }, chip), false);
+  assert.equal(nearLineStart({ x: 60, y: 144 }, chip), true);
+  assert.equal(nearLineStart({ x: 150, y: 120 }, chip), false);
+  assert.equal(FOCUS_LINE.REACH, 120);
+
+  assert.equal(loadFraction(0, 0, -1), 0.1);
+  assert.equal(loadFraction(0.1, 50, 100), 0.45);
+  assert.equal(loadFraction(0.45, 10, 100), 0.45);
+  assert.equal(loadFraction(0.5, 100, 100), 0.9);
+});

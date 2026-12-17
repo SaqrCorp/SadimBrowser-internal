@@ -194,7 +194,8 @@ for (const name of [
 /**
  * The home page's icons (homepage/, the new tab's blocks), in currentColor for CSS masks: the customise button, the
  * cards' headings (Today, privacy, Where you left off, Headlines), the weather conditions, the picture's info button, the qibla needle,
- * the Headlines offer's hide button and the Shortcuts and News switches' chevron. Sorted by name.
+ * the Headlines offer's hide button, the Shortcuts and News switches' chevron and the page icon Where you left off
+ * shows for a page with none. Sorted by name.
  */
 const HOME_ICONS = [
   'book-open-text',
@@ -207,6 +208,7 @@ const HOME_ICONS = [
   'cloud-rain',
   'cloud-snow',
   'cloud-sun',
+  'globe',
   'info',
   'moon',
   'navigation-2',
