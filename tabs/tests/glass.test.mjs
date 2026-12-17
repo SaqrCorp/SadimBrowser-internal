@@ -72,6 +72,10 @@ test('the picture layer is the only blur, and it goes flat without transparency'
   const guards = tabs.match(/@media not \(\(forced-colors\) or \(prefers-contrast\) or \(prefers-reduced-transparency: reduce\)\)/g) || [];
   assert.equal(guards.length, 1);
   assert.match(tabs, /#sadim-frame-picture \{\s*display: none;\s*\}/);
+  // The glass frame makes the sidebar transparent and outranks focus mode's opaque fill, so it stays out of focus mode
+  const glass = tabs.match(/:root\[sadim-frame-picture\]:not\(([^)]*)\)/);
+  assert.ok(glass && glass[1].split(',').map((s) => s.trim()).includes('[sadim-focus]'), 'glass excludes focus mode');
+  assert.match(tabs, /:root\[sadim-focus\]:has\(#sidebar-container:not\(\[hidden\]\)\) \{\s*#sidebar-container \{[^}]*background-color: var\(--toolbox-background-color\);/);
   // Logical properties only
   assert.doesNotMatch(tabs, /(margin|padding|border)-(left|right)\b|\b(left|right):/);
 });

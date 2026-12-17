@@ -74,7 +74,8 @@
  * tab's picture of the day. SadimTabs.sys.mjs puts the picture in #sadim-frame-picture at the back of the body and
  * sets [sadim-frame-picture] while there is one (none in a private window or with a plain new tab). The box draws
  * the frame's glass tone over the picture and blurs both once, so the toolbar and the sidebar over it stay clear and
- * need no blur of their own. A user theme, high contrast and reduced transparency keep the flat frame.
+ * need no blur of their own. A user theme, high contrast and reduced transparency keep the flat frame, and so does
+ * focus mode, whose sidebar comes in over the page and must stay opaque (the first real build, 2026-12-17).
  * ------------------------------------------------------------------------------------------------------------ */
 
 #sadim-frame-picture {
@@ -83,7 +84,7 @@
 
 @media -moz-pref("sidebar.verticalTabs") {
   @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
-    :root[sadim-frame-picture]:not([lwtheme], [customizing], [inFullscreen], [inDOMFullscreen], [chromehidden~="toolbar"]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden])) {
+    :root[sadim-frame-picture]:not([sadim-focus], [lwtheme], [customizing], [inFullscreen], [inDOMFullscreen], [chromehidden~="toolbar"]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden])) {
       /* Muted text on glass, 4.5:1 over a black or a white picture (tabs/tests/glass.test.mjs) */
       --sadim-text-muted: var(--sadim-glass-text-muted);
 
