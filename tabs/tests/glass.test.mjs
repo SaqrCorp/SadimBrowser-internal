@@ -65,11 +65,12 @@ test('glass is translucent with a thin light line, and no shadow anywhere in the
   assert.doesNotMatch(tabs.replace('--tab-box-shadow: none;', ''), /box-shadow|text-shadow|gradient\(|@keyframes/);
 });
 
-test('the picture layer and the focus mode sidebar are the only blurs, and each goes flat without transparency', () => {
+test('the picture layer is the only blur, and it goes flat without transparency', () => {
+  // Focus mode's sidebar over the page is opaque: Gecko does not blur a content process's page under a backdrop-filter.
   const blurs = [...tabs.matchAll(/(backdrop-filter|filter): blur\(([^)]+)\)/g)].map((m) => `${m[1]} ${m[2]}`);
-  assert.deepEqual(blurs, ['filter var(--sadim-glass-blur', 'backdrop-filter var(--sadim-glass-blur']);
+  assert.deepEqual(blurs, ['filter var(--sadim-glass-blur']);
   const guards = tabs.match(/@media not \(\(forced-colors\) or \(prefers-contrast\) or \(prefers-reduced-transparency: reduce\)\)/g) || [];
-  assert.equal(guards.length, 2);
+  assert.equal(guards.length, 1);
   assert.match(tabs, /#sadim-frame-picture \{\s*display: none;\s*\}/);
   // Logical properties only
   assert.doesNotMatch(tabs, /(margin|padding|border)-(left|right)\b|\b(left|right):/);

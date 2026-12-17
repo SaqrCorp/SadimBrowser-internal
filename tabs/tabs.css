@@ -265,7 +265,9 @@
     position: fixed;
     inset-block: var(--sadim-toolbox-block-size) 0;
     inset-inline-start: 0;
-    /* Over the page, under the toolbox, so the tab strip hanging from the line covers the launcher's top */
+    /* Opaque, not glass: Gecko does not blur a page drawn by a content process under a backdrop-filter, so glass
+     * here let the page's text show through the tabs (the first real build, 2026-12-17). Over the page, under the
+     * toolbox, so the tab strip hanging from the line covers the launcher's top. */
     z-index: var(--browser-area-z-index-sidebar-splitter);
     background-color: var(--toolbox-background-color);
     border-inline-end: 1px solid var(--chrome-content-separator-color, var(--border-color-deemphasized));
@@ -282,14 +284,6 @@
     /* The launcher of the horizontal layout comes in under the tab strip hanging from the line (SadimFocus.sys.mjs) */
     @media not -moz-pref("sidebar.verticalTabs") {
       inset-block-start: calc(var(--sadim-toolbox-block-size) + var(--sadim-focus-strip-height, 0px));
-    }
-  }
-
-  /* Over the page the sidebar is glass too, blurring the page under it. */
-  &[sadim-frame-picture]:not([lwtheme]) #sidebar-container {
-    @media not ((forced-colors) or (prefers-contrast) or (prefers-reduced-transparency: reduce)) {
-      background-color: var(--sadim-glass);
-      backdrop-filter: blur(var(--sadim-glass-blur)) saturate(1.5);
     }
   }
 
