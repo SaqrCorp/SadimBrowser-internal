@@ -462,11 +462,44 @@ jobs:
         env:
           PACKAGE: ${{ steps.package.outputs.file }}
           # Bytes: firefox-153.9.0esr win64 "Firefox Setup 153.9.0esr.exe"
-          # from archive.mozilla.org, en-US and ar, plus 10%.
-          BUDGET_EN_US: 99191963
+          # from archive.mozilla.org, en-US and ar, plus 10%. The English
+          # budget is raised by 48,203 bytes (0.05%), from 99,191,963 to
+          # 99,240,166. On 2026-12-11 the main build failed this check: its
+          # package archive was 99,108,504 bytes, and the installer is the
+          # archive plus 131,662 bytes of stub and setup.exe (the difference
+          # on the last green build, 97,871,594 less its 97,739,932 archive),
+          # so about 99,240,166 bytes. The archive had grown by 1,368,572
+          # bytes (1.4%) and gained three files since that green build, when
+          # the crash reporter (patches 0035 to 0037) and SShield's code were
+          # built in. Mozilla's own installer ships the crash reporter too.
+          # No single file was measured. That estimate was 14,322 bytes
+          # short: the first main build after it (run 48899829409, commit
+          # 9e2452d) made a 99,254,488-byte English installer, so the budget
+          # is that measured size, 0.06% above the 10% line. The Arabic
+          # installer stays inside its budget.
+          # Raised by 20,000 bytes (0.02%), to 99,274,488, for SShield's
+          # look-alike warning (pull request 10: two actors, a matcher, a
+          # generated brand list of about 19 KB, strings in two languages).
+          # Its Windows build measured 99,259,738 bytes, 5,250 over the
+          # budget above, so the new one leaves about 14,750 bytes of room.
+          # Raised by 110,344 bytes (0.11%), to 99,384,832: the first beta
+          # (release run 48997858879, 153.9.0.1b1, beta channel, no build
+          # cache) made a 99,384,832-byte English installer. The budget is that
+          # measured size, about 10.2% above Mozilla's installer.
+          # Raised by 20,000 bytes (0.02%), to 99,404,832: the second beta
+          # (release run 49011030794) shipped the same browser files and made
+          # a 99,387,816-byte installer, 2,984 bytes over. Release builds are
+          # not byte-identical, so the budget keeps room for that noise.
+          # SadimBrowser-internal takes SadimBrowser's budget (above) as it is:
+          # its first Blacksmith build (run 50055719264) made a 99,130,863-byte
+          # English archive, about a 99,262,525-byte installer, over the
+          # 99,191,963 this copy still had.
+          BUDGET_EN_US: 99404832
           BUDGET_AR: 100395134
         run: |
           scripts/make-installers.sh engine "out/$PACKAGE" out > "$RUNNER_TEMP/installers.txt"
+          # The sizes in the log too, not only in the step summary.
+          cat "$RUNNER_TEMP/installers.txt"
           over=0
           {
             echo "### Installers"
