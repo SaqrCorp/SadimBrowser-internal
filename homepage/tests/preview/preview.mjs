@@ -4,12 +4,17 @@
 
 // Stands in for what Firefox gives SadimHome.mjs: document.l10n with the strings from homepage/locales/, the
 // RPMSendAsyncMessage and RPMAddMessageListener channel, and SadimHomeFeed's answer, here a fixed state from the
-// address: ?lang=en|ar&theme=light|dark&state=default|full.
+// address: ?lang=en|ar&theme=light|dark&state=default|sample|full.
+//   default: what a fresh profile shows: Today and the Headlines offer (no stats, nothing to resume yet).
+//   sample: the privacy stats and Where you left off with sample data, and the Headlines offer.
+//   full: the same with Headlines on.
 
 const query = new URLSearchParams(location.search);
 const lang = query.get("lang") === "ar" ? "ar" : "en";
 const dark = query.get("theme") === "dark";
-const full = query.get("state") === "full";
+const shown = query.get("state") ?? "default";
+const full = shown === "full";
+const sample = shown === "sample" || full;
 const ar = lang === "ar";
 const root = document.documentElement;
 root.lang = ar ? "ar" : "en-US";
@@ -55,15 +60,29 @@ const stories = ar
       { title: "Arabic fonts get better hinting in browsers", url: "https://example.com/2", site: "BBC News" },
       { title: "Tea season starts early in the Nilgiri hills", url: "https://example.com/3", site: "The Hindu" },
     ];
+// Where you left off, as the feed sends it (SadimHomeRules.mjs resumeItems): newest first, no address.
+const hours = n => Date.now() - n * 3600000;
+const resume = ar
+  ? [
+      { id: "later-0", kind: "later", title: "مترو القاهرة", host: "ar.wikipedia.org", at: hours(1) },
+      { id: "closed-1", kind: "closed", title: "IBM Plex Sans Arabic: designing for two scripts", host: "www.youtube.com", at: hours(2) },
+      { id: "closed-2", kind: "closed", title: "الخصائص المنطقية في CSS", host: "developer.mozilla.org", at: hours(26) },
+    ]
+  : [
+      { id: "later-0", kind: "later", title: "CSS logical properties and values", host: "developer.mozilla.org", at: hours(1) },
+      { id: "closed-1", kind: "closed", title: "Cairo Metro", host: "en.wikipedia.org", at: hours(2) },
+      { id: "closed-2", kind: "closed", title: "IBM Plex Sans Arabic: designing for two scripts", host: "www.youtube.com", at: hours(26) },
+    ];
 const state = {
   settings: {
     background: "daily",
     clock: true,
-    stats: full,
+    stats: sample,
     weather: true,
     units: "c",
     news: full,
     newsOffer: true,
+    resume: true,
     city: "",
     hijri: false,
     prayer: false,
@@ -74,10 +93,11 @@ const state = {
   },
   firefox: { mark: true, topsites: false, rows: 1, sponsored: false, sponsoredAvailable: false },
   image: picture,
-  stats: full ? { blocked: 1284 } : null,
+  stats: sample ? { blocked: 1284 } : null,
   weather: { temp: 17, condition: "partly", night: false },
   here: { name: ar ? "القاهرة" : "Cairo", picked: false },
   news: full ? stories : null,
+  resume: sample ? resume : [],
   private: false,
 };
 

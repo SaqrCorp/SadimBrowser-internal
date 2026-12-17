@@ -379,8 +379,10 @@ pref("browser.sadim.kids.enabled", false);
 // everywhere, Arabic included (.agents/memory/new-tab-hero.md): the picture
 // of the day, the Sadim mark and the search box in the middle, and a row of
 // quiet cards at the bottom (owner, 2026-12-17): Today with the time, the date
-// and the weather, and Headlines from Nour, off, offering its own switch
-// (sadim.home.news.offer; its hide button turns the offer off). The shortcuts
+// and the weather; Where you left off (sadim.home.resume), Read later and
+// closed tabs read on the device, shown once there is one; and Headlines from
+// Nour, off, offering its own switch (sadim.home.news.offer; its hide button
+// turns the offer off). The shortcuts
 // and the news are off, each one switch in the customise panel behind the
 // page's one gear button, and stay as the user leaves them. Privacy stats and
 // the regional blocks are off.
@@ -393,6 +395,7 @@ pref("sadim.home.weather", true);
 pref("sadim.home.weather.units", "c");
 pref("sadim.home.news", false);
 pref("sadim.home.news.offer", true);
+pref("sadim.home.resume", true);
 pref("sadim.home.city", "");
 // The weather and the place come from Nour in one request, GET
 // /api/v1/here (SaqrCorp/NourSearch #49): Nour reads where the connection

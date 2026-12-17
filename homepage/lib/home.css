@@ -343,11 +343,13 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
 }
 
 /*
- * The bottom cards (owner, 2026-12-17): Today, the privacy count, prayer times when Regional is on, and Headlines from
- * Nour, in one row. In a window with room the row sits at the bottom of the window and the page scrolls clear of it;
- * in a small one it follows the shortcuts. Each card is a soft fill with no line and Firefox's 8 px radius, its text on
- * the cards' own scale, so the English and the Arabic cards have the same height. On the picture the fill is the
- * neutral frost (--sadim-home-card); on the plain page a step of tone.
+ * The bottom cards (owner, 2026-12-17): Today, the privacy count, Where you left off, prayer times when Regional is on,
+ * and Headlines from Nour, in one row. In a window with room the row sits at the bottom of the window and the page
+ * scrolls clear of it; in a small one it follows the shortcuts. Each card is a soft fill with no line and Firefox's
+ * 8 px radius, its text on the cards' own scale, so the English and the Arabic cards have the same height. The row
+ * shares one bottom edge: the cards with content are --sadim-card-block high, and the Headlines offer, only as high as
+ * its line and switch, sits on the same edge (owner, 2026-12-17). On the picture the fill is the neutral frost
+ * (--sadim-home-card); on the plain page a step of tone.
  */
 .sadim-cards {
   --sadim-card-fill: var(--sadim-tile-background);
@@ -359,7 +361,7 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: stretch;
+  align-items: flex-end;
   gap: var(--sadim-space-3);
   margin-block-start: var(--sadim-space-12);
 }
@@ -501,11 +503,60 @@ body.sadim-image .sadim-card {
 .sadim-headlines a:hover {
   text-decoration: underline;
 }
+/* Where you left off: one line per page, its title cut with an ellipsis and when, or "Read later", at its end */
+.sadim-resume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: var(--sadim-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sadim-resume button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sadim-space-2);
+  inline-size: 100%;
+  margin-inline: calc(-1 * var(--sadim-space-2));
+  box-sizing: content-box;
+  padding: var(--sadim-space-1) var(--sadim-space-2);
+  border: 0;
+  border-radius: var(--sadim-radius-small);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.sadim-resume button:hover {
+  background: color-mix(in srgb, var(--sadim-card-ink) 12%, transparent);
+}
+.sadim-resume-title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+.sadim-resume .sadim-note {
+  flex: none;
+  white-space: nowrap;
+}
+
 /*
- * Headlines off: one short line and its own switch at the bottom (owner, 2026-12-17), with a button that hides the
- * offer. The switch's label wraps to at most two balanced lines; its outline and knob are the secondary text colour,
- * 3:1 or more on the card.
+ * Headlines off: compact (owner, 2026-12-17): its heading with the hide button, one short line and its own switch,
+ * no taller than they are. The switch's label wraps to at most two balanced lines; its outline and knob are the
+ * secondary text colour, 3:1 or more on the card.
  */
+.sadim-card-offer {
+  /* The full card width, so the heading and its hide button stay on one line */
+  flex-basis: var(--sadim-card-inline);
+  min-block-size: 0;
+}
+.sadim-card-offer .sadim-card-switch {
+  margin-block-start: var(--sadim-space-1);
+}
 .sadim-card-hide {
   display: grid;
   place-items: center;

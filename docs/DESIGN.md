@@ -150,8 +150,9 @@ Sadim's add-ons page lists add-ons from addons.mozilla.org (`docs/ARCHITECTURE.m
 Sadim's own (owner, 2026-12-17; `.agents/memory/new-tab-hero.md`): the picture of the day, and in the middle only
 the plain mark and the search box (Nour, or the engine the user chose). Everything else is one row of cards at the
 bottom of the window: Today (the time, the date and the weather, with the Hijri date and Ramadan's times when those
-switches are on), the privacy stats when on, and Headlines from Nour. Headlines is off: its card offers one switch,
-says Nour gets only the language, and has a button that hides the card (`sadim.home.news.offer`). On the picture the
+switches are on), the privacy stats when on, Where you left off (the newest three Read later pages and closed tabs,
+read on the device, shown once there is one), and Headlines from Nour. Headlines is off: its compact card offers one
+switch, says Nour gets only the language, and has a button that hides the card (`sadim.home.news.offer`). On the picture the
 cards are soft fills with no line and no shadow, light in light and a mid grey in dark, and the search box is
 neutral, white in light and a dark grey in dark, over the picture greyed (`docs/design/SYSTEM.md` section 1.4).
 The one control on first sight is the customise button at the top inline end; the mark, Shortcuts and News are
@@ -170,7 +171,7 @@ the same spec:
 | Part | Spec |
 | --- | --- |
 | Mark | On by default (`browser.newtabpage.activity-stream.hideLogo` false, "Sadim mark" in the panel), above the panel. The plain one-colour mark (a mask of `sadim-mark-white.svg` painted in `--newtab-wordmark-color`): black on light, white on dark and on the picture; no tile, gradient or background; 64 px high, centred. The wordmark beside it in the same colour: "Sadim" in Sora SemiBold, «سديم» in IBM Plex Sans Arabic Bold until the owner draws an Arabic wordmark `[CONFIRM]`. The new tab's tab icon is the same plain mark (`patches/0153`) |
-| Cards | 272 px wide (Headlines 248 px), radius 8, every card the same height (216 px at least) in both languages; a 16 px Saqr Icons icon and a title at 16/24 (17 in Arabic), weight 600; lines at 14/20 (15/24 in Arabic); hierarchy by size and weight, not by fading. Light: `rgb(250 250 252 / 0.78)`, text `#1c1e24`, secondary `#3d424b`. Dark: `rgb(106 108 116 / 0.85)` over the picture halved, text white, secondary `#f6f7fa`. Fixed at the window's bottom when it is 960 by 640 px or larger, in the page's flow below that. No card fades in on load |
+| Cards | 272 px wide (Headlines 248 px), radius 8, every card with content the same height (216 px at least) in both languages, and the Headlines offer only as high as its heading, line and switch, all on one bottom edge; Where you left off one line per page, its title cut with an ellipsis and its time or "Read later" at the end; a 16 px Saqr Icons icon and a title at 16/24 (17 in Arabic), weight 600; lines at 14/20 (15/24 in Arabic); hierarchy by size and weight, not by fading. Light: `rgb(250 250 252 / 0.78)`, text `#1c1e24`, secondary `#3d424b`. Dark: `rgb(106 108 116 / 0.85)` over the picture halved, text white, secondary `#f6f7fa`. Fixed at the window's bottom when it is 960 by 640 px or larger, in the page's flow below that. No card fades in on load |
 | Search box | 52 px, Firefox's 6 px radius, no pill, no line at rest (owner, 2026-12-16). On the plain page: a soft fill one step off the page (`#f1f1f5` / `#2a2b30`), no shadow. On the picture (owner, 2026-12-17): white at 92% in light, `rgb(34 35 41 / 0.86)` in dark, over the picture blurred and greyed (`SEARCH`). Only while focused a 1 px steel line (`--sadim-focus`); no ring or glow |
 | Shortcut | 88 px wide. A 48 px circle (owner, 2026-12-11; it was a square at 8 px radius) on a flat tone (`#ebebe8` light, `#222328` dark): a bundled icon sits in it at 32 px, a small favicon at 24 px; a site with no icon shows its first letter as plain text, never a coloured disc. No border, no shadow, no growth on hover (`homepage/lib/home.css`) |
 | Label | Sora (IBM Plex Sans Arabic in Arabic), the primary text colour, one line, cut with an ellipsis |

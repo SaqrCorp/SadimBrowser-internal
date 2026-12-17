@@ -41,6 +41,8 @@ export const SETTINGS = {
   news: { pref: "sadim.home.news", type: "boolean", default: false },
   // The Headlines card's offer while the news is off; its hide button turns this off for good.
   newsOffer: { pref: "sadim.home.news.offer", type: "boolean", default: true },
+  // Where you left off: Read later and recently closed tabs, read on the device; empty, the card does not show.
+  resume: { pref: "sadim.home.resume", type: "boolean", default: true },
   city: { pref: "sadim.home.city", type: "city", default: "" },
   hijri: { pref: "sadim.regional.hijri.enabled", type: "boolean", default: false },
   prayer: { pref: "sadim.regional.prayer.enabled", type: "boolean", default: false },
@@ -67,9 +69,9 @@ export function isValidFirefoxSetting(name, value) {
 
 /** The three layouts, as values of the settings they set; a mix of them is "custom". The default is "inspirational". */
 export const LAYOUTS = {
-  focused: { background: "plain", clock: false, stats: false, weather: false, news: false },
-  inspirational: { background: "daily", clock: true, stats: false, weather: true, news: false },
-  informational: { background: "daily", clock: true, stats: true, weather: true, news: true },
+  focused: { background: "plain", clock: false, stats: false, weather: false, news: false, resume: false },
+  inspirational: { background: "daily", clock: true, stats: false, weather: true, news: false, resume: true },
+  informational: { background: "daily", clock: true, stats: true, weather: true, news: true, resume: true },
 };
 
 export function layoutOf(values) {
@@ -445,6 +447,41 @@ export const SEARCH = {
   light: { fill: [255, 255, 255], alpha: 0.92, brightness: 1, text: [61, 66, 75], focus: [58, 90, 122] },
   dark: { fill: [34, 35, 41], alpha: 0.86, brightness: 0.8, text: [255, 255, 255, 0.9], focus: [137, 156, 175] },
 };
+
+/** At most this many lines in the Where you left off card, so it keeps the other cards' height in both languages. */
+export const RESUME_MAX = 3;
+
+/**
+ * Where you left off (owner, 2026-12-17): the newest of the pages saved for Read later and the tabs closed in normal
+ * windows, at most RESUME_MAX, newest first. Each comes in as { url, title, at } (at in milliseconds) with a kind,
+ * "later" or "closed"; only http and https pages are kept, and a page in both lists shows once, as Read later. The
+ * ids are what the page sends back to open one; the feed keeps each item's source (its closedId or bookmark) by id and
+ * sends the page only { id, kind, title, host, at }, so a click opens what the feed listed, never an address from the
+ * page.
+ */
+export function resumeItems({ later = [], closed = [] }, max = RESUME_MAX) {
+  const web = item => {
+    try {
+      return ["http:", "https:"].includes(new URL(item.url).protocol);
+    } catch {
+      return false;
+    }
+  };
+  const saved = new Set(later.filter(web).map(item => item.url));
+  const all = [
+    ...later.filter(web).map(item => ({ ...item, kind: "later" })),
+    ...closed.filter(item => web(item) && !saved.has(item.url)).map(item => ({ ...item, kind: "closed" })),
+  ];
+  all.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return all.slice(0, max).map((item, i) => ({
+    id: `${item.kind}-${i}`,
+    kind: item.kind,
+    title: String(item.title || new URL(item.url).hostname).slice(0, 200),
+    host: new URL(item.url).hostname,
+    at: item.at || 0,
+    source: item,
+  }));
+}
 
 /** What a surface in HOME_CARD or SEARCH looks like over a picture of one colour. */
 export function surfaceOver(surface, picture) {

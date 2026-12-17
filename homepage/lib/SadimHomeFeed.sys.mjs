@@ -12,6 +12,7 @@
  * the picture is fetched at most once a day and kept in the profile, so opening a new tab sends nothing. The weather
  * is one request to Nour's GET /api/v1/here, only while a new tab is visible, cached 30 minutes in the profile, and
  * never in a private or Tor window (weatherPlan in SadimHomeRules.mjs). No geolocation, no other weather service.
+ * Where you left off reads the Read later folder and SessionStore's closed tabs on the device and sends nothing.
  */
 
 import {
@@ -28,6 +29,7 @@ import {
   parsePotd,
   placeName,
   potdDates,
+  resumeItems,
   potdWidth,
   potdQueryURL,
   searchCities,
@@ -36,7 +38,10 @@ import {
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
+  SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
+  originalURL: "moz-src:///browser/components/sadimfeatures/SadimReadLaterRules.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
@@ -65,6 +70,8 @@ const NEWS_MIN_INTERVAL = 30 * 60000;
 // After the browser starts, wait before the first daily fetch, so it never competes with the first window.
 const STARTUP_DELAY = 15000;
 const WALLPAPER_PREFIX = "sadim-daily-";
+// The Read later folder's guid (features/SadimReadLater.sys.mjs FOLDER_PREF).
+const READ_LATER_PREF = "sadim.readlater.folder";
 
 /** A setting's value from its pref, or the default when the pref is missing or invalid. */
 function readSetting(name) {
@@ -109,6 +116,8 @@ export class SadimHomeFeed {
     this.newsFetchedAt = 0;
     this.cities = null;
     this.timer = null;
+    // Where you left off: what each listed id opens, from the last list sent.
+    this.resumeSources = new Map();
     this.onPrefChange = this.onPrefChange.bind(this);
   }
 
@@ -204,6 +213,7 @@ export class SadimHomeFeed {
         weather: false,
         news: false,
         newsOffer: false,
+        resume: false,
         prayer: false,
         ramadan: false,
       });
@@ -216,6 +226,7 @@ export class SadimHomeFeed {
         weather: null,
         here: null,
         news: null,
+        resume: null,
       };
     }
     const as = name => `browser.newtabpage.activity-stream.${name}`;
@@ -236,6 +247,7 @@ export class SadimHomeFeed {
       weather: null,
       here: null,
       news: null,
+      resume: null,
     };
     if (s.background === "daily") {
       out.image = this.image;
@@ -255,6 +267,9 @@ export class SadimHomeFeed {
     }
     if (s.news) {
       out.news = this.news;
+    }
+    if (s.resume) {
+      out.resume = await this.resume();
     }
     return out;
   }
@@ -404,6 +419,53 @@ export class SadimHomeFeed {
     }
   }
 
+  // Where you left off: Read later and the tabs closed in normal windows, on the device.
+
+  async resume() {
+    const later = [];
+    const closed = [];
+    try {
+      const guid = Services.prefs.getStringPref(READ_LATER_PREF, "");
+      const tree = guid && (await lazy.PlacesUtils.promiseBookmarksTree(guid).catch(() => null));
+      for (const child of tree?.children ?? []) {
+        const url = lazy.originalURL(child.uri);
+        if (url) {
+          // Places keeps dateAdded in microseconds.
+          later.push({ url, title: child.title, at: Math.floor(child.dateAdded / 1000), bookmark: child.uri });
+        }
+      }
+    } catch (e) {
+      console.error("Sadim home: Read later", e);
+    }
+    try {
+      for (const tab of lazy.SessionStore.getClosedTabData({ private: false, closedTabsFromAllWindows: true })) {
+        const entry = tab.state?.entries?.[(tab.state.index || tab.state.entries.length) - 1];
+        if (entry?.url) {
+          closed.push({ url: entry.url, title: tab.title || entry.title, at: tab.closedAt, closedId: tab.closedId });
+        }
+      }
+    } catch (e) {
+      console.error("Sadim home: closed tabs", e);
+    }
+    const items = resumeItems({ later, closed });
+    this.resumeSources = new Map(items.map(item => [item.id, item.source]));
+    return items.map(({ source, ...item }) => item);
+  }
+
+  /** Opens a listed item in the window the new tab is in: a closed tab back where it was, a saved page in reader view. */
+  openResume(id, target) {
+    const win = target?.window;
+    const source = typeof id === "string" && this.resumeSources.get(id);
+    if (!source || !win || this.isPrivate(target.browser)) {
+      return;
+    }
+    if (source.bookmark) {
+      win.openTrustedLinkIn(source.bookmark, "current");
+    } else if (Number.isInteger(source.closedId)) {
+      lazy.SessionStore.undoCloseById(source.closedId, false, win);
+    }
+  }
+
   // City search, on the device.
 
   async searchCities(query) {
@@ -482,6 +544,9 @@ export class SadimHomeFeed {
         break;
       case "protections":
         action._target?.window?.openTrustedLinkIn("about:protections", "tab");
+        break;
+      case "resume":
+        this.openResume(action.data.id, action._target);
         break;
     }
   }

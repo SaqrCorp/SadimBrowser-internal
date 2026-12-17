@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   keepFocus,
   LAYOUTS,
+  RESUME_MAX,
   CARD,
   HOME_CARD,
   SEARCH,
@@ -20,6 +21,7 @@ import {
   isValidFirefoxSetting,
   isValidSetting,
   layoutOf,
+  resumeItems,
   over,
   surfaceOver,
   parseHere,
@@ -35,10 +37,12 @@ import {
 
 const defaults = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.default]));
 
-test("defaults are the same everywhere: the picture, the clock and the weather on, nothing else", () => {
+test("defaults are the same everywhere: the picture, the clock, the weather and Where you left off on, nothing else", () => {
   assert.equal(defaults.background, "daily");
   assert.equal(defaults.clock, true);
   assert.equal(defaults.weather, true);
+  // On, but empty on a fresh profile, so its card shows only once a tab is closed or a page saved
+  assert.equal(defaults.resume, true);
   for (const name of ["stats", "news", "hijri", "prayer", "ramadan"]) {
     assert.equal(defaults[name], false, name);
   }
@@ -56,6 +60,33 @@ test("layouts never turn on a regional block", () => {
   assert.equal(layoutOf({ ...defaults, ...LAYOUTS.focused }), "focused");
   assert.equal(layoutOf({ ...defaults, ...LAYOUTS.informational }), "informational");
   assert.equal(layoutOf({ ...defaults, clock: false }), "custom");
+});
+
+test("Where you left off: newest first, at most three, web pages only, a saved page once, ids not addresses", () => {
+  const later = [
+    { url: "https://developer.mozilla.org/css", title: "CSS logical properties", at: 5000, bookmark: "about:reader?url=x" },
+    { url: "file:///home/me/notes.html", title: "Notes", at: 9000 },
+  ];
+  const closed = [
+    { url: "https://en.wikipedia.org/wiki/Cairo_Metro", title: "Cairo Metro", at: 7000, closedId: 4 },
+    { url: "https://developer.mozilla.org/css", title: "CSS again", at: 8000, closedId: 5 },
+    { url: "about:preferences", title: "Settings", at: 9500, closedId: 6 },
+    { url: "https://www.youtube.com/watch?v=1", title: "", at: 1000, closedId: 7 },
+    { url: "https://example.com/old", title: "Old", at: 500, closedId: 8 },
+  ];
+  const items = resumeItems({ later, closed });
+  assert.equal(RESUME_MAX, 3);
+  assert.deepEqual(
+    items.map(({ source, ...item }) => item),
+    [
+      { id: "closed-0", kind: "closed", title: "Cairo Metro", host: "en.wikipedia.org", at: 7000 },
+      { id: "later-1", kind: "later", title: "CSS logical properties", host: "developer.mozilla.org", at: 5000 },
+      { id: "closed-2", kind: "closed", title: "www.youtube.com", host: "www.youtube.com", at: 1000 },
+    ]
+  );
+  assert.equal(items[0].source.closedId, 4);
+  assert.equal(items[1].source.bookmark, "about:reader?url=x");
+  assert.deepEqual(resumeItems({}), []);
 });
 
 test("only known settings and allowed values pass", () => {

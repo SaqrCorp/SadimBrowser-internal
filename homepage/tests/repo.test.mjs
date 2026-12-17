@@ -105,7 +105,10 @@ test("the middle holds the mark and the search box only; every block is a card i
   // Nothing of Sadim's goes into Firefox's search wrapper; the cards follow the shortcuts in the content column
   assert.doesNotMatch(page, /inner\.before\(/);
   assert.match(page, /after\.after\(cards\)/);
-  assert.match(page, /const list = \[todayCard\(\), s\.stats && statsCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/);
+  assert.match(
+    page,
+    /const list = \[todayCard\(\), s\.stats && statsCard\(\), s\.resume && resumeCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/
+  );
   // In a window with room the row sits at the bottom, and the page keeps its height free so nothing hides under it
   assert.match(css, /@media \(min-width: 960px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\] \.sadim-cards \{\s*position: fixed;/);
   assert.match(css, /padding-block-end: calc\(var\(--sadim-cards-block\) \+ var\(--sadim-space-16\)\);/);
@@ -138,6 +141,26 @@ test("the bottom cards: the values the contrast test checks, a soft fill with no
   assert.match(rule, /min-block-size: var\(--sadim-card-block\);/);
   // Headlines a step narrower (owner, 2026-12-17)
   assert.match(css, /\.sadim-card-news \{\s*flex-basis: var\(--sadim-card-narrow\);/);
+  // The row shares one bottom edge; the Headlines offer is only as high as its content (owner, 2026-12-17)
+  assert.match(css, /\.sadim-cards \{[^}]*align-items: flex-end;/);
+  assert.match(css, /\.sadim-card-offer \{[^}]*min-block-size: 0;/);
+});
+
+test("Where you left off: on the device, ids only, never in a private or Tor window, gone when empty", () => {
+  const feed = read("homepage/lib/SadimHomeFeed.sys.mjs");
+  // The page sends back an id; the feed opens what it listed, never an address from the page
+  assert.match(page, /send\(\{ kind: "resume", id: item\.id \}\)/);
+  assert.doesNotMatch(page, /item\.url/);
+  assert.match(feed, /return items\.map\(\(\{ source, \.\.\.item \}\) => item\);/);
+  assert.match(feed, /const source = typeof id === "string" && this\.resumeSources\.get\(id\);/);
+  // Closed tabs from normal windows only; nothing in a private or Tor window
+  assert.match(feed, /getClosedTabData\(\{ private: false, closedTabsFromAllWindows: true \}\)/);
+  assert.match(feed, /newsOffer: false,\s*resume: false,/);
+  assert.match(read("components/tor/profile/tor-window-prefs.js"), /^user_pref\("sadim\.home\.resume", false\);$/m);
+  assert.match(page, /if \(!items\.length \|\| state\.private\) \{\s*return null;/);
+  // One line per page, cut with an ellipsis, so the card keeps the row's height in both languages
+  assert.match(css, /\.sadim-resume-title \{[^}]*text-overflow: ellipsis;\s*white-space: nowrap;/);
+  assert.match(page, /toggle\("sadim-toggle-resume"/);
 });
 
 test("the small controls and the customise panel keep the dark tint, a thin light line, no shadow", () => {

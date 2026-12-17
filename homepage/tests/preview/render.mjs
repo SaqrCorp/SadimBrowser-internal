@@ -5,7 +5,7 @@
 // Captures the shipped new tab (homepage/lib/) in index.html's stand-in at 1366x768 and checks its contrast over the
 // picture with the mockups' check-contrast.mjs. Run from a folder where playwright@1.61.1 is installed (it is not a
 // dependency of this repository):
-//   node <repo>/homepage/tests/preview/render.mjs <outdir> [en-light,ar-dark,...] [default,full]
+//   node <repo>/homepage/tests/preview/render.mjs <outdir> [en-light,ar-dark,...] [default,sample,full]
 // Writes <outdir>/<state>-<lang>-<theme>.png, prints each page's lowest contrast and the cards' sizes, and exits 1 when
 // a text run is below AA. Not a build: README.md lists what the stand-in leaves out.
 
@@ -18,7 +18,7 @@ import { measure, report } from "../../../docs/design/mockups/tools/check-contra
 
 const { chromium } = createRequire(resolve(process.cwd(), "noop.js"))("playwright");
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
-const [out = ".", variantList = "en-light,ar-dark", stateList = "default,full"] = process.argv.slice(2);
+const [out = ".", variantList = "en-light,ar-dark", stateList = "default,sample,full"] = process.argv.slice(2);
 
 // The chrome:// addresses scripts/apply.sh and the patches give these files, mapped back to the repository
 const CHROME = [

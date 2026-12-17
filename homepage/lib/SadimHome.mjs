@@ -6,8 +6,8 @@
  * Sadim's home page on Firefox's new tab (docs/research/home-page.md, section 8; docs/design/IDENTITY.md, New tab).
  * By default (.agents/memory/new-tab-hero.md, owner 2026-12-17): the picture of the day behind everything, and only
  * the Sadim mark and Firefox's search box in the middle. Every block is a quiet card in one row at the bottom: Today
- * (the time, the date and the weather), the privacy count, prayer times when Regional is on, and Headlines from Nour,
- * which is off and offers its own switch. Each card is one switch behind the customise button at the top inline end,
+ * (the time, the date and the weather), the privacy count, Where you left off (Read later and closed tabs, shown once
+ * there is one), prayer times when Regional is on, and Headlines from Nour, which is off and offers its own switch. Each card is one switch behind the customise button at the top inline end,
  * where the shortcuts are too. The picture's credit sits behind an info button. Firefox's React page keeps the Sadim
  * mark, the search box and the shortcuts; this module adds its own elements beside them and never edits Firefox's.
  *
@@ -44,6 +44,7 @@ const state = {
   weather: null,
   here: null,
   news: null,
+  resume: null,
   private: false,
   cities: [],
   query: "",
@@ -400,9 +401,53 @@ function newsCard() {
   return offer;
 }
 
+/** "2h ago", «قبل ساعتين»: how long ago a tab was closed, in the page's language and digits. */
+function ago(at) {
+  const minutes = Math.max(1, Math.round((Date.now() - at) / 60000));
+  const [value, unit] =
+    minutes < 60 ? [minutes, "minute"] : minutes < 1440 ? [Math.round(minutes / 60), "hour"] : [Math.round(minutes / 1440), "day"];
+  const format = new Intl.RelativeTimeFormat(`${locale}-u-nu-${digits()}`, { numeric: "auto", style: "narrow" });
+  return format.format(-value, unit);
+}
+
+/**
+ * Where you left off: the newest pages saved for Read later and tabs closed in normal windows, at most three, one
+ * line each with when or "Read later" at its end. A click asks the feed to open the item it listed (a saved page in
+ * reader view, a closed tab where it was). Nothing to list, a private or Tor window, or the Focused layout: no card.
+ */
+function resumeCard() {
+  const items = state.resume ?? [];
+  if (!items.length || state.private) {
+    return null;
+  }
+  return card(
+    "resume",
+    t("sadim-home-resume-title"),
+    "book-open-text",
+    el(
+      "ul",
+      { class: "sadim-resume" },
+      items.map(item =>
+        el(
+          "li",
+          {},
+          el(
+            "button",
+            { type: "button", onclick: () => send({ kind: "resume", id: item.id }) },
+            el("span", { class: "sadim-resume-title", text: item.title }),
+            el("span", { class: "sadim-note", text: item.kind === "later" ? t("sadim-home-resume-later") : ago(item.at) })
+          )
+        )
+      )
+    )
+  );
+}
+
 function renderCards() {
   const s = state.settings;
-  const list = [todayCard(), s.stats && statsCard(), s.prayer && prayerCard(), newsCard()].filter(Boolean);
+  const list = [todayCard(), s.stats && statsCard(), s.resume && resumeCard(), s.prayer && prayerCard(), newsCard()].filter(
+    Boolean
+  );
   cards.replaceChildren(...list);
   cards.hidden = !list.length;
 }
@@ -578,6 +623,7 @@ function renderPanel() {
           set("units", v)
         )
       : null,
+    toggle("sadim-toggle-resume", t("sadim-home-resume"), s.resume, v => set("resume", v), t("sadim-home-resume-description")),
     toggle("sadim-toggle-news", t("sadim-home-news"), s.news, v => set("news", v), t("sadim-home-news-description")),
     el("h3", { text: t("sadim-home-regional") }),
     toggle("sadim-toggle-hijri", t("sadim-home-hijri"), s.hijri, v => set("hijri", v)),
@@ -731,6 +777,10 @@ const STRING_IDS = [
   "sadim-home-suhoor",
   "sadim-home-ramadan-city",
   "sadim-home-stats-title",
+  "sadim-home-resume-title",
+  "sadim-home-resume-later",
+  "sadim-home-resume",
+  "sadim-home-resume-description",
   "sadim-home-stats-blocked",
   "sadim-home-stats-open",
   "sadim-home-weather-title",

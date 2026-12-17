@@ -1,6 +1,6 @@
 ---
 name: new-tab-hero
-description: The new tab is Sadim's own. Since 2026-12-17 (owner) the middle holds only the plain mark and the search box, and everything else is a row of quiet glass cards at the bottom (Today, SShield, Where you left off, Headlines from Nour off), each one switch in Customise; no sponsored card, no upsell, no default tiles. homepage/ ships the cards since 2026-12-17 except Where you left off; the 2026-12-16 panel below is history.
+description: The new tab is Sadim's own. Since 2026-12-17 (owner) the middle holds only the plain mark and the search box, and everything else is a row of quiet glass cards at the bottom (Today, SShield, Where you left off, Headlines from Nour off), each one switch in Customise; no sponsored card, no upsell, no default tiles. homepage/ ships the cards since 2026-12-17; the 2026-12-16 panel below is history.
 ---
 
 # The new tab: picture, mark, and one panel in Sadim's shape
@@ -21,11 +21,15 @@ Each card is one switch in the customise panel, which also says "No sponsored ca
 nag modal, no card that fades in on load (`docs/design/SYSTEM.md` section 5.3). The customise button stays at the top
 inline end and the picture's credit at the bottom inline end.
 
-**Shipped, 2026-12-17.** `homepage/` now draws the middle and the cards: Today, the privacy stats (Firefox's own
-counts, on when the user turns stats on) and Headlines from Nour. Headlines off shows its offer with one switch and a
-button that hides the card (`sadim.home.news.offer`, false in the Tor window); on, it shows two stories. The greeting
-is gone. Where you left off is not built yet: it needs the closed tabs and Read later from the parent process, and a
-browser build to test. The panel described under Rule below is how the page looked from 2026-12-16 to 2026-12-17.
+**Shipped, 2026-12-17.** `homepage/` now draws the middle and the cards: Today, the privacy stats, Where you left
+off and Headlines from Nour, on one bottom edge. Headlines off is compact: its heading, one line and one switch, with
+a button that hides the card (`sadim.home.news.offer`, false in the Tor window); on, it shows two stories. Where you
+left off (`sadim.home.resume`, on) lists the newest three of the Read later pages and the tabs closed in normal
+windows, read on the device; with nothing to list (a fresh profile) it does not show, and never in a private or Tor
+window. The privacy card is Firefox's own tracker count from about:protections, off by default; the SShield card
+with counts by category is not built, because SShield keeps counts per tab only. Where you left off has no row in
+Settings, Home yet (`patches/0122`), only its switch in the customise panel. The greeting is gone. The panel described
+under Rule below is how the page looked from 2026-12-16 to 2026-12-17.
 
 **Rule.** By default the new tab shows the picture of the day, the plain Sadim mark and its wordmark, and under them
 one panel shaped like a small Sadim window (owner, 2026-12-16). The panel's head is the window's toolbar: the
