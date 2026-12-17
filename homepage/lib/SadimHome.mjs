@@ -490,10 +490,32 @@ function place() {
   }
 }
 
+/**
+ * The row stays at the window's bottom only while it clears the search box by --sadim-space-6. In a shorter window
+ * (a 1366 by 768 screen leaves about 680 px for the page) the middle first moves up by the overlap
+ * (--sadim-middle-lift, never above --sadim-space-12 from the top); if that is not enough the row follows the
+ * shortcuts instead of covering the search box.
+ */
+function overlap() {
+  const box = document.querySelector("#root main.content > .search-wrapper, #root main.content .search-inner-wrapper");
+  return box ? box.getBoundingClientRect().bottom + window.scrollY + 24 - cards.getBoundingClientRect().top : 0;
+}
+
 function measureCards() {
-  const fixed = !cards.hidden && getComputedStyle(cards).position === "fixed";
+  const html = document.documentElement;
+  html.removeAttribute("sadim-cards-flow");
+  html.style.setProperty("--sadim-middle-lift", "0px");
+  let fixed = !cards.hidden && getComputedStyle(cards).position === "fixed";
+  if (fixed && overlap() > 0) {
+    html.style.setProperty("--sadim-middle-lift", `${Math.ceil(overlap())}px`);
+    if (overlap() > 0) {
+      html.style.setProperty("--sadim-middle-lift", "0px");
+      html.setAttribute("sadim-cards-flow", "");
+      fixed = false;
+    }
+  }
   const height = fixed ? Math.ceil(cards.getBoundingClientRect().height) : 0;
-  document.documentElement.style.setProperty("--sadim-cards-block", `${height}px`);
+  html.style.setProperty("--sadim-cards-block", `${height}px`);
 }
 
 // The customise panel.

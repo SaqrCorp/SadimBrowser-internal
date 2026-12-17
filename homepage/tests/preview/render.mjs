@@ -59,7 +59,8 @@ for (const state of stateList.split(",")) {
   for (const variant of variantList.split(",")) {
     const [lang, theme] = variant.split("-");
     const context = await browser.newContext({
-      viewport: { width: 1366, height: 768 },
+      // PREVIEW_HEIGHT=680: what a 1366 by 768 screen leaves the page under the browser's frame.
+      viewport: { width: 1366, height: Number(process.env.PREVIEW_HEIGHT) || 768 },
       deviceScaleFactor: 1,
       colorScheme: theme,
       timezoneId: "Africa/Cairo",
