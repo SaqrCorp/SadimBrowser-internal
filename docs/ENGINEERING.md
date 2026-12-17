@@ -29,7 +29,12 @@ every rebase costs, so it stays small.
 ## How a build works
 
 The two build workflows run the same steps; `build-linux.yml` adds PGO and LTO. Each step is a script a person can
-run on a Linux machine with about 40 GB free.
+run on a Linux machine with about 40 GB free. Both build on Blacksmith's `blacksmith-8vcpu-ubuntu-2404` (8 vCPU,
+32 GB RAM) in SaqrCorp/SadimBrowser and SaqrCorp/SadimBrowser-internal, and the jobs around them (`Generated files`,
+the draft's publish and delete, `release.yml`) on `blacksmith-4vcpu-ubuntu-2404` (owner, 2026-12-17;
+`.agents/memory/github-runners.md`): GitHub's billing block stops every GitHub-hosted job in the private repository.
+Blacksmith's colocated Actions cache serves `actions/cache` with the same keys, and a new Blacksmith label goes in
+`.github/actionlint.yaml`.
 
 1. **Checks** (Windows workflow only): `scripts/make-branding-art.py` and `scripts/sync-icons.mjs` run again and the
    job fails if their output differs from what is committed.
@@ -88,7 +93,7 @@ profile-use pass and all of its compilation can hit; the second build on pull re
 keeps sccache only if the warm build beats the builds without it.
 
 - **Backend.** sccache keeps its local cache in `~/.cache/sccache` (2.5 GB at most on Linux, 1 GB on Windows, to fit GitHub's 10 GB
-  cache per repository), and the workflow saves that
+  cache per repository, which Blacksmith's colocated cache also keeps), and the workflow saves that
   directory to GitHub's Actions cache with `actions/cache` as one entry per run, restoring the newest. Not
   sccache's own GitHub Actions backend (`docs/research/firefox-engineering.md` 7.6): the build steps run Mozilla's
   code and must not receive the Actions runtime token, which that backend needs in their environment. Owner's

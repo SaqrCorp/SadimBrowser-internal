@@ -7,9 +7,13 @@ name: Build Windows
 # label starts a build, and each push while it is on builds again. A pull
 # request from a fork never builds. A push to main and a run by hand always
 # build.
-# Runner: GitHub's ubuntu-24.04, free for a public repository (4 vCPU, 16 GB
-# RAM, a 6-hour job limit); scripts/ci-disk.sh and scripts/ci-swap.sh make room
-# for the build (docs/ARCHITECTURE.md section 11). No build uses Blacksmith.
+# Runner: Blacksmith's blacksmith-8vcpu-ubuntu-2404 (8 vCPU, 32 GB RAM), in
+# SaqrCorp/SadimBrowser and SaqrCorp/SadimBrowser-internal alike, because
+# GitHub's billing block stops every job on GitHub-hosted runners in the
+# private repository (owner, 2026-12-17: "Build here in blacksmith instead";
+# .agents/memory/github-runners.md). The Actions cache is Blacksmith's
+# colocated one, with the same keys. scripts/ci-disk.sh and scripts/ci-swap.sh
+# still run; on Blacksmith they find no SDKs to delete and add the swap file.
 # The generated files job is cheap and runs on every push either way.
 on:
   pull_request:
@@ -128,7 +132,8 @@ env:
 jobs:
   generated:
     name: Generated files
-    runs-on: ubuntu-24.04
+    # Blacksmith: GitHub's billing block stops GitHub-hosted jobs in the private repository.
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: read
@@ -166,14 +171,15 @@ jobs:
     # labelled "build", and another label added later does not build again.
     # The fork gate: a pull request from a fork never builds, labelled or not.
     if: >-
-      github.repository == 'SaqrCorp/SadimBrowser' &&
       (github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'build') &&
       (github.event.action != 'labeled' || github.event.label.name == 'build'))) &&
       (github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     # Mozilla's toolchains are untested on Ubuntu 26.04 (docs/ARCHITECTURE.md section 11).
-    runs-on: ubuntu-24.04
+    # 8 vCPU as the earlier Blacksmith builds (Linux p50 37 min, Windows 23 min,
+    # memory peak p95 35%); 16 vCPU only if 8 runs out of memory or time.
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 300
     permissions:
       contents: read
@@ -192,7 +198,7 @@ jobs:
           persist-credentials: false
 
       - name: Runner
-        # A GitHub-hosted runner has about 14 GB free on /, so scripts/ci-disk.sh
+        # On a GitHub-hosted runner, with about 14 GB free on /, scripts/ci-disk.sh
         # deletes the SDKs a build never uses and puts the source, the
         # toolchains and sccache on its largest volume. scripts/ci-swap.sh adds
         # 16 GB of swap to the 16 GB of RAM, and scripts/ci-memory.sh records
@@ -529,7 +535,7 @@ jobs:
     # Only this repository's branches get a draft release: a pull request from
     # a fork never receives a token that can write. Beta and release builds go
     # to release.yml's signing job instead of a test draft.
-    if: github.repository == 'SaqrCorp/SadimBrowser' && ((inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
+    if: ((inputs.channel || 'test') == 'test' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository))
     uses: ./.github/workflows/publish-draft.yml
     permissions:
       contents: write

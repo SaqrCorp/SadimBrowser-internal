@@ -21,8 +21,9 @@ jobs:
   delete:
     name: Delete the branch's draft build
     # A fork's branch never had a draft here; its name could match one of ours.
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.repository == 'SaqrCorp/SadimBrowser'
-    runs-on: ubuntu-24.04
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Blacksmith, as the builds that make the drafts (owner, 2026-12-17).
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: write
