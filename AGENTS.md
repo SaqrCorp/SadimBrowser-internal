@@ -776,13 +776,14 @@ Arabic and languages
   true; the MENA gates in `features/SadimDates.sys.mjs`, `features/SadimQuickActions.sys.mjs`,
   `UrlbarProviderArabizi.sys.mjs`, `sponsored/SadimSponsored.sys.mjs` and `homepage/`; patches `0090`, `0092`, `0093`
   and `0122` as changed there; the removal of the Arabic news switch (`sadim-intl-regional-news`); and English copy
-  that no longer names Arabic (`l10n/en-US/browser/installer/custom.properties` here still says "in Arabic and
-  English"). #133's open questions for the owner: whether the Hijri date starts on in Iran, Israel and Turkey; English
-  labels on the MENA-only rows for an English interface in MENA; Retype for an Arabic interface outside MENA; the
-  prayer methods of DZ, KM, DJ, MR, MA, SO, TN and IL, which fall back to the Muslim World League (Morocco's own 19° and
-  17° has no preset). Left there for later: the English reader screenshots that show a Hijri date
-  (`site/assets/shots/reader-en-*`), "Installer in Arabic" on the English download page (`site/lib/copy.mjs:705`) and
-  Wasl's Translate prompt, which names Arabic (`extensions/wasl/extension/_locales/en/messages.json:117`).
+  that no longer names Arabic (here `l10n/en-US/browser/installer/custom.properties` still says "in Arabic and
+  English", `site/lib/copy.mjs` "Installer in Arabic", and Wasl's English Translate prompt names Arabic; there the
+  download page names the Arabic installer «العربية», as its language menu does, and the prompt asks for a language
+  when the text is already in English). #133's open questions for the owner: whether the Hijri date starts on in Iran,
+  Israel and Turkey; English labels on the MENA-only rows for an English interface in MENA; Retype for an Arabic
+  interface outside MENA; the prayer methods of DZ, KM, DJ, MR, MA, SO, TN and IL, which fall back to the Muslim World
+  League (Morocco's own 19° and 17° has no preset). Left there for later: the English reader screenshots that show a
+  Hijri date (`site/assets/shots/reader-en-*`).
 - Franco-Arabic help scores 6 of 30 held-out phrases (`tests/arabizi/`); the held-out set needs a native review.
 - Arabic-Indic digits in dates and numbers (`patches/0132`) change at the next start; `bidi.numeral` changes at once.
 - Mozilla's Arabic at ESR 153.9.0 lacks the import wizard's result lines (`migration-wizard-progress-success-*`),
