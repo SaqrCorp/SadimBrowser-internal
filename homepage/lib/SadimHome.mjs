@@ -161,7 +161,12 @@ function renderBackground() {
     // Sadim's own picture has a credit too, so the info button always answers "where is this from?"
     creditText.append(t("sadim-home-credit-sadim"));
   }
-  credit.hidden = !creditText.childNodes.length;
+  const hidden = !creditText.childNodes.length;
+  if (credit.hidden !== hidden) {
+    credit.hidden = hidden;
+    // Whether the button needs to rise above the cards
+    measureCards();
+  }
 }
 
 /** The credit opens from its info button on a click or on keyboard focus, and closes with Escape or a second click. */
@@ -467,6 +472,8 @@ function renderCards() {
   );
   cards.replaceChildren(...list);
   cards.hidden = !list.length;
+  // A fixed row keeps its box when a card comes or goes, so its observer does not fire; measure it here
+  measureCards();
 }
 
 /**
@@ -524,6 +531,16 @@ function measureCards() {
   }
   const height = fixed ? Math.ceil(cards.getBoundingClientRect().height) : 0;
   html.style.setProperty("--sadim-cards-block", `${height}px`);
+  // The credit's info button sits in the bottom corner; a row that reaches that corner, as in the sidebar layout,
+  // carries it above the row instead of under a card.
+  const row = cards.getBoundingClientRect();
+  const button = creditButton.getBoundingClientRect();
+  const under = fixed && !credit.hidden && button.right > row.left && button.left < row.right;
+  if (under) {
+    html.style.setProperty("--sadim-credit-block", `${Math.ceil(window.innerHeight - row.top) + 8}px`);
+  } else {
+    html.style.removeProperty("--sadim-credit-block");
+  }
 }
 
 // The customise panel.
