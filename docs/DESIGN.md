@@ -47,7 +47,9 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
 - **Glass in the sidebar layout** (owner, 2026-12-16): the frame round the page is one sheet of glass over the new
   tab's picture of the day, blurred, with the page as a panel inset 6 px and a thin light line round it, no shadow.
   Sadim's own: the frame's tone, steel and violet, never gold; a user theme, high contrast, reduced transparency and
-  private windows keep the flat frame (`docs/design/SYSTEM.md` section 1.4, `tabs/tabs.css`).
+  private windows keep the flat frame (`docs/design/SYSTEM.md` section 1.4, `tabs/tabs.css`). Focus mode keeps the
+  glass (owner, 2026-12-18): the line stays glass and the sidebar floating over the page is a glass panel with the
+  page card's corners (SadimBrowser #129).
 - **Surfaces by tone, not lines.** The chrome is one neutral surface a step from the page (glass in the sidebar
   layout); the active tab takes the page's surface, as in Wasl's sidebar rows.
 - **Colours from Sadim's mark, never Saqr Tech's** (owner, 2026-12-11; `.agents/memory/no-saqr-colours.md`): violet

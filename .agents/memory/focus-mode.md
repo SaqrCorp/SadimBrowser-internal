@@ -1,6 +1,6 @@
 ---
 name: focus-mode
-description: One focus mode (owner, 2026-12-17) that merges compact mode and focus mode, off by default; the address bar stays at the top as Sadim's own 24 px line, the host only at rest (not Zen's or Arc's design); Ctrl+Shift+F in and out; resting on the line grows the full frame over the page; works in both tab layouts and in Arabic.
+description: One focus mode (owner, 2026-12-17) that merges compact mode and focus mode, off by default; the address bar stays at the top as Sadim's own 24 px line, the host only at rest (not Zen's or Arc's design); Ctrl+Shift+F or the focus button at the toolbar's end in and out; the pointer at the top of the window grows the line and at the window's edge brings the sidebar over the page as a rounded glass panel (owner, 2026-12-18); works in both tab layouts and in Arabic.
 ---
 
 # Focus mode: the reading line, off until the user chooses it
@@ -12,7 +12,7 @@ doorhanger, no "try it", nothing after N days.
 
 The address bar stays at the top in focus mode (owner, 2026-12-17), and the mode is Sadim's own design, not a copy of
 Zen's or Arc's. While it is on, the toolbar thins to one 24 px **line** at the top of the window (owner, 2026-12-17,
-second round), the tab strip or the sidebar hides and the page loses its inset:
+second round) and the tab strip or the sidebar hides; the page keeps its card and inset (as beta b3 already did):
 
 - At rest the line has no field box: the page's host only, 12 px and centred, Latin left to right in both languages,
   with SShield's shield beside it (the accent colour when something was blocked on the page); the tab-count chip (the
@@ -27,20 +27,32 @@ second round), the tab strip or the sidebar hides and the page loses its inset:
   motion. What is Sadim's own: the host-only resting line, the load line and the unfold from the host.
 - The chip opens the **tab shelf** under it like a menu (150 ms in, closes at once): a tab search field, pinned tabs,
   the open tabs, New tab. Ctrl+Tab and the other tab keys work as always.
-- **Grow**: the pointer resting 200 ms on the line (`sadim.focus.revealDelay`), a trackpad or touch swipe down from
-  the top, or Ctrl+Alt+Z shows the full frame (tab strip and toolbar, or toolbar and sidebar) over the page, never
-  resizing it; it hides 300 ms after the pointer leaves (`sadim.focus.hideDelay`). Ctrl+Alt+Z keeps it out until
-  pressed again; Escape hides it.
+- **Grow** (owner, 2026-12-18: "make easy gestures like in zen on compact mode"): the pointer at the top of the
+  window, on the line away from its buttons, for 50 ms (`sadim.focus.revealDelay`), or a trackpad or touch swipe down
+  from the top, fills the line with the whole toolbar (with tabs on top, the tab strip hangs under it, over the page),
+  never resizing the page; it goes 150 ms after the pointer moves off it (`sadim.focus.hideDelay`). Ctrl+Alt+Z shows the whole frame (the line
+  and the tab strip or the sidebar) and keeps it out until pressed again; Escape hides it. A pointer that overshoots
+  the window's edge leaves the frame out, choosing a tab keeps it out while the pointer is on it, and another window
+  taking over hides it unless Ctrl+Alt+Z pinned it or it is in use.
 - **Typing** works in the unfolded field: results drop below it without growing the frame.
-- **Edge reveal** is an opt-in setting, sidebar layout only (`sadim.focus.revealOnEdge`, false): a 4 px strip at the
-  sidebar's edge with the same delays. No address peek, no floating mini bar, no top-edge strip.
-- On and off by the same paths: Ctrl+Shift+F (Control+Shift+F on macOS), the leave button, the sidebar's bottom-row
-  button, a toolbar button in the Customize palette (not placed by default), the tab, page and toolbar context menus,
-  the F2 actions list, View menu, Settings. Every path both turns it on and leaves it.
+- **Edge reveal** (owner, 2026-12-18, replacing the opt-in of 2026-12-17) is on by default
+  (`sadim.focus.revealOnEdge`, true) in any layout with a sidebar: the pointer within 8 px of the window's edge on the
+  sidebar's side (the right in Arabic), over the page too, brings the sidebar in after the same 50 ms, never while a
+  mouse button is held. It comes as a floating panel on the page card's own edges, with the card's rounded corners and
+  the frame's glass, no shadow (owner: "on compact/focus mode why u removed the curved edges glassy?"). Its Settings
+  row shows whenever focus mode is on. No address peek and no floating mini bar.
+- On and off by the same paths: Ctrl+Shift+F (Control+Shift+F on macOS), the focus button (Saqr Icons' `focus`)
+  placed once at the toolbar's end with the key in its tooltip (owner, 2026-12-18: "the focus mode must have easy
+  accessible button"; a user who removes it keeps it removed), the leave button, the sidebar's bottom-row button, the
+  tab, page and toolbar context menus, the F2 actions list, View menu, Settings. Every path both turns it on and leaves
+  it.
 - A first-use hint once under the line, with "Leave focus mode", no modal and no timer (`sadim.focus.hintShown`).
 - No per-site memory (reasons in the research file, section 4.9).
-- Motion: the rows "Focus mode on", "off", "Focus line grows", "Tab shelf" and "first-use hint" in
-  `docs/design/SYSTEM.md` section 5.3; all instant under reduced motion.
+- Motion (owner, 2026-12-18: "the animations are not that smooth"): turning focus mode on or off moves the page, the
+  line and the sidebar from where they were drawn to their new places in 250 ms by transform, never in one frame;
+  things come in on CSS's ease-out and leave from rest; buttons fade where they stand. The rows "Focus mode on",
+  "off", "Focus mode at the top and the edge", "Tab shelf" and "first-use hint" in `docs/design/SYSTEM.md` section
+  5.3; all instant under reduced motion.
 
 **Why.** Users of Zen, Arc, Vivaldi, Brave and Opera ask for the page to have the whole window, and complain that a
 hidden address bar means not knowing where they are, about keys that take Save (Arc's Cmd+S, Zen's Ctrl+S), about
@@ -49,11 +61,24 @@ leave button and the hint answer the last. Ctrl+Shift+F is free in Firefox ESR 1
 clash. Details, sources and the full spec: `docs/research/2026-12-17-compact-focus-mode.md` section 4; ideas table in
 `docs/research/2026-12-17-killer-features.md` section 3.
 
+On 2026-12-18, after using beta 153.9.0.1b3, the owner found its gestures hard and its motion not smooth, asked why
+focus mode had lost the glass and the rounded corners, asked for an easy button, and asked for research recorded in
+Zen and Brave. Measured that day: b3 moved the page in one frame when focus mode turned on or off, and grew the frame
+270 to 350 ms after the pointer arrived, where Zen 1.27b and Brave 1.101.67 start in 0 to 33 ms. Accidental opening,
+the complaint above, is answered by the 50 ms dwell, the 8 px band and nothing while a button is held. Ctrl+Alt+Z
+stays: it is Firefox's own sidebar key, which would otherwise fold a launcher the user cannot see; Ctrl+Alt is AltGr
+on some layouts, so the button and the pointer are the easy paths. Recordings, measurements and sources: public
+SadimBrowser `docs/research/2026-12-18-focus-mode-motion.md` (SadimBrowser #129).
+
 **How to apply.** Designs: `docs/design/mockups/everywhere.html` (screens `focus`, `focus-hint`, `focus-grow`,
 `focus-tabs`, `focus-typing`, `focus-sidebar`, `focus-sidebar-grow`). Built on 2026-12-17 (SadimBrowser-internal
 #74): `tabs/SadimFocus.sys.mjs`, the "Focus mode" section of `tabs/tabs.css`, the Settings rows in
 `tabs/sadim-tabs-settings.mjs`, the F2 actions in `features/SadimQuickActions.sys.mjs`; `sadim.tabs.compact` and
 Ctrl+Alt+C are gone (nothing was released, so nothing migrates). The shelf is Firefox's list of all tabs. The compact line (host, shield, load
 line, title, unfold, back and reload within reach, downloads only while one runs) is `initLine` in
-`tabs/SadimFocus.sys.mjs` (#74, 2026-12-17). Not built yet: the swipe down, the sidebar's bottom-row button, the
-Customize palette button, a screen-reader announcement of the change and the window's controls on the line. Hiding the address bar, turning the mode on by default, a per-site rule or a nag needs the owner.
+`tabs/SadimFocus.sys.mjs` (#74, 2026-12-17). The 2026-12-18 changes (the top and the edge, the 50 and 150 ms delays,
+the 250 ms move, the glass panel and the focus button) are built in public SadimBrowser #129: `initGrow`, `flip` and
+`addButton` in `tabs/SadimFocus.sys.mjs`, the "Glass" and "Focus mode" parts of `tabs/tabs.css`, `FOCUS_DELAYS` and
+`FOCUS_MOTION` in `tabs/SadimTabsModel.sys.mjs`; this repository's `tabs/` does not have them yet. Not built yet: the
+swipe down, the sidebar's bottom-row button, a screen-reader announcement of the change and the window's controls on
+the line. Hiding the address bar, turning the mode on by default, a per-site rule or a nag needs the owner.

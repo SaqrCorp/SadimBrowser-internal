@@ -30,6 +30,8 @@ browsers are taken, never copied, and improved on.
 - A change to the frame, the toolbar or the sidebar is checked in both layouts, in English and Arabic
   (`tabs/tests/check_browser.py` on a build).
 - Glass belongs to the sidebar layout only (`tabs/tabs.css`, "Glass"; `docs/design/SYSTEM.md` section 1.4); the
-  horizontal layout keeps the flat frame.
+  horizontal layout keeps the flat frame. Since 2026-12-18 the sidebar layout keeps its glass in focus mode (owner:
+  "on compact/focus mode why u removed the curved edges glassy?"): the line stays glass and the floating sidebar
+  draws the frame's glass with the page card's rounded corners (SadimBrowser #129).
 - Spaces are Firefox containers (`tabs/SadimSpaces.sys.mjs`); do not add a second tab-to-space store.
 - Details: `docs/research/tab-layouts.md`, `tabs/`.

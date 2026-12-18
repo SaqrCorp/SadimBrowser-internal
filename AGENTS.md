@@ -66,13 +66,13 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/saqr-icons.md` | Every interface icon is a Saqr Icons icon (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, the blocker a design only, the name SShield, the benchmark figures | Change only with a new owner decision |
-| `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
+| `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design; its opt-in edge was replaced on 2026-12-18 by an edge on by default and the top of the window (SadimBrowser #129) | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
-| `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
-| `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; resting on it, a swipe or Ctrl+Alt+Z grows the frame over the page; the tab count opens a tab shelf; edge reveal opt-in for the sidebar; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17) except the parts it lists | Change only with a new owner decision |
+| `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17), its glass kept in focus mode (2026-12-18); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
+| `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; the pointer at the top of the window, a swipe or Ctrl+Alt+Z grows the frame over the page, and the window's edge brings the sidebar as a rounded glass panel (on, 8 px, 50 ms; owner, 2026-12-18); a focus button at the toolbar's end; the tab count opens a tab shelf; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17), the 2026-12-18 changes in public SadimBrowser #129, except the parts it lists | Change only with a new owner decision |
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's update files on its GitHub Releases, signed with Sadim's keys; keys never in the repository; a rollback is the next build number (2026-12-10, updated 2026-12-11) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR; crash report symbols for dev, beta and release; hands them to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; the build on `blacksmith-8vcpu-ubuntu-2404`, `Generated files` on `blacksmith-4vcpu-ubuntu-2404`, in both repositories (section 2, CI); `permissions: {}` |
@@ -135,7 +135,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `docs/research/protection-benchmark.md` | The protection lab benchmark (2026-12-11): five setups, 50 sites, three rounds, uBlock Origin's start-up; data saved (232 KiB median per blocked request) verified, time saved UNVERIFIED | Harness in `tests/bench/`; rerun before changing a figure |
 | `docs/research/competitors-2026-12-15.md` | Desktop browsers on 2026-12-15: versions, prices, praise and complaints, the gaps they leave, and Sadim's ranked list (built: Read later #86, data saver #88; planned: Peek; needs money: sync, a Saqr-run VPN, send to phone); SadimBrowser #89 | Some versions and prices are from search results; check the vendor's page before quoting |
 | `docs/research/2026-12-17-killer-features.md` | Features users ask for in other browsers on 2026-12-17, each with its source, its complaints and how Sadim does it differently; the ranked top eight (focus mode, a quiet import offer, Peek, split view, tab search in F2, new tab cards, screenshot markup, hide an item on this site) | Ideas only, never copied; re-check sources before quoting |
-| `docs/research/2026-12-17-compact-focus-mode.md` | Focus mode's research and spec: how Zen, Arc, Vivaldi, Brave, Opera, Edge and Firefox hide the frame, the complaints, free shortcuts in ESR 153 and DevTools, the reveal timings, the prefs, the hint and the motion (section 4) | The spec for the build; `[CONFIRM]` items need the owner |
+| `docs/research/2026-12-17-compact-focus-mode.md` | Focus mode's research and spec: how Zen, Arc, Vivaldi, Brave, Opera, Edge and Firefox hide the frame, the complaints, free shortcuts in ESR 153 and DevTools, the reveal timings, the prefs, the hint and the motion (section 4) | The spec for the build; `[CONFIRM]` items need the owner; its edge, top, delays, glass and motion are superseded by public SadimBrowser `docs/research/2026-12-18-focus-mode-motion.md` (#129, Zen 1.27b and Brave 1.101.67 recorded and measured) |
 | `docs/research/performance.md` | How Chrome, Edge, Brave, Vivaldi, Opera, Zen, Floorp and Firefox unload tabs, save energy and preload, Firefox 153's own machinery, Sadim's choices, and the benchmark against ESR 153.9.0, Firefox 162.0 and Brave 1.101.63 (section 6) | Cite it from every performance change; re-measure before quoting numbers |
 | `docs/research/performance-sources.md` | Sources for the old-machine round (2026-12-11): Firefox's own tools, every process, unloading, timer, preload, session, cache, image and font pref with its ESR 153 default and Searchfox line, other browsers' thresholds, outside benchmarks, user quotes, how to emulate an old machine, and seven candidate changes | Re-read a default on Searchfox before relying on it; each candidate is `[CONFIRM]` until measured |
 | `docs/research/browser-ux-feedback.md` | What users praise and complain about in Zen, Arc, Brave, Vivaldi, Floorp, LibreWolf and Firefox's redesigns, and in Arabic and right to left, with dated links; every IDENTITY row against it and the changes it implies | Quote with a link and date; mark search-result-only sources |
@@ -306,8 +306,12 @@ switch away (Settings, Tabs and browsing; the tab context menu; the toolbar cont
 on top first). The sidebar default of 2026-12-16 was withdrawn on 2026-12-17. With vertical tabs on,
 the address bar stays in the toolbar at the top (owner, 2026-12-16), and the sidebar holds pinned tabs in a grid, the
 tab list ending in a + alone (so "New tab" is written once), tab groups as folders with the folder icon in the group's
-colour, and spaces at the bottom. Focus mode (`SadimFocus.sys.mjs`, both layouts, off) thins the toolbar to a 32 px
-line and hides the tab strip or the sidebar until the frame grows over the page. The frame round the page is glass:
+colour, and spaces at the bottom. Focus mode (`SadimFocus.sys.mjs`, both layouts, off) thins the toolbar to a 24 px
+line and hides the tab strip or the sidebar until the frame grows over the page. In public SadimBrowser #129
+(2026-12-18, not yet in this repository) the pointer at the top of the window grows the line and the window's edge
+brings the sidebar in as a glass panel on the page card's edges, each after 50 ms and gone 150 ms after the pointer
+leaves; turning the mode on or off moves the page, the line and the sidebar from where they were drawn in 250 ms by
+`transform`; and a focus button sits at the toolbar's end. The frame round the page is glass:
 `SadimTabs.initFramePicture` puts the new tab's picture (`framePictureOf` in `SadimTabsModel.sys.mjs`: the saved
 `moz-newtab-wallpaper://` picture of the day or the built-in one, never a remote address) in `#sadim-frame-picture` at
 the back of the window, and `tabs.css` draws it blurred under the frame's translucent tone; never in a private window,
@@ -662,7 +666,9 @@ Tabs
 
 - Tab layouts: #29's horizontal default replaced #17's vertical one (owner, 2026-12-11). Spaces and the sidebar's
   Settings items apply only with vertical tabs; with horizontal tabs every tab shows. Ctrl+Alt+Z (focus mode's grow) and
-  Ctrl+Alt+PageDown/PageUp (spaces) may clash with AltGr letters on Windows layouts `[CONFIRM]`. The toolbar over the
+  Ctrl+Alt+PageDown/PageUp (spaces) may clash with AltGr letters on Windows layouts `[CONFIRM]`. Ctrl+Alt+Z was kept
+  on 2026-12-18 (SadimBrowser #129) because it is Firefox's own sidebar key, which in focus mode would otherwise fold
+  a launcher the user cannot see; the focus button and the pointer are the easy paths. The toolbar over the
   sidebar relies on Firefox's element ids (`#navigator-toolbox`, `#nav-bar-customization-target`,
   `#urlbar-container`) and on the open address bar being a top-layer popover that `tabs/tabs.css` places over the
   page; recheck both layouts on every rebase. `sidebar.animation.expand-on-hover.duration-ms` is 200 (Firefox: 400,
@@ -680,6 +686,13 @@ Tabs
   the address field has its own row. Any layout override must keep both springs.
 - A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size
   a window below that. Phones are the Android milestone.
+- Focus mode in this repository's `tabs/` predates public SadimBrowser #129 (2026-12-18): no top or default edge
+  reveal, 200 and 300 ms delays, the page moving in one frame, no glass in focus mode and no focus button. Port #129's
+  changes to `tabs/`, the `sadim.focus.*` block of `settings/prefs.js` and `tests/defaults/test_defaults.py` together.
+  Left as it is in #129 (its research file, section 7): at turn-on the line thins 40 to 24 px in one frame; at
+  turn-off the tab chip, the leave button and the host go in one frame; Ctrl+L while the line folds focuses the field
+  without unfolding it; a drag to the edge brings nothing in; in a sandbox without a GPU the sidebar layout's turn-on
+  ran at about 30 fps, to re-measure on a machine with one.
 
 Wasl
 
