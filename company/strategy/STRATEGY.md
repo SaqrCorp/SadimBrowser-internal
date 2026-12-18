@@ -492,9 +492,12 @@ Karim's rule, 18 December 2026:
 How each product tells where someone is:
 
 - Sadim reads the region set in the operating system.
-- Nour already turns the Hijri date on for readers Cloudflare places in its `MENA` list: the Arab League, Iran,
-  Israel and Turkey (NourSearch `worker/src/home/regional.ts`).
+- Nour turns the Hijri date on for readers Cloudflare places in its `MENA` list (NourSearch
+  `worker/src/home/regional.ts`).
 - Wasl can read the request's country, as its sponsored cards do (`requestCountry`, Wasl `server/src/routes/info.ts`).
+
+Which countries: Karim's decision, 18 December 2026. The list is the Arab League, Iran and Turkey, without Israel, and
+the same in all three products. A visitor elsewhere can still pick the Region setting by hand.
 
 The list, drafted for Karim to correct:
 
