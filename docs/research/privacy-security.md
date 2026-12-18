@@ -216,10 +216,10 @@ What Sadim leaves out from Brave's panel: the icon on every row and a blocking-l
 Settings), per-site fingerprinting and cookie menus (Strict covers both, and a per-site menu is a way to break a site
 without knowing it), and the "Shields down" footer (Firefox's switch and its description already say it).
 
-Changed for fingerprinting by the owner on 2026-12-18: SShield's "Fingerprinting protection" switch, off by default,
-has one switch in the site panel that turns it off for the site, shown only while the protection is on. It is a way to
-fix a site, not a menu of protections (SaqrCorp/SadimBrowser #131, `.agents/memory/fingerprinting-protection.md`). The
-cookie menu stays out.
+Changed for fingerprinting by SaqrCorp/SadimBrowser #131 (2026-12-18), answering the owner's request of that day:
+SShield's "Fingerprinting protection" switch, off by default, has one switch in the site panel that turns it off for
+the site, shown only while the protection is on. It is a way to fix a site, not a menu of protections
+(`.agents/memory/fingerprinting-protection.md`). The cookie menu stays out.
 
 Keyboard and screen readers: the section is a group named by its heading; the switches are Firefox's `moz-toggle`
 (a labelled button with `aria-pressed` and a description), tinted only by the accent token like every other switch
