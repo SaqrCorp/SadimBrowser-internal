@@ -67,6 +67,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, the blocker a design only, the name SShield, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
+| `.agents/memory/decisions-2026-12-18.md` | The owner's decisions of 2026-12-18 on updates: partial MARs on beta and release with the complete MAR as fallback; the menu button's dot and "Restart to update" row as soon as an update has downloaded, in `--sadim-accent` with Saqr Icons' `circle-arrow-up`; the menu button is three lines labelled "Menu"; the update log once after every update to a higher version on beta and release, replacing `openURL`. Built in SaqrCorp/SadimBrowser #130, not ported here | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
@@ -434,7 +435,9 @@ updates an unpacked build to a respin of itself. Dev replaces the rolling `dev` 
 at once. Beta and release stage a draft with `release/channels.json`; the owner publishes it and merges that file
 into `updates/channels.json`, and `publish-updates.yml` writes every channel's files with
 `scripts/make-update-xml.py manifests`. A dispatch of `publish-updates.yml` with `halt` empties a channel at once.
-After an update with notes, Firefox opens the release's update log page once.
+Firefox opens a post-update page, `openURL` included, only when Gecko's version changes (`needHomepageOverride` in
+`BrowserContentHandler.sys.mjs`), and every Sadim release on ESR 153.9.0 keeps Gecko 153.9.0, so an update between
+them opens nothing (the owner's report on beta 153.9.0.1b3, 2026-12-18; section 7, Updates and release).
 
 Crash reports (`docs/RELEASE_ENGINEERING.md` section 10). The crash reporter is built and posts to
 `https://sadimbrowser.sqr.workers.dev/crash/submit` only when the user ticks "send", unticked by default
@@ -1064,6 +1067,10 @@ Updates and release
   Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
 - The update tests in `release.yml` have not run: they need the key. The N to N+1 harness ran only in a
   sandbox on a pull request build with a throwaway key; the Windows update test has never run.
+- The owner's report on beta 153.9.0.1b3 (2026-12-18) found three gaps this repository still has: every update
+  downloads the complete MAR (no partials), the menu button's dot waits 4 days (`app.update.badgeWaitTime` 345600),
+  and no page opens after an update (section 4). SaqrCorp/SadimBrowser #130 (open) fixes all three and labels the
+  menu button "Menu"; port it with `.agents/memory/decisions-2026-12-18.md`.
 - The running build ID is compiled into libxul and the launcher; `application.ini` and `platform.ini` only copy it.
   Packaging used to regenerate them with a later ID (the 2026-12-10 Linux build: 20261210205152 compiled,
   20261210211809 in the files), so a client would be offered its own build again. Both build workflows now set

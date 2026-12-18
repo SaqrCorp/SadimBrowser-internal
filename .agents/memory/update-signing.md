@@ -26,3 +26,7 @@ An older version is refused by the updater and breaks profiles.
   `release` after 48 hours (owner's decisions, 2026-12-10 and 2026-12-11).
 - No release without Safe Browsing: `release.yml` fails first when `SADIM_SAFEBROWSING_KEY` is missing (owner's
   decision, 2026-12-10; `docs/SECURITY.md` H1).
+- Beta and release also offer a partial MAR, signed and verified with the same key in the same job as the complete
+  MARs; `scripts/make-update-xml.py add-partial` records it only when it was made from the channel's previous
+  release, and Firefox falls back to the complete MAR when it does not fit (owner, 2026-12-18;
+  `decisions-2026-12-18.md`; built in SaqrCorp/SadimBrowser #130).
