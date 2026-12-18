@@ -18,9 +18,10 @@ description: The owner's decisions of 2026-12-17 on SadimBrowser-internal #74: m
 - **Focus mode keeps the address bar at the top** and is Sadim's own design, not Zen's or Arc's (owner, relayed on
   2026-12-17). The toolbar thins to the reading line; the edge bar, the top reveal strip and the address peek of the
   first focus design are dropped; edge reveal is an opt-in setting for the sidebar layout
-  (`.agents/memory/focus-mode.md`). Changed by the owner on 2026-12-18 ("make easy gestures like in zen on compact
-  mode"): the window's edge brings the sidebar by default, in any layout with a sidebar, and the pointer at the top of
-  the window grows the reading line itself, with no separate strip (SadimBrowser #129).
+  (`.agents/memory/focus-mode.md`). The owner asked on 2026-12-18: "make easy gestures like in zen on compact mode".
+  SaqrCorp/SadimBrowser #129's answer, his decision once this merges with or after #129: the window's edge brings the
+  sidebar by default, in any layout with a sidebar, and the pointer at the top of the window grows the reading line
+  itself, with no separate strip.
 
 **Why.** The owner asked for smooth motion on 2026-12-17 and confirmed the proposed menu row. Firefox's own popups
 move 70 px and fade over 180 ms each way (`popup.css`), longer than Sadim's 150 to 250 ms band and with a close nobody
