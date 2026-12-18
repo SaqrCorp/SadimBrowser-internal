@@ -95,6 +95,12 @@ The panel is Firefox's trust panel, flattened by #21 (no card, no mascot), with 
 #21's "This site" rows (scripts, secure connection only, forget this site, site permissions, reset this site) stay
 under a separator when they ship; the mockup leaves them out to show the new part.
 
+**As built (owner, 2026-12-15).** The panel states protection once. Firefox's "Sadim is protecting you" headline is
+gone, and its tracking protection switch is a quiet row inside SShield's section: SShield's name, one status line (the
+blocked count, or "Nothing blocked on this page."), the counts by category and the hosts, the SShield switch, the
+tracking protection row, the "if something looks broken" hint once, SShield settings, then "This site". It shows
+from either button, and the new tab keeps SShield's block. SaqrCorp/SadimBrowser#84, `docs/SHIELD.md` section 7.
+
 **SShield off for a site** keeps counting without blocking, so the user sees what they let through:
 
 [SShield panel with protection off, Arabic, dark](../GALLERY.md) (`docs/design/compare/protection/sadim-protection-off-ar-dark-2026-12-11.png`)
