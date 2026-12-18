@@ -1,6 +1,6 @@
 ---
 name: assistant-is-wasl
-description: Sadim's assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl; the built-in add-on, plus Firefox's chatbot entry until Wasl's tab-handoff sign-in lands; the Zaki mark is not used in Sadim; drawn as the sidebar's own pages (2026-12-18).
+description: Sadim's assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl; the built-in add-on, plus Firefox's chatbot entry until Wasl's tab-handoff sign-in lands; the Zaki mark is not used in Sadim; drawn as the sidebar's own pages (SaqrCorp/SadimBrowser #128's answer to the owner's feedback of 2026-12-18).
 ---
 
 # Sadim's assistant panel is Wasl, with the Wasl mark
@@ -27,9 +27,10 @@ the assistant Sadim's plan is built around.
 - Add no new Wasl entry point through Firefox's chatbot sidebar; new ones go through the add-on. Keep the chatbot's
   page, selection and menu shortcuts locked off (`settings/locked-prefs.js`).
 - Treat the "Zaki Ai" label in `Elements.svg` as superseded.
-- Draw the panel as the sidebar's own pages (owner, 2026-12-18: "wasl needs some ui improvements its messy the side
-  panel has broken layout"; `.agents/memory/decisions-2026-12-18.md`): Firefox's header as its only title, the
-  sidebar's tone, Firefox's shapes, steel for the primary button and focus, and Wasl's gold only on its mark, send,
-  the account and the browse switch. Built in SaqrCorp/SadimBrowser #128; this repository's panel follows Wasl's look
-  until it is ported.
+- The owner found the panel messy on 2026-12-18 ("wasl needs some ui improvements its messy the side panel has
+  broken layout"). SaqrCorp/SadimBrowser #128's answer (`.agents/memory/decisions-2026-12-18.md`) draws it as the
+  sidebar's own pages: Firefox's header as its only title, the sidebar's tone, cards at 24 px with Firefox's 8 px
+  controls and rows inside, the account menu and notices at 12 px, no pills, steel for the primary button and focus,
+  and Wasl's gold only on its mark, send, the account and the browse switch. This repository's panel follows Wasl's
+  look until #128 is ported.
 - Details: `docs/ARCHITECTURE.md` section 5, `docs/DESIGN.md` Concepts.
