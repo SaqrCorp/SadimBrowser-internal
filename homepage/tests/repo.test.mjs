@@ -110,11 +110,13 @@ test("the middle holds the mark and the search box only; every block is a card i
     /const list = \[todayCard\(\), s\.shield && shieldCard\(\), s\.resume && resumeCard\(\), s\.prayer && prayerCard\(\), newsCard\(\)\]/
   );
   // In a window with room the row sits at the bottom, and the page keeps its height free so nothing hides under it
-  assert.match(css, /@media \(min-width: 960px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\]:not\(\[sadim-cards-flow\]\) \.sadim-cards \{\s*position: fixed;/);
+  assert.match(css, /@media \(min-width: 720px\) and \(min-height: 640px\) \{\s*:root\[sadim-home-ready\]:not\(\[sadim-cards-flow\]\) \.sadim-cards \{\s*position: fixed;/);
   // A window too short for the row to clear the search box keeps the row in the page (a real 1366 by 768 build).
   assert.match(page, /if \(fixed && \(overlap\(\) > 0 \|\| tooWide\(\)\)\) \{\s*if \(!tooWide\(\)\) \{\s*html\.style\.setProperty\("--sadim-middle-lift", `\$\{Math\.ceil\(overlap\(\)\)\}px`\);\s*\}\s*if \(tooWide\(\) \|\| overlap\(\) > 0\) \{[\s\S]*?html\.setAttribute\("sadim-cards-flow", ""\);/);
-  // One row at the bottom: the cards narrow to 200 px before the row moves into the page.
-  assert.match(css, /position: fixed;[^}]*flex-wrap: nowrap;\s*& > \.sadim-card \{\s*min-inline-size: 200px;/);
+  // One row at the bottom: the cards narrow to 168 px before the row moves into the page.
+  assert.match(css, /position: fixed;[^}]*flex-wrap: nowrap;\s*& > \.sadim-card \{\s*min-inline-size: 168px;/);
+  // In the page the row takes the window's width, not Firefox's narrow shortcuts column.
+  assert.match(css, /--sadim-cards-row: calc\(100vw - 2 \* var\(--sadim-space-6\)\);\s*inline-size: var\(--sadim-cards-row\);/);
   assert.match(css, /padding-block-start: max\(var\(--sadim-space-12\), calc\(22vh - var\(--sadim-middle-lift, 0px\)\)\);/);
   assert.match(css, /padding-block-end: calc\(var\(--sadim-cards-block\) \+ var\(--sadim-space-16\)\);/);
   assert.match(page, /setProperty\("--sadim-cards-block"/);

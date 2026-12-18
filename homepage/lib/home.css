@@ -305,7 +305,8 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
  */
 .sadim-credit {
   position: fixed;
-  inset-block-end: var(--sadim-space-4);
+  /* Above the bottom cards when their row reaches this corner (SadimHome.mjs measureCards) */
+  inset-block-end: var(--sadim-credit-block, var(--sadim-space-4));
   inset-inline-end: var(--sadim-space-6);
   z-index: 4;
   display: flex;
@@ -369,6 +370,11 @@ body.activity-stream #root .icon:is(.icon-pin, .icon-unpin, .icon-pin-small, .ic
   align-items: stretch;
   gap: var(--sadim-space-3);
   margin-block-start: var(--sadim-space-12);
+  /* In the page the row takes the window's width, not the shortcuts' column, which Firefox narrows to about 380 px
+     in a window under 1000 px wide and which stacked the cards one above another in the sidebar layout (2026-12-17) */
+  --sadim-cards-row: calc(100vw - 2 * var(--sadim-space-6));
+  inline-size: var(--sadim-cards-row);
+  margin-inline: calc((100% - var(--sadim-cards-row)) / 2);
 }
 body.sadim-image .sadim-cards {
   --sadim-card-fill: var(--sadim-home-card);
@@ -379,18 +385,20 @@ body.sadim-image .sadim-cards {
 .sadim-cards[hidden] {
   display: none;
 }
-@media (min-width: 960px) and (min-height: 640px) {
+@media (min-width: 720px) and (min-height: 640px) {
   :root[sadim-home-ready]:not([sadim-cards-flow]) .sadim-cards {
     position: fixed;
     inset-inline: var(--sadim-space-6);
     inset-block-end: var(--sadim-space-6);
     z-index: 3;
+    inline-size: auto;
     margin: 0;
     /* One row: the cards narrow before they wrap, so the sidebar layout keeps them all at the bottom (first real
-       build, 2026-12-17, wrapped four cards into two rows below the window's edge at 1366 px) */
+       build, 2026-12-17, wrapped four cards into two rows below the window's edge at 1366 px). Four cards at 168 px
+       fit a 760 px page, the sidebar layout in a 1120 px window (main at 6289e2c stacked them there) */
     flex-wrap: nowrap;
     & > .sadim-card {
-      min-inline-size: 200px;
+      min-inline-size: 168px;
     }
   }
 }
