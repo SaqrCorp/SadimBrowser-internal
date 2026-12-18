@@ -1,6 +1,6 @@
 ---
 name: regional-by-os-region
-description: Regional features show and turn on only in MENA, by the system's regional format or the Region choice in Settings, never the IP address or the interface language (owner, 2026-12-18); English copy never names Arabic, Arabic-only features or regional features; digits stay a choice. Replaces part of international-defaults.md; built in SaqrCorp/SadimBrowser #133, not yet in this repository.
+description: Regional features show and turn on only in MENA (the Arab League, Iran and Turkey, without Israel; the same list in all three products), by the system's regional format or the Region choice in Settings, never the IP address or the interface language (owner, 2026-12-18); English copy never names Arabic, Arabic-only features or regional features; digits stay a choice. Replaces part of international-defaults.md; built in SaqrCorp/SadimBrowser #133, not yet in this repository.
 ---
 
 # Regional features show and turn on only in MENA
@@ -11,12 +11,16 @@ wording, not a quote):
 - Regional features turn on and show only for people in MENA. Sadim still suits people everywhere.
 - Arabic copy may mention regional features. English, and every language but Arabic, never mentions Arabic,
   Arabic-only features or regional features.
+- MENA is the Arab League countries plus Iran and Turkey, without Israel, and the same list in all three products (a
+  second message that day, which also settles the Hijri date in Iran and Turkey). A person in Israel is elsewhere and
+  can still pick a country in Settings, Region.
 - It replaces the part of `international-defaults.md` (owner, 2026-12-11) that keeps every regional feature off
   everywhere, MENA included. The rest of that file stands: the interface language and the search region following
   the system are localisation, not regional features.
 
-**MENA** is Nour's list (SaqrCorp/NourSearch `worker/src/home/regional.ts`, its `mena-defaults.md`): the members of
-the Arab League (DZ BH KM DJ EG IQ JO KW LB LY MR MA OM PS QA SA SO SD SY TN AE YE), then Iran, Israel and Turkey.
+**MENA** is that list: the members of the Arab League (DZ BH KM DJ EG IQ JO KW LB LY MR MA OM PS QA SA SO SD SY TN AE
+YE), then Iran and Turkey; not Israel. Nour's copy is SaqrCorp/NourSearch `worker/src/home/regional.ts` (its
+`mena-defaults.md`).
 
 **The region** is the country the system's regional format names, which Firefox reads once a session (Windows'
 "Regional format", not "Country or region"; `LC_TIME` on Linux; the system locales when neither can be read), or the
@@ -28,7 +32,7 @@ with no country ("ar") names none.
 
 | Feature | In MENA | Elsewhere | Why |
 | --- | --- | --- | --- |
-| Hijri date | Shown, on from the first start | Hidden, off | As on Nour (owner, 2026-12-15). Umm al-Qura is Saudi Arabia's official Hijri calendar, and across the Arab world the Hijri date sits beside the Gregorian one. Iran's civil calendar is the Solar Hijri, Israel uses the Hebrew calendar beside the Gregorian, Turkey the Gregorian only `[CONFIRM]` |
+| Hijri date | Shown, on from the first start | Hidden, off | As on Nour (owner, 2026-12-15). Umm al-Qura is Saudi Arabia's official Hijri calendar, and across the Arab world the Hijri date sits beside the Gregorian one. Iran's civil calendar is the Solar Hijri and Turkey's the Gregorian; both stay in (owner, 2026-12-18) |
 | Franco-Arabic help | Shown, on | Hidden, off | Arabic typed in Latin letters is common in Egypt, the Levant and the Gulf; the row shows only for such text |
 | Retype in Arabic or English | Shown, on | Hidden, off | On by default since the owner's 2026-12-13 exception, now only in MENA; an Arabic interface elsewhere loses it `[CONFIRM]` |
 | Prayer times and qibla | Shown, off | Hidden | Practice and method differ by country (below) |
@@ -39,7 +43,7 @@ with no country ("ar") names none.
 
 Prayer methods follow the city's country (`METHOD_BY_COUNTRY` in `homepage/lib/SadimHomeRules.mjs`): SA and YE Umm
 al-Qura; EG, SD, LY, SY, LB, IQ, JO and PS Egyptian; AE Dubai; QA, BH and OM Qatar; KW Kuwait; TR Diyanet; IR Tehran.
-DZ, KM, DJ, MR, MA, SO, TN and IL fall back to the Muslim World League (18° and 17°); Morocco's own 19° and 17° has no
+DZ, KM, DJ, MR, MA, SO and TN fall back to the Muslim World League (18° and 17°); Morocco's own 19° and 17° has no
 preset `[CONFIRM]`.
 
 **In code (SaqrCorp/SadimBrowser #133).** `features/SadimRegion.sys.mjs` runs before the first window
@@ -76,6 +80,6 @@ Dubai).
 - Check: a fresh profile with a Canadian regional format shows the Region group ("Automatic (Canada)") and no Regional
   group, regional row, Hijri date or Franco-Arabic row; one with an Egyptian format shows the Regional group with the
   Hijri date and Franco-Arabic help on and prayer and Ramadan times off; picking Egypt on the first shows them at
-  once, and picking Canada on the second hides them.
-- Open, `[CONFIRM]`: the Hijri date's default in Iran, Israel and Turkey; the English labels of the MENA-only rows (an
-  English interface in Dubai reads "Show dates in the Hijri calendar"); Retype for an Arabic interface outside MENA.
+  once, and picking Canada on the second hides them; an Israeli format (`he-IL`) behaves as the Canadian one.
+- Open, `[CONFIRM]`: the English labels of the MENA-only rows (an English interface in Dubai reads "Show dates in the
+  Hijri calendar"); Retype for an Arabic interface outside MENA.
