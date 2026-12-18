@@ -170,9 +170,9 @@ Found and not fixed (Firefox or other pull requests):
 
 | Feature | Preference | Default from | In SaqrCorp/SadimBrowser #133 (owner, 2026-12-18) |
 | --- | --- | --- | --- |
-| Hijri dates | `sadim.regional.hijri.enabled` | #19 | In MENA only, on there once per profile |
+| Hijri dates | `sadim.regional.hijri.enabled` | #19 | In MENA only, on there by default, never written into the profile |
 | Arabic-Indic digits | `sadim.regional.arabicIndicDigits` | this change | A choice, never set by the region; the switch moves to the Region group, shown in MENA and in an Arabic interface |
-| Franco-Arabic help | `sadim.regional.francoArabic.enabled` | this change | In MENA only, on there once per profile |
+| Franco-Arabic help | `sadim.regional.francoArabic.enabled` | this change | In MENA only, on there by default, never written into the profile |
 | Prayer times | `sadim.regional.prayer.enabled` | the home page (#27) | In MENA only, off |
 | Ramadan mode | `sadim.regional.ramadan.enabled` | the home page work, `[CONFIRM]` | In MENA only, off |
 | Arabic news on the new tab | `sadim.regional.news.enabled` | the home page work, `[CONFIRM]` | Removed with its strings: no feature stood behind it |

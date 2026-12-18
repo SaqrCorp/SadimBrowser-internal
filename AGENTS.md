@@ -302,8 +302,9 @@ offers the system's language when it is not built in and installs the pack only 
 network lookup (`patches/0131`). Every regional feature is a switch in Settings, Languages, Regional, off by
 default (`international/`, `docs/research/international.md`). SaqrCorp/SadimBrowser #133's answer to the owner's rule
 of 2026-12-18 (`.agents/memory/regional-by-os-region.md`) shows that group only in MENA, by the system's regional
-format or a Region group for everyone (Automatic, then every country), and turns the Hijri date and Franco-Arabic help
-on there once per profile; not yet ported here (section 7, Arabic and languages).
+format or a Region group for everyone (Automatic, then every country), and makes the Hijri date and Franco-Arabic help
+on there by default, on the default branch with sticky prefs, never in the profile; not yet ported here (section 7,
+Arabic and languages).
 
 Tabs (`tabs/`, `docs/research/tab-layouts.md`). Tabs start above the address bar; the Arc-style sidebar is one
 switch away (Settings, Tabs and browsing; the tab context menu; the toolbar context menu; first run, which offers tabs
@@ -460,8 +461,9 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - Defaults are international for everyone, and regional features show and turn on only in MENA (owner, 2026-12-18,
   replacing the 2026-12-11 rule that kept them off everywhere, MENA included). The region is the country the system's
   regional format names or the one picked in Settings, Languages, Region; never the IP address, the interface language
-  or a request. In MENA the Hijri date and Franco-Arabic help start on, once per profile and never over the person's
-  choice, and prayer times and qibla, Ramadan mode and regional sponsored shortcuts show and stay off; elsewhere no
+  or a request. In MENA the Hijri date and Franco-Arabic help start on, as defaults never written into the
+  profile and never over the person's choice, and prayer times and qibla, Ramadan mode and regional sponsored
+  shortcuts show and stay off; elsewhere no
   regional row, switch or action appears. English copy, and any language but Arabic, never names Arabic, Arabic-only
   features or regional features. Arabic-Indic digits are a choice, never set by the region, and their switch shows in
   MENA and in any Arabic interface; SaqrCorp/SadimBrowser starts them on in an Arabic interface (owner, 2026-12-15),

@@ -46,10 +46,13 @@ preset `[CONFIRM]`.
 (`browser-before-ui-startup`, `patches/0090`) and whenever `sadim.region.choice` changes, and sets `sadim.region.mena`
 on the default branch, so it never lands in a profile. A regional feature is on only while its own `sadim.regional.*`
 pref and `sadim.region.mena` are both true, and Settings and the new tab draw the regional rows only while
-`sadim.region.mena` is true. The first time a profile is in MENA it gets `MENA_DEFAULTS` (the Hijri date and
-Franco-Arabic help) once, like `SadimPrivacy.applyStrictDefault`: `sadim.region.defaultsApplied` marks it, and a value
-the person set or a policy locked is kept. This repository's code is not ported yet (`AGENTS.md` section 7, Arabic and
-languages).
+`sadim.region.mena` is true. In MENA `MENA_DEFAULTS` (the Hijri date and Franco-Arabic help) are true on the same
+default branch, set at each start and each change, and false elsewhere; nothing is written into the profile, so a user
+value is only ever the person's choice and wins, an older build after a rollback reads its own defaults, and a policy
+lock keeps its value (Firefox leaves a locked pref's default alone). Both prefs are `sticky` in `settings/prefs.js`, so
+a choice equal to the default of the moment is still saved. The new tab drops a state older than the one it shows (each
+carries `seq`), and the parent saves a regional row from it only while `sadim.region.mena` is true. This repository's
+code is not ported yet (`AGENTS.md` section 7, Arabic and languages).
 
 **Why.** Sadim competes for every user (`international-defaults.md`), and people in MENA get the region's features
 without a trip to Settings. A regional row, or English copy that names Arabic, reads as a regional product to everyone
@@ -62,7 +65,8 @@ Dubai).
 - A new regional feature checks its own pref and `sadim.region.mena`, shows its rows, switches and actions only in
   MENA, and starts off unless the owner adds it to `MENA_DEFAULTS`.
 - Read the region from `SadimRegion`, never from the IP, `intl.locale.requested`, `browser.search.region` or a request.
-- Defaults apply once per profile and never over the person's choice or a policy.
+- A regional default goes on the default branch, never into the profile, and never over the person's choice or a
+  policy; its pref is `sticky`.
 - English copy, and every language but Arabic, shown outside MENA (installer, website, README, Settings, the new tab)
   never names Arabic, Arabic-only features or regional features; Arabic copy may. Language names in the language list
   are localisation and stay.
