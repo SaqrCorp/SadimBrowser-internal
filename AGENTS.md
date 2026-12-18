@@ -690,9 +690,8 @@ Tabs
   reveal, 200 and 300 ms delays, the page moving in one frame, no glass in focus mode and no focus button. Port #129's
   changes to `tabs/`, the `sadim.focus.*` block of `settings/prefs.js` and `tests/defaults/test_defaults.py` together.
   Left as it is in #129 (its research file, section 7): at turn-on the line thins 40 to 24 px in one frame; at
-  turn-off the tab chip, the leave button and the host go in one frame; Ctrl+L while the line folds focuses the field
-  without unfolding it; a drag to the edge brings nothing in; in a sandbox without a GPU the sidebar layout's turn-on
-  ran at about 30 fps, to re-measure on a machine with one.
+  turn-off the tab chip, the leave button and the host go in one frame; a drag to the edge brings nothing in; in a
+  sandbox without a GPU the sidebar layout's turn-on ran at about 30 fps, to re-measure on a machine with one.
 
 Wasl
 
