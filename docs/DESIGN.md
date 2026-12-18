@@ -43,7 +43,9 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
   sidebar at the inline start, laid out like Arc (pinned tabs as a grid, the tab list, history, bookmarks and Wasl,
   then spaces at the bottom), with the address field still in the top toolbar (owner, 2026-12-11 for both layouts;
   `docs/research/tab-layouts.md`). Tab groups in the sidebar show the folder
-  icon (owner, 2026-12-11).
+  icon (owner, 2026-12-11). Since 2026-12-18 the sidebar's new tab is one written "+ New Tab" row, the window's only
+  new tab button, and spaces show from the second space (`.agents/memory/decisions-2026-12-18.md`, not yet built
+  here).
 - **Glass in the sidebar layout** (owner, 2026-12-16): the frame round the page is one sheet of glass over the new
   tab's picture of the day, blurred, with the page as a panel inset 6 px and a thin light line round it, no shadow.
   Sadim's own: the frame's tone, steel and violet, never gold; a user theme, high contrast, reduced transparency and
@@ -102,6 +104,12 @@ Wasl panel has no motion (its loading icon is still, beside the words). Menus an
   engine; the switch is in Settings, Search. No trending searches in an empty address bar.
 
 ## Wasl panel
+
+Owner, 2026-12-18: the panel is drawn as the sidebar's own pages, with Firefox's shapes (8 px controls, 12 px cards),
+steel for the primary button and focus, and Wasl's gold only on its mark, send, the account and the browse switch;
+Firefox's other sidebar pages share that look (`.agents/memory/decisions-2026-12-18.md`, built in
+SaqrCorp/SadimBrowser #128). The second bullet's 4 px radii and gold focus describe this repository's panel until
+that is ported.
 
 - Opens in the sidebar, on the sidebar's side: the inline start by default (left in English, right in Arabic), or
   wherever the user moved the sidebar (owner, 2026-12-10). 360 to 480 px wide, resizable; a bottom sheet on a phone.

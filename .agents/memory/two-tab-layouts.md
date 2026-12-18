@@ -6,8 +6,9 @@ description: Sadim has two tab layouts, tabs above the address bar by default an
 # Two tab layouts: horizontal by default, the Arc-style sidebar one switch away
 
 **Rule.** Sadim ships both tab layouts (owner, 2026-12-11). A new profile starts with tabs above the address bar, as
-public `main` does. The Arc-style sidebar (pinned tabs as a grid, groups as folders, new tab as one + button, spaces at
-the bottom, focus mode, which replaced compact mode on 2026-12-17) on glass over the picture of the day is one switch away: Settings, Tabs and browsing; the
+public `main` does. The Arc-style sidebar (pinned tabs as a grid, groups as folders, new tab as one written "+ New Tab"
+row that is the window's only new tab button, spaces at the bottom once there are two, focus mode, which replaced
+compact mode on 2026-12-17) on glass over the picture of the day is one switch away: Settings, Tabs and browsing; the
 tab context menu; the toolbar context menu; the first-run screen, which offers tabs on top first and preselected. The
 address field stays in the toolbar at the top of the window in both layouts (owner, 2026-12-16: "keep the address bar
 at the top"); the sidebar holds tabs, pinned tabs and spaces only, and no setting moves the address field into it.
@@ -32,4 +33,8 @@ browsers are taken, never copied, and improved on.
 - Glass belongs to the sidebar layout only (`tabs/tabs.css`, "Glass"; `docs/design/SYSTEM.md` section 1.4); the
   horizontal layout keeps the flat frame.
 - Spaces are Firefox containers (`tabs/SadimSpaces.sys.mjs`); do not add a second tab-to-space store.
+- One new tab button and no + for spaces (owner, 2026-12-18: "why there is two '+' buttons?";
+  `.agents/memory/decisions-2026-12-18.md`): New space lives in the menu below the tabs and in the switcher's menu.
+  Built in SaqrCorp/SadimBrowser #128; this repository's `tabs/` still has the + alone and the spaces + until it is
+  ported.
 - Details: `docs/research/tab-layouts.md`, `tabs/`.
