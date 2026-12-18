@@ -28,5 +28,5 @@ An older version is refused by the updater and breaks profiles.
   decision, 2026-12-10; `docs/SECURITY.md` H1).
 - Beta and release also offer a partial MAR, signed and verified with the same key in the same job as the complete
   MARs; `scripts/make-update-xml.py add-partial` records it only when it was made from the channel's previous
-  release, and Firefox falls back to the complete MAR when it does not fit (owner, 2026-12-18;
-  `decisions-2026-12-18.md`; built in SaqrCorp/SadimBrowser #130).
+  release, and Firefox falls back to the complete MAR when it does not fit (SaqrCorp/SadimBrowser #130's answer to
+  the owner's report of 2026-12-18, "for updates it redownloads the entire browser"; `updates-2026-12-18.md`).
