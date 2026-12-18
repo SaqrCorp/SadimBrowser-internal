@@ -508,8 +508,8 @@ The list, drafted for Karim to correct:
 - Local currency
 - Regional shortcuts
 
-Status: sub-sessions are building this in Sadim, Wasl and Nour on 18 December, each with a pull request for Karim to
-review.
+Status, 18 December: pull requests for Karim to review in Sadim (SadimBrowser #133, with SadimBrowser-internal #86),
+Nour (NourSearch #207) and Wasl (Wasl #298).
 
 ## 15. AI-made content
 
@@ -523,22 +523,27 @@ Karim's rule, 18 December 2026:
 Kagi's SlopStop does much the same: labels, a lower rank, a setting to hide AI images and videos that starts off, and
 no removal (R2 L47-51).
 
-How we tell:
+How we tell, as Nour builds it (NourSearch #209):
 
-- The laylavish uBlockOrigin-HUGE-AI-Blocklist, CC0, with its optional "nuclear" list of sites that mix real and AI
-  images (R2 L58).
-- Reader reports, reviewed by a person before a label goes on. Kagi reviews reports with its own signals (R2 L48).
-- C2PA and the IPTC value `trainedAlgorithmicMedia`, read from images we find (R1 L240-241). Every image Wasl makes
-  will carry them (R1 L260); that part is a plan.
+- The page's own declaration that it is AI-made.
+- A short list of hosts, each with its evidence.
+- C2PA and the IPTC values read from images we find (R1 L240-241): `trainedAlgorithmicMedia` is AI-made, and
+  `compositeWithTrainedAlgorithmicMedia` and `compositeSynthetic` are partly AI-made (IPTC Digital Source Type,
+  cv.iptc.org, read 18 December 2026). Every image Wasl makes will carry them (R1 L260); that part is a plan.
+- Reader reports, reviewed by a person before a label goes on, are a plan. Kagi reviews reports with its own signals
+  (R2 L48).
+
+The laylavish uBlockOrigin-HUGE-AI-Blocklist is CC0 (R2 L58), but its entries carry no evidence, so Nour leaves it out
+(NourSearch #209).
 
 Why it matters:
 
 - 53% of Americans are not confident they can spot AI content (R6 L342, UNVERIFIED).
 - Bots created 31.5% of Arabic Wikipedia's articles, about 260,000 by JarBot alone (R7 L284), and 42.72% of Egyptian
-  Arabic Wikipedia was translated from English templates with no human review (R7 L285-286). None of our three sources
-  marks those articles, so the label leaves them alone.
+  Arabic Wikipedia was translated from English templates with no human review (R7 L285-286). Nour never labels
+  Wikipedia results (NourSearch #209), so the label leaves those articles alone.
 
-Status: the Wasl and Nour sub-sessions are building it on 18 December.
+Status, 18 December: Nour's is in NourSearch #209 for Karim to review. Wasl's is still being built.
 
 ## 16. Risks, dates and this week
 
