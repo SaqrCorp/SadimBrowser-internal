@@ -69,7 +69,8 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
-| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11); off everywhere replaced on 2026-12-18 by `regional-by-os-region.md` | Change only with a new owner decision |
+| `.agents/memory/regional-by-os-region.md` | Regional features show and turn on only in MENA, by the system's regional format or the Region choice in Settings, never the IP or the interface language (owner, 2026-12-18); English copy never names Arabic or regional features; digits stay a choice; built in SaqrCorp/SadimBrowser #133, not yet here | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
 | `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; resting on it, a swipe or Ctrl+Alt+Z grows the frame over the page; the tab count opens a tab shelf; edge reveal opt-in for the sidebar; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17) except the parts it lists | Change only with a new owner decision |
@@ -299,7 +300,10 @@ languages install as Mozilla's signed language packs with Sadim's names (`patche
 offers the system's language when it is not built in and installs the pack only when the user presses its button
 (`patches/0138`), and Settings, Languages offers all 103. The search region comes from the system's locale with no
 network lookup (`patches/0131`). Every regional feature is a switch in Settings, Languages, Regional, off by
-default (`international/`, `docs/research/international.md`).
+default (`international/`, `docs/research/international.md`). SaqrCorp/SadimBrowser #133's answer to the owner's rule
+of 2026-12-18 (`.agents/memory/regional-by-os-region.md`) shows that group only in MENA, by the system's regional
+format or a Region group for everyone (Automatic, then every country), and turns the Hijri date and Franco-Arabic help
+on there once per profile; not yet ported here (section 7, Arabic and languages).
 
 Tabs (`tabs/`, `docs/research/tab-layouts.md`). Tabs start above the address bar; the Arc-style sidebar is one
 switch away (Settings, Tabs and browsing; the tab context menu; the toolbar context menu; first run, which offers tabs
@@ -453,11 +457,17 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
 - English and Arabic are equal. Every user-facing string exists in both;
   Arabic is written natively, never machine-translated; layouts work
   right-to-left.
-- Defaults are international for everyone, everywhere, MENA included; every regional feature is optional and off.
-  The Hijri date, prayer times and qibla, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news and
-  regional sponsored tiles live in Settings, Regional, and the new tab's customise panel; none turns on from the
-  system region, IP or language, and digits are Western by default. The interface language following the system is
-  localisation, not a regional feature (`.agents/memory/international-defaults.md`, owner 2026-12-11).
+- Defaults are international for everyone, and regional features show and turn on only in MENA (owner, 2026-12-18,
+  replacing the 2026-12-11 rule that kept them off everywhere, MENA included). The region is the country the system's
+  regional format names or the one picked in Settings, Languages, Region; never the IP address, the interface language
+  or a request. In MENA the Hijri date and Franco-Arabic help start on, once per profile and never over the person's
+  choice, and prayer times and qibla, Ramadan mode and regional sponsored shortcuts show and stay off; elsewhere no
+  regional row, switch or action appears. English copy, and any language but Arabic, never names Arabic, Arabic-only
+  features or regional features. Arabic-Indic digits are a choice, never set by the region, and digits are Western by
+  default. The interface language following the system is localisation, not a regional feature
+  (`.agents/memory/regional-by-os-region.md`, `.agents/memory/international-defaults.md`). Built in
+  SaqrCorp/SadimBrowser #133; this repository's code still keeps every regional feature off everywhere (section 7,
+  Arabic and languages).
 - Every public claim points to something that exists (the proof rule).
 - Every interface icon Sadim adds or replaces is a Saqr Icons outline icon (24 grid, 1.75 stroke, square caps),
   fetched by `scripts/sync-icons.mjs` (or its sibling scripts) at the pinned commit. No other icon set, no emoji as
@@ -509,7 +519,8 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   identifier, no cookie; images inside the list (`.agents/memory/sponsored-content.md`). The label is plain muted text
   on its own line under the name, never a pill, a border or a background (owner, 2026-12-11). A campaign marked
   `"regional": true` shows only after the reader turns on `sadim.regional.sponsored.enabled` (false; its switch is in
-  Settings, Regional) `[CONFIRM]`.
+  Settings, Regional) `[CONFIRM]`, and since 2026-12-18 only in MENA, where that switch shows
+  (`.agents/memory/regional-by-os-region.md`).
 - The new tab is Sadim's own (owner, 2026-12-16): the picture of the day, the plain mark, and one panel shaped like a
   small Sadim window (the greeting, the date, the weather and the time on its head, the search box set 6 px into it),
   glass on the picture, customise behind one button; no default or pinned tiles; shortcuts and news are opt-in.
@@ -750,10 +761,24 @@ Arabic and languages
 - Settings has one `sadimRegional` group (heading `sadim-regional-header`): `features/sadim-regional.mjs` registers
   it (`patches/0093`); `international/`'s `regional.mjs` (`patches/0134`) adds its `moz-toggle`s and registers it
   only when absent. Firefox refuses a group id twice: never register it elsewhere; keep the `sadim.regional.*` names.
-- Hijri dates are a regional feature, off for everyone, Arabic interface included (owner, 2026-12-11). Sidebar
+- Hijri dates are a regional feature, off for everyone, Arabic interface included (owner, 2026-12-11); since
+  2026-12-18 they show only in MENA and start on there (owner; SaqrCorp/SadimBrowser #133, not yet ported here). Sidebar
   history and Firefox View headings use Fluent `DATETIME()`, and the Library's month folders
   `nsNavHistory::GetMonthName`, both C++; they stay Gregorian. `sadim.regional.hijri.enabled` appears quoted in the
   patched `mozIntl.sys.mjs` and in `SadimDates.sys.mjs`, so `scripts/check-prefs.py` finds it.
+- Regional features by region (owner, 2026-12-18; `.agents/memory/regional-by-os-region.md`) are built only in
+  SaqrCorp/SadimBrowser #133. This copy lacks `features/SadimRegion.sys.mjs` and `features/tests/region.test.mjs`; the
+  Region group (`sadimRegion`, `sadim.region.choice`) and the Regional group shown only while `sadim.region.mena` is
+  true; the MENA gates in `features/SadimDates.sys.mjs`, `features/SadimQuickActions.sys.mjs`,
+  `UrlbarProviderArabizi.sys.mjs`, `sponsored/SadimSponsored.sys.mjs` and `homepage/`; patches `0090`, `0092`, `0093`
+  and `0122` as changed there; the removal of the Arabic news switch (`sadim-intl-regional-news`); and English copy
+  that no longer names Arabic (`l10n/en-US/browser/installer/custom.properties` here still says "in Arabic and
+  English"). #133's open questions for the owner: whether the Hijri date starts on in Iran, Israel and Turkey; English
+  labels on the MENA-only rows for an English interface in MENA; Retype for an Arabic interface outside MENA; the
+  prayer methods of DZ, KM, DJ, MR, MA, SO, TN and IL, which fall back to the Muslim World League (Morocco's own 19° and
+  17° has no preset). Left there for later: the English reader screenshots that show a Hijri date
+  (`site/assets/shots/reader-en-*`), "Installer in Arabic" on the English download page (`site/lib/copy.mjs:705`) and
+  Wasl's Translate prompt, which names Arabic (`extensions/wasl/extension/_locales/en/messages.json:117`).
 - Franco-Arabic help scores 6 of 30 held-out phrases (`tests/arabizi/`); the held-out set needs a native review.
 - Arabic-Indic digits in dates and numbers (`patches/0132`) change at the next start; `bidi.numeral` changes at once.
 - Mozilla's Arabic at ESR 153.9.0 lacks the import wizard's result lines (`migration-wizard-progress-success-*`),

@@ -196,7 +196,10 @@ else is off until the user turns it on, with one click on the page or in the cus
 | Arabic-Indic digits | Off (Western digits) | The new tab's numbers in Arabic-Indic digits |
 
 Regional rows (Hijri, prayer, Ramadan, digits) are off by default in every region, MENA included (owner,
-2026-12-11), and use the `sadim.regional.*` prefs shared with the Regional Settings section.
+2026-12-11), and use the `sadim.regional.*` prefs shared with the Regional Settings section. The owner's rule of
+2026-12-18 (`.agents/memory/regional-by-os-region.md`) shows them only in MENA, where the Hijri date starts on and
+prayer and Ramadan times start off, and draws none of them elsewhere; SaqrCorp/SadimBrowser #133 builds it, not yet
+here.
 
 The gear at the top inline end opens the customise panel, a `<dialog>` under the button with Firefox's own controls
 (`moz-radio-group`, `moz-toggle`, `moz-select`, `moz-input-search`): Layout ("Search only": search on the plain page;

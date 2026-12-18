@@ -1,9 +1,17 @@
 ---
 name: international-defaults
-description: Sadim's defaults are international for everyone; every regional feature is optional and off by default.
+description: Sadim's defaults are international for everyone; every regional feature is optional, and since 2026-12-18 (owner) regional features show and turn on only in MENA (regional-by-os-region.md).
 ---
 
 # Defaults are international; regional features are optional and off
+
+**Update, owner 2026-12-18 (`regional-by-os-region.md`).** Regional features now show and turn on only in MENA, by
+the system's regional format or the Region choice in Settings, Languages. In MENA the Hijri date and Franco-Arabic
+help start on, once per profile, and prayer times, Ramadan times and regional sponsored shortcuts show and stay off;
+elsewhere none of them shows. That replaces "off everywhere, including in the Middle East and North Africa", "Nothing
+turns on from the system region" and "never 'on in MENA'" below. The rest stands: localisation is not a regional
+feature, and Arabic-Indic digits are a choice, never set by the region. Built in SaqrCorp/SadimBrowser #133, not yet
+in this repository.
 
 **Rule.** Owner, 2026-12-11: keep Arabic, the Hijri date and every feature the region needs, but make Sadim
 international and compare it on the international market. Defaults are international everywhere, including in the
