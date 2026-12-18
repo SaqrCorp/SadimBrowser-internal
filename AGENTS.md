@@ -1115,6 +1115,13 @@ Not verified and copies
   section list in 560 views per language (683 to 1920 px, 80% to 150% zoom, both tab layouts; the beta 153.9.0.1b3
   with its `omni.ja` rebuilt, not a CI build), and three lists inside a card still scroll at 683 px and 150% with
   tabs in the sidebar.
+  SadimBrowser #127's own choices, which merging it accepts, not the owner's: a tile's keys are never in its words;
+  they show at the end of its state's line on hover and keyboard focus and reach screen readers as
+  `aria-keyshortcuts` and a description. Settings opens on its search field without the focus line (patch 0188,
+  which narrows the owner's 2 px focus rule of 2026-12-15 for that field, on open only). Everything inside a 24 px
+  card takes 8 px corners, so they nest. The column stays beside the rail, in place of an older rule to centre it
+  that never took effect. #127's Zen and Brave pictures and recordings are in SadimBrowser-internal #80's
+  description, for internal study only, never in public.
   Waiting on the owner: one card corner (24 px in public's `docs/DESIGN.md`, 12 px in `docs/design/SYSTEM.md` section
   3, 20 px in public's `pages.css`) and a smaller set of keys (16 to 9 on Windows and Linux, 5 on macOS), in
   SadimBrowser `docs/research/2026-12-18-settings-look.md` sections 7 and 9, which also records Zen 1.27b and Brave
