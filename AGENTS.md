@@ -463,8 +463,10 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   or a request. In MENA the Hijri date and Franco-Arabic help start on, once per profile and never over the person's
   choice, and prayer times and qibla, Ramadan mode and regional sponsored shortcuts show and stay off; elsewhere no
   regional row, switch or action appears. English copy, and any language but Arabic, never names Arabic, Arabic-only
-  features or regional features. Arabic-Indic digits are a choice, never set by the region, and digits are Western by
-  default. The interface language following the system is localisation, not a regional feature
+  features or regional features. Arabic-Indic digits are a choice, never set by the region, and their switch shows in
+  MENA and in any Arabic interface; SaqrCorp/SadimBrowser starts them on in an Arabic interface (owner, 2026-12-15),
+  and this copy still starts every interface with Western digits.
+  The interface language following the system is localisation, not a regional feature
   (`.agents/memory/regional-by-os-region.md`, `.agents/memory/international-defaults.md`). Built in
   SaqrCorp/SadimBrowser #133; this repository's code still keeps every regional feature off everywhere (section 7,
   Arabic and languages).
