@@ -22,6 +22,8 @@ SShield-Extended #72).
   - 2026-12-18, SadimBrowser #125: Sadim's home is about five (4,105 px at 390 by 844 px), because each of its three
     feature scenes is as wide as the phone, so the screenshot in it is drawn at 0.72 of its size or more and stays
     readable; with the whole drawing the page was 3,736 px and the screenshots about half their size.
+  - 2026-12-19, SadimBrowser #136: the scenes are drawn in the page with no screenshot in them (`motion-graphics.md`),
+    307 px tall each at 390 by 844 px, so the home is 3,745 px in English and 3,751 px in Arabic, 4.44 screens.
 - Never copy a competitor's look. A redesign's pull request lists each borrowed idea, its source and what was changed.
 - Screenshots at 1366x768 and 390x844, English and Arabic, light and dark, before and after.
 
