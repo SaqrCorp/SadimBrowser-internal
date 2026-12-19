@@ -1,9 +1,9 @@
 # Research gallery
 
-The research and design images are not in git history (owner decision, 2026-12-11). They are one zip on the
-prerelease `research-gallery-2026-12-11`:
+The research and design images are not in git history (owner decision, 2026-12-11). They are one zip on this
+private repository's prerelease `research-gallery-2026-12-11`; SaqrCorp/SadimBrowser has no such release:
 
-https://github.com/SaqrCorp/SadimBrowser/releases/download/research-gallery-2026-12-11/research-gallery-2026-12-11.zip
+https://github.com/SaqrCorp/SadimBrowser-internal/releases/download/research-gallery-2026-12-11/research-gallery-2026-12-11.zip
 
 187,142,059 bytes, sha256 `43240d96c849c1e481b414cec3e06853d2730df191592569380759d079e11e88`. It holds the
 1916 files below at their repository paths, so unzipping it at the repository root makes every image path in

@@ -43,7 +43,10 @@ rebuilt (direction A "Inset", `docs/design/IDENTITY.md`). Firefox's own pages (s
   sidebar at the inline start, laid out like Arc (pinned tabs as a grid, the tab list, history, bookmarks and Wasl,
   then spaces at the bottom), with the address field still in the top toolbar (owner, 2026-12-11 for both layouts;
   `docs/research/tab-layouts.md`). Tab groups in the sidebar show the folder
-  icon (owner, 2026-12-11).
+  icon (owner, 2026-12-11). The owner asked on 2026-12-18 "why making new tab button is not clear? why there is two
+  '+' buttons?"; SaqrCorp/SadimBrowser #128's answer is one written "+ New Tab" row as the window's only new tab
+  button in the sidebar, with spaces shown from the second space (`.agents/memory/decisions-2026-12-18.md`, not yet
+  built here).
 - **Glass in the sidebar layout** (owner, 2026-12-16): the frame round the page is one sheet of glass over the new
   tab's picture of the day, blurred, with the page as a panel inset 6 px and a thin light line round it, no shadow.
   Sadim's own: the frame's tone, steel and violet, never gold; a user theme, high contrast, reduced transparency and
@@ -105,6 +108,15 @@ Wasl panel has no motion (its loading icon is still, beside the words). Menus an
   engine; the switch is in Settings, Search. No trending searches in an empty address bar.
 
 ## Wasl panel
+
+The owner found the panel messy on 2026-12-18 ("wasl needs some ui improvements its messy the side panel has broken
+layout") and said "the other side panels are not looking that satisfying or their UIs are not matching the browser
+ui". SaqrCorp/SadimBrowser #128's answer (`.agents/memory/decisions-2026-12-18.md`) draws the panel as the sidebar's
+own pages, with the Shapes rule in its `docs/DESIGN.md`: cards 24 px with Firefox's 8 px controls and rows inside,
+menus and notification bars 12 px, no pills; steel for the primary button and focus; Wasl's gold only on its mark,
+send, the account and the browse switch. Firefox's other sidebar pages share that look. Its 24 px card corner is
+larger than the 12 px this file allows (Radii, above), the corner SadimBrowser-internal #80 leaves to the owner. The
+second bullet's 4 px radii and gold focus describe this repository's panel until #128 is ported.
 
 - Opens in the sidebar, on the sidebar's side: the inline start by default (left in English, right in Arabic), or
   wherever the user moved the sidebar (owner, 2026-12-10). 360 to 480 px wide, resizable; a bottom sheet on a phone.
