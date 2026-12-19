@@ -74,6 +74,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
 | `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; resting on it, a swipe or Ctrl+Alt+Z grows the frame over the page; the tab count opens a tab shelf; edge reveal opt-in for the sidebar; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17) except the parts it lists | Change only with a new owner decision |
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's update files on its GitHub Releases, signed with Sadim's keys; keys never in the repository; a rollback is the next build number (2026-12-10, updated 2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/updates-2026-12-18.md` | The update problems the owner named on 2026-12-18 and SaqrCorp/SadimBrowser #130's answers, which become his decisions when the file merges with or after #130: partial MARs on beta and release with the complete MAR as fallback; the menu button's dot and "Restart to update" row as soon as an update has downloaded, in `--sadim-accent` with Saqr Icons' `circle-arrow-up`; the menu button as three lines labelled "Menu"; the update log once after every update to a higher version on beta and release, through `/update-log/?to=`, replacing `openURL`, after a release with only Mozilla's security fixes too (#130's choice, `[CONFIRM]`); not yet ported here (section 7) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR; crash report symbols for dev, beta and release; hands them to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; the build on `blacksmith-8vcpu-ubuntu-2404`, `Generated files` on `blacksmith-4vcpu-ubuntu-2404`, in both repositories (section 2, CI); `permissions: {}` |
 | `.github/workflows/build-linux.yml` | Linux x64 build (native, sccache; PGO and LTO under Xvfb only with the `optimize` input, which `release.yml` sets; separate `pgo` and `plain` sccache keys; crash report symbols for dev, beta and release), English and Arabic, behind the `build` label on pull requests and never for a fork's; adds the desktop entry and hicolor icons; unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; the build on `blacksmith-8vcpu-ubuntu-2404`, `Generated files` on `blacksmith-4vcpu-ubuntu-2404`, in both repositories (section 2, CI); `permissions: {}` |
@@ -434,7 +435,9 @@ updates an unpacked build to a respin of itself. Dev replaces the rolling `dev` 
 at once. Beta and release stage a draft with `release/channels.json`; the owner publishes it and merges that file
 into `updates/channels.json`, and `publish-updates.yml` writes every channel's files with
 `scripts/make-update-xml.py manifests`. A dispatch of `publish-updates.yml` with `halt` empties a channel at once.
-After an update with notes, Firefox opens the release's update log page once.
+Firefox opens a post-update page, `openURL` included, only when Gecko's version changes (`needHomepageOverride` in
+`BrowserContentHandler.sys.mjs`), and every Sadim release on ESR 153.9.0 keeps Gecko 153.9.0, so an update between
+them opens nothing (the owner's report on beta 153.9.0.1b3, 2026-12-18; section 7, Updates and release).
 
 Crash reports (`docs/RELEASE_ENGINEERING.md` section 10). The crash reporter is built and posts to
 `https://sadimbrowser.sqr.workers.dev/crash/submit` only when the user ticks "send", unticked by default
@@ -1065,6 +1068,11 @@ Updates and release
   Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
 - The update tests in `release.yml` have not run: they need the key. The N to N+1 harness ran only in a
   sandbox on a pull request build with a throwaway key; the Windows update test has never run.
+- The owner's report on beta 153.9.0.1b3 (2026-12-18) found three gaps this repository still has: every update
+  downloads the complete MAR (no partials), the menu button's dot waits 4 days (`app.update.badgeWaitTime` 345600),
+  and no page opens after an update (section 4). SaqrCorp/SadimBrowser #130 (open) answers all three and the owner's
+  question about the menu button (three lines labelled "Menu"); port it with `.agents/memory/updates-2026-12-18.md`,
+  whose `[CONFIRM]` (the update log after a release with only Mozilla's security fixes) waits on the owner.
 - The running build ID is compiled into libxul and the launcher; `application.ini` and `platform.ini` only copy it.
   Packaging used to regenerate them with a later ID (the 2026-12-10 Linux build: 20261210205152 compiled,
   20261210211809 in the files), so a client would be offered its own build again. Both build workflows now set
