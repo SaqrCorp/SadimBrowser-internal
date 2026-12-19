@@ -69,7 +69,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
-| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11); they live in Settings, Languages, Regional, with no tile in Settings' Built into Sadim (2026-12-18) | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
 | `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; resting on it, a swipe or Ctrl+Alt+Z grows the frame over the page; the tab count opens a tab shelf; edge reveal opt-in for the sidebar; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17) except the parts it lists | Change only with a new owner decision |
@@ -455,9 +455,10 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   right-to-left.
 - Defaults are international for everyone, everywhere, MENA included; every regional feature is optional and off.
   The Hijri date, prayer times and qibla, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news and
-  regional sponsored tiles live in Settings, Regional, and the new tab's customise panel; none turns on from the
-  system region, IP or language, and digits are Western by default. The interface language following the system is
-  localisation, not a regional feature (`.agents/memory/international-defaults.md`, owner 2026-12-11).
+  regional sponsored tiles live in Settings, Languages, Regional, and the new tab's customise panel, with no tile in
+  Settings' Built into Sadim (owner, 2026-12-18); none turns on from the system region, IP or language, and digits
+  are Western by default. The interface language following the system is localisation, not a regional feature
+  (`.agents/memory/international-defaults.md`, owner 2026-12-11).
 - Every public claim points to something that exists (the proof rule).
 - Every interface icon Sadim adds or replaces is a Saqr Icons outline icon (24 grid, 1.75 stroke, square caps),
   fetched by `scripts/sync-icons.mjs` (or its sibling scripts) at the pinned commit. No other icon set, no emoji as
@@ -1102,6 +1103,29 @@ Not verified and copies
   `Generated files` job does not, because `tests/security` asserts it has no `if:`; it still runs here on every push
   to `main` and every pull request that changes code, once GitHub Billing lets private jobs start. Gating it needs
   that test changed first (owner's call). Keep the gate when copying a workflow from the public repository.
+- Settings' look is only in SaqrCorp/SadimBrowser (SadimBrowser #127 of 2026-12-18 and the pull requests before it):
+  this copy has no `theme/browser/themes/shared/sadim/settings.css`, `features/sadim-overview.mjs` (Built into
+  Sadim), `features/sadim-saqrid.mjs`, their strings in `features/locales/*/features.ftl`,
+  `features/tests/overview.test.mjs`, patches 0185, 0187 and 0188, or the Settings look in `docs/DESIGN.md`. The next
+  port takes all of them from public whole. The owner asked on 2026-12-18 for no sideways scroll ("the horizontal
+  scroll here in areas where this is not supposed to exsit"), simpler keys and no Regional tile
+  (`.agents/memory/international-defaults.md`). The scroll comes from Firefox's own rules (the content column's
+  `min-width: min-content`, the section list's separators at `width: 100%` plus margins), which this copy does not
+  override; it was not measured on a build of this copy. SadimBrowser #127 measured none left on the page or the
+  section list in 560 views per language (683 to 1920 px, 80% to 150% zoom, both tab layouts; the beta 153.9.0.1b3
+  with its `omni.ja` rebuilt, not a CI build), and three lists inside a card still scroll at 683 px and 150% with
+  tabs in the sidebar.
+  SadimBrowser #127's own choices, which merging it accepts, not the owner's: a tile's keys are never in its words;
+  they show at the end of its state's line on hover and keyboard focus and reach screen readers as
+  `aria-keyshortcuts` and a description. Settings opens on its search field without the focus line (patch 0188,
+  which narrows the owner's 2 px focus rule of 2026-12-15 for that field, on open only). Everything inside a 24 px
+  card takes 8 px corners, so they nest. The column stays beside the rail, in place of an older rule to centre it
+  that never took effect. #127's Zen and Brave pictures and recordings are in SadimBrowser-internal #80's
+  description, for internal study only, never in public.
+  Waiting on the owner: one card corner (24 px in public's `docs/DESIGN.md`, 12 px in `docs/design/SYSTEM.md` section
+  3, 20 px in public's `pages.css`) and a smaller set of keys (16 to 9 on Windows and Linux, 5 on macOS), in
+  SadimBrowser `docs/research/2026-12-18-settings-look.md` sections 7 and 9, which also records Zen 1.27b and Brave
+  1.101.67 run hands-on.
 
 ## 8. Update protocol
 
