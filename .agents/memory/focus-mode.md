@@ -5,6 +5,10 @@ description: One focus mode (owner, 2026-12-17) that merges compact mode and foc
 
 # Focus mode: the reading line, off until the user chooses it
 
+**Update, Karim 2026-12-19 (Rooms, `rooms-redesign.md`).** Public SaqrCorp/SadimBrowser #137 has no glass by default,
+focus mode included: the line and the sidebar brought in from the window's edge take the solid room, and #129's curved
+edges stay. The glass below holds in this repository until #129 and #137 are ported.
+
 **Rule.** Sadim has one mode that gives the page the window (owner, 2026-12-17: "one compact focus mode, merged with
 focus mode"). It replaces compact mode (`sadim.tabs.compact`, Ctrl+Alt+C). Its name is "Focus mode", «وضع التركيز»
 `[CONFIRM]` native review. `sadim.focus.enabled` is false; first run never offers it and Sadim never suggests it: no
