@@ -43,7 +43,10 @@ It never shows:
 - for a campaign marked `"regional": true` (a Ramadan or MENA-only campaign, for example), unless the reader turned
   on regional sponsored shortcuts (`sadim.regional.sponsored.enabled`, false for everyone, everywhere; its switch is
   in Settings, Regional, from the international PR `iiGreenFOXYT/international`) `[CONFIRM]`. Sadim's defaults are
-  international, including for readers in MENA (owner, 2026-12-11). Country and language matching for other
+  international, including for readers in MENA (owner, 2026-12-11). Since 2026-12-18 that switch, still off by
+  default, shows only while the region is in MENA, and a regional campaign shows only then
+  (`.agents/memory/regional-by-os-region.md`); SaqrCorp/SadimBrowser #133 builds it, not yet here, and redraws the
+  shortcut as soon as the switch or the region changes. Country and language matching for other
   campaigns is unchanged, and turning regional on does not skip it. "Why am I seeing this ad?" says when an ad is
   regional;
 - when the list has expired or no pinned key verifies it.

@@ -8,6 +8,11 @@ follows the system, which is localisation, not a regional feature, and the searc
 regional feature is a switch in Settings, Languages, Regional («إقليمي»), off by default for every user and every
 interface language. Nothing turns on because of where a user is.
 
+Since 2026-12-18 (owner; `.agents/memory/regional-by-os-region.md`) regional features show and turn on only in MENA,
+by the country the system's regional format names or the one picked in a new Region group in Settings, Languages;
+never the IP address or the interface language. SaqrCorp/SadimBrowser #133 builds it (section 9); this repository's
+code is not ported yet.
+
 ## 1. What changed
 
 | Area | Before | After | Where |
@@ -163,15 +168,19 @@ Found and not fixed (Firefox or other pull requests):
 
 ## 9. Regional switches
 
-| Feature | Preference | Default from |
-| --- | --- | --- |
-| Hijri dates | `sadim.regional.hijri.enabled` | #19 |
-| Arabic-Indic digits | `sadim.regional.arabicIndicDigits` | this change |
-| Franco-Arabic help | `sadim.regional.francoArabic.enabled` | this change |
-| Prayer times | `sadim.regional.prayer.enabled` | the home page (#27) |
-| Ramadan mode | `sadim.regional.ramadan.enabled` | the home page work, `[CONFIRM]` |
-| Arabic news on the new tab | `sadim.regional.news.enabled` | the home page work, `[CONFIRM]` |
-| Regional sponsored shortcuts | `sadim.regional.sponsored.enabled` | #24 |
+| Feature | Preference | Default from | In SaqrCorp/SadimBrowser #133 (owner, 2026-12-18) |
+| --- | --- | --- | --- |
+| Hijri dates | `sadim.regional.hijri.enabled` | #19 | In MENA only, on there by default, never written into the profile |
+| Arabic-Indic digits | `sadim.regional.arabicIndicDigits` | this change | A choice, never set by the region; the switch moves to the Region group, shown in MENA and in an Arabic interface |
+| Franco-Arabic help | `sadim.regional.francoArabic.enabled` | this change | In MENA only, on there by default, never written into the profile |
+| Prayer times | `sadim.regional.prayer.enabled` | the home page (#27) | In MENA only, off |
+| Ramadan mode | `sadim.regional.ramadan.enabled` | the home page work, `[CONFIRM]` | In MENA only, off |
+| Arabic news on the new tab | `sadim.regional.news.enabled` | the home page work, `[CONFIRM]` | Removed with its strings: no feature stood behind it |
+| Regional sponsored shortcuts | `sadim.regional.sponsored.enabled` | #24 | In MENA only, off |
+
+In #133 the Regional group shows only while `sadim.region.mena` is true, and a Region group (`sadimRegion`, "Country
+or region": Automatic, then every country, `sadim.region.choice`) comes before it for everyone; `patches/0093` lists
+both ids. Not ported here yet.
 
 A switch shows only when its preference has a default, so each appears with the build that ships its feature. When
 any new tab preference exists, the group also links to the new tab. Each switch is a `moz-toggle`, one click.

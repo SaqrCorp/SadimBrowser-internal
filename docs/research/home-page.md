@@ -45,7 +45,7 @@ data collection.
 | Clock and weather on, privacy and news off by default | The owner's rule (2026-12-11). News is the most complained-about block. The weather is one request to Saqr Tech's own Nour, not a third party, and never in a private or Tor window |
 | Weather from Nour's `/api/v1/here`, read from the connection | One request, no geolocation prompt, no third-party IP lookup: Nour reads the city from Cloudflare's `request.cf`, as any site behind Cloudflare can. A city picked in the panel wins and sends its position to two decimals `[CONFIRM]`. Requested only while the new tab is visible, cached 30 minutes in the profile, hidden on failure |
 | Privacy shows this week's blocked trackers from Firefox's own count, and no time saved | Brave counts 50 ms a blocked item (`MILLISECONDS_PER_ITEM`, `components/brave_new_tab_ui/containers/newTab/stats.tsx` in brave-core). Sadim's own 50-site benchmark found no load time saved per blocked request (IQR -47 to 75 ms, `docs/research/protection-benchmark.md` section 4), so the card shows the count only (owner, 2026-12-11) |
-| Regional blocks (Hijri date, prayer times and qibla, Ramadan times, Arabic-Indic digits) off everywhere, MENA included; digits Western | Owner, 2026-12-11 |
+| Regional blocks (Hijri date, prayer times and qibla, Ramadan times, Arabic-Indic digits) off everywhere, MENA included; digits Western. Since 2026-12-18 they show only in MENA, where the Hijri date starts on and prayer and Ramadan times start off; elsewhere the page draws no Hijri date, prayer or Ramadan times and its customise panel shows no regional switch, while the digits keep their own setting (SaqrCorp/SadimBrowser #133, not yet ported here) | Owner, 2026-12-11 and 2026-12-18 (`.agents/memory/regional-by-os-region.md`) |
 | Prayer times computed on the device with adhan 4.4.6; "Automatic" picks the method the city's country uses | No network call, and within 2 minutes of the official timetables (section 5) |
 | News from Nour, in the interface language, hidden when empty | Saqr Tech's own search engine; no feed, no ads, no tracking images `[CONFIRM]` the endpoint |
 | A gear opens a panel with Firefox's controls; the same rows are in Settings, Home | One place on the page, one in Settings, as all three browsers do. Firefox's customise drawer stays hidden |
@@ -64,7 +64,7 @@ credentials and carry a `User-Agent` contact address, as Wikimedia's terms ask
 | Weather | On (never in private or Tor windows) | Nour's `GET /api/v1/here` (`sadim.home.here.endpoint`); with a picked city, `?lat=&lon=` to two decimals (about 1 km) `[CONFIRM]`. Nour sees the connection's address, as any site does, and keeps nothing | At most every 30 minutes, only while a new tab is visible |
 | News | Off | Nour's search API (`sadim.home.news.endpoint`) | At most every 30 minutes |
 | Clock | On | None: computed on the device | |
-| Hijri date, prayer, qibla, Ramadan, digits | Off | None: computed on the device | |
+| Hijri date, prayer, qibla, Ramadan, digits | Off (since 2026-12-18 shown only in MENA, the Hijri date on there) | None: computed on the device | |
 | City picker | | None: GeoNames' list (6,368 places) ships with Sadim | |
 | Privacy | Off | None: Firefox's tracking protection database | |
 

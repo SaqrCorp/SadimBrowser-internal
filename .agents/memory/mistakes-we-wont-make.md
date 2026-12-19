@@ -7,7 +7,8 @@ description: The mistakes other browsers and search engines made that users hate
 
 **Rule.** Sadim does not repeat the mistakes users hated most in 2025 and 2026 (research of 2026-12-11; evidence
 and the full tables are in `docs/RESEARCH.md` sections 11 and 12). Items marked **new** have no file enforcing them
-yet; this file is where they are recorded. Regional items are optional and off by default.
+yet; this file is where they are recorded. Regional features show only in MENA, each with an off switch (owner,
+2026-12-18; `regional-by-os-region.md`).
 
 International:
 
@@ -30,7 +31,9 @@ Regional:
 
 13. Arabic is written natively and is never partial, and directional icons mirror.
 14. Arabic is set in IBM Plex Sans Arabic, a step larger than Latin text.
-15. Regional features such as Hijri dates and prayer times are offered in Settings and off by default.
+15. Regional features such as Hijri dates and prayer times show only in MENA, by the system's regional format or
+    the Region choice in Settings, never the IP address, and each has an off switch; there only the Hijri date and
+    Franco-Arabic help start on (owner, 2026-12-18, replacing "off by default" of 2026-12-11).
 
 **Why.** Each item has a measured backlash behind it. Examples: Firefox's AI features (16,354 and 14,046 points on
 r/technology), Brave's crypto and add-ons, Edge resetting the default browser, Chrome removing Manifest V2, Zen
