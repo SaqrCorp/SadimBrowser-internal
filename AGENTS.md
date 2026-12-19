@@ -69,12 +69,13 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
-| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11); off everywhere replaced on 2026-12-18 by `regional-by-os-region.md` | Change only with a new owner decision |
+| `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11); they live in Settings, Languages, Regional, with no tile in Settings' Built into Sadim (2026-12-18); off everywhere replaced on 2026-12-18 by `regional-by-os-region.md` | Change only with a new owner decision |
 | `.agents/memory/regional-by-os-region.md` | Regional features show and turn on only in MENA (the Arab League, Iran and Turkey, without Israel; the same list in all three products), by the system's regional format or the Region choice in Settings, never the IP or the interface language (owner, 2026-12-18); English copy never names Arabic or regional features; digits stay a choice; built in SaqrCorp/SadimBrowser #133, not yet here | Change only with a new owner decision |
 | `.agents/memory/sponsored-content.md` | The owner's rules for ads: one signed, contextual sponsored shortcut; nothing about the reader sent (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/two-tab-layouts.md` | Two tab layouts (2026-12-11): horizontal by default, the Arc-style sidebar on glass one switch away (the 2026-12-16 sidebar default withdrawn on 2026-12-17); the address bar stays in the top toolbar in both; ideas from other browsers are never copied (owner, 2026-12-16) | Change only with a new owner decision |
 | `.agents/memory/focus-mode.md` | One focus mode (owner, 2026-12-17) replacing compact mode: off by default and never offered, Ctrl+Shift+F; the toolbar thins to a 24 px line that keeps the address at the top, the host only at rest, unfolding from it; resting on it, a swipe or Ctrl+Alt+Z grows the frame over the page; the tab count opens a tab shelf; edge reveal opt-in for the sidebar; a first-use hint once; built in `tabs/SadimFocus.sys.mjs` (2026-12-17) except the parts it lists | Change only with a new owner decision |
 | `.agents/memory/update-signing.md` | Updates come only from Sadim's update files on its GitHub Releases, signed with Sadim's keys; keys never in the repository; a rollback is the next build number (2026-12-10, updated 2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/updates-2026-12-18.md` | The update problems the owner named on 2026-12-18 and SaqrCorp/SadimBrowser #130's answers, which become his decisions when the file merges with or after #130: partial MARs on beta and release with the complete MAR as fallback; the menu button's dot and "Restart to update" row as soon as an update has downloaded, in `--sadim-accent` with Saqr Icons' `circle-arrow-up`; the menu button as three lines labelled "Menu"; the update log once after every update to a higher version on beta and release, through `/update-log/?to=`, replacing `openURL`, after a release with only Mozilla's security fixes too (#130's choice, `[CONFIRM]`); not yet ported here (section 7) | Change only with a new owner decision |
 | `.github/` | Code of conduct, contributing, governance, security, support, CODEOWNERS, issue and pull request templates (from twlm-playground, made general) | Keep links pointing at this repository |
 | `.github/workflows/build-windows.yml` | Windows x64 build (cross-compile, sccache, English and Arabic) behind the `build` label on pull requests; never for a pull request from a fork; its `Generated files` job (every push) checks branding art and icons; makes the installers (10% size budget against Mozilla's) and an unsigned MAR; crash report symbols for dev, beta and release; hands them to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; the build on `blacksmith-8vcpu-ubuntu-2404`, `Generated files` on `blacksmith-4vcpu-ubuntu-2404`, in both repositories (section 2, CI); `permissions: {}` |
 | `.github/workflows/build-linux.yml` | Linux x64 build (native, sccache; PGO and LTO under Xvfb only with the `optimize` input, which `release.yml` sets; separate `pgo` and `plain` sccache keys; crash report symbols for dev, beta and release), English and Arabic, behind the `build` label on pull requests and never for a fork's; adds the desktop entry and hicolor icons; unsigned MAR; hands the tar.xz to `publish-draft.yml`; callable by `release.yml`, whose builds use no build cache and get the Safe Browsing key file | Actions pinned by commit; the build on `blacksmith-8vcpu-ubuntu-2404`, `Generated files` on `blacksmith-4vcpu-ubuntu-2404`, in both repositories (section 2, CI); `permissions: {}` |
@@ -439,7 +440,9 @@ updates an unpacked build to a respin of itself. Dev replaces the rolling `dev` 
 at once. Beta and release stage a draft with `release/channels.json`; the owner publishes it and merges that file
 into `updates/channels.json`, and `publish-updates.yml` writes every channel's files with
 `scripts/make-update-xml.py manifests`. A dispatch of `publish-updates.yml` with `halt` empties a channel at once.
-After an update with notes, Firefox opens the release's update log page once.
+Firefox opens a post-update page, `openURL` included, only when Gecko's version changes (`needHomepageOverride` in
+`BrowserContentHandler.sys.mjs`), and every Sadim release on ESR 153.9.0 keeps Gecko 153.9.0, so an update between
+them opens nothing (the owner's report on beta 153.9.0.1b3, 2026-12-18; section 7, Updates and release).
 
 Crash reports (`docs/RELEASE_ENGINEERING.md` section 10). The crash reporter is built and posts to
 `https://sadimbrowser.sqr.workers.dev/crash/submit` only when the user ticks "send", unticked by default
@@ -469,7 +472,8 @@ Add-ons come from addons.mozilla.org, signed by Mozilla; Sadim's catalogue over 
   features or regional features. Arabic-Indic digits are a choice, never set by the region, and their switch shows in
   MENA and in any Arabic interface; SaqrCorp/SadimBrowser starts them on in an Arabic interface (owner, 2026-12-15),
   and this copy still starts every interface with Western digits.
-  The interface language following the system is localisation, not a regional feature
+  The switches live in Settings, Languages, Regional, and the new tab's customise panel, with no tile in Settings'
+  Built into Sadim (owner, 2026-12-18). The interface language following the system is localisation, not a regional feature
   (`.agents/memory/regional-by-os-region.md`, `.agents/memory/international-defaults.md`). Built in
   SaqrCorp/SadimBrowser #133; this repository's code still keeps every regional feature off everywhere (section 7,
   Arabic and languages).
@@ -1094,6 +1098,11 @@ Updates and release
   Linux window class and the remote name differ from a release build's `sadim`, and both can run at once.
 - The update tests in `release.yml` have not run: they need the key. The N to N+1 harness ran only in a
   sandbox on a pull request build with a throwaway key; the Windows update test has never run.
+- The owner's report on beta 153.9.0.1b3 (2026-12-18) found three gaps this repository still has: every update
+  downloads the complete MAR (no partials), the menu button's dot waits 4 days (`app.update.badgeWaitTime` 345600),
+  and no page opens after an update (section 4). SaqrCorp/SadimBrowser #130 (open) answers all three and the owner's
+  question about the menu button (three lines labelled "Menu"); port it with `.agents/memory/updates-2026-12-18.md`,
+  whose `[CONFIRM]` (the update log after a release with only Mozilla's security fixes) waits on the owner.
 - The running build ID is compiled into libxul and the launcher; `application.ini` and `platform.ini` only copy it.
   Packaging used to regenerate them with a later ID (the 2026-12-10 Linux build: 20261210205152 compiled,
   20261210211809 in the files), so a client would be offered its own build again. Both build workflows now set
@@ -1132,6 +1141,29 @@ Not verified and copies
   `Generated files` job does not, because `tests/security` asserts it has no `if:`; it still runs here on every push
   to `main` and every pull request that changes code, once GitHub Billing lets private jobs start. Gating it needs
   that test changed first (owner's call). Keep the gate when copying a workflow from the public repository.
+- Settings' look is only in SaqrCorp/SadimBrowser (SadimBrowser #127 of 2026-12-18 and the pull requests before it):
+  this copy has no `theme/browser/themes/shared/sadim/settings.css`, `features/sadim-overview.mjs` (Built into
+  Sadim), `features/sadim-saqrid.mjs`, their strings in `features/locales/*/features.ftl`,
+  `features/tests/overview.test.mjs`, patches 0185, 0187 and 0188, or the Settings look in `docs/DESIGN.md`. The next
+  port takes all of them from public whole. The owner asked on 2026-12-18 for no sideways scroll ("the horizontal
+  scroll here in areas where this is not supposed to exsit"), simpler keys and no Regional tile
+  (`.agents/memory/international-defaults.md`). The scroll comes from Firefox's own rules (the content column's
+  `min-width: min-content`, the section list's separators at `width: 100%` plus margins), which this copy does not
+  override; it was not measured on a build of this copy. SadimBrowser #127 measured none left on the page or the
+  section list in 560 views per language (683 to 1920 px, 80% to 150% zoom, both tab layouts; the beta 153.9.0.1b3
+  with its `omni.ja` rebuilt, not a CI build), and three lists inside a card still scroll at 683 px and 150% with
+  tabs in the sidebar.
+  SadimBrowser #127's own choices, which merging it accepts, not the owner's: a tile's keys are never in its words;
+  they show at the end of its state's line on hover and keyboard focus and reach screen readers as
+  `aria-keyshortcuts` and a description. Settings opens on its search field without the focus line (patch 0188,
+  which narrows the owner's 2 px focus rule of 2026-12-15 for that field, on open only). Everything inside a 24 px
+  card takes 8 px corners, so they nest. The column stays beside the rail, in place of an older rule to centre it
+  that never took effect. #127's Zen and Brave pictures and recordings are in SadimBrowser-internal #80's
+  description, for internal study only, never in public.
+  Waiting on the owner: one card corner (24 px in public's `docs/DESIGN.md`, 12 px in `docs/design/SYSTEM.md` section
+  3, 20 px in public's `pages.css`) and a smaller set of keys (16 to 9 on Windows and Linux, 5 on macOS), in
+  SadimBrowser `docs/research/2026-12-18-settings-look.md` sections 7 and 9, which also records Zen 1.27b and Brave
+  1.101.67 run hands-on.
 
 ## 8. Update protocol
 
