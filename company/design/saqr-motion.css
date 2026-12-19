@@ -1,0 +1,81 @@
+/*
+ * Saqr Tech's shared motion and glass tokens (reference, 2026-12-19).
+ *
+ * Not served by any product. Each product copies what it needs into its own token file under its own names and keeps
+ * its own colours. The numbers come from company/design/2026-12-19-motion-and-material.md, which says where each one
+ * comes from and how it was measured.
+ *
+ * Springs are CSS linear() curves generated from a damped spring (perceptual duration and bounce, as Apple describes
+ * them) and checked in Chromium 149 and Firefox 151 by animating 0 to 200 px: the final value is exact and the peak
+ * overshoot and settle times match the maths within one frame. linear() works in Firefox 112 and later (so in Sadim's
+ * ESR 153), Chrome 113 and Safari 17.2. Use each spring with the CSS duration written beside it: the curve already
+ * holds the slow tail, so the move looks done by the settle time.
+ */
+
+:root {
+  /* Durations, by how often a person meets the motion. */
+  --saqr-dur-press: 100ms;      /* press, hover colour; anything people do all day */
+  --saqr-dur-small: 150ms;      /* menus, popovers, toggles, chips */
+  --saqr-dur-medium: 250ms;     /* panels, dialogs, cards */
+  --saqr-dur-large: 400ms;      /* sheets, page level moves */
+  --saqr-dur-arrive: 500ms;     /* website arrivals only, once */
+  --saqr-exit-ratio: 0.7;       /* an exit takes at most 70% of its entrance */
+  --saqr-stagger: 20ms;         /* items in a menu or list that arrive together */
+  --saqr-stagger-cap: 240ms;    /* the last item never waits longer than this */
+
+  /* Curves for things that are not springs. */
+  --saqr-ease-enter: cubic-bezier(0.215, 0.61, 0.355, 1);   /* decelerate into place */
+  --saqr-ease-exit: cubic-bezier(0.4, 0, 1, 1);             /* start from rest, leave quickly */
+  --saqr-ease-in-place: cubic-bezier(0.4, 0, 0.6, 1);       /* colour and opacity in place */
+  --saqr-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);        /* sheets and drawers without a spring */
+
+  /* Springs. Bounce 0 for anything a person did not throw; a little only where a gesture carried momentum. */
+  --saqr-spring-smooth: linear(0, 0.0012 0.55%, 0.005 1.13%, 0.0114 1.73%, 0.02 2.33%, 0.0315 2.97%, 0.0455 3.65%, 0.062 4.35%, 0.0816 5.1%, 0.116 6.3%, 0.1597 7.7%, 0.2067 9.13%, 0.365 13.83%, 0.4167 15.43%, 0.4624 16.9%, 0.5116 18.57%, 0.5564 20.2%, 0.5983 21.82%, 0.637 23.45%, 0.6733 25.1%, 0.7066 26.75%, 0.7375 28.43%, 0.7663 30.15%, 0.7931 31.92%, 0.8174 33.73%, 0.8399 35.6%, 0.8605 37.52%, 0.8807 39.7%, 0.899 41.98%, 0.9152 44.35%, 0.9298 46.88%, 0.9425 49.53%, 0.9536 52.35%, 0.9632 55.35%, 0.9713 58.58%, 0.9833 65.48%, 0.9914 73.78%, 0.996 83.17%, 0.999 99.98%, 1);
+  --saqr-spring-smooth-dur: 735ms;   /* 0.5 s, bounce 0: no overshoot, within 1% at 532 ms */
+
+  --saqr-spring-snappy: linear(0, 0.0015 0.63%, 0.0059 1.27%, 0.0129 1.93%, 0.0232 2.63%, 0.0365 3.35%, 0.0527 4.1%, 0.0723 4.9%, 0.0954 5.75%, 0.1368 7.12%, 0.1878 8.67%, 0.2417 10.22%, 0.4121 15.02%, 0.4668 16.63%, 0.5151 18.1%, 0.5658 19.73%, 0.6126 21.32%, 0.6556 22.9%, 0.6955 24.47%, 0.7316 26.02%, 0.7652 27.6%, 0.7958 29.18%, 0.8238 30.78%, 0.8494 32.4%, 0.8728 34.08%, 0.8937 35.77%, 0.9128 37.55%, 0.9304 39.45%, 0.9459 41.42%, 0.9594 43.5%, 0.971 45.67%, 0.9806 47.95%, 0.9885 50.38%, 0.9949 52.98%, 0.9997 55.8%, 1.0026 58.35%, 1.0047 61.18%, 1.0063 67.9%, 1.001 99.98%, 1);
+  --saqr-spring-snappy-dur: 558ms;   /* 0.4 s, bounce 0.15: 0.63% overshoot (1.3 px on 200 px), within 1% at 285 ms */
+
+  --saqr-spring-sheet: linear(0, 0.0014 0.7%, 0.0053 1.4%, 0.0118 2.13%, 0.0213 2.9%, 0.0333 3.7%, 0.0484 4.55%, 0.066 5.42%, 0.0872 6.38%, 0.1247 7.9%, 0.1708 9.63%, 0.3749 16.75%, 0.4241 18.52%, 0.4689 20.2%, 0.516 22.05%, 0.5593 23.85%, 0.5994 25.62%, 0.6369 27.4%, 0.6703 29.1%, 0.7014 30.8%, 0.7305 32.52%, 0.7576 34.27%, 0.7828 36.05%, 0.8065 37.88%, 0.8284 39.75%, 0.8485 41.65%, 0.8696 43.9%, 0.8889 46.25%, 0.9061 48.68%, 0.9215 51.2%, 0.9352 53.85%, 0.9472 56.63%, 0.9578 59.58%, 0.9668 62.7%, 0.9742 65.88%, 0.9805 69.3%, 0.9899 77.05%, 0.9954 85.67%, 0.999 99.98%, 1);
+  --saqr-spring-sheet-dur: 546ms;    /* 0.45 s, bounce 0.05: no visible overshoot, within 1% at 422 ms */
+
+  --saqr-spring-micro: linear(0, 0.0013 0.55%, 0.0051 1.13%, 0.0115 1.73%, 0.0201 2.33%, 0.0316 2.97%, 0.0456 3.65%, 0.0622 4.35%, 0.0817 5.1%, 0.1162 6.3%, 0.16 7.7%, 0.3648 13.8%, 0.4165 15.4%, 0.4623 16.88%, 0.5116 18.55%, 0.5565 20.18%, 0.5984 21.8%, 0.6372 23.43%, 0.6735 25.07%, 0.7069 26.72%, 0.7377 28.4%, 0.7666 30.13%, 0.7933 31.9%, 0.8176 33.7%, 0.8402 35.58%, 0.8607 37.5%, 0.881 39.67%, 0.8992 41.95%, 0.9154 44.32%, 0.93 46.85%, 0.9427 49.5%, 0.9537 52.3%, 0.9633 55.3%, 0.9715 58.55%, 0.978 61.85%, 0.9834 65.45%, 0.9915 73.75%, 0.996 83.15%, 0.999 99.98%, 1);
+  --saqr-spring-micro-dur: 368ms;    /* 0.25 s, bounce 0: within 1% at 266 ms; exits and small moves */
+
+  /* Press: a short dip on pointer down, colour only under reduced motion. */
+  --saqr-press-scale: 0.97;          /* a button about 100 px wide; smaller targets 0.96, wide cards 0.99 */
+  --saqr-enter-scale: 0.95;          /* popovers and menus grow from here at their trigger, never from 0 */
+
+  /*
+   * Glass, the optional material for the layer that floats above content (bars, rails, sidebars, menus, popovers,
+   * sheets, toasts). Never on messages, results or other content. Off by default; the product's own setting turns
+   * it on. Blur adds depth and removes detail behind; the tint carries legibility. The tint opacity must stay at or
+   * above the floor for the text on it (worst backdrop: black, white or mid grey), measured with each product's own
+   * colours. Floors measured for Wasl and Sadim: primary text 0.50 (light) and 0.66 (dark); muted text 0.84; faint
+   * text 0.90; Sadim's ink with white text 0.63 (light ink) and 0.61 (dark ink). Below a floor, use a darker or
+   * lighter step or keep the surface solid.
+   */
+  --saqr-glass-blur: 20px;
+  --saqr-glass-saturate: 1.8;
+  --saqr-glass-tint-light: 0.88;     /* safe for muted text; primary-only surfaces may go to 0.72 */
+  --saqr-glass-tint-dark: 0.88;
+  --saqr-glass-hairline-light: rgb(255 255 255 / 0.6);   /* inner top highlight */
+  --saqr-glass-hairline-dark: rgb(255 255 255 / 0.12);
+  --saqr-glass-edge-light: rgb(20 23 29 / 0.08);         /* outer 1 px edge against content */
+  --saqr-glass-edge-dark: rgb(255 255 255 / 0.08);
+  --saqr-glass-max-layers: 2;        /* blurred layers on screen at once */
+}
+
+/*
+ * Reduced motion: every spatial move becomes a short fade in place, springs lose their bounce, nothing animates into
+ * or out of a blur, and loops stop. Products set this per token, never with a blanket 0.01ms reset, which makes
+ * script driven springs faster instead of calmer.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --saqr-spring-snappy: var(--saqr-spring-smooth);
+    --saqr-press-scale: 1;
+    --saqr-enter-scale: 1;
+    --saqr-stagger: 0ms;
+  }
+}
