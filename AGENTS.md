@@ -64,9 +64,10 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `.agents/memory/` | Durable decisions that are easy to regress, indexed in `MEMORY.md` | One file per decision; change one only with a new owner decision |
 | `.agents/memory/engine-gecko-fork.md` | The engine decision: a Firefox fork on Gecko with an add-ons store (2026-12-10) | Change only with a new owner decision |
 | `.agents/memory/saqr-icons.md` | Every interface icon is a Saqr Icons icon (2026-12-10) | Change only with a new owner decision |
-| `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11) | Change only with a new owner decision |
+| `.agents/memory/assistant-is-wasl.md` | The assistant panel is Wasl, with the Wasl mark from SaqrCorp/Wasl (2026-12-10); the built-in add-on, with Firefox's chatbot entry beside it until Wasl's tab-handoff sign-in lands (2026-12-11); drawn as the sidebar's own pages (SaqrCorp/SadimBrowser #128's answer to the owner's feedback of 2026-12-18) | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-11.md` | The owner's decisions on the combined pull request: folder icons for sidebar tab groups, tab motion, `--line-strong`, the Arc importer first, the blocker a design only, the name SShield, the benchmark figures | Change only with a new owner decision |
 | `.agents/memory/decisions-2026-12-17.md` | The owner's decisions of 2026-12-17 on #74: menus and toolbar panels open in 150 ms with a 4 px move and close at once (instant under reduced motion; `--sadim-dur-menu` in `tokens.css`); tabs above the address bar stay the default; focus mode keeps the address bar at the top, Sadim's own design | Change only with a new owner decision |
+| `.agents/memory/decisions-2026-12-18.md` | The problems the owner named on 2026-12-18 and SaqrCorp/SadimBrowser #128's answers, which become his decisions when the file merges with or after #128: the Wasl panel and Firefox's other sidebar pages in the sidebar's own look (cards 24 px with 8 px inside, menus and notification bars 12 px; Wasl's gold only on its mark, send, the account and the browse switch), one written "+ New Tab" row as the sidebar's only new tab button with the toolbar's + hidden, spaces from the second space with New space in the menus, new tab cards that never cover the shortcuts; not yet ported here (section 7) | Change only with a new owner decision |
 | `.agents/memory/mistakes-we-wont-make.md` | What users hated in other browsers and search engines, and the Sadim rule that avoids each (2026-12-11); items marked new have no enforcing file yet | Change only with a new owner decision and `docs/RESEARCH.md` section 12 |
 | `.agents/memory/new-tab-hero.md` | The new tab is Sadim's own: the picture of the day, the plain mark and the search box in the middle; since 2026-12-17 (owner) a bottom row of quiet glass cards (Today, SShield counts only, Where you left off, Headlines from Nour off), each one switch in Customise, no sponsored card; the code still ships the 2026-12-16 panel; the weather is one request to Nour's `/api/v1/here` (2026-12-11) | Change only with a new owner decision |
 | `.agents/memory/international-defaults.md` | Defaults are international; regional features (Hijri, prayer times, Ramadan mode, Arabic-Indic digits, Franco-Arabic help, Arabic news, regional tiles) are optional and off (2026-12-11); they live in Settings, Languages, Regional, with no tile in Settings' Built into Sadim (2026-12-18); off everywhere replaced on 2026-12-18 by `regional-by-os-region.md` | Change only with a new owner decision |
@@ -114,7 +115,7 @@ is MPL-2.0 (decided 2026-12-09, `LICENSE`), the same licence as Firefox.
 | `docs/SECURITY.md` | Threat model, trust boundaries, requirements R1 to R8 (R8 SShield), locked defaults, audit findings by severity | Update with every finding, lock or boundary change |
 | `docs/AUDIT-2026-12.md` | The December 2026 audit at #31: 61 findings P0 to P3 with evidence and fixes (security, build chain, upstream, stress measurements against stock ESR, first-day screens and polish, code health), owner decisions, the pending Shield audit, what was not verified | A finding moves to fixed only with its test; the next audit is a new file |
 | `security/AUDIT-2026-12-15.md` | The org-wide security audit of 2026-12-15 across all 15 SaqrCorp repositories: a plain summary for the owner (English and Arabic), findings P0 to P3 with file:line, impact, fix and status, the pull requests, the secret names and rotation list, and the owner's click-by-click steps | A finding moves to fixed only with its merged pull request; the next audit is a new file |
-| `docs/GALLERY.md` | The research images moved out of git (images under `docs/design/compare/`, `inspiration/`, `before/`, `mockups/` and `docs/research/img/`): 1,916 files in `research-gallery-2026-12-11.zip` on the release `research-gallery-2026-12-11`, with size and sha256; unzip at the repository root | Owner, 2026-12-11; `docs/design/mockups/assets/` stays in git because the mockups load it |
+| `docs/GALLERY.md` | The research images moved out of git (images under `docs/design/compare/`, `inspiration/`, `before/`, `mockups/` and `docs/research/img/`): 1,916 files in `research-gallery-2026-12-11.zip` on this repository's prerelease `research-gallery-2026-12-11` (SaqrCorp/SadimBrowser has none), with size and sha256; unzip at the repository root | Owner, 2026-12-11; `docs/design/mockups/assets/` stays in git because the mockups load it |
 | `docs/design/` | The owner's concept drawing of the new tab (`home-en.svg`), brand board (`Branding.svg`) and interface concept (`Elements.svg`) | Concepts, not specifications; described in `docs/DESIGN.md`, Concepts. Only row 1 of `Branding.svg` is Sadim's mark; rows 2 and 3 are Zaki's and Nour's. Nour's concepts live in `SaqrCorp/NourSearch` |
 | `docs/design/SYSTEM.md` | The design system for Sadim and Nour: colour with measured contrast, type, space, density, icons, the motion rules and the table of every animation, Firefox motion to remove, the PR motion audit, states, right to left, focus | A proposal until the owner confirms; any motion not in its section 5.3 table does not ship |
 | `docs/design/BEFORE_AFTER.md` | Sadim's screens before (builds with branch and short SHA; captures in the gallery zip under `docs/design/before/`) beside the mockups after | Before captures name their build; never edit a capture |
@@ -312,7 +313,10 @@ switch away (Settings, Tabs and browsing; the tab context menu; the toolbar cont
 on top first). The sidebar default of 2026-12-16 was withdrawn on 2026-12-17. With vertical tabs on,
 the address bar stays in the toolbar at the top (owner, 2026-12-16), and the sidebar holds pinned tabs in a grid, the
 tab list ending in a + alone (so "New tab" is written once), tab groups as folders with the folder icon in the group's
-colour, and spaces at the bottom. Focus mode (`SadimFocus.sys.mjs`, both layouts, off) thins the toolbar to a 32 px
+colour, and spaces at the bottom with a + to add one. The owner asked on 2026-12-18 "why making new tab button is not
+clear? why there is two '+' buttons?"; SaqrCorp/SadimBrowser #128's answer is one written "+ New Tab" row, New space
+in the menus and the switcher from the second space (`.agents/memory/decisions-2026-12-18.md`), not yet ported here
+(section 7, Tabs). Focus mode (`SadimFocus.sys.mjs`, both layouts, off) thins the toolbar to a 32 px
 line and hides the tab strip or the sidebar until the frame grows over the page. The frame round the page is glass:
 `SadimTabs.initFramePicture` puts the new tab's picture (`framePictureOf` in `SadimTabsModel.sys.mjs`: the saved
 `moz-newtab-wallpaper://` picture of the day or the built-in one, never a remote address) in `#sadim-frame-picture` at
@@ -611,7 +615,8 @@ Status and branding
   (2026-12-11): no workflow checks out a pull request's code under `pull_request_target`; the two secrets are read
   only by `release.yml` on a `v*` tag; two old commits carry a personal email address as author, which a public
   history keeps; the `research-gallery-2026-12-11` prerelease (third-party screenshots and designers' pages) and
-  `docs/design/mockups/assets/` are now public `[CONFIRM]`.
+  `docs/design/mockups/assets/` were public then. On 2026-12-18 both are only in this private repository, and
+  SaqrCorp/SadimBrowser has neither.
 - Review of pull request #31 (2026-12-11), found and not fixed in it: Settings' Regional group is built by two modules
   (`features/sadim-regional.mjs` adds the Hijri row, `international/browser/components/preferences/sadim/regional.mjs`
   the rest); patches 0047, 0095, 0122, 0123 and 0131 carry logic that no unit test reaches (16 to 68 added lines
@@ -651,9 +656,9 @@ Status and branding
 - The About dialog has no terms link (Sadim has no terms yet `[CONFIRM]`), and its privacy link opens Sadim's privacy
   settings (`patches/0040`). A privacy notice of Sadim's own replaces it when one exists.
 - Even Mozilla's `unofficial` branding says Firefox and Mozilla in `brand.ftl`; replace every value.
-- Research images are not in git (owner, 2026-12-11): 1,916 files are in `research-gallery-2026-12-11.zip` on the
-  prerelease of the same name (`docs/GALLERY.md`). Third-party screenshots are internal research; their reuse rights
-  are UNVERIFIED.
+- Research images are not in git (owner, 2026-12-11): 1,916 files are in `research-gallery-2026-12-11.zip` on this
+  repository's prerelease of the same name (`docs/GALLERY.md`). Third-party screenshots are internal research; their
+  reuse rights are UNVERIFIED, so they never go to SaqrCorp/SadimBrowser, which has no such release.
 
 Icons, theme and design
 
@@ -703,6 +708,14 @@ Tabs
   the address field has its own row. Any layout override must keep both springs.
 - A window narrower than about 650 px cuts off the new tab's content with tabs in the sidebar; Firefox will not size
   a window below that. Phones are the Android milestone.
+- The sidebar layout here still shows two + buttons for new tab (the toolbar's, which vertical tabs move into the
+  address bar's row, and the tab list's + alone) and a third for spaces (`#sadim-spaces-add`), which the owner
+  questioned on 2026-12-18 ("why making new tab button is not clear? why there is two '+' buttons?";
+  `.agents/memory/decisions-2026-12-18.md`). SaqrCorp/SadimBrowser #128 builds the answer in `tabs/tabs.css`,
+  `tabs/SadimSpaces.sys.mjs` and `tabs/locales/`, drops `plus.svg` from `TABS_ICONS` and `tabs/jar.mn`, and adds a
+  one-button check to `tabs/tests/check_browser.py`; port them together. Its `editSpace` opens Firefox's container
+  dialog with `gDialogBox`: the `win.openDialog` call this repository still makes opened the dialog empty on the
+  public build (`adjustableTitle.js`: `this._containerEl is undefined`).
 
 Wasl
 
@@ -746,6 +759,19 @@ Wasl
 - A `ConfirmationHint` anchored on `gURLBar` opens the address bar's results list under the hint. Anchor it to
   `.urlbar-input-container` (`SadimQuickActions.showConfirmation`, fixed in SadimBrowser #86).
 - Ctrl/Cmd+Shift+J, the old plan's attach shortcut, opens Firefox's Browser Console. Pick another `[CONFIRM]`.
+- The owner called the Wasl panel messy on 2026-12-18 ("wasl needs some ui improvements its messy the side panel
+  has broken layout") and said Firefox's other sidebar pages do not match the frame
+  (`.agents/memory/decisions-2026-12-18.md`). SaqrCorp/SadimBrowser #128's answer draws both in the sidebar's own
+  look, with the Shapes rule in its `docs/DESIGN.md` (cards 24 px with Firefox's 8 px controls and rows inside, menus
+  and notification bars 12 px, no pills): `extensions/wasl/extension/panel/` (the radii checked in
+  `extensions/wasl/tests/rules.test.mjs`), and `theme/browser/themes/shared/sadim/sidebar.css` with `patches/0178`,
+  which also turns the system's dialog grey round an add-on's panel transparent and puts Bookmarks' search icon at
+  the right in Arabic. Here the panel still follows Wasl's look (gold as the one accent, a 2 px gold focus outline),
+  `docs/DESIGN.md`'s Wasl panel bullets still describe it, and there is no `sidebar.css`. The card corner is open
+  (24 px in #128, 12 px at most in this repository's `docs/DESIGN.md` and `docs/design/SYSTEM.md` section 3;
+  SadimBrowser-internal #80). #128 also asks the owner how the search field that Bookmarks and History focus as they
+  open shows focus: the 2 px steel line, a 1 px line, or no line until focus moves by keyboard. It keeps the 2 px line
+  until he chooses.
 
 Arabic and languages
 
@@ -833,6 +859,13 @@ Search and the new tab
   the tile's size, colours and hover (owner decision, 2026-12-11).
 - A Nimbus "train-hop" of the new tab would replace the patched bundle with Mozilla's. Studies and rollouts are off
   and locked, so it does not happen today; `browser.newtabpage.trainhopAddon.*` is not locked.
+- `measureCards` (`homepage/lib/SadimHome.mjs`) keeps the bottom card row clear of the search box only, so with
+  shortcuts on the row can sit over them until the page is scrolled. The owner reported the overlap on the public
+  build on 2026-12-18 ("the shortcuts are being overlapped with the cards"); SaqrCorp/SadimBrowser #128's answer
+  measures the whole middle (the mark, the search box and the shortcuts) and keeps the cards and the picture's credit
+  off the shortcuts (`.agents/memory/decisions-2026-12-18.md`). It also stops a page under about 700 px from
+  scrolling sideways: Firefox's newer new tab keeps an empty 150 px column on each side, so 559 px of page was 679 px
+  wide on public `main`; not measured on this repository's code.
 
 Sponsored shortcut
 
