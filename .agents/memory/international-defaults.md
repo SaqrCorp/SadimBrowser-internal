@@ -20,8 +20,10 @@ Regional features, all off until the user turns them on:
 - Regional sponsored tiles
 
 **Where they live.** One Settings section, "Regional" / «إقليمي», owned by the `iiGreenFOXYT/international` pull
-request, and the new tab's customise panel, one click each. A first-run page may offer them later as unticked choices
-(installer pull request). Nothing turns on from the system region, the IP address or the language.
+request, and the new tab's customise panel, one click each. Settings' Built into Sadim has no Regional tile (owner,
+2026-12-18: "its not main thing but still does exsit in settings just remove its shortcut"); the section stays in
+Settings, Languages. A first-run page may offer them later as unticked choices (installer pull request). Nothing
+turns on from the system region, the IP address or the language.
 
 **Localisation is not a regional feature.** The interface language follows the system: an Arabic system gets the
 native Arabic interface, fully right to left, and any other system gets English until Sadim ships its language.
