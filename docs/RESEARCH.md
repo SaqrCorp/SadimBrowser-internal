@@ -981,7 +981,8 @@ threads. These points come mostly from vendor forums.
 Each item is a mistake from section 11, the Sadim rule that avoids it, and where that rule is enforced. **New** means
 no file enforces it yet and `.agents/memory/mistakes-we-wont-make.md` records it. Open pull requests are named by
 number until they merge. International items come first; Regional ones are optional for users outside the Arab
-world, and none of them is on by default.
+world, and none of them is on by default. Since 2026-12-18 (owner) regional features show only in MENA, where the
+Hijri date and Franco-Arabic help start on (`.agents/memory/regional-by-os-region.md`).
 
 ### 12.1 Sadim
 
@@ -1001,7 +1002,7 @@ world, and none of them is on by default.
 | 12 | Sync on by default (Zen #12008) | Sync, when it comes, is opt-in and encrypted on the device | `docs/ROADMAP.md` (sync); **New** as a rule | International |
 | 13 | Arabic as an afterthought: partial translation, an assistant that fails in Arabic, icons not mirrored (Vivaldi, Brave) | English and Arabic are equal, written natively, and directional icons mirror | `AGENTS.md` section 5; `l10n/ar/`; `.agents/memory/saqr-icons.md`; #17 `extensions/wasl/extension/_locales/` | Regional |
 | 14 | Arabic text set small and in a poor face | IBM Plex Sans Arabic, a step larger than Latin text | `theme/toolkit/themes/shared/sadim/tokens.css:151` | Regional |
-| 15 | Regional features pushed on everyone | Hijri dates, prayer times and similar are offered in Settings and off by default | #19 `features/sadim-regional.mjs` (`sadim.regional.hijri.enabled` false) | Regional |
+| 15 | Regional features pushed on everyone | Hijri dates, prayer times and similar show only in MENA, by the system's regional format or the Region choice in Settings, each with an off switch; there only the Hijri date and Franco-Arabic help start on (owner, 2026-12-18; it was off by default everywhere) | #19 `features/sadim-regional.mjs` (`sadim.regional.hijri.enabled` false); SaqrCorp/SadimBrowser #133 `features/SadimRegion.sys.mjs`, not yet ported here | Regional |
 
 ### 12.2 Nour (recommendations for `SaqrCorp/NourSearch`)
 
