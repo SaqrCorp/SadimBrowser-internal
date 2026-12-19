@@ -10,7 +10,8 @@ now holds only the plain mark with its wordmark and the search box. Everything e
 the bottom of the page, on the same glass (`docs/design/mockups/everywhere.html?screen=newtab`):
 
 - **Today**: the time, the date and Nour's weather (the same one request below); with Regional on, the next prayer
-  time and the Hijri date join it (`sadim.regional.*`, off by default).
+  time and the Hijri date join it (`sadim.regional.*`, off by default). Since 2026-12-18 (owner,
+  `regional-by-os-region.md`) the regional rows show only in MENA, where the Hijri date starts on.
 - **SShield**: what SShield blocked this week on this device, or in total (Count: This week or All time; owner,
   2026-12-17), by category, with "How we count"; clearing history clears it unless the user unticks its box. Measured counts only:
   no time saved (UNVERIFIED in `docs/research/protection-benchmark.md`, none in `docs/SHIELD.md` section 1) and no

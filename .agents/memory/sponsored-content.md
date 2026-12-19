@@ -27,5 +27,6 @@ sensitive topics; images from the list's own host or the build; campaigns in one
   Firefox uses for secondary text (Saqr slate): no pill, border, background or shadow (owner, 2026-12-11).
 - Defaults are international for everyone, everywhere, including readers in MENA (owner, 2026-12-11; recorded in
   `.agents/memory/international-defaults.md` on #13). A campaign marked `"regional": true` shows only when the reader
-  turned on `sadim.regional.sponsored.enabled` (false by default; its switch is in Settings, Regional) `[CONFIRM]`.
+  turned on `sadim.regional.sponsored.enabled` (false by default; its switch is in Settings, Regional) `[CONFIRM]`,
+  and since 2026-12-18 only in MENA, where that switch shows (owner, `regional-by-os-region.md`).
 - The research docs may name products; Sadim's interface never names another product or advertiser it has not signed.
