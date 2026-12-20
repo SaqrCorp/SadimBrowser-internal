@@ -1,9 +1,15 @@
 ---
 name: two-tab-layouts
-description: Sadim has two tab layouts, tabs above the address bar by default and the Arc-style sidebar one switch away (2026-12-11; the sidebar default tried on 2026-12-16 was withdrawn on 2026-12-17); neither may be dropped; the address bar stays at the top in both.
+description: Sadim has two tab layouts, tabs above the address bar by default and the Arc-style sidebar one switch away (2026-12-11; the sidebar default tried on 2026-12-16 was withdrawn on 2026-12-17); neither may be dropped; the address bar stays at the top in both; Rooms (Karim, 2026-12-19; public SaqrCorp/SadimBrowser #137) draws both in a solid room with no glass by default and spaces in both.
 ---
 
 # Two tab layouts: horizontal by default, the Arc-style sidebar one switch away
+
+**Update, Karim 2026-12-19 (Rooms, `rooms-redesign.md`).** Both layouts stay, horizontal by default. Public
+SaqrCorp/SadimBrowser #137 draws them in one solid ink room, with no glass by default: the page and the tabs sidebar
+are cards, tabs are islands, and a chip naming the window's space opens the row of tabs or tops the sidebar, so spaces
+work in both layouts. Above the address bar, Firefox's launcher moves to the window's end beside the side panel. The
+glass rules below hold in this repository until #137 is ported.
 
 **Rule.** Sadim ships both tab layouts (owner, 2026-12-11). A new profile starts with tabs above the address bar, as
 public `main` does. The Arc-style sidebar (pinned tabs as a grid, groups as folders, one new tab button, spaces at the

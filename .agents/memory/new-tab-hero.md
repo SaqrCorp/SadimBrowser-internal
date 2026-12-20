@@ -1,9 +1,17 @@
 ---
 name: new-tab-hero
-description: The new tab is Sadim's own. Since 2026-12-17 (owner) the middle holds only the plain mark and the search box, and everything else is a row of quiet glass cards at the bottom (Today, SShield, Where you left off, Headlines from Nour off), each one switch in Customise; no sponsored card, no upsell, no default tiles. homepage/ ships the cards since 2026-12-17; the 2026-12-16 panel below is history.
+description: The new tab is Sadim's own. Since 2026-12-17 (owner) the middle holds only the plain mark and the search box, and everything else is a row of quiet glass cards at the bottom (Today, SShield, Where you left off, Headlines from Nour off), each one switch in Customise; no sponsored card, no upsell, no default tiles. homepage/ ships the cards since 2026-12-17; the 2026-12-16 panel below is history. Rooms (Karim, 2026-12-19; public SaqrCorp/SadimBrowser #137) makes it a card in the room with one opaque sheet and no search box or mark in the middle.
 ---
 
 # The new tab: picture, mark, and one panel in Sadim's shape
+
+**Update, Karim 2026-12-19 (Rooms, `rooms-redesign.md`).** The new tab is a card in the room, cleanly apart from the
+frame and the panels. The picture of the day fills the page card, and one opaque sheet at its bottom holds the page:
+white in light and `#222328` in dark. Its first line is the Sadim mark and name, the picture's credit and
+"Customize new tab"; then Today, Where you left off, SShield, prayer times in MENA once on, and Headlines, with no
+icons on their headings. No search box and no mark in the middle: the address field, focused on a new tab, is the
+search. Built in public SaqrCorp/SadimBrowser #137; this repository's `homepage/` keeps the middle and the cards below
+until it is ported.
 
 **Update, owner 2026-12-17.** The owner found the middle panel messy and asked for it to be reorganised. The middle
 now holds only the plain mark with its wordmark and the search box. Everything else moves to one row of quiet cards at
