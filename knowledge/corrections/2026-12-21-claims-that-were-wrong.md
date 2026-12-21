@@ -17,9 +17,10 @@ Applied to a single-set target, the blended rate halves the answer.
 **The failure mode.** Right arithmetic, wrong base. The rate came from a colleague's sentence
 and was not taken apart before it was multiplied.
 
-**Where it went.** The wrong correction was sent to the owner at 11:48:58 before it was
-caught. It needs correcting to him in person; a ledger edit does not reach the person who
-read the message.
+**Where it went, and where it ended.** The wrong correction was sent to the owner at
+11:48:58, before it was caught. It was corrected to him at **13:02 on 21 December**: the
+message said the 39,500 was wrong, that it was ours, and that the ~80,000 was right. So this
+entry is closed, not outstanding - do not go and correct him again.
 
 ## 2. The glass claim, stated too broadly
 
@@ -71,6 +72,22 @@ a layout box existed, nothing was visible, nothing was covered.
 
 **The failure mode.** A detector reporting a geometry, read as a report about a user's
 experience. The fix belonged in the detector.
+
+## The rule that came out of today
+
+From the integrator, in his words:
+
+> A green test suite on a tree that fails at step 13 proves nothing about whether it builds.
+
+Four agents today reported green on something that was not: a suite passing on a tree whose
+build never finished, checks green on a base that no longer existed, a static check that was
+red on a head where no workflow had run, and a build "in flight" that had been cancelled.
+Each of them was telling the truth about the thing it measured and a lie about the thing
+somebody needed to know.
+
+Before you write a check, or report one as green, say which step of which pipeline it proves
+and which step it does not. If the answer is "the suite passed but the build never reached
+the end", the check is not green, it is unproven.
 
 ## What to do with this page
 
