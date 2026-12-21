@@ -9,14 +9,17 @@ what each one cost, including the Cloudflare correction that was wrong and reach
 before it was caught. Section 4 is a checklist waiting for an artifact, not a placeholder -
 when a build exists it becomes results. Section 6 is the open list.
 
-Two things it found are carried as their own entries elsewhere in this archive rather than
-left buried: the empty `release` update channel, and the public waitlist count page. Both are
-in [the defects document](../defects/2026-12-21-defects.md).
+Its tally, in its own numbers: of 48 rows, 18 verified, 1 regressed after verification, 8
+code-present-but-unproven, 1 partial, 1 unfounded, 2 not work rows, 17 unaudited. Two earlier
+cuts of the same tally said 20 verified and then 19; the document explains every move, and the
+stricter numbers are the ones in it. The regressed row is ن1, the waitlist count page, which
+answered when the audit read it and was 404 by the time it looked again.
 
-Its tally, in its own refined numbers: of 48 rows, 19 verified, 8 code-present-but-unproven,
-1 partial, 1 unfounded, 2 not work rows, 17 unaudited. An earlier cut of the same tally said
-20 verified; the stricter split moved five rows, and the stricter numbers are the ones in this
-document.
+Two things it found are carried as their own entries elsewhere rather than left buried: the
+empty `release` update channel, and the count page's regression. Both are in
+[the defects document](../defects/2026-12-21-defects.md), and the second one's history - a
+page described as public that travelled as a leak - is in
+[the corrections document](../corrections/2026-12-21-claims-that-were-wrong.md).
 
 ---
 
@@ -98,16 +101,17 @@ So the exposure is not licensing. It is one duty: ship the two `OFL.txt` files w
 
 | verdict | count | meaning |
 | --- | --- | --- |
-| verified | 19 | a file and line, or the live page, read by me |
+| verified | 18 | a file and line, or the live page, read by me |
+| regressed after verification | 1 | ن1: the page answered when I read it and is 404 now |
 | code present, behaviour unproven | 8 | the code exists; only a running window can say it works |
 | partial | 1 | part of the row is real, part is not |
 | unfounded | 1 | the row is an objection, not a completed item |
 | not a work row | 2 | a bucket and a date, neither of which can be "applied" |
 | unaudited | 17 | 12 paper rows judged in one line each, 5 not opened |
 
-The state line I sent at 12:48 was a rougher cut (20 verified / 5 build-gated / 20 unaudited). The difference is the last five rows read and a stricter split: `ح2`, `ج1`, `ج10` and `و4` moved from "verified" to "behaviour unproven", and `ط7` from "verified" to "partial". The stricter numbers are the ones in this table.
+The state line I sent at 12:48 was a rougher cut (20 verified / 5 build-gated / 20 unaudited). The difference is the last five rows read and a stricter split: `ح2`, `ج1`, `ج10` and `و4` moved from "verified" to "behaviour unproven", and `ط7` from "verified" to "partial". `ن1` then moved out of "verified" at 13:17, when the page I had read was no longer there. The stricter numbers are the ones in this table.
 
-### 2.2 Verified in code or against the live service — 19
+### 2.2 Verified in code or against the live service — 18
 
 | row | what the row asked | what proves it |
 | --- | --- | --- |
@@ -117,7 +121,7 @@ The state line I sent at 12:48 was a rougher cut (20 verified / 5 build-gated / 
 | ب8 | the spaces icon invisible in the compact sidebar | `tabs/tabs.css:771` quotes his words verbatim; 773-779 hide the name and dots in the compact sidebar and leave the icon |
 | ز1 | the sidebar's settings button should not look like browser settings | `features/SadimSettingsDoor.sys.mjs` plus `features/tests/settingsdoor.test.mjs` and both ftl strings: a "Sadim settings" door beside Firefox's customiser gear, with the reason in the header comment |
 | ي5 | remove the diagram | `site/lib/pages.mjs:782`: "came off on 2026-12-20 with the diagram (owner)" |
-| ن1 | a waitlist, and a way to see how many registered | `https://sadim.saqrcorp.tech/waitlist/count` answers with the counts; built in issue #189 |
+| ن1 | a waitlist, and a way to see how many registered | **regressed since.** `https://sadim.saqrcorp.tech/waitlist/count` answered with the counts at 11:48:32 (3 addresses, 1 confirmed, 2 unconfirmed) and returns 404 at 13:17:39. The page was public by design per `worker/src/waitlist.js:585-597`; it was closed at 11:57, which also closed it to the owner |
 | ن2 | open the waitlist now | both `/en/waitlist` and `/ar/waitlist` serve |
 | ن3 | make it work without a secret | the count page answers with no token and with a bogus token |
 | ن9 | the waitlist stays until 1.0 is opened | no download path anywhere on the site; the page says 1.0 is not out |
@@ -131,7 +135,7 @@ The state line I sent at 12:48 was a rougher cut (20 verified / 5 build-gated / 
 | ص1 | audit every row in the code, always search the web | `AGENTS.md`, 4 KB |
 | ص4 | new-tab shortcuts on by default | `settings/prefs.js:360-366` carries his words from today and the block is on. The ledger's cited evidence (`@01cfc51`) is the wrong commit — that one is a test guard |
 
-**One business fact from this pass:** the public count page reads **3 addresses on the list, 1 confirmed, 2 waiting**. It is readable by anyone who guesses the URL. He asked to see the number; the page also shows it to a competitor.
+**One business fact from this pass:** the count page read **3 addresses on the list, 1 confirmed, 2 waiting** at 11:48:32, and it was readable by anyone with the URL. The owner said at 11:59:53 that the entries were only his own testing ("رستر العداد عشان كل الموجدين مجرد إحنا بس بنجرب السيستم"). The page is now 404: it was closed nine minutes after my read, and closing it removed the only door he had to his own number. The code documents the page as public by design, so the correct description is "public by design, then closed", not "a leak".
 
 ### 2.3 Code present, behaviour unproven — 8
 
@@ -216,6 +220,7 @@ Separately: **`929aa05`, the commit that carries today's glass blur, is not on t
 - No build, so no Part 3. The verification list in §4 is ready to run the moment an artifact exists.
 - `929aa05` needs pushing before the glass work can be in any artifact.
 - The owner has my wrong Cloudflare number and needs a correction from the main agent.
+- `ن1` is regressed: the count page is 404, and the owner has no working door to his own number. The code says the page is public by design, so the fix is to set `WAITLIST_COUNT_TOKEN` and restore the page, not to leave it closed.
 - 17 rows remain unaudited: 12 judged on paper above, 5 not opened.
 - The `release` update channel is empty and will be the one that matters at 1.0.
 
