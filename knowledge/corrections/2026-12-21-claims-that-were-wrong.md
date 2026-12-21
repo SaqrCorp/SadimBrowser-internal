@@ -95,6 +95,32 @@ token, not to leave it shut.
 ("public by design"), then repeated without the line of code that defined it. Same class as
 everything else on this page: quote the line, not the adjective.
 
+## 8. Eight rows called missing that were in the tree
+
+**What was said.** Eight reconciliation rows were recorded as absent: أ5, خ6, ز1, ع2, خ1,
+ص4, ي10, ط10.
+
+**What was true.** All eight exist, and each was found on a second pass:
+
+| Row | Where it was |
+| --- | --- |
+| أ5 | `urlbar.css:46-57` - the hide rule, with the owner's own Arabic words in the comment |
+| خ6 | `tabs/tabs.css:93-101`, with a 39 KB `SadimFocus.sys.mjs` beside it |
+| ز1 | `features/SadimSettingsDoor.sys.mjs` |
+| ع2 | `docs/AVAILABILITY.md` |
+| خ1 | `international/browser/components/preferences/sadim/LanguageOffer.sys.mjs` |
+| ص4 | the shortcuts toggle at `SadimHome.mjs:744` |
+| ي10 | `site/lib/pages.mjs:31` |
+| ط10 | `docs/WEBSITE-RESEARCH.md` |
+
+**The failure mode.** This is one habit, not eight mistakes. A file was opened, the name
+being looked for was not in it, and "missing" was written. The mechanism lived in another
+file, or under another name, or in a file whose path nobody thought to guess.
+
+**What would have caught every one of them.** Search the tree for the mechanism, not one file
+for the name - and when the name is not where you looked, that is a fact about your search,
+not about the tree.
+
 ## The rule that came out of today
 
 From the integrator, in his words:
@@ -110,6 +136,19 @@ somebody needed to know.
 Before you write a check, or report one as green, say which step of which pipeline it proves
 and which step it does not. If the answer is "the suite passed but the build never reached
 the end", the check is not green, it is unproven.
+
+The second rule, from the ledger's own corrections, and it sits beside the first because
+between them they cover most of what went wrong today:
+
+> Search the tree for the mechanism, not one file for the name.
+
+Eight rows were called missing in one day because the file that was opened did not contain the
+expected name: the hide rule was in `urlbar.css`, the focus rules were in `tabs.css`, the
+settings door was a `.sys.mjs` and not a stylesheet. Read what a thing does rather than what
+it is called, and read it in the file the mechanism lives in.
+
+The two rules are the same shape: one says read the instrument that has already answered
+rather than the one you reached for; the other says read the mechanism rather than its name.
 
 ## What to do with this page
 
