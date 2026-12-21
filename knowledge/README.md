@@ -30,6 +30,7 @@ Two standing facts about this repository, so nobody is misled by what is next to
 | [defects/2026-12-21-defects.md](defects/2026-12-21-defects.md) | 2026-12-21 | Every defect found, with its status, including the ones we could not fix and the ones that turned out to be false alarms. |
 | [research/2026-12-21-research.md](research/2026-12-21-research.md) | 2026-12-21 | The research behind claims on his site and in his plans: capacity, the ESR 153 glass bug, MSIX, font licences, Arc's shutdown, and the licence position on our upstream references. |
 | [corrections/2026-12-21-claims-that-were-wrong.md](corrections/2026-12-21-claims-that-were-wrong.md) | 2026-12-21 | The confident claims that did not survive checking, including ours, and the rule that came out of them: a green suite on a tree that fails at step 13 proves nothing about whether it builds. Read this before trusting any number elsewhere in the archive, and before reporting a check as green. |
+| [lessons/2026-12-21-lessons.md](lessons/2026-12-21-lessons.md) | 2026-12-21 | Two things learned that outlast the findings: that a project counting only rows of work loses its checks first - with the answer to whether our own ledger names how a row is verified - and the two rules the day produced. |
 | [sources/2026-12-21-sources.md](sources/2026-12-21-sources.md) | 2026-12-21 | Where every document here came from: files, transcripts, published Files and repository paths. |
 
 ## Documents that live in the product repositories
