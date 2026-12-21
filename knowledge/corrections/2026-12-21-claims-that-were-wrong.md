@@ -1,7 +1,8 @@
 # Confident claims that were wrong, 2026-12-21
 
 Read this before trusting a number anywhere else in this archive. Every entry below was
-stated confidently, by us or to us, and did not survive checking. They are more instructive
+stated confidently, by us or to us, and did not survive checking - seven of them, including
+one where the mistake was a single word rather than a figure. They are more instructive
 than the claims that were right, because each one failed in a way that will happen again.
 
 ## 1. The capacity correction that was itself wrong
@@ -72,6 +73,27 @@ a layout box existed, nothing was visible, nothing was covered.
 
 **The failure mode.** A detector reporting a geometry, read as a report about a user's
 experience. The fix belonged in the detector.
+
+## 7. "Public" written where "public by design" was meant
+
+**What was said.** The waitlist count page was readable by anyone who guessed its URL and
+reported real numbers: 3 addresses, 1 confirmed, 2 unconfirmed. It travelled onward as a
+leak.
+
+**What was true.** The page is public by design: `worker/src/waitlist.js:585-597` serves
+counts only, no addresses, and the count token decides only whether the owner's own detail is
+added on top. It was never an exposure.
+
+**The consequence.** The sentence reached the main agent as a leak and another agent as an
+urgent defect on a live site. Two agents spent time on a gate that was working. Then the page
+was closed at 11:57, nine minutes after the audit read it at 11:48:32 - which is why nobody
+could reproduce the finding - and closing it removed the only door the owner had to his own
+number. The regression is now the real defect, and the fix is to restore the page with its
+token, not to leave it shut.
+
+**The failure mode.** A word carrying a judgement ("public") used where a fact was meant
+("public by design"), then repeated without the line of code that defined it. Same class as
+everything else on this page: quote the line, not the adjective.
 
 ## The rule that came out of today
 
