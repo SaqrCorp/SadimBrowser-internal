@@ -150,6 +150,20 @@ it is called, and read it in the file the mechanism lives in.
 The two rules are the same shape: one says read the instrument that has already answered
 rather than the one you reached for; the other says read the mechanism rather than its name.
 
+## How this project counts, and what that drops
+
+One observation from the comparison work, kept because it is true and because it is the kind
+of thing that is lost by the end of the week:
+
+> The ledger counts changes, and the check suites are not rows, so if the ledger is the only
+> place work is counted then the checks are what gets dropped first.
+
+Today proved it in the other direction: the checks caught more than the rows did. The names
+check, the patch series, the pref check, the suite counts - none of them is a row he asked
+for, and together they found what the rows had wrong. A project that counts only what the
+owner asked for will quietly stop paying for the things that tell it whether the answer is
+right.
+
 ## What to do with this page
 
 When a claim is going to be repeated to the owner, or written into a document that outlives
