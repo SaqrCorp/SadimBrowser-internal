@@ -22,7 +22,7 @@ Two standing facts about this repository, so nobody is misled by what is next to
 | [state/2026-12-21-state.md](state/2026-12-21-state.md) | 2026-12-21 | Where the browser, the site and the deploys stood at the end of the day, with the commits. |
 | [OPEN.md](OPEN.md) | 2026-12-21 | Everything still open, one line each, with an owner and what closes it. Start here. |
 | [decisions/2026-12-21-decisions.md](decisions/2026-12-21-decisions.md) | 2026-12-21 | The day's decisions with the reason each was taken, including the ones taken by the owner in his own words. |
-| [decisions/2026-12-21-zen-arc-comparison.md](decisions/2026-12-21-zen-arc-comparison.md) | 2026-12-21 | Fifteen surfaces where we differ from Zen or Arc: three declined outright with the reasoning kept word for word, eleven carried forward, and the one row the material did not account for named as a gap. |
+| [decisions/2026-12-21-zen-arc-comparison.md](decisions/2026-12-21-zen-arc-comparison.md) | 2026-12-21 | Fifteen surfaces where we differ from Zen or Arc, with the cost of each and one of three answers: declined, carried, or agreed right and not this cycle. |
 | [audits/2026-12-21-source-audit-above-esr.md](audits/2026-12-21-source-audit-above-esr.md) | 2026-12-21 | The audit of our own code above Firefox ESR: seven findings, and the method and verdict per category. |
 | [audits/2026-12-21-independent-audit.md](audits/2026-12-21-independent-audit.md) | 2026-12-21 | The independent audit: external claims checked against live sources, and which of them were false. |
 | [audits/2026-12-21-hands-on-build-audit.md](audits/2026-12-21-hands-on-build-audit.md) | 2026-12-21 | What a real build of `527fffa` did when driven: panels, menus, shield, the measurements and their limits. |
